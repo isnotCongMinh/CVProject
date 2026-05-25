@@ -1,0 +1,185 @@
+@import url("https://netdna.bootstrapcdn.com/font-awesome/4.0.3/css/font-awesome.css");
+
+@import url('https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;700&display=swap');
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Rubik',sans-serif;
+}
+
+body{
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:linear-gradient(135deg,#f8fafc,#e2e8f0);
+}
+
+/* Buttons */
+
+.auth-buttons{
+    display:flex;
+    gap:20px;
+}
+
+.auth-btn{
+    padding:14px 28px;
+    border:none;
+    border-radius:14px;
+    cursor:pointer;
+    font-size:17px;
+    font-weight:500;
+    transition:0.3s;
+}
+
+.sign-in{
+    background:white;
+    border:2px solid #4f46e5;
+    color:#4f46e5;
+}
+
+.sign-in:hover{
+    background:#4f46e5;
+    color:white;
+}
+
+.register{
+    background:#4f46e5;
+    color:white;
+}
+
+.register:hover{
+    background:#4338ca;
+}
+
+/* Modal */
+
+.modal{
+    display:none;
+    position:fixed;
+    z-index:999;
+    inset:0;
+    background:rgba(15,23,42,0.45);
+    backdrop-filter:blur(10px);
+}
+
+.modal-content{
+    width:85%;
+    max-width:1000px;
+    margin:40px auto;
+    padding:50px;
+    border-radius:32px;
+    background:rgba(255,255,255,0.92);
+    backdrop-filter:blur(20px);
+    text-align:center;
+    position:relative;
+    box-shadow:0 20px 80px rgba(0,0,0,0.15);
+}
+
+.modal-title{
+    font-size:48px;
+    font-weight:700;
+    color:#0f172a;
+    margin-bottom:12px;
+}
+
+.modal-subtitle{
+    font-size:20px;
+    color:#64748b;
+    margin-bottom:50px;
+}
+
+.role-container{
+    display:flex;
+    gap:30px;
+    justify-content:center;
+    flex-wrap:wrap;
+}
+
+.role-card{
+    width:380px;
+    background:white;
+    border:2px solid #e2e8f0;
+    border-radius:28px;
+    padding:40px;
+    text-decoration:none;
+    color:black;
+    transition:0.35s;
+    box-shadow:0 10px 35px rgba(0,0,0,0.05);
+}
+
+.role-card:hover{
+    transform:translateY(-10px) scale(1.02);
+    border-color:#6366f1;
+    box-shadow:0 25px 60px rgba(99,102,241,0.22);
+}
+
+.icon-circle{
+    width:90px;
+    height:90px;
+    border-radius:50%;
+    margin:0 auto 28px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:38px;
+}
+
+.candidate-icon{
+    background:#dbeafe;
+    color:#2563eb;
+}
+
+.recruiter-icon{
+    background:#ede9fe;
+    color:#7c3aed;
+}
+
+.role-card h2{
+    font-size:34px;
+    margin-bottom:16px;
+    color:#0f172a;
+}
+
+.role-main-text{
+    font-size:20px;
+    color:#334155;
+    margin-bottom:10px;
+}
+
+.role-sub-text{
+    display:block;
+    font-size:16px;
+    color:#64748b;
+    margin-bottom:28px;
+}
+
+.role-card ul{
+    text-align:left;
+    padding-left:18px;
+    color:#475569;
+    line-height:2;
+    font-size:15px;
+}
+
+.bottom-text{
+    margin-top:40px;
+    color:#94a3b8;
+    font-size:14px;
+}
+
+.close-btn{
+    position:absolute;
+    top:20px;
+    right:30px;
+    font-size:38px;
+    cursor:pointer;
+    color:#64748b;
+    transition:0.3s;
+}
+
+.close-btn:hover{
+    color:#ef4444;
+}

@@ -1,3 +1,9 @@
+<%-- 
+    Document   : recruiter-login
+    Created on : May 25, 2026, 4:30:07 PM
+    Author     : ADMIN
+--%>
+
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
 <!DOCTYPE html>
 <html>
@@ -6,6 +12,6 @@
         <title>JSP Page</title>
     </head>
     <body>
-        <h1>Hello World!</h1>
+        <h1>Recruiter-login</h1>
     </body>
 </html>
