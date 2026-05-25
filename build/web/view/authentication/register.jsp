@@ -1,7 +1,7 @@
 <%-- 
-    Document   : login
-    Created on : May 24, 2026, 10:31:34 PM
-    Author     : ADMIN
+    Document   : register
+    Created on : May 24, 2026, 11:02:40 PM
+    Author     : LOQ
 --%>
 
 <%@page contentType="text/html" pageEncoding="UTF-8"%>

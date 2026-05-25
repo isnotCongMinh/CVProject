@@ -1,8 +1,4 @@
-<%-- 
-    Document   : home
-    Created on : May 24, 2026, 10:35:25 PM
-    Author     : ADMIN
---%>
+
 
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
 <!DOCTYPE html>
