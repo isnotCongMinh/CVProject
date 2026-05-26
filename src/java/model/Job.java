@@ -8,11 +8,12 @@ public class Job {
 
     private String jobId;
     private String companyId;
+    private String title;
     private String userCreated;
     private String salary;
     private String location;
     private String experience;
-    private List<String> level;
+    private String level;
     private int quantity;
     private LocalDateTime expiredAt;
     private String description;
@@ -26,12 +27,13 @@ public class Job {
     public Job() {
     }
 
-    public Job(String jobId, String companyId, String userCreated, String salary, String location, 
-               String experience, List<String> level, int quantity, LocalDateTime expiredAt, 
+    public Job(String jobId, String companyId, String title, String userCreated, String salary, String location, 
+               String experience, String level, int quantity, LocalDateTime expiredAt, 
                String description, String requirements, String benefits, JobStatus status, 
                LocalDateTime approveAt, LocalDateTime createdAt, LocalDateTime updatedAt) {
         this.jobId = jobId;
         this.companyId = companyId;
+        this.title = title;
         this.userCreated = userCreated;
         this.salary = salary;
         this.location = location;
@@ -96,11 +98,11 @@ public class Job {
         this.experience = experience;
     }
 
-    public List<String> getLevel() {
+    public String getLevel() {
         return level;
     }
 
-    public void setLevel(List<String> level) {
+    public void setLevel(String level) {
         this.level = level;
     }
 
@@ -174,5 +176,13 @@ public class Job {
 
     public void setUpdatedAt(LocalDateTime updatedAt) {
         this.updatedAt = updatedAt;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public void setTitle(String title) {
+        this.title = title;
     }
 }
