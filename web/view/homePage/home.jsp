@@ -29,7 +29,7 @@
 </div>
 
     <!-- Modal -->
-<div id="roleModal" class="modal">
+    <div id="roleModal" class="modal">
 
     <div class="modal-content">
 
@@ -108,9 +108,6 @@
     </div>
 
 </div>
-
-    
-
     <script>
 
         function openModal(type) {
