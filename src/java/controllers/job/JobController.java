@@ -1,5 +1,6 @@
 package controllers.job;
 
+import dal.job.JobDAO;
 import java.io.IOException;
 
 import jakarta.servlet.ServletException;
@@ -7,17 +8,20 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import java.util.List;
+import model.Job;
 
 @WebServlet(urlPatterns = {"/jobs"})
 public class JobController extends HttpServlet {
-    
-    private final String URL_FE = "/view/register.jsp";
+    private final String URL_FE = "/view/job/CandidateViewList.jsp";
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         try {
-            
+            JobDAO jobDao = new JobDAO();
+            List<Job> jobs = jobDao.getListJobWithPage(1, 10);
+            request.setAttribute("pagedJobs", jobs);
         } catch (Exception e) {
             System.err.println("Error: " + e.getMessage());
             request.setAttribute("type", "error" );
