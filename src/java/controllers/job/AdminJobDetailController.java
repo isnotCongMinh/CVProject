@@ -9,13 +9,12 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.time.format.DateTimeFormatter;
-import java.util.List;
 import model.Job;
 
-@WebServlet(urlPatterns = {"/job-detail"})
-public class JobDetailController extends HttpServlet {
+@WebServlet(urlPatterns = {"/admin/jobs-detail"})
+public class AdminJobDetailController extends HttpServlet {
     
-    private final String URL_FE = "/view/job/CandidateViewDetail.jsp";
+    private final String URL_FE = "/view/admin/view-detail-job.jsp";
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
