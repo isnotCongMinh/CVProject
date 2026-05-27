@@ -1,4 +1,4 @@
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
 <%
-    response.sendRedirect("view/homepage/home.jsp");
-%>
+    response.sendRedirect("/view/homePage/home.jsp");
+%>  
