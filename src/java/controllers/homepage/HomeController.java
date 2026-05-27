@@ -16,7 +16,7 @@ import model.JobCategory;
 @WebServlet(urlPatterns = {"/home"})
 public class HomeController extends HttpServlet {
     
-    private final String URL_FE = "view/homePage/home-page.jsp";
+    private final String URL_FE = "view/homepage/home-page.jsp";
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
