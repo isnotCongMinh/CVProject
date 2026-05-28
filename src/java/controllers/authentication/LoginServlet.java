@@ -42,14 +42,14 @@ public class LoginServlet extends HttpServlet {
 
                 response.sendRedirect(
                         request.getContextPath()
-                        + "/view/homePage/home-page.jsp"
+                        + "/view/homepage/home-page.jsp"
                 );
 
             } else if (role == Role.RECRUITER) {
 
                 response.sendRedirect(
                         request.getContextPath()
-                        + "/view/homePage/home-page.jsp"
+                        + "/view/homepage/home-page.jsp"
                 );
             }
 
