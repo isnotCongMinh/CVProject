@@ -1,0 +1,77 @@
+package controllers.profile;
+
+import dal.CandidateDAO;
+import enums.Role;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
+import java.io.IOException;
+import model.Candidate;
+import model.User;
+
+@WebServlet(name = "CandidateProfileServlet", urlPatterns = {"/candidate/profile", "/user-detail"})
+public class CandidateProfileServlet extends HttpServlet {
+
+    private static final String LOGIN_URL = "/view/authentication/candidate-login.jsp";
+    private static final String HOME_URL = "/view/homepage/home-page.jsp";
+    private static final String PROFILE_URL = "/view/homepage/candidateProfile.jsp";
+
+    @Override
+    protected void doGet(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+
+        HttpSession session = request.getSession(false);
+
+        if (session == null || session.getAttribute("user") == null) {
+            response.sendRedirect(request.getContextPath() + LOGIN_URL);
+            return;
+        }
+
+        Object sessionUserObject = session.getAttribute("user");
+
+        if (!(sessionUserObject instanceof User)) {
+            response.sendRedirect(request.getContextPath() + LOGIN_URL);
+            return;
+        }
+
+        User sessionUser = (User) sessionUserObject;
+
+        if (sessionUser.getRole() != Role.CANDIDATE) {
+            response.sendRedirect(request.getContextPath() + HOME_URL);
+            return;
+        }
+
+        String userId = sessionUser.getUserId();
+
+        if (userId == null || userId.trim().isEmpty()) {
+            session.invalidate();
+            response.sendRedirect(request.getContextPath() + LOGIN_URL);
+            return;
+        }
+
+        CandidateDAO candidateDAO = new CandidateDAO();
+
+        User profileUser = candidateDAO.getUserById(userId);
+
+        if (profileUser == null) {
+            session.invalidate();
+            response.sendRedirect(request.getContextPath() + LOGIN_URL);
+            return;
+        }
+
+        Candidate candidate = candidateDAO.getCandidateByUserId(userId);
+
+        if (candidate == null) {
+            response.sendRedirect(request.getContextPath() + HOME_URL);
+            return;
+        }
+
+        request.setAttribute("profileUser", profileUser);
+        request.setAttribute("candidate", candidate);
+
+        request.getRequestDispatcher(PROFILE_URL).forward(request, response);
+    }
+}
