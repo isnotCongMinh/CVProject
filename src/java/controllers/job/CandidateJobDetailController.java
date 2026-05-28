@@ -22,7 +22,7 @@ public class CandidateJobDetailController extends HttpServlet {
             throws ServletException, IOException {
         try {
             JobDAO jobDao = new JobDAO();
-            Job job = jobDao.getListJobWithPage(1, 10).get(0);
+            Job job = jobDao.getAllJobs("", "", "created_at", 1, 10, "" ).get(0);
             DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
             String expiredAtFormatted = job.getExpiredAt().format(formatter);

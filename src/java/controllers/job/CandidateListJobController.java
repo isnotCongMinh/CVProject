@@ -20,7 +20,7 @@ public class CandidateListJobController extends HttpServlet {
             throws ServletException, IOException {
         try {
             JobDAO jobDao = new JobDAO();
-            List<Job> jobs = jobDao.getListJobWithPage(1, 10);
+            List<Job> jobs = jobDao.getAllJobs("", "", "created_at", 1, 10, "" );
             request.setAttribute("pagedJobs", jobs);
         } catch (Exception e) {
             System.err.println("Error: " + e.getMessage());

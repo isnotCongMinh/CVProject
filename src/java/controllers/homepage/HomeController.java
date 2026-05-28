@@ -26,7 +26,7 @@ public class HomeController extends HttpServlet {
             List<JobCategory> categorys = jobCategoryDAO.getListJobCategory();
             request.setAttribute("categorys", categorys);
             JobDAO jobDao = new JobDAO();
-            List<Job> jobs = jobDao.getListJobWithPage(1, 10);
+            List<Job> jobs = jobDao.getAllJobs("", "approve", "created_at", 1, 10, "");
             request.setAttribute("jobs", jobs);
         } catch (Exception e) {
             System.err.println("Error: " + e.getMessage());

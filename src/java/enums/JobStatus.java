@@ -1,9 +1,12 @@
 package enums;
 
 public enum JobStatus {
-    ACTIVE("active"),
-    INACTIVE("inactive"),
-    LOCKED("locked");
+    PENDING("pending"),
+    APPROVE("approve"),
+    REJECT("reject"),
+    EXPIRED("expired"),
+    DELETED("deleted"),
+    ;
 
     private final String value;
 
