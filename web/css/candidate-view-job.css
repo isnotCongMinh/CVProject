@@ -1,0 +1,53 @@
+.rounded-4 {
+    border-radius: 1rem !important;
+}
+.text-sm {
+    font-size: 0.875rem;
+}
+.text-xs {
+    font-size: 0.8125rem;
+}
+
+/* Job Description Typography (Mô phỏng lớp prose của Tailwind) */
+.job-content ul {
+    padding-left: 1.25rem;
+    list-style-type: disc;
+    margin-bottom: 1rem;
+}
+.job-content li {
+    margin-bottom: 0.5rem;
+}
+.job-content p {
+    margin-bottom: 1rem;
+}
+.job-content strong {
+    color: #212529;
+    font-weight: 600;
+}
+
+/* Custom Gradient for Apply CTA */
+.bg-gradient-primary {
+    background: linear-gradient(135deg, #2563eb 0%, #4338ca 100%);
+}
+
+/* Toggles */
+.btn-saved {
+    background-color: #fef2f2;
+    color: #ef4444;
+    border-color: #fecaca;
+}
+.btn-saved i {
+    font-weight: bold;
+}
+
+.filter-badge {
+    font-size: 0.8125rem;
+}
+.job-card:hover {
+    border-color: #0d6efd !important;
+    transition: all 0.2s;
+}
+.view-mode-btn.active {
+    background-color: #e7f1ff;
+    color: #0d6efd;
+}

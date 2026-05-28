@@ -208,8 +208,11 @@
                 </li>
 
                 <li class="nav-item">
-                    <a class="nav-link
-                       ${pageContext.request.requestURI.contains('jobs') ? 'active-nav' : ''}"
+
+
+                    <a class="nav-link 
+                    ${pageContext.request.requestURI.contains('job') ? 'active-nav' : ''}"
+
                        href="jobs">
                         Việc làm
                     </a>

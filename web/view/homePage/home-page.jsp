@@ -16,69 +16,7 @@
     <link rel="stylesheet"
           href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
-    <style>
-        .hero-section {
-            background: linear-gradient(135deg, #1d4ed8, #2563eb, #4338ca);
-            color: white;
-            padding: 100px 0;
-        }
-
-        .hero-badge {
-            background: rgba(255,255,255,0.15);
-            border-radius: 50px;
-            padding: 8px 18px;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .search-box {
-            background: white;
-            border-radius: 20px;
-            padding: 10px;
-            box-shadow: 0 10px 30px rgba(0,0,0,.15);
-        }
-
-        .tag-btn {
-            border: none;
-            border-radius: 20px;
-            padding: 8px 14px;
-            background: rgba(255,255,255,.2);
-            color: white;
-            transition: .3s;
-        }
-
-        .tag-btn:hover {
-            background: rgba(255,255,255,.35);
-        }
-
-        .stat-icon {
-            width: 60px;
-            height: 60px;
-            background: #f8f9fa;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 24px;
-        }
-
-        .category-card {
-            transition: .3s;
-            border-radius: 16px;
-        }
-
-        .category-card:hover {
-            transform: translateY(-4px);
-            border-color: #0d6efd !important;
-            box-shadow: 0 5px 20px rgba(0,0,0,.08);
-        }
-
-        .cta-section {
-            background: linear-gradient(to right, #2563eb, #4338ca);
-            color: white;
-        }
-    </style>
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/homepage.css"/>
 </head>
 <body>
 <%@ include file="./../public/header.jsp" %>
