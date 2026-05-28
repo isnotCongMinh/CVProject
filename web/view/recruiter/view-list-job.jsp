@@ -234,61 +234,6 @@
 
                     </div>
 
-                    <!-- STATS -->
-                    <div class="row g-3 mb-4">
-
-                        <div class="col-md col-6">
-
-                            <a href="admin-jobs?status=ALL"
-                               class="text-decoration-none text-dark">
-
-                                <div class="card stat-card shadow-sm ${statusFilter == 'ALL' ? 'active' : ''}">
-
-                                    <div class="card-body">
-
-                                        <h3 class="fw-bold mb-1">
-                                            ${totalJobs}
-                                        </h3>
-
-                                        <small class="text-muted">
-                                            Tất cả
-                                        </small>
-
-                                    </div>
-
-                                </div>
-
-                            </a>
-
-                        </div>
-
-                        <div class="col-md col-6">
-
-                            <a href="admin-jobs?status=APPROVED"
-                               class="text-decoration-none text-dark">
-
-                                <div class="card stat-card shadow-sm ${statusFilter == 'APPROVED' ? 'active' : ''}">
-
-                                    <div class="card-body">
-
-                                        <h3 class="fw-bold mb-1 text-success">
-                                            ${approvedJobs}
-                                        </h3>
-
-                                        <small class="text-muted">
-                                            Đã duyệt
-                                        </small>
-
-                                    </div>
-
-                                </div>
-
-                            </a>
-
-                        </div>
-
-                    </div>
-
                     <!-- ACTION -->
                     <div class="d-flex justify-content-end mb-3">
 
@@ -296,8 +241,7 @@
                            class="btn btn-primary">
 
                             <i class="fa-solid fa-plus me-1"></i>
-                            Tạo công việc
-
+                            Tạo job
                         </a>
 
                     </div>
@@ -504,6 +448,7 @@
                 </main>
             </div>
         </div>
+        <%@ include file="./../public/notify.jsp" %>                                           
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"></script>
         <script>
                function toggleSidebar() {

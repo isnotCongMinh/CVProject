@@ -20,13 +20,19 @@ public class RecruiterJobDetailController extends HttpServlet {
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         try {
+            String id = request.getParameter("id");
+            if (id == null || id.isBlank()) {
+                request.setAttribute("type", "error" );
+                request.setAttribute("mess", "Không tìm thấy job"); 
+                request.setAttribute("href", request.getContextPath() + "/recruiter/job-list");
+            }
             JobDAO jobDao = new JobDAO();
-            Job job = jobDao.getAllJobs("", "", "created_at", 1, 10, "" ).get(0);
+            Job job = jobDao.getJobDetail(id);
             DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
-            String expiredAtFormatted = job.getExpiredAt().format(formatter);
-
-            request.setAttribute("expiredAtFormatted", expiredAtFormatted);
+            request.setAttribute("expiredAtFormatted", job.getExpiredAt().format(formatter));
+            request.setAttribute("createdAtAtFormatted", job.getCreatedAt().format(formatter));
+            request.setAttribute("updatedAtFormatted", job.getUpdatedAt().format(formatter));
             request.setAttribute("job", job);
         } catch (Exception e) {
             System.err.println("Error: " + e.getMessage());

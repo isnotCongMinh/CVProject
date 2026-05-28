@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 import model.Job;
 import java.sql.*;
+import java.time.LocalDateTime;
 
 public class JobDAO extends DAO {
 
@@ -52,7 +53,7 @@ public class JobDAO extends DAO {
                     where 1 = 1
                     """;
             if (userId != null && !userId.isBlank()) sql += " and j.user_created = ? ";
-            if (keyword != null & !keyword.isBlank()) sql += " and j.title like ? ";
+            if (keyword != null & !keyword.isBlank()) sql += " and (j.title like ? or j.job_id = ?)";
             if (statusFilter!= null && !statusFilter.isBlank()) sql += " and j.status = ? ";
             
             sql += " ORDER BY " + sortBy + "  DESC " +
@@ -61,7 +62,10 @@ public class JobDAO extends DAO {
             int index = 1;
             PreparedStatement ps = this.connection.prepareStatement(sql);
             if (userId != null && !userId.isBlank()) ps.setString(index++ , userId);
-            if (keyword != null && !keyword.isBlank()) ps.setString(index++ , "%" + keyword + "%");
+            if (keyword != null && !keyword.isBlank()) {
+                ps.setString(index++ , "%" + keyword + "%");
+                ps.setString(index++ , keyword );
+            };
             if (statusFilter != null && !statusFilter.isBlank()) ps.setString(index++, statusFilter);
             ps.setInt(index++, offset);
             ps.setInt(index++, pageSize);
@@ -114,5 +118,66 @@ public class JobDAO extends DAO {
             throw new IllegalArgumentException("Hệ thống lỗi vui lòng thực hiện sau.");
         }
         return jobs;
+    }
+
+    public Job getJobDetail(String id) {
+        Job job = null;
+        try {
+            String sql = """
+                    SELECT *
+                    FROM tb_jobs j
+                    where j.job_id = ?
+                    """;
+
+            int index = 1;
+            PreparedStatement ps = this.connection.prepareStatement(sql);
+            ps.setString(index++, id);
+            ResultSet rs = ps.executeQuery();
+
+            if (rs.next()) {
+                job = new Job();
+
+                job.setJobId(rs.getString("job_id"));
+                job.setTitle(rs.getString("title"));
+                job.setSalary(rs.getString("salary"));
+                job.setLocation(rs.getString("location"));
+                job.setExperience(rs.getString("experience"));
+                job.setLevel(rs.getString("level"));
+                job.setQuantity(rs.getInt("quantity"));
+                Timestamp expiredAt = rs.getTimestamp("expired_at");
+                if (expiredAt != null) {
+                    job.setExpiredAt(expiredAt.toLocalDateTime());
+                }
+                job.setDescription(rs.getString("description"));
+                job.setRequirements(rs.getString("requirements"));
+                job.setBenefits(rs.getString("benefits"));
+                String status = rs.getString("status");
+                if (status != null) {
+                    job.setStatus(JobStatus.valueOf(status.toUpperCase()));
+                }
+                Timestamp approveAt = rs.getTimestamp("approve_at");
+                if (approveAt != null) {
+                    job.setApproveAt(approveAt.toLocalDateTime());
+                }
+                Timestamp createdAt = rs.getTimestamp("created_at");
+                if (createdAt != null) {
+                    job.setCreatedAt(
+                            createdAt.toLocalDateTime()
+                    );
+                }
+                Timestamp updatedAt = rs.getTimestamp("updated_at");
+                if (updatedAt != null) {
+                    job.setUpdatedAt(updatedAt.toLocalDateTime());
+                }
+            }
+            rs.close();
+            ps.close();
+        } catch (Exception e) {
+            System.err.println("time error at: " + LocalDateTime.now());
+            this.status = e.getMessage();
+            e.printStackTrace();
+            throw new IllegalArgumentException("Hệ thống lỗi vui lòng thực hiện sau.");
+        }
+        return job;
     }
 }

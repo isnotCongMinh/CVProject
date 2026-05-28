@@ -12,6 +12,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.util.Arrays;
 import java.util.List;
 import model.Job;
+import model.User;
 
 @WebServlet(urlPatterns = {"/recruiter/job-list"})
 public class RecruiterListJobController extends HttpServlet {
@@ -23,7 +24,14 @@ public class RecruiterListJobController extends HttpServlet {
             throws ServletException, IOException {
         try {
             String userId = "";
-            
+//            User user = (User)request.getSession().getAttribute("user");
+//            if (user == null || !user.getRole().getValue().equalsIgnoreCase("recruiter")) {
+//                request.setAttribute("type", "error" );
+//                request.setAttribute("mess", "Bạn không có quyền truy cập vào trang này"); 
+//                request.setAttribute("href", request.getContextPath() + "/logout");
+//            } else {
+//                userId = user.getUserId();
+//            }
             int page = 1;
             int pageSize = 10;
 
@@ -77,7 +85,7 @@ public class RecruiterListJobController extends HttpServlet {
         } catch (Exception e) {
             System.err.println("Error: " + e.getMessage());
             request.setAttribute("type", "error" );
-            request.setAttribute("mess", "The system error. Please try again!");      
+            request.setAttribute("mess", "Hệ thống lỗi, vui lòng thử lại sau.");      
         } finally {
             request.getRequestDispatcher(URL_FE).forward(request, response);
         }
