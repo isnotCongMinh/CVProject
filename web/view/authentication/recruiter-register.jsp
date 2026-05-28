@@ -201,7 +201,7 @@
 
             <div class="bottom">
                 Already have an account?
-                <a href="recruiter-login.jsp">
+                <a href="login.jsp">
                     Login
                 </a>
             </div>

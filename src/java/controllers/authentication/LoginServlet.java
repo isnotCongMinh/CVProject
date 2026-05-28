@@ -23,35 +23,33 @@ public class LoginServlet extends HttpServlet {
 
         String password = request.getParameter("password");
 
-        String roleString = request.getParameter("role");
-
-        Role role = Role.valueOf(roleString);
-
         UserDAO userDAO = new UserDAO();
 
-        User user = userDAO.login(email, password, role);
+        User user = userDAO.login(email, password);
 
         // LOGIN SUCCESS
         if (user != null) {
+            
+            Role role = user.getRole();
 
             HttpSession session = request.getSession();
 
             session.setAttribute("user", user);
 
-            if (role == Role.CANDIDATE) {
-
+           
+            if(role==Role.SYSTEM_ADMIN){
                 response.sendRedirect(
                         request.getContextPath()
-                        + "/view/homePage/home-page.jsp"
+                        + "/view/admin/sidebar.jsp"
                 );
-
-            } else if (role == Role.RECRUITER) {
-
+            } else{
                 response.sendRedirect(
                         request.getContextPath()
-                        + "/view/homePage/home-page.jsp"
+                        + "/view/homepage/home-page.jsp"
                 );
             }
+
+            
 
         } // LOGIN FAILED
         else {
@@ -61,18 +59,13 @@ public class LoginServlet extends HttpServlet {
                     "Invalid email or password!"
             );
 
-            if (role == Role.CANDIDATE) {
+            
 
                 request.getRequestDispatcher(
-                        "/view/authentication/candidate-login.jsp"
+                        "/view/authentication/login.jsp"
                 ).forward(request, response);
 
-            } else if (role == Role.RECRUITER) {
-
-                request.getRequestDispatcher(
-                        "/view/authentication/recruiter-login.jsp"
-                ).forward(request, response);
-            }
+            
         }
     }
 }

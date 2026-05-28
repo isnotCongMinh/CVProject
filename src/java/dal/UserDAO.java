@@ -82,14 +82,13 @@ public class UserDAO extends DBContext{
     
 
     // LOGIN
-    public User login(String email, String password, Role role) {
+    public User login(String email, String password) {
 
         String sql = """
                      SELECT *
                      FROM tb_users
                      WHERE email = ?
-                     AND password = ?
-                     AND role = ?
+                     AND password = ?                    
                      AND status = 'ACTIVE'
                      """;
 
@@ -100,8 +99,6 @@ public class UserDAO extends DBContext{
             ps.setString(1, email);
 
             ps.setString(2, password);
-
-            ps.setString(3, role.name());
 
             ResultSet rs = ps.executeQuery();
 

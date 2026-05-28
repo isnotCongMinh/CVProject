@@ -55,11 +55,9 @@ public class RegisterServlet extends HttpServlet {
         );
 
         if (success) {
-            if(role.equals("CANDIDATE")){
-                response.sendRedirect(request.getContextPath()+ "/view/authentication/candidate-login.jsp");
-            } else if(role.equals("RECRUITER")){
-                response.sendRedirect(request.getContextPath()+"/view/authentication/recruiter-login.jsp");
-            }
+            
+                response.sendRedirect(request.getContextPath()+"/view/authentication/login.jsp");
+            
             
         } else {
 
