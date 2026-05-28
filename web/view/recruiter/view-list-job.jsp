@@ -11,6 +11,7 @@
             Quản lý tin tuyển dụng
         </title>
 
+
         <!-- Bootstrap -->
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css"
               rel="stylesheet">
@@ -198,7 +199,7 @@
                 }
 
             }
-            
+
             .sidebar-menu .nav-link.active {
                 background: #eff6ff;
                 color: #2563eb;
@@ -288,6 +289,18 @@
 
                     </div>
 
+                    <!-- ACTION -->
+                    <div class="d-flex justify-content-end mb-3">
+
+                        <a href="create-job"
+                           class="btn btn-primary">
+
+                            <i class="fa-solid fa-plus me-1"></i>
+                            Tạo công việc
+
+                        </a>
+
+                    </div>
                     <!-- FILTER -->
                     <div class="card shadow-sm border-0 mb-4">
 
@@ -431,6 +444,17 @@
 
                                                         </a>
 
+                                                        <a href="edit-job?id=${job.jobId}"
+                                                           class="btn btn-outline-warning btn-sm">
+                                                            <i class="fa-solid fa-pen-to-square"></i>
+                                                        </a>  
+
+                                                        <a href="delete-job?id=${job.jobId}"
+                                                           class="btn btn-outline-danger btn-sm"
+                                                           onclick="return confirm('Bạn có chắc muốn xóa công việc này không?')">
+
+                                                            <i class="fa-solid fa-trash"></i>
+
                                                     </td>
 
                                                 </tr>
@@ -459,27 +483,27 @@
 
         <script>
 
-            function toggleSidebar() {
+               function toggleSidebar() {
 
-                const sidebar = document.getElementById("sidebar");
+                   const sidebar = document.getElementById("sidebar");
 
-                const icon = document.getElementById("collapseIcon");
+                   const icon = document.getElementById("collapseIcon");
 
-                sidebar.classList.toggle("collapsed");
+                   sidebar.classList.toggle("collapsed");
 
-                if (sidebar.classList.contains("collapsed")) {
+                   if (sidebar.classList.contains("collapsed")) {
 
-                    icon.classList.remove("bi-chevron-left");
-                    icon.classList.add("bi-chevron-right");
+                       icon.classList.remove("bi-chevron-left");
+                       icon.classList.add("bi-chevron-right");
 
-                } else {
+                   } else {
 
-                    icon.classList.remove("bi-chevron-right");
-                    icon.classList.add("bi-chevron-left");
+                       icon.classList.remove("bi-chevron-right");
+                       icon.classList.add("bi-chevron-left");
 
-                }
+                   }
 
-            }
+               }
 
         </script>
 
