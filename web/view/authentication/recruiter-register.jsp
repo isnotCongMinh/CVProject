@@ -1,3 +1,4 @@
+
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
 
 <!DOCTYPE html>
@@ -16,31 +17,30 @@
             }
 
             body{
-                height: 100vh;
+                min-height: 100vh;
                 display: flex;
                 justify-content: center;
                 align-items: center;
-                background: linear-gradient(to right, #4f46e5, #7c3aed);
+                background: #f5f5f5;
+                padding: 20px;
             }
 
             .home-btn{
                 position: absolute;
-                top: 30px;
-                left: 30px;
+                top: 25px;
+                left: 25px;
 
-                padding: 12px 20px;
+                padding: 12px 22px;
 
                 background: white;
-
-                border-radius: 12px;
+                border-radius: 14px;
 
                 text-decoration: none;
-
                 color: #111827;
 
                 font-weight: bold;
 
-                box-shadow: 0 5px 15px rgba(0,0,0,0.15);
+                box-shadow: 0 5px 15px rgba(0,0,0,0.08);
 
                 transition: 0.3s;
             }
@@ -51,80 +51,172 @@
             }
 
             .card{
-                width: 400px;
+                width: 100%;
+                max-width: 520px;
+
                 background: white;
-                padding: 40px;
-                border-radius: 20px;
-                box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+
+                padding: 50px 35px;
+
+                border-radius: 24px;
+
+                box-shadow: 0 10px 35px rgba(0,0,0,0.08);
             }
 
             .title{
                 text-align: center;
-                font-size: 32px;
-                margin-bottom: 10px;
+                font-size: 48px;
+                font-weight: 700;
+                color: #111827;
+                margin-bottom: 12px;
             }
 
             .description{
                 text-align: center;
-                color: gray;
-                margin-bottom: 30px;
+                color: #6b7280;
+                font-size: 18px;
+                margin-bottom: 45px;
+            }
+
+            .error{
+                color: red;
+                text-align: center;
+                margin-bottom: 20px;
+                font-size: 15px;
             }
 
             .form-group{
-                margin-bottom: 20px;
+                margin-bottom: 28px;
             }
 
             label{
                 display: block;
-                margin-bottom: 8px;
-                font-weight: bold;
+                margin-bottom: 12px;
+                font-size: 16px;
+                font-weight: 700;
+                color: #111827;
             }
 
             input{
                 width: 100%;
-                height: 45px;
-                border: 1px solid #ddd;
-                border-radius: 12px;
-                padding: 0 15px;
-                font-size: 16px;
+                height: 58px;
+
+                border: none;
+                border-radius: 18px;
+
+                background: #f3f4f6;
+
+                padding: 0 18px;
+
+                font-size: 17px;
+                color: #111827;
+
+                transition: 0.3s;
+            }
+
+            input::placeholder{
+                color: #9ca3af;
             }
 
             input:focus{
                 outline: none;
-                border-color: #4f46e5;
+                background: #eef2ff;
+                border: 2px solid #4f46e5;
             }
 
             .btn{
                 width: 100%;
-                height: 45px;
+                height: 58px;
+
                 border: none;
-                border-radius: 12px;
-                background: #111827;
+                border-radius: 18px;
+
+                background: #020617;
                 color: white;
-                font-size: 16px;
+
+                font-size: 24px;
+                font-weight: bold;
+
                 cursor: pointer;
+
                 transition: 0.3s;
             }
 
             .btn:hover{
                 opacity: 0.9;
+                transform: translateY(-1px);
             }
 
-            .error{
-                color: red;
-                margin-bottom: 15px;
-                text-align: center;
+            .divider{
+                display: flex;
+                align-items: center;
+                gap: 16px;
+
+                margin: 35px 0;
+            }
+
+            .divider::before,
+            .divider::after{
+                content: "";
+                flex: 1;
+                height: 1px;
+                background: #d1d5db;
+            }
+
+            .divider span{
+                color: #6b7280;
+                font-size: 18px;
+            }
+
+            .google-btn{
+                width: 100%;
+                height: 58px;
+
+                border: 2px solid #e5e7eb;
+                border-radius: 18px;
+
+                background: white;
+
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                gap: 14px;
+
+                font-size: 18px;
+                font-weight: 600;
+
+                cursor: pointer;
+
+                transition: 0.3s;
+            }
+
+            .google-btn:hover{
+                background: #f9fafb;
+            }
+
+            .google-icon{
+                width: 22px;
+                height: 22px;
             }
 
             .bottom{
+                margin-top: 40px;
                 text-align: center;
-                margin-top: 20px;
+            }
+
+            .bottom-text{
+                color: #6b7280;
+                font-size: 18px;
             }
 
             .bottom a{
-                color: #4f46e5;
-                text-decoration: none;
+                color: #111827;
                 font-weight: bold;
+                text-decoration: none;
+            }
+
+            .bottom a:hover{
+                text-decoration: underline;
             }
 
         </style>
@@ -154,39 +246,47 @@
                   method="post">
 
                 <div class="form-group">
-                    <label>Full Name</label>
+
+                    <label>Company Name</label>
 
                     <input type="text"
                            name="fullName"
                            placeholder="Enter your company name"
                            required>
+
                 </div>
 
                 <div class="form-group">
-                    <label>User Name</label>
+
+                    <label>Username</label>
 
                     <input type="text"
                            name="username"
                            placeholder="Enter username"
                            required>
+
                 </div>
 
                 <div class="form-group">
+
                     <label>Email</label>
 
                     <input type="email"
                            name="email"
                            placeholder="Enter your email"
                            required>
+
                 </div>
 
                 <div class="form-group">
+
                     <label>Password</label>
 
                     <input type="password"
                            name="password"
                            placeholder="Create password"
                            required>
+
                 </div>
 
                 <input type="hidden"
@@ -199,14 +299,37 @@
 
             </form>
 
+            <div class="divider">
+                <span>or</span>
+            </div>
+
+            <button class="google-btn">
+
+                <img
+                    src="https://developers.google.com/identity/images/g-logo.png"
+                    alt="Google logo"
+                    class="google-icon">
+
+                <span>Login with Google</span>
+
+            </button>
+
             <div class="bottom">
-                Already have an account?
-                <a href="login.jsp">
-                    Login
-                </a>
+
+                <div class="bottom-text">
+
+                    Already have an account?
+
+                    <a href="login.jsp">
+                        Login
+                    </a>
+
+                </div>
+
             </div>
 
         </div>
 
     </body>
 </html>
+

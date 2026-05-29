@@ -61,16 +61,19 @@ public class UserDAO extends DBContext{
                      """;
 
         try {
-            String userId = UUID.randomUUID().toString();
-            
+            String userId = UUID.randomUUID().toString();          
             PreparedStatement ps = connection.prepareStatement(sql);
+            String status = "ACTIVE";
+            if(role.equals("RECRUITER")){
+                status = "PENDING";
+            }
             ps.setString(1, userId);
             ps.setString(2, username);
             ps.setString(3, fullName);
             ps.setString(4, email);
             ps.setString(5, password);
             ps.setString(6, role); 
-            ps.setString(7, "ACTIVE"); 
+            ps.setString(7, status); 
             ps.setTimestamp(8, Timestamp.valueOf(LocalDateTime.now()));
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
@@ -88,8 +91,7 @@ public class UserDAO extends DBContext{
                      SELECT *
                      FROM tb_users
                      WHERE email = ?
-                     AND password = ?                    
-                     AND status = 'ACTIVE'
+                     AND password = ?                                        
                      """;
 
         try {

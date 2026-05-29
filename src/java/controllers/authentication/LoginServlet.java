@@ -2,6 +2,7 @@ package controllers.authentication;
 
 import dal.UserDAO;
 import enums.Role;
+import enums.UserStatus;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -29,27 +30,31 @@ public class LoginServlet extends HttpServlet {
 
         // LOGIN SUCCESS
         if (user != null) {
-            
+
             Role role = user.getRole();
+            UserStatus status = user.getStatus();
+
+            if (role == Role.RECRUITER && status == status.PENDING) {
+                request.setAttribute("error","Your recruiter account is waiting for admin approval!");
+                request.getRequestDispatcher( "/view/authentication/login.jsp").forward(request, response);
+                return;
+            }
 
             HttpSession session = request.getSession();
 
             session.setAttribute("user", user);
 
-           
-            if(role==Role.SYSTEM_ADMIN){
+            if (role == Role.SYSTEM_ADMIN) {
                 response.sendRedirect(
                         request.getContextPath()
                         + "/view/admin/sidebar.jsp"
                 );
-            } else{
+            } else {
                 response.sendRedirect(
                         request.getContextPath()
                         + "/view/homepage/home-page.jsp"
                 );
             }
-
-            
 
         } // LOGIN FAILED
         else {
@@ -59,13 +64,10 @@ public class LoginServlet extends HttpServlet {
                     "Invalid email or password!"
             );
 
-            
+            request.getRequestDispatcher(
+                    "/view/authentication/login.jsp"
+            ).forward(request, response);
 
-                request.getRequestDispatcher(
-                        "/view/authentication/login.jsp"
-                ).forward(request, response);
-
-            
         }
     }
 }

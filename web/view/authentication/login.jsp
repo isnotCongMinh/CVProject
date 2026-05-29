@@ -239,6 +239,23 @@
                 text-decoration: underline;
             }
 
+            .google-btn{
+                display: flex;
+                align-items: center;
+                gap: 10px;
+
+                padding: 10px 16px;
+                border: 1px solid #ccc;
+                border-radius: 8px;
+                background: white;
+                cursor: pointer;
+            }
+
+            .google-icon{
+                width: 20px;
+                height: 20px;
+            }
+
         </style>
 
     </head>
@@ -297,12 +314,14 @@
                 <span>or</span>
             </div>
 
-            <button class="google-btn" type="button">
-
-                <span class="google-icon">🌐</span>
+            <button class="google-btn">
+                <img 
+                    src="https://developers.google.com/identity/images/g-logo.png" 
+                    alt="Google logo"
+                    class="google-icon"
+                    >
 
                 <span>Login with Google</span>
-
             </button>
 
             <div class="bottom">
