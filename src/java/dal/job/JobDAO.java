@@ -83,6 +83,7 @@ public class JobDAO extends DAO {
                 job.setExperience(rs.getString("experience"));
                 job.setLevel(rs.getString("level"));
                 job.setQuantity(rs.getInt("quantity"));
+                job.setCompanyId(rs.getString("company_id"));
                 Timestamp expiredAt = rs.getTimestamp("expired_at");
                 if (expiredAt != null) {
                     job.setExpiredAt(expiredAt.toLocalDateTime());
@@ -144,6 +145,7 @@ public class JobDAO extends DAO {
                 job.setExperience(rs.getString("experience"));
                 job.setLevel(rs.getString("level"));
                 job.setQuantity(rs.getInt("quantity"));
+                job.setCompanyId(rs.getString("company_id"));
                 Timestamp expiredAt = rs.getTimestamp("expired_at");
                 if (expiredAt != null) {
                     job.setExpiredAt(expiredAt.toLocalDateTime());

@@ -1,5 +1,6 @@
 package controllers.job;
 
+import dal.company.CompanyDAO;
 import dal.job.JobDAO;
 import java.io.IOException;
 
@@ -12,6 +13,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import model.Company;
 import model.Job;
 
 @WebServlet(urlPatterns = {"/job-detail"})
@@ -49,7 +51,12 @@ public class CandidateJobDetailController extends HttpServlet {
 
             // kiểm tra hết hạn chưa
             boolean expired = daysLeft < 0;
+            
+            CompanyDAO companyDAO = new CompanyDAO();
+            
+            Company company = companyDAO.getDetailCompany(job.getCompanyId());
 
+            request.setAttribute("company", company);
             request.setAttribute("expiredAtFormatted",expiredAtFormatted);
             request.setAttribute("daysLeft",daysLeft);
             request.setAttribute("expired",expired);
