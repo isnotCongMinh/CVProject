@@ -229,66 +229,49 @@
                                     <!-- STATUS -->
                                     <c:choose>
 
-                                        <c:when test="${job.status.getValue() == 'APPROVED'}">
+                                        <c:when test="${job.status.getValue().equalsIgnoreCase('approve')}">
                                             <span class="badge bg-success badge-status">
                                                 Đã duyệt
                                             </span>
                                         </c:when>
 
-                                        <c:when test="${job.status.getValue() == 'PENDING'}">
+                                        <c:when test="${job.status.getValue().equalsIgnoreCase('pending')}">
                                             <span class="badge bg-warning text-dark badge-status">
                                                 Chờ duyệt
                                             </span>
                                         </c:when>
 
-                                        <c:when test="${job.status.getValue() == 'REJECTED'}">
+                                        <c:when test="${job.status.getValue().equalsIgnoreCase('reject')}">
                                             <span class="badge bg-danger badge-status">
                                                 Từ chối
                                             </span>
                                         </c:when>
 
-                                        <c:otherwise>
+                                        <c:when test="${job.status.getValue().equalsIgnoreCase('expired')}">
                                             <span class="badge bg-secondary badge-status">
                                                 Hết hạn
+                                            </span>
+                                        </c:when>
+
+                                        <c:when test="${job.status.getValue().equalsIgnoreCase('deleted')}">
+                                            <span class="badge bg-dark badge-status">
+                                                Đã xóa
+                                            </span>
+                                        </c:when>
+
+                                        <c:otherwise>
+                                            <span class="badge bg-light text-dark badge-status">
+                                                Không xác định
                                             </span>
                                         </c:otherwise>
 
                                     </c:choose>
-
                                 </div>
-
                                 <p class="text-muted mb-0">
                                     Mã JD: ${job.jobId}
                                 </p>
 
                             </div>
-
-                            <!-- BUTTON -->
-                            <c:if test="${job.status.getValue() == 'PENDING'}">
-
-                                <div class="d-flex gap-2">
-
-                                    <button class="btn btn-outline-danger"
-                                            data-bs-toggle="modal"
-                                            data-bs-target="#rejectModal">
-
-                                        <i class="fa-solid fa-xmark me-2"></i>
-                                        Từ chối
-
-                                    </button>
-
-                                    <a href="approve-job?id=${job.jobId}"
-                                       class="btn btn-primary">
-
-                                        <i class="fa-solid fa-check me-2"></i>
-                                        Phê duyệt
-
-                                    </a>
-
-                                </div>
-
-                            </c:if>
-
                         </div>
 
                     </div>
@@ -298,41 +281,7 @@
                         <!-- LEFT -->
                         <div class="col-lg-8">
 
-                            <!-- COMPANY -->
-                            <div class="card mb-4">
-
-                                <div class="card-body">
-
-                                    <h5 class="fw-bold mb-4">
-                                        Thông tin công ty
-                                    </h5>
-
-                                    <div class="d-flex gap-3">
-
-                                        <img src="${job.companyId}"
-                                             class="company-logo">
-
-                                        <div>
-
-                                            <h4 class="fw-semibold mb-1">
-                                                ${job.companyId}
-                                            </h4>
-
-                                            <p class="text-muted mb-2">
-                                                ${job.companyId}
-                                            </p>
-
-                                            <small class="text-secondary">
-                                                Mã công ty: ${job.companyId}
-                                            </small>
-
-                                        </div>
-
-                                    </div>
-
-                                </div>
-
-                            </div>
+                            
 
                             <!-- DESCRIPTION -->
                             <div class="card mb-4">
@@ -485,7 +434,7 @@
                                             Ngày tạo
                                         </small>
                                         <div class="fw-medium">
-                                            ${job.createdAt}
+                                            ${createdAtAtFormatted}
                                         </div>
                                     </div>
 
@@ -494,7 +443,7 @@
                                             Cập nhật lần cuối
                                         </small>
                                         <div class="fw-medium">
-                                            ${job.updatedAt}
+                                            ${updatedAtFormatted}
                                         </div>
                                     </div>
 
@@ -503,7 +452,7 @@
                                             Hạn nộp hồ sơ
                                         </small>
                                         <div class="fw-medium">
-                                            ${job.expiredAt}
+                                            ${expiredAtFormatted}
                                         </div>
                                     </div>
 

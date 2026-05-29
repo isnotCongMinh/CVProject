@@ -21,7 +21,7 @@ public class AdminListJobController extends HttpServlet {
             throws ServletException, IOException {
         try {
             JobDAO jobDao = new JobDAO();
-            List<Job> jobs = jobDao.getListJobWithPage(1, 10);
+            List<Job> jobs = jobDao.getAllJobs("", "", "created_at", 1, 10, "");
             request.setAttribute("jobs", jobs);
             request.setAttribute("statusFilter", "");
             request.setAttribute("searchQuery", "");
