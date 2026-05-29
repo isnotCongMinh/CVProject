@@ -198,7 +198,7 @@
                 }
 
             }
-            
+
             .sidebar-menu .nav-link.active {
                 background: #eff6ff;
                 color: #2563eb;
@@ -233,110 +233,68 @@
 
                     </div>
 
-                    <!-- STATS -->
-                    <div class="row g-3 mb-4">
 
-                        <div class="col-md col-6">
-
-                            <a href="admin-jobs?status=ALL"
-                               class="text-decoration-none text-dark">
-
-                                <div class="card stat-card shadow-sm ${statusFilter == 'ALL' ? 'active' : ''}">
-
-                                    <div class="card-body">
-
-                                        <h3 class="fw-bold mb-1">
-                                            ${totalJobs}
-                                        </h3>
-
-                                        <small class="text-muted">
-                                            Tất cả
-                                        </small>
-
-                                    </div>
-
-                                </div>
-
-                            </a>
-
-                        </div>
-
-                        <div class="col-md col-6">
-
-                            <a href="admin-jobs?status=APPROVED"
-                               class="text-decoration-none text-dark">
-
-                                <div class="card stat-card shadow-sm ${statusFilter == 'APPROVED' ? 'active' : ''}">
-
-                                    <div class="card-body">
-
-                                        <h3 class="fw-bold mb-1 text-success">
-                                            ${approvedJobs}
-                                        </h3>
-
-                                        <small class="text-muted">
-                                            Đã duyệt
-                                        </small>
-
-                                    </div>
-
-                                </div>
-
-                            </a>
-
-                        </div>
-
-                    </div>
 
                     <!-- FILTER -->
                     <div class="card shadow-sm border-0 mb-4">
-
                         <div class="card-body">
-
-                            <form action="admin-jobs" method="get">
-
+                            <form action="jobs" method="get">
                                 <div class="row g-3">
-
-                                    <div class="col-md-8">
-
+                                    <div class="col-md">
                                         <div class="input-group">
-
                                             <span class="input-group-text bg-white">
                                                 <i class="fa-solid fa-magnifying-glass text-secondary"></i>
                                             </span>
-
                                             <input type="text"
                                                    class="form-control"
                                                    name="keyword"
                                                    placeholder="Tìm kiếm công việc..."
                                                    value="${searchQuery}">
-
                                         </div>
-
+                                    </div>
+                                    <!-- STATUS FILTER -->
+                                    <div class="col-md-3">
+                                        <select class="form-select"
+                                                name="statusFilter">
+                                            <option value=""
+                                                    ${empty statusFilter ? 'selected' : ''}>
+                                                Chọn trạng thái
+                                            </option>
+                                            <c:forEach var="s" items="${jobStatusList}">
+                                                <option value="${s.value}"
+                                                        ${statusFilter eq s.value ? 'selected' : ''}>
+                                                    ${s.value.equalsIgnoreCase("pending") ? "Chờ duyệt"
+                                                      : s.value.equalsIgnoreCase("approve") ? "Đã duyệt"
+                                                      : s.value.equalsIgnoreCase("reject") ? "Từ chối"
+                                                      : s.value.equalsIgnoreCase("expired") ? "Hết hạn"
+                                                      : s.value.equalsIgnoreCase("deleted") ? "Đã xóa"
+                                                      : s.value}
+                                                </option>
+                                            </c:forEach>
+                                        </select>
                                     </div>
 
-                                    <div class="col-md-4">
-
-                                        <select class="form-select" name="sortBy">
-
-                                            <option value="created_at">
+                                    <!-- SORT -->
+                                    <div class="col-md-3">
+                                        <select class="form-select"
+                                                name="sortBy">
+                                            <option value="created_at"
+                                                    ${sortBy eq 'created_at' ? 'selected' : ''}>
                                                 Ngày tạo mới nhất
                                             </option>
-
-                                            <option value="updated_at">
+                                            <option value="updated_at"
+                                                    ${sortBy eq 'updated_at' ? 'selected' : ''}>
                                                 Cập nhật gần nhất
                                             </option>
-
                                         </select>
-
                                     </div>
 
+                                    <div class="col-md-1">
+                                        <button type="submit" class="btn btn-outline-primary" name="search">Search</button>
+                                    </div>
                                 </div>
-
                             </form>
-
                         </div>
-
                     </div>
 
                     <!-- TABLE -->
@@ -353,6 +311,7 @@
                                         <th>Công việc</th>
                                         <th>Công ty</th>
                                         <th>Số lượng</th>
+                                        <th>Trạng thái</th>
                                         <th>Thao tác</th>
                                     </tr>
 
@@ -423,14 +382,44 @@
                                                     </td>
 
                                                     <td>
+                                                        ${job.status.getValue().equalsIgnoreCase("pending") ? "Chờ duyệt"
+                                                          : job.status.getValue().equalsIgnoreCase("approve") ? "Đã duyệt"
+                                                          : job.status.getValue().equalsIgnoreCase("reject") ? "Từ chối"
+                                                          : job.status.getValue().equalsIgnoreCase("expired") ? "Hết hạn"
+                                                          : job.status.getValue().equalsIgnoreCase("deleted") ? "Đã xóa"
+                                                          : ""
+                                                        }
+                                                    </td>
+                                                    <td>
+                                                        <div class="d-flex align-items-center gap-2 flex-nowrap">
 
-                                                        <a href="jobs-detail?id=${job.jobId}"
-                                                           class="btn btn-outline-primary btn-sm">
+                                                            <!-- Xem chi tiết -->
+                                                            <a href="jobs-detail?id=${job.jobId}"
+                                                               class="btn btn-outline-primary btn-sm">
 
-                                                            Xem chi tiết
+                                                                Xem chi tiết
 
-                                                        </a>
+                                                            </a>
 
+                                                            <!-- Phê duyệt -->
+                                                            <a href="approve-job?id=${job.jobId}"
+                                                               class="btn btn-success btn-sm"
+                                                               onclick="return confirm('Bạn có chắc muốn phê duyệt tin tuyển dụng này?')">
+
+                                                                Phê duyệt
+
+                                                            </a>
+
+                                                            <!-- Từ chối -->
+                                                            <a href="reject-job?id=${job.jobId}"
+                                                               class="btn btn-danger btn-sm"
+                                                               onclick="return confirm('Bạn có chắc muốn từ chối tin tuyển dụng này?')">
+
+                                                                Từ chối
+
+                                                            </a>
+
+                                                        </div>
                                                     </td>
 
                                                 </tr>
@@ -449,37 +438,102 @@
 
                     </div>
 
+                    <div class="d-flex justify-content-center mt-4">
+
+                        <!-- PAGINATION -->
+                        <c:if test="${totalPages > 0}">
+
+                            <div class="d-flex justify-content-center mt-4">
+
+                                <nav aria-label="Page navigation">
+
+                                    <ul class="pagination">
+
+                                        <!-- Previous -->
+                                        <li class="page-item ${currentPage == 1 ? 'disabled' : ''}">
+
+                                            <a class="page-link"
+                                               href="${pageContext.request.contextPath}/admin/jobs?page=${currentPage - 1}&keyword=${searchQuery}&statusFilter=${statusFilter}&sortBy=${sortBy}"
+                                               aria-label="Previous">
+
+                                                <span aria-hidden="true">
+                                                    &laquo;
+                                                </span>
+
+                                            </a>
+
+                                        </li>
+
+                                        <!-- Page Number -->
+                                        <c:forEach begin="1" end="${totalPages}" var="i">
+
+                                            <li class="page-item ${currentPage == i ? 'active' : ''}">
+
+                                                <a class="page-link"
+                                                   href="${pageContext.request.contextPath}/admin/jobs?page=${i}&keyword=${searchQuery}&statusFilter=${statusFilter}&sortBy=${sortBy}">
+
+                                                    ${i}
+
+                                                </a>
+
+                                            </li>
+
+                                        </c:forEach>
+
+                                        <!-- Next -->
+                                        <li class="page-item ${currentPage == totalPages ? 'disabled' : ''}">
+
+                                            <a class="page-link"
+                                               href="${pageContext.request.contextPath}/admin/jobs?page=${currentPage + 1}&keyword=${searchQuery}&statusFilter=${statusFilter}&sortBy=${sortBy}"
+                                               aria-label="Next">
+
+                                                <span aria-hidden="true">
+                                                    &raquo;
+                                                </span>
+
+                                            </a>
+
+                                        </li>
+
+                                    </ul>
+
+                                </nav>
+
+                            </div>
+
+                        </c:if>
+                    </div>
                 </main>
 
             </div>
 
         </div>
-
+        <%@ include file="./../public/notify.jsp" %>    
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"></script>
 
         <script>
 
-            function toggleSidebar() {
+                                                                   function toggleSidebar() {
 
-                const sidebar = document.getElementById("sidebar");
+                                                                       const sidebar = document.getElementById("sidebar");
 
-                const icon = document.getElementById("collapseIcon");
+                                                                       const icon = document.getElementById("collapseIcon");
 
-                sidebar.classList.toggle("collapsed");
+                                                                       sidebar.classList.toggle("collapsed");
 
-                if (sidebar.classList.contains("collapsed")) {
+                                                                       if (sidebar.classList.contains("collapsed")) {
 
-                    icon.classList.remove("bi-chevron-left");
-                    icon.classList.add("bi-chevron-right");
+                                                                           icon.classList.remove("bi-chevron-left");
+                                                                           icon.classList.add("bi-chevron-right");
 
-                } else {
+                                                                       } else {
 
-                    icon.classList.remove("bi-chevron-right");
-                    icon.classList.add("bi-chevron-left");
+                                                                           icon.classList.remove("bi-chevron-right");
+                                                                           icon.classList.add("bi-chevron-left");
 
-                }
+                                                                       }
 
-            }
+                                                                   }
 
         </script>
 

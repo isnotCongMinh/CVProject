@@ -19,13 +19,52 @@ public class CandidateListJobController extends HttpServlet {
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         try {
+            
+            String userId = "";
+            int page = 1;
+            int pageSize = 10;
+
+            try {
+                String pageParam = request.getParameter("page");
+                if (pageParam != null) {
+                    page = Integer.parseInt(pageParam);
+                }
+            } catch (NumberFormatException e) {
+                page = 1;
+            }
+            
+            // lấy filter
+            String keyword = request.getParameter("keyword");
+            if (keyword == null) keyword = "";
+            
+            
             JobDAO jobDao = new JobDAO();
-            List<Job> jobs = jobDao.getAllJobs("", "", "created_at", 1, 10, "" );
+            
+            
+            // total records
+            int totalJobs = jobDao.countJobs(keyword, "", userId);
+            // total pages
+            int totalPages = (int) Math.ceil((double) totalJobs / pageSize);
+            
+            // query có phân trang
+            List<Job> jobs = jobDao.getAllJobs(
+                    keyword,
+                    "",
+                    "created_at",
+                    page,
+                    pageSize,
+                    userId
+            );
+            
             request.setAttribute("pagedJobs", jobs);
+            request.setAttribute("currentPage", page);
+            request.setAttribute("totalPages", totalPages);
+            
+            request.setAttribute("searchQuery", keyword);
         } catch (Exception e) {
             System.err.println("Error: " + e.getMessage());
             request.setAttribute("type", "error" );
-            request.setAttribute("mess", "The system error. Please try again!");      
+            request.setAttribute("mess", "Hệ thống lỗi, vui lòng thử lại sau.");      
         } finally {
             request.getRequestDispatcher(URL_FE).forward(request, response);
         }
