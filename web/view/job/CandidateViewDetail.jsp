@@ -244,7 +244,7 @@
                             </div>
 
                             <!-- Button -->
-                            <a href="${company.websiteUrl}"
+                            <a href="company-detail?id=${company.companyId}"
                                target="_blank"
                                class="btn btn-primary w-100 rounded-3 d-flex align-items-center justify-content-center gap-2">
 

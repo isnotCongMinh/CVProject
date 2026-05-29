@@ -7,35 +7,20 @@ import java.time.LocalDateTime;
 public class Company {
 
     private String companyId;
-
     private String userCreated;
-
     private String companyName;
-
     private String taxCode;
-
     private String companySize;
-
     private String address;
-
     private String email;
-
     private String phoneNumber;
-
     private String description;
-
     private String logoUrl;
-
     private String websiteUrl;
-
     private String registrationCertificateUrl;
-
     private CompanyStatus status;
-
     private LocalDateTime approveAt;
-
     private LocalDateTime createdAt;
-
     private LocalDateTime updatedAt;
 
     public Company() {
