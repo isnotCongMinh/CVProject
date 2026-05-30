@@ -422,7 +422,7 @@
                                                 Mức lương
                                             </small>
                                             <div class="fw-semibold">
-                                                ${job.salary}
+                                                ${job.salary.getValue()}
                                             </div>
                                         </div>
 
@@ -456,7 +456,7 @@
                                                 Kinh nghiệm
                                             </small>
                                             <div class="fw-semibold">
-                                                ${job.experience}
+                                                ${job.experience.getValue()}
                                             </div>
                                         </div>
 

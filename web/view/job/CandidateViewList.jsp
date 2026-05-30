@@ -193,12 +193,12 @@
 
                                             <span class="badge bg-light text-secondary border fw-normal">
                                                 <i class="bi bi-briefcase me-1"></i>
-                                                ${job.experience}
+                                                ${job.experience.getValue()}
                                             </span>
 
                                             <span class="badge bg-light text-secondary border fw-normal">
                                                 <i class="bi bi-currency-dollar me-1"></i>
-                                                ${job.salary}
+                                                ${job.salary.getValue()}
                                             </span>
 
                                         </div>

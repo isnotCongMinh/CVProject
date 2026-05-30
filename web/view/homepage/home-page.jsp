@@ -257,7 +257,7 @@
 
                             <!-- Lương -->
                             <p class="text-primary fw-bold fs-5 mb-3">
-                                ${job.experience}
+                                ${job.experience.getValue()}
                             </p>
 
                             <!-- Button -->

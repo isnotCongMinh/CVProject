@@ -57,7 +57,7 @@
                                 <i class="bi bi-currency-dollar fs-5 text-success mt-1"></i>
                                 <div>
                                     <p class="text-muted mb-0" style="font-size: 0.75rem;">Mức lương</p>
-                                    <p class="text-dark fw-semibold mb-0 text-sm">${job.salary}</p>
+                                    <p class="text-dark fw-semibold mb-0 text-sm">${job.salary.getValue()}</p>
                                 </div>
                             </div>
                             <div class="col d-flex gap-3">
@@ -71,7 +71,7 @@
                                 <i class="bi bi-clock fs-5 text-primary mt-1"></i>
                                 <div>
                                     <p class="text-muted mb-0" style="font-size: 0.75rem;">Kinh nghiệm</p>
-                                    <p class="text-dark fw-semibold mb-0 text-sm">${job.experience}</p>
+                                    <p class="text-dark fw-semibold mb-0 text-sm">${job.experience.getValue()}</p>
                                 </div>
                             </div>
                             <div class="col d-flex gap-3">
@@ -95,7 +95,7 @@
                                 <div>
                                     <p class="text-muted mb-0" style="font-size: 0.75rem;">Cấp độ</p>
                                     <p class="text-dark fw-semibold mb-0 text-sm">
-                                        ${job.level}
+                                        ${job.level.getValue()}
                                     </p>
                                 </div>
                             </div>

@@ -1,6 +1,9 @@
 package dal.job;
 
 import dal.DAO;
+import enums.JobExperience;
+import enums.JobLevel;
+import enums.JobSalary;
 import enums.JobStatus;
 import java.util.ArrayList;
 import java.util.List;
@@ -78,10 +81,10 @@ public class JobDAO extends DAO {
 
                 job.setJobId(rs.getString("job_id"));
                 job.setTitle(rs.getString("title"));
-                job.setSalary(rs.getString("salary"));
+                job.setSalary(JobSalary.valueOf(rs.getString("salary")));
                 job.setLocation(rs.getString("location"));
-                job.setExperience(rs.getString("experience"));
-                job.setLevel(rs.getString("level"));
+                job.setExperience(JobExperience.valueOf(rs.getString("experience")));
+                job.setLevel(JobLevel.valueOf(rs.getString("level")));
                 job.setQuantity(rs.getInt("quantity"));
                 job.setCompanyId(rs.getString("company_id"));
                 Timestamp expiredAt = rs.getTimestamp("expired_at");
@@ -140,10 +143,10 @@ public class JobDAO extends DAO {
 
                 job.setJobId(rs.getString("job_id"));
                 job.setTitle(rs.getString("title"));
-                job.setSalary(rs.getString("salary"));
+                job.setSalary(JobSalary.valueOf(rs.getString("salary")));
                 job.setLocation(rs.getString("location"));
-                job.setExperience(rs.getString("experience"));
-                job.setLevel(rs.getString("level"));
+                job.setExperience(JobExperience.valueOf(rs.getString("experience")));
+                job.setLevel(JobLevel.valueOf(rs.getString("level")));
                 job.setQuantity(rs.getInt("quantity"));
                 job.setCompanyId(rs.getString("company_id"));
                 Timestamp expiredAt = rs.getTimestamp("expired_at");

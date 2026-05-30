@@ -2,10 +2,10 @@ package enums;
 
 public enum CompanyStatus {
 
-    ACTIVE("actice"),
-    INACTIVE("inactive"),
-    PENDING("pending"),
-    LOCKED("locked");
+    APPROVE("APPROVE"),
+    REJECT("REJECT"),
+    PENDING("PENDING"),
+    LOCKED("LOCKED");
 
     private final String value;
 

@@ -2,15 +2,16 @@ package enums;
 
 public enum JobLevel {
 
-    INTERN("Intern"),
-    FRESHER("Fresher"),
-    JUNIOR("Junior"),
-    MIDDLE("Middle"),
-    SENIOR("Senior"),
-    LEADER("Leader"),
-    TEAM_LEADER("Team Leader"),
-    MANAGER("Manager"),
-    DIRECTOR("Director");
+    INTERN("Thực tập sinh"),
+    FRESHER("Mới tốt nghiệp"),
+    JUNIOR("Nhân viên mới"),
+    MIDDLE("Nhân viên có kinh nghiệm"),
+    SENIOR("Nhân viên cấp cao"),
+    LEADER("Trưởng nhóm"),
+    TEAM_LEADER("Trưởng nhóm"),
+    MANAGER("Quản lý"),
+    DIRECTOR("Giám đốc");
+    
 
     private final String value;
 
@@ -20,21 +21,5 @@ public enum JobLevel {
 
     public String getValue() {
         return value;
-    }
-
-    public static JobLevel fromValue(String value) {
-
-        for (JobLevel level : JobLevel.values()) {
-
-            if (level.getValue()
-                    .equalsIgnoreCase(value)) {
-
-                return level;
-            }
-        }
-
-        throw new IllegalArgumentException(
-                "Invalid JobLevel: " + value
-        );
     }
 }
