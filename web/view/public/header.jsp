@@ -155,7 +155,7 @@
 
                     <c:otherwise>
 
-                        <a href="${pageContext.request.contextPath}/user-detail"
+                        <a href="${pageContext.request.contextPath}/candidate/profile"
                            class="btn btn-outline-primary rounded-pill px-3 d-flex align-items-center gap-2">
 
                             <i class="bi bi-person-circle"></i>

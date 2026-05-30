@@ -65,8 +65,8 @@ public class CandidateProfileServlet extends HttpServlet {
         Candidate candidate = candidateDAO.getCandidateByUserId(userId);
 
         if (candidate == null) {
-            response.sendRedirect(request.getContextPath() + HOME_URL);
-            return;
+            candidate = new Candidate();
+            candidate.setUserId(userId);
         }
 
         request.setAttribute("profileUser", profileUser);
