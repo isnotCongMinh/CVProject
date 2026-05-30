@@ -105,8 +105,6 @@ public class CandidateDAO extends DBContext {
         user.setEmail(rs.getString("email"));
         user.setPhoneNumber(rs.getString("phone_number"));
         user.setAvatarUrl(rs.getString("avatar_url"));
-        user.setPassword(rs.getString("password"));
-
         String status = rs.getString("status");
         if (status != null) {
             user.setStatus(UserStatus.valueOf(status.toUpperCase()));

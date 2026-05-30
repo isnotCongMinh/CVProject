@@ -27,11 +27,20 @@
                         <p class="page-subtitle">Xem thông tin cá nhân, hồ sơ nghề nghiệp.</p>
                     </div>
 
-                    <%-- TODO: Link to update profile route when that route is available. --%>
-                    <a href="javascript:void(0)" class="edit-btn">
-                        <i class="bi bi-pencil-square"></i>
-                        Chỉnh sửa hồ sơ
-                    </a>
+                    <c:if test="${isOwnProfile}">
+                        <div class="profile-actions">
+                            <a href="${pageContext.request.contextPath}/candidate/change-password" class="change-password-btn">
+                                <i class="bi bi-shield-lock"></i>
+                                Thay đổi mật khẩu
+                            </a>
+
+                            <%-- TODO: Link to update profile route when that route is available. --%>
+                            <a href="javascript:void(0)" class="edit-btn">
+                                <i class="bi bi-pencil-square"></i>
+                                Chỉnh sửa hồ sơ
+                            </a>
+                        </div>
+                    </c:if>
                 </div>
 
                 <div class="profile-layout">
@@ -168,7 +177,7 @@
                                 </div>
                                 <div>
                                     <h2 class="section-title">Giới thiệu</h2>
-                                    <p class="section-subtitle">Tóm tắt nghề nghiệp từ hồ sơ ứng viên.</p>
+                                    <p class="section-subtitle">Thông tin giới thiệu giúp nhà tuyển dụng hiểu nhanh hơn về ứng viên.</p>
                                 </div>
                             </div>
 
@@ -258,12 +267,8 @@
 
                     <aside class="info-card side-card">
                         <div class="section-heading">
-                            <div class="section-icon">
-                                <i class="bi bi-card-text"></i>
-                            </div>
                             <div>
-                                <h2 class="section-title">Thông tin liên hệ</h2>
-                                <p class="section-subtitle">Dữ liệu từ tài khoản hiện tại.</p>
+                                <h2 class="section-title">Thông tin cá nhân</h2>
                             </div>
                         </div>
 
