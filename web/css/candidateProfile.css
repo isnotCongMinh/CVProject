@@ -143,9 +143,9 @@ body {
     font-size: 34px;
     font-weight: 800;
 }
-
+    
 .summary-content {
-    padding-top: 60px;
+    padding-top: 55px;
     min-width: 0;
 }
 
@@ -471,10 +471,6 @@ body {
 
     .summary-card {
         padding: 0 22px 24px;
-    }
-
-    .summary-content {
-        padding-top: 0;
     }
 
     .avatar-wrap {

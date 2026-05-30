@@ -101,7 +101,7 @@
                                                         <c:when test="${candidate.yearsOfExperience != null}">
                                                             <c:out value="${candidate.yearsOfExperience}"/>
                                                         </c:when>
-                                                        <c:otherwise>0</c:otherwise>
+                                                        <c:otherwise>--</c:otherwise>
                                                     </c:choose>
                                                 </div>
                                                 <div class="metric-label">năm kinh nghiệm</div>
