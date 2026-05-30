@@ -1,5 +1,6 @@
 package controllers.job;
 
+import dal.company.CompanyDAO;
 import dal.job.JobDAO;
 import enums.JobStatus;
 import java.io.IOException;
@@ -22,7 +23,7 @@ public class AdminListJobController extends HttpServlet {
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         try {
-            String userId = "";
+            
             int page = 1;
             int pageSize = 10;
 
@@ -45,9 +46,10 @@ public class AdminListJobController extends HttpServlet {
             if (sortBy == null || sortBy.isEmpty()) {
                 sortBy = "created_at";
             }
-            
+            CompanyDAO companyDAO = new CompanyDAO();
+                    
             JobDAO jobDao = new JobDAO();
-            int totalJobs = jobDao.countJobs(keyword, statusFilter, userId);
+            int totalJobs = jobDao.countJobs(keyword, statusFilter, "");
             int totalPages = (int) Math.ceil((double) totalJobs / pageSize);
             // query có phân trang
             List<Job> jobs = jobDao.getAllJobs(
@@ -56,10 +58,10 @@ public class AdminListJobController extends HttpServlet {
                     sortBy,
                     page,
                     pageSize,
-                    userId
+                    ""
             );
             
-            
+            request.setAttribute("companyDAO", companyDAO);
             request.setAttribute("jobs", jobs);
             request.setAttribute("currentPage", page);
             request.setAttribute("totalPages", totalPages);

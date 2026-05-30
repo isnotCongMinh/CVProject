@@ -362,13 +362,13 @@
 
                                                         <div class="d-flex align-items-center gap-2">
 
-                                                            <img src="${job.companyId}"
+                                                            <img src="${companyDAO.getDetailCompany(job.companyId).getLogoUrl()}"
                                                                  class="company-logo">
 
                                                             <div>
 
                                                                 <div class="fw-semibold small">
-                                                                    ${job.companyId}
+                                                                    ${companyDAO.getDetailCompany(job.companyId).getCompanyName()}
                                                                 </div>
 
                                                             </div>
