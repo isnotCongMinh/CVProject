@@ -113,7 +113,7 @@
                        ${pageContext.request.requestURI.contains('blog') ? 'active-nav' : ''}"
                        href="blog">
 
-                        Blog
+                        Cộng đồng
 
                     </a>
 
