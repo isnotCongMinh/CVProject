@@ -146,20 +146,78 @@
                 <c:when test="${not empty pagedJobs}">
                     <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4" id="jobContainer">
                         <c:forEach items="${pagedJobs}" var="job">
+
                             <div class="col job-item">
+
                                 <div class="card h-100 border-0 shadow-sm job-card rounded-3">
-                                    <div class="card-body">
-                                        <h5 class="card-title fw-bold text-dark">${job.title}</h5>
-                                        <h6 class="card-subtitle mb-3 text-muted">${job.companyId}</h6>
-                                        <div class="d-flex flex-wrap gap-2 mb-3">
-                                            <span class="badge bg-light text-secondary border fw-normal"><i class="bi bi-geo-alt me-1"></i>${job.location}</span>
-                                            <span class="badge bg-light text-secondary border fw-normal"><i class="bi bi-briefcase me-1"></i>${job.experience}</span>
-                                            <span class="badge bg-light text-secondary border fw-normal"><i class="bi bi-currency-dollar me-1"></i>${job.salary}</span>
+
+                                    <div class="card-body d-flex flex-column">
+
+                                        <!-- Logo + Company -->
+                                        <div class="d-flex align-items-center gap-3 mb-3">
+
+                                            <div class="rounded-3 border bg-white d-flex
+                                                        align-items-center justify-content-center
+                                                        overflow-hidden flex-shrink-0"
+                                                 style="width: 56px; height: 56px;">
+
+                                                <img src="${companyDAO.getDetailCompany(job.companyId).getLogoUrl()}"
+                                                     
+                                                     class="img-fluid object-fit-contain p-1"
+                                                     style="max-height: 48px;"
+                                                     onerror="this.style.display='none';">
+
+                                            </div>
+
+                                            <div class="flex-grow-1 min-w-0">
+
+                                                <h5 class="card-title fw-bold text-dark mb-1">
+                                                    ${job.title}
+                                                </h5>
+
+                                                <h6 class="card-subtitle text-muted mb-0 text-truncate">
+                                                    ${companyDAO.getDetailCompany(job.companyId).getCompanyName()}
+                                                </h6>
+
+                                            </div>
+
                                         </div>
-                                        <a class="btn btn-outline-primary btn-sm w-100 rounded-pill mt-auto" href="job-detail?id=${job.jobId}">Xem chi tiết</a>
+
+                                        <!-- Badge info -->
+                                        <div class="d-flex flex-wrap gap-2 mb-3">
+
+                                            <span class="badge bg-light text-secondary border fw-normal">
+                                                <i class="bi bi-geo-alt me-1"></i>
+                                                ${job.location}
+                                            </span>
+
+                                            <span class="badge bg-light text-secondary border fw-normal">
+                                                <i class="bi bi-briefcase me-1"></i>
+                                                ${job.experience}
+                                            </span>
+
+                                            <span class="badge bg-light text-secondary border fw-normal">
+                                                <i class="bi bi-currency-dollar me-1"></i>
+                                                ${job.salary}
+                                            </span>
+
+                                        </div>
+
+                                        <!-- Button -->
+                                        <a class="btn btn-outline-primary btn-sm
+                                                  w-100 rounded-pill mt-auto"
+                                           href="job-detail?id=${job.jobId}">
+
+                                            Xem chi tiết
+
+                                        </a>
+
                                     </div>
+
                                 </div>
+
                             </div>
+
                         </c:forEach>
                     </div>
                 </c:when>

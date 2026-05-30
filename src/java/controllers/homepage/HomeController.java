@@ -1,5 +1,6 @@
 package controllers.homepage;
 
+import dal.company.CompanyDAO;
 import dal.job.JobDAO;
 import dal.jobcategory.JobCategoryDAO;
 import java.io.IOException;
@@ -26,8 +27,11 @@ public class HomeController extends HttpServlet {
             List<JobCategory> categorys = jobCategoryDAO.getListJobCategory();
             request.setAttribute("categorys", categorys);
             JobDAO jobDao = new JobDAO();
+            CompanyDAO companyDAO = new CompanyDAO();
+            
             List<Job> jobs = jobDao.getAllJobs("", "approve", "created_at", 1, 10, "");
             request.setAttribute("jobs", jobs);
+            request.setAttribute("companyDAO", companyDAO);
         } catch (Exception e) {
             System.err.println("Error: " + e.getMessage());
             request.setAttribute("type", "error" );
