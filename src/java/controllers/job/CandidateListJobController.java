@@ -2,6 +2,9 @@ package controllers.job;
 
 import dal.company.CompanyDAO;
 import dal.job.JobDAO;
+import enums.JobExperience;
+import enums.JobLevel;
+import enums.JobSalary;
 import java.io.IOException;
 
 import jakarta.servlet.ServletException;
@@ -9,6 +12,7 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import java.util.Arrays;
 import java.util.List;
 import model.Job;
 
@@ -59,6 +63,13 @@ public class CandidateListJobController extends HttpServlet {
             
             CompanyDAO companyDAO = new CompanyDAO();
             
+            List<JobExperience> jobExperience = Arrays.asList(JobExperience.values());
+            List<JobLevel> jobLevel = Arrays.asList(JobLevel.values());
+            List<JobSalary> jobSalary = Arrays.asList(JobSalary.values());
+            
+            request.setAttribute("jobExperience", jobExperience);
+            request.setAttribute("jobLevel", jobLevel);
+            request.setAttribute("jobSalary", jobSalary);
             request.setAttribute("companyDAO", companyDAO);
             request.setAttribute("pagedJobs", jobs);
             request.setAttribute("currentPage", page);

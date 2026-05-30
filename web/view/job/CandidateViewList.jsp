@@ -708,9 +708,10 @@
                                         <div class="filter-input-box">
                                             <select name="experience" id="experienceSelect">
                                                 <option value="">Tất cả kinh nghiệm</option>
-                                                <c:forEach items="${experienceOptions}" var="exp">
+                                                <c:forEach items="${jobExperience}" var="exp">
                                                     <option value="${exp}" ${param.experience==exp ? 'selected' : '' }>
-                                                        ${exp}</option>
+                                                        ${exp.getValue()}
+                                                    </option>
                                                 </c:forEach>
                                             </select>
                                         </div>
@@ -724,8 +725,9 @@
                                         <div class="filter-input-box">
                                             <select name="level" id="levelSelect">
                                                 <option value="">Tất cả cấp bậc</option>
-                                                <c:forEach items="${levelOptions}" var="lvl">
-                                                    <option value="${lvl}" ${param.level==lvl ? 'selected' : '' }>${lvl}
+                                                <c:forEach items="${jobLevel}" var="lvl">
+                                                    <option value="${lvl}" ${param.level==lvl ? 'selected' : '' }>
+                                                        ${lvl.getValue()}
                                                     </option>
                                                 </c:forEach>
                                             </select>
@@ -740,9 +742,9 @@
                                         <div class="filter-input-box">
                                             <select name="salary" id="salarySelect">
                                                 <option value="">Tất cả mức lương</option>
-                                                <c:forEach items="${salaryOptions}" var="sal">
+                                                <c:forEach items="${jobSalary}" var="sal">
                                                     <option value="${sal}" ${param.salary==sal ? 'selected' : '' }>
-                                                        ${sal}</option>
+                                                        ${sal.getValue()}</option>
                                                 </c:forEach>
                                             </select>
                                         </div>
