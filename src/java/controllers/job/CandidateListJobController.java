@@ -20,7 +20,6 @@ public class CandidateListJobController extends HttpServlet {
             throws ServletException, IOException {
         try {
             
-            String userId = "";
             int page = 1;
             int pageSize = 10;
 
@@ -42,18 +41,18 @@ public class CandidateListJobController extends HttpServlet {
             
             
             // total records
-            int totalJobs = jobDao.countJobs(keyword, "", userId);
+            int totalJobs = jobDao.countJobs(keyword, "", "");
             // total pages
             int totalPages = (int) Math.ceil((double) totalJobs / pageSize);
             
             // query có phân trang
             List<Job> jobs = jobDao.getAllJobs(
                     keyword,
-                    "",
+                    "approve",
                     "created_at",
                     page,
                     pageSize,
-                    userId
+                    ""
             );
             
             request.setAttribute("pagedJobs", jobs);
