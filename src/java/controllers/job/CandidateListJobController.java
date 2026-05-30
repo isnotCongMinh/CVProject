@@ -1,5 +1,6 @@
 package controllers.job;
 
+import dal.company.CompanyDAO;
 import dal.job.JobDAO;
 import java.io.IOException;
 
@@ -41,7 +42,7 @@ public class CandidateListJobController extends HttpServlet {
             
             
             // total records
-            int totalJobs = jobDao.countJobs(keyword, "", "");
+            int totalJobs = jobDao.countJobs(keyword, "approve", "");
             // total pages
             int totalPages = (int) Math.ceil((double) totalJobs / pageSize);
             
@@ -55,6 +56,10 @@ public class CandidateListJobController extends HttpServlet {
                     ""
             );
             
+            
+            CompanyDAO companyDAO = new CompanyDAO();
+            
+            request.setAttribute("companyDAO", companyDAO);
             request.setAttribute("pagedJobs", jobs);
             request.setAttribute("currentPage", page);
             request.setAttribute("totalPages", totalPages);

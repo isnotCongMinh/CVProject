@@ -1,5 +1,6 @@
 package controllers.job;
 
+import dal.company.CompanyDAO;
 import dal.job.JobDAO;
 import java.io.IOException;
 
@@ -9,6 +10,7 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.time.format.DateTimeFormatter;
+import model.Company;
 import model.Job;
 
 @WebServlet(urlPatterns = {"/admin/jobs-detail"})
@@ -31,6 +33,11 @@ public class AdminJobDetailController extends HttpServlet {
             JobDAO jobDao = new JobDAO();
             Job job = jobDao.getJobDetail(id);
             DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+            
+            CompanyDAO companyDAO = new CompanyDAO();
+            Company company = companyDAO.getDetailCompany(job.getCompanyId());
+
+            request.setAttribute("company", company);
 
             request.setAttribute("expiredAtFormatted", job.getExpiredAt().format(formatter));
             request.setAttribute("createdAtAtFormatted", job.getCreatedAt().format(formatter));

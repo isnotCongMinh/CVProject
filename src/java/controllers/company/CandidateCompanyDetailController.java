@@ -1,5 +1,6 @@
-package dal.company;
+package controllers.company;
 
+import dal.company.CompanyDAO;
 import java.io.IOException;
 
 import jakarta.servlet.ServletException;

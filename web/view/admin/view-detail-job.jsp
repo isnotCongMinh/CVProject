@@ -321,21 +321,21 @@
 
                                     <div class="d-flex gap-3">
 
-                                        <img src="${job.companyId}"
+                                        <img src="${company.logoUrl}"
                                              class="company-logo">
 
                                         <div>
 
                                             <h4 class="fw-semibold mb-1">
-                                                ${job.companyId}
+                                                ${company.companyName}
                                             </h4>
 
                                             <p class="text-muted mb-2">
-                                                ${job.companyId}
+                                                ${company.companySize}
                                             </p>
 
                                             <small class="text-secondary">
-                                                Mã công ty: ${job.companyId}
+                                                Mã số thuế: ${company.taxCode}
                                             </small>
 
                                         </div>
@@ -422,7 +422,7 @@
                                                 Mức lương
                                             </small>
                                             <div class="fw-semibold">
-                                                ${job.salary}
+                                                ${job.salary.getValue()}
                                             </div>
                                         </div>
 
@@ -456,7 +456,7 @@
                                                 Kinh nghiệm
                                             </small>
                                             <div class="fw-semibold">
-                                                ${job.experience}
+                                                ${job.experience.getValue()}
                                             </div>
                                         </div>
 
