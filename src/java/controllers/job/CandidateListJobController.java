@@ -39,26 +39,28 @@ public class CandidateListJobController extends HttpServlet {
             
             // lấy filter
             String keyword = request.getParameter("keyword");
+            String location = request.getParameter("location");
+            String experience = request.getParameter("experience");
+            String level = request.getParameter("level");
+            String salary = request.getParameter("salary");
+            
             if (keyword == null) keyword = "";
+            if (location == null) location = "";
+            if (experience == null) experience = "";
+            if (level == null) level = "";
+            if (salary == null) salary = "";
             
             
             JobDAO jobDao = new JobDAO();
             
             
             // total records
-            int totalJobs = jobDao.countJobs(keyword, "approve", "");
+            int totalJobs = jobDao.countJobs(keyword, location, experience, level, salary, "approve", "");
             // total pages
             int totalPages = (int) Math.ceil((double) totalJobs / pageSize);
             
             // query có phân trang
-            List<Job> jobs = jobDao.getAllJobs(
-                    keyword,
-                    "approve",
-                    "created_at",
-                    page,
-                    pageSize,
-                    ""
-            );
+            List<Job> jobs = jobDao.getAllJobs( keyword, location, experience, level, salary, "approve", "created_at", page, pageSize, "" );
             
             
             CompanyDAO companyDAO = new CompanyDAO();

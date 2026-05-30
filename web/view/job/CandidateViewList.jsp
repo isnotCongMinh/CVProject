@@ -187,6 +187,40 @@
                         color: #374151;
                     }
 
+                    /* Keyword inline search row */
+                    .keyword-search-wrap {
+                        display: flex;
+                        gap: 8px;
+                        align-items: center;
+                    }
+
+                    .btn-search-inline {
+                        flex-shrink: 0;
+                        width: 38px;
+                        height: 38px;
+                        border: none;
+                        border-radius: 10px;
+                        background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
+                        color: #fff;
+                        font-size: 15px;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        cursor: pointer;
+                        box-shadow: 0 3px 10px rgba(37, 99, 235, 0.35);
+                        transition: all 0.2s;
+                    }
+
+                    .btn-search-inline:hover {
+                        transform: translateY(-1px);
+                        box-shadow: 0 5px 14px rgba(37, 99, 235, 0.45);
+                    }
+
+                    .btn-search-inline:active {
+                        transform: translateY(0);
+                        box-shadow: 0 2px 6px rgba(37, 99, 235, 0.3);
+                    }
+
                     .sidebar-bottom {
                         padding: 16px 20px;
                         border-top: 1px solid #f0f2f8;
@@ -672,15 +706,20 @@
                                         <div class="filter-group-label">
                                             <i class="bi bi-search"></i>Từ khóa tìm kiếm
                                         </div>
-                                        <div class="filter-input-box">
-                                            <input type="text" name="keyword" id="keywordInput"
-                                                placeholder="Tên công việc, kỹ năng..." value="${param.keyword}">
-                                            <c:if test="${not empty param.keyword}">
-                                                <button type="button" class="clear-btn"
-                                                    onclick="clearInput('keywordInput')">
-                                                    <i class="bi bi-x-lg"></i>
-                                                </button>
-                                            </c:if>
+                                        <div class="keyword-search-wrap">
+                                            <div class="filter-input-box" style="flex:1;">
+                                                <input type="text" name="keyword" id="keywordInput"
+                                                    placeholder="Tên công việc, kỹ năng..." value="${param.keyword}">
+                                                <c:if test="${not empty param.keyword}">
+                                                    <button type="button" class="clear-btn"
+                                                        onclick="clearInput('keywordInput')">
+                                                        <i class="bi bi-x-lg"></i>
+                                                    </button>
+                                                </c:if>
+                                            </div>
+                                            <button type="submit" class="btn-search-inline" title="Tìm kiếm">
+                                                <i class="bi bi-search"></i>
+                                            </button>
                                         </div>
                                     </div>
 
@@ -777,49 +816,6 @@
                                 <h1>Tìm việc làm IT</h1>
                                 <p>${fn:length(totalJobs)} cơ hội việc làm IT đang chờ bạn khám phá</p>
                             </div>
-
-                            <!-- Active Chips -->
-                            <c:if
-                                test="${not empty param.keyword or not empty param.location or not empty param.experience or not empty param.level or not empty param.salary}">
-                                <div class="chips-bar">
-                                    <span class="chip-label me-1">Đang lọc:</span>
-                                    <c:if test="${not empty param.keyword}">
-                                        <span class="chip chip-blue">
-                                            <i class="bi bi-search" style="font-size:11px;"></i>${param.keyword}
-                                            <button type="button" onclick="removeFilter('keywordInput')" title="Xóa"><i
-                                                    class="bi bi-x"></i></button>
-                                        </span>
-                                    </c:if>
-                                    <c:if test="${not empty param.location}">
-                                        <span class="chip chip-gray">
-                                            <i class="bi bi-geo-alt" style="font-size:11px;"></i>${param.location}
-                                            <button type="button" onclick="removeFilter('locationSelect')"
-                                                title="Xóa"><i class="bi bi-x"></i></button>
-                                        </span>
-                                    </c:if>
-                                    <c:if test="${not empty param.experience}">
-                                        <span class="chip chip-gray">
-                                            <i class="bi bi-briefcase" style="font-size:11px;"></i>${param.experience}
-                                            <button type="button" onclick="removeFilter('experienceSelect')"
-                                                title="Xóa"><i class="bi bi-x"></i></button>
-                                        </span>
-                                    </c:if>
-                                    <c:if test="${not empty param.level}">
-                                        <span class="chip chip-gray">
-                                            <i class="bi bi-bar-chart" style="font-size:11px;"></i>${param.level}
-                                            <button type="button" onclick="removeFilter('levelSelect')" title="Xóa"><i
-                                                    class="bi bi-x"></i></button>
-                                        </span>
-                                    </c:if>
-                                    <c:if test="${not empty param.salary}">
-                                        <span class="chip chip-gray">
-                                            <i class="bi bi-cash" style="font-size:11px;"></i>${param.salary}
-                                            <button type="button" onclick="removeFilter('salarySelect')" title="Xóa"><i
-                                                    class="bi bi-x"></i></button>
-                                        </span>
-                                    </c:if>
-                                </div>
-                            </c:if>
 
                             <!-- Results bar -->
                             <div class="results-bar">

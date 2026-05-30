@@ -8,7 +8,7 @@ public enum JobLevel {
     MIDDLE("Nhân viên có kinh nghiệm"),
     SENIOR("Nhân viên cấp cao"),
     LEADER("Trưởng nhóm"),
-    TEAM_LEADER("Trưởng nhóm"),
+    TEAM_LEADER("Trưởng bộ phận"),
     MANAGER("Quản lý"),
     DIRECTOR("Giám đốc");
     
