@@ -52,6 +52,9 @@ public class CandidateUpdateProfileServlet extends HttpServlet {
     private static final Set<String> ALLOWED_GENDERS = new HashSet<>(
             Set.of("Male", "Female", "Other", "PreferNotToSay")
     );
+    private static final Set<String> ALLOWED_EXPERIENCE_VALUES = new HashSet<>(
+            Set.of("", "0", "0.5", "1", "2", "3", "4", "5", "6")
+    );
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
@@ -220,8 +223,7 @@ public class CandidateUpdateProfileServlet extends HttpServlet {
         formValues.put("dateOfBirth", profileUser.getDateOfBirth() == null
                 ? "" : profileUser.getDateOfBirth().format(DATE_OF_BIRTH_FORMATTER));
         formValues.put("gender", valueOrEmpty(profileUser.getGender()));
-        formValues.put("yearsOfExperience", candidate.getYearsOfExperience() == null
-                ? "" : String.valueOf(candidate.getYearsOfExperience()));
+        formValues.put("yearsOfExperience", formatYearsOfExperience(candidate.getYearsOfExperience()));
         formValues.put("aboutMe", valueOrEmpty(candidate.getAboutMe()));
         formValues.put("linkedinUrl", valueOrEmpty(candidate.getLinkedinUrl()));
         formValues.put("githubUrl", valueOrEmpty(candidate.getGithubUrl()));
@@ -266,8 +268,8 @@ public class CandidateUpdateProfileServlet extends HttpServlet {
             return;
         }
 
-        if (!phoneNumber.matches("^\\+84\\d{9}$")) {
-            fieldErrors.put("phoneNumber", "Số điện thoại phải có định dạng +84xxxxxxxxx.");
+        if (!phoneNumber.matches("^0\\d{9}$")) {
+            fieldErrors.put("phoneNumber", "Số điện thoại phải gồm 10 chữ số và bắt đầu bằng 0.");
         }
     }
 
@@ -301,19 +303,8 @@ public class CandidateUpdateProfileServlet extends HttpServlet {
 
     private void validateYearsOfExperience(String yearsOfExperience, Map<String, String> fieldErrors) {
 
-        if (normalize(yearsOfExperience) == null) {
-            return;
-        }
-
-        if (!yearsOfExperience.matches("^\\d+(\\.\\d)?$")) {
-            fieldErrors.put("yearsOfExperience", "Số năm kinh nghiệm phải là số >= 0 và tối đa 1 chữ số thập phân.");
-            return;
-        }
-
-        try {
-            Float.parseFloat(yearsOfExperience);
-        } catch (NumberFormatException e) {
-            fieldErrors.put("yearsOfExperience", "Số năm kinh nghiệm không hợp lệ.");
+        if (!ALLOWED_EXPERIENCE_VALUES.contains(valueOrEmpty(yearsOfExperience).trim())) {
+            fieldErrors.put("yearsOfExperience", "Kinh nghiệm làm việc không hợp lệ.");
         }
     }
 
@@ -417,6 +408,43 @@ public class CandidateUpdateProfileServlet extends HttpServlet {
         }
 
         return Float.valueOf(value);
+    }
+
+    private String formatYearsOfExperience(Float yearsOfExperience) {
+
+        if (yearsOfExperience == null) {
+            return "";
+        }
+
+        if (yearsOfExperience <= 0f) {
+            return "0";
+        }
+
+        if (yearsOfExperience < 1f) {
+            return "0.5";
+        }
+
+        if (yearsOfExperience >= 6f) {
+            return "6";
+        }
+
+        if (yearsOfExperience >= 5f) {
+            return "5";
+        }
+
+        if (yearsOfExperience >= 4f) {
+            return "4";
+        }
+
+        if (yearsOfExperience >= 3f) {
+            return "3";
+        }
+
+        if (yearsOfExperience >= 2f) {
+            return "2";
+        }
+
+        return "1";
     }
 
     private String normalize(String value) {

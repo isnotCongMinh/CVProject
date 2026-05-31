@@ -157,12 +157,11 @@
 
                             <div>
                                 <label for="phoneNumber" class="form-label update-label">Số điện thoại</label>
-                                <input type="text"
+                                <input type="tel"
                                        id="phoneNumber"
                                        name="phoneNumber"
                                        class="form-control update-input ${not empty fieldErrors.phoneNumber ? 'is-invalid' : ''}"
-                                       value="<c:out value='${formValues.phoneNumber}'/>"
-                                       placeholder="+84901234567"
+                                       value="<c:out value='${formValues.phoneNumber}'/>"                                      
                                        data-track="true"
                                        data-validate="phoneNumber">
                                 <div id="phoneNumberClientError" class="invalid-feedback"></div>
@@ -223,16 +222,22 @@
 
                         <div class="form-grid">
                             <div>
-                                <label for="yearsOfExperience" class="form-label update-label">Số năm kinh nghiệm</label>
-                                <input type="number"
-                                       id="yearsOfExperience"
-                                       name="yearsOfExperience"
-                                       class="form-control update-input ${not empty fieldErrors.yearsOfExperience ? 'is-invalid' : ''}"
-                                       value="<c:out value='${formValues.yearsOfExperience}'/>"
-                                       min="0"
-                                       step="0.1"
-                                       data-track="true"
-                                       data-validate="yearsOfExperience">
+                                <label for="yearsOfExperience" class="form-label update-label">Kinh nghiệm làm việc</label>
+                                <select id="yearsOfExperience"
+                                        name="yearsOfExperience"
+                                        class="form-select update-input ${not empty fieldErrors.yearsOfExperience ? 'is-invalid' : ''}"
+                                        data-track="true"
+                                        data-validate="yearsOfExperience">
+                                    <option value="" ${empty formValues.yearsOfExperience ? 'selected' : ''}>Chưa cập nhật</option>
+                                    <option value="0" ${formValues.yearsOfExperience == '0' ? 'selected' : ''}>Chưa có kinh nghiệm</option>
+                                    <option value="0.5" ${formValues.yearsOfExperience == '0.5' ? 'selected' : ''}>Dưới 1 năm</option>
+                                    <option value="1" ${formValues.yearsOfExperience == '1' ? 'selected' : ''}>1 năm</option>
+                                    <option value="2" ${formValues.yearsOfExperience == '2' ? 'selected' : ''}>2 năm</option>
+                                    <option value="3" ${formValues.yearsOfExperience == '3' ? 'selected' : ''}>3 năm</option>
+                                    <option value="4" ${formValues.yearsOfExperience == '4' ? 'selected' : ''}>4 năm</option>
+                                    <option value="5" ${formValues.yearsOfExperience == '5' ? 'selected' : ''}>5 năm</option>
+                                    <option value="6" ${formValues.yearsOfExperience == '6' ? 'selected' : ''}>Trên 5 năm</option>
+                                </select>
                                 <div id="yearsOfExperienceClientError" class="invalid-feedback"></div>
                                 <c:if test="${not empty fieldErrors.yearsOfExperience}">
                                     <div class="invalid-feedback d-block"><c:out value="${fieldErrors.yearsOfExperience}"/></div>
@@ -336,6 +341,7 @@
                 const trackedFields = Array.from(form.querySelectorAll('[data-track="true"]'));
                 const initialValues = new Map();
                 const allowedGenders = ['', 'Male', 'Female', 'Other', 'PreferNotToSay'];
+                const allowedExperienceValues = ['', '0', '0.5', '1', '2', '3', '4', '5', '6'];
                 const maxAvatarSize = 10 * 1024 * 1024;
                 const allowedAvatarExtensions = ['jpg', 'jpeg', 'png', 'webp'];
 
@@ -428,8 +434,8 @@
                     const value = field.value.trim();
 
                     if (field.name === 'phoneNumber') {
-                        return setFieldError(field, value && !/^\+84\d{9}$/.test(value)
-                            ? 'Số điện thoại phải có định dạng +84xxxxxxxxx.'
+                        return setFieldError(field, value && !/^0\d{9}$/.test(value)
+                            ? 'Số điện thoại phải gồm 10 chữ số và bắt đầu bằng 0.'
                             : '');
                     }
 
@@ -457,8 +463,8 @@
                     }
 
                     if (field.name === 'yearsOfExperience') {
-                        return setFieldError(field, value && !/^\d+(\.\d)?$/.test(value)
-                            ? 'Số năm kinh nghiệm phải là số >= 0 và tối đa 1 chữ số thập phân.'
+                        return setFieldError(field, !allowedExperienceValues.includes(value)
+                            ? 'Kinh nghiệm làm việc không hợp lệ.'
                             : '');
                     }
 

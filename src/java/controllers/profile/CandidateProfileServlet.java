@@ -12,6 +12,7 @@ import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
 import model.Candidate;
 import model.User;
+import utils.TimeAgoUtil;
 
 @WebServlet(name = "CandidateProfileServlet", urlPatterns = {"/candidate/profile", "/user-detail"})
 public class CandidateProfileServlet extends HttpServlet {
@@ -77,6 +78,7 @@ public class CandidateProfileServlet extends HttpServlet {
         request.setAttribute("isOwnProfile", isOwnProfile);
         request.setAttribute("profileUser", profileUser);
         request.setAttribute("candidate", candidate);
+        request.setAttribute("lastActiveText", TimeAgoUtil.formatLastActive(profileUser.getLastLoginAt()));
 
         request.getRequestDispatcher(PROFILE_URL).forward(request, response);
     }
