@@ -1,6 +1,6 @@
 <%-- 
-    Document   : chooseType
-    Created on : May 25, 2026, 3:19:42 PM
+    Document   : waiting-approval
+    Created on : May 31, 2026, 2:41:13 AM
     Author     : ADMIN
 --%>
 
@@ -12,6 +12,10 @@
         <title>JSP Page</title>
     </head>
     <body>
-        <h1>Hello World!</h1>
+        <h1>Waiting admin support</h1>
+        <a class="home-btn"
+           href="${pageContext.request.contextPath}/home">
+            ← Home
+        </a>
     </body>
 </html>

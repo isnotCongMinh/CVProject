@@ -52,8 +52,8 @@
             </span>
         </a>
 
-        <a href="admin-companies"
-           class="nav-link ${pageContext.request.requestURI.contains('admin-companies') ? 'active' : ''}">
+        <a href="${pageContext.request.contextPath}/admin/company-management"
+           class="nav-link ${pageContext.request.requestURI.contains('company-management') ? 'active' : ''}">
 
             <i class="bi bi-buildings"></i>
 

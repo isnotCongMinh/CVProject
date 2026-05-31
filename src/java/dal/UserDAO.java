@@ -1,5 +1,5 @@
-
 package dal;
+
 import enums.Role;
 import enums.UserStatus;
 import java.sql.PreparedStatement;
@@ -12,7 +12,8 @@ import java.util.UUID;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
 
-public class UserDAO extends DBContext{
+public class UserDAO extends DBContext {
+
     // CHECK EMAIL EXIST
     public boolean isEmailExist(String email) {
 
@@ -31,7 +32,7 @@ public class UserDAO extends DBContext{
         }
         return false;
     }
-    
+
     // REGISTER USER
     public boolean register(String username, String fullName, String email, String password, String role) {
 
@@ -61,10 +62,10 @@ public class UserDAO extends DBContext{
                      """;
 
         try {
-            String userId = UUID.randomUUID().toString();          
+            String userId = UUID.randomUUID().toString();
             PreparedStatement ps = connection.prepareStatement(sql);
             String status = "ACTIVE";
-            if(role.equals("RECRUITER")){
+            if (role.equals("RECRUITER")) {
                 status = "PENDING";
             }
             ps.setString(1, userId);
@@ -72,8 +73,8 @@ public class UserDAO extends DBContext{
             ps.setString(3, fullName);
             ps.setString(4, email);
             ps.setString(5, password);
-            ps.setString(6, role); 
-            ps.setString(7, status); 
+            ps.setString(6, role);
+            ps.setString(7, status);
             ps.setTimestamp(8, Timestamp.valueOf(LocalDateTime.now()));
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
@@ -81,8 +82,6 @@ public class UserDAO extends DBContext{
         }
         return false;
     }
-    
-    
 
     // LOGIN
     public User login(String email, String password) {
@@ -136,5 +135,33 @@ public class UserDAO extends DBContext{
 
         return null;
     }
-    
+
+    public boolean updateUserStatus(
+            String userId,
+            UserStatus status) {
+
+        String sql = """
+                 UPDATE tb_users
+                 SET status = ?
+                 WHERE user_id = ?
+                 """;
+
+        try {
+
+            PreparedStatement ps
+                    = connection.prepareStatement(sql);
+
+            ps.setString(1, status.name());
+
+            ps.setString(2, userId);
+
+            return ps.executeUpdate() > 0;
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return false;
+    }
+
 }
