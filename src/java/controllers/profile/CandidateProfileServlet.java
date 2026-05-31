@@ -1,6 +1,7 @@
 package controllers.profile;
 
 import dal.CandidateDAO;
+import dal.UserDAO;
 import enums.Role;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -53,8 +54,9 @@ public class CandidateProfileServlet extends HttpServlet {
         }
 
         CandidateDAO candidateDAO = new CandidateDAO();
+        UserDAO userDAO = new UserDAO();
 
-        User profileUser = candidateDAO.getUserById(userId);
+        User profileUser = userDAO.getUserById(userId);
 
         if (profileUser == null) {
             session.invalidate();

@@ -6,7 +6,9 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
+import java.sql.Types;
 import java.time.LocalDateTime;
+import java.util.UUID;
 import model.Candidate;
 import model.User;
 
@@ -70,6 +72,119 @@ public class CandidateDAO extends DBContext {
         }
 
         return null;
+    }
+
+    // CREATE OR UPDATE CANDIDATE PROFILE BY USER ID
+    public boolean saveCandidateProfile(String userId, Float yearsOfExperience, String aboutMe,
+            String linkedinUrl, String githubUrl, String portfolioUrl) {
+
+        if (getCandidateByUserId(userId) == null) {
+            return insertCandidateProfile(userId, yearsOfExperience, aboutMe,
+                    linkedinUrl, githubUrl, portfolioUrl);
+        }
+
+        return updateCandidateProfile(userId, yearsOfExperience, aboutMe,
+                linkedinUrl, githubUrl, portfolioUrl);
+    }
+
+    private boolean insertCandidateProfile(String userId, Float yearsOfExperience, String aboutMe,
+            String linkedinUrl, String githubUrl, String portfolioUrl) {
+
+        String sql = """
+                     INSERT INTO tb_candidates
+                     (
+                         candidate_id,
+                         user_id,
+                         years_of_experience,
+                         about_me,
+                         linkedin_url,
+                         github_url,
+                         portfolio_url,
+                         created_at,
+                         updated_at
+                     )
+                     VALUES
+                     (
+                         ?,
+                         ?,
+                         ?,
+                         ?,
+                         ?,
+                         ?,
+                         ?,
+                         ?,
+                         ?
+                     )
+                     """;
+
+        try {
+
+            PreparedStatement ps = connection.prepareStatement(sql);
+            Timestamp now = Timestamp.valueOf(LocalDateTime.now());
+
+            ps.setString(1, UUID.randomUUID().toString());
+            ps.setString(2, userId);
+            setNullableFloat(ps, 3, yearsOfExperience);
+            ps.setString(4, aboutMe);
+            ps.setString(5, linkedinUrl);
+            ps.setString(6, githubUrl);
+            ps.setString(7, portfolioUrl);
+            ps.setTimestamp(8, now);
+            ps.setTimestamp(9, now);
+
+            return ps.executeUpdate() > 0;
+
+        } catch (SQLException e) {
+
+            e.printStackTrace();
+        }
+
+        return false;
+    }
+
+    private boolean updateCandidateProfile(String userId, Float yearsOfExperience, String aboutMe,
+            String linkedinUrl, String githubUrl, String portfolioUrl) {
+
+        String sql = """
+                     UPDATE tb_candidates
+                     SET years_of_experience = ?,
+                         about_me = ?,
+                         linkedin_url = ?,
+                         github_url = ?,
+                         portfolio_url = ?,
+                         updated_at = ?
+                     WHERE user_id = ?
+                     """;
+
+        try {
+
+            PreparedStatement ps = connection.prepareStatement(sql);
+
+            setNullableFloat(ps, 1, yearsOfExperience);
+            ps.setString(2, aboutMe);
+            ps.setString(3, linkedinUrl);
+            ps.setString(4, githubUrl);
+            ps.setString(5, portfolioUrl);
+            ps.setTimestamp(6, Timestamp.valueOf(LocalDateTime.now()));
+            ps.setString(7, userId);
+
+            return ps.executeUpdate() > 0;
+
+        } catch (SQLException e) {
+
+            e.printStackTrace();
+        }
+
+        return false;
+    }
+
+    private void setNullableFloat(PreparedStatement ps, int index, Float value) throws SQLException {
+
+        if (value == null) {
+            ps.setNull(index, Types.FLOAT);
+        } else {
+            ps.setFloat(index, value);
+        }
     }
 
     private Candidate mapCandidate(ResultSet rs) throws SQLException {

@@ -1,5 +1,6 @@
     package model;
 
+    import java.time.LocalDate;
     import java.time.LocalDateTime;
     import enums.Role;
     import enums.UserStatus;
@@ -19,6 +20,10 @@
         private String fullName;
 
         private String avatarUrl;
+
+        private LocalDate dateOfBirth;
+
+        private String gender;
 
         private UserStatus status;
 
@@ -81,6 +86,22 @@
 
         public void setAvatarUrl(String avatarUrl) {
             this.avatarUrl = avatarUrl;
+        }
+
+        public LocalDate getDateOfBirth() {
+            return dateOfBirth;
+        }
+
+        public void setDateOfBirth(LocalDate dateOfBirth) {
+            this.dateOfBirth = dateOfBirth;
+        }
+
+        public String getGender() {
+            return gender;
+        }
+
+        public void setGender(String gender) {
+            this.gender = gender;
         }
 
         public String getPhoneNumber() {

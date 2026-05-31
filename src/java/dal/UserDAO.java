@@ -2,10 +2,13 @@ package dal;
 
 import enums.Role;
 import enums.UserStatus;
+import java.sql.Date;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
+import java.sql.Types;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.UUID;
 import model.User;
@@ -171,6 +174,49 @@ public class UserDAO extends DBContext {
         return false;
     }
 
+    // UPDATE CANDIDATE USER PROFILE
+    public boolean updateCandidateUserProfile(String userId, String avatarUrl, String fullName,
+            String phoneNumber, LocalDate dateOfBirth, String gender) {
+
+        String sql = """
+                     UPDATE tb_users
+                     SET avatar_url = ?,
+                         full_name = ?,
+                         phone_number = ?,
+                         date_of_birth = ?,
+                         gender = ?,
+                         updated_at = ?
+                     WHERE user_id = ?
+                     """;
+
+        try {
+
+            PreparedStatement ps = connection.prepareStatement(sql);
+
+            ps.setString(1, avatarUrl);
+            ps.setString(2, fullName);
+            ps.setString(3, phoneNumber);
+
+            if (dateOfBirth == null) {
+                ps.setNull(4, Types.DATE);
+            } else {
+                ps.setDate(4, Date.valueOf(dateOfBirth));
+            }
+
+            ps.setString(5, gender);
+            ps.setTimestamp(6, Timestamp.valueOf(LocalDateTime.now()));
+            ps.setString(7, userId);
+
+            return ps.executeUpdate() > 0;
+
+        } catch (SQLException e) {
+
+            e.printStackTrace();
+        }
+
+        return false;
+    }
+
     // LOGIN
     public User login(String email, String password) {
 
@@ -251,6 +297,13 @@ public class UserDAO extends DBContext {
 
         user.setAvatarUrl(rs.getString("avatar_url"));
 
+        Date dateOfBirth = rs.getDate("date_of_birth");
+        if (dateOfBirth != null) {
+            user.setDateOfBirth(dateOfBirth.toLocalDate());
+        }
+
+        user.setGender(rs.getString("gender"));
+
         String status = rs.getString("status");
         if (status != null) {
             user.setStatus(UserStatus.valueOf(status.toUpperCase()));
@@ -261,7 +314,21 @@ public class UserDAO extends DBContext {
             user.setRole(Role.valueOf(role.toUpperCase()));
         }
 
+        user.setEmailVerifiedAt(rs.getString("email_verified_at"));
+        user.setCreatedAt(toLocalDateTime(rs.getTimestamp("created_at")));
+        user.setUpdatedAt(toLocalDateTime(rs.getTimestamp("updated_at")));
+        user.setLastLoginAt(toLocalDateTime(rs.getTimestamp("last_login_at")));
+
         return user;
+    }
+
+    private LocalDateTime toLocalDateTime(Timestamp timestamp) {
+
+        if (timestamp == null) {
+            return null;
+        }
+
+        return timestamp.toLocalDateTime();
     }
     
 

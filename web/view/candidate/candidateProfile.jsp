@@ -34,8 +34,7 @@
                                 Thay đổi mật khẩu
                             </a>
 
-                            <%-- TODO: Link to update profile route when that route is available. --%>
-                            <a href="javascript:void(0)" class="edit-btn">
+                            <a href="${pageContext.request.contextPath}/candidate/update-profile" class="edit-btn">
                                 <i class="bi bi-pencil-square"></i>
                                 Chỉnh sửa hồ sơ
                             </a>
@@ -318,6 +317,41 @@
                                             <c:when test="${not empty profileUser.phoneNumber}">
                                                 <c:out value="${profileUser.phoneNumber}"/>
                                             </c:when>
+                                            <c:otherwise><span class="empty-value">Chưa cập nhật</span></c:otherwise>
+                                        </c:choose>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="contact-item">
+                                <div class="contact-icon">
+                                    <i class="bi bi-calendar-event"></i>
+                                </div>
+                                <div>
+                                    <div class="contact-label">Ngày sinh</div>
+                                    <div class="contact-value">
+                                        <c:choose>
+                                            <c:when test="${not empty profileUser.dateOfBirth}">
+                                                <c:out value="${fn:substring(profileUser.dateOfBirth, 8, 10)}-${fn:substring(profileUser.dateOfBirth, 5, 7)}-${fn:substring(profileUser.dateOfBirth, 0, 4)}"/>
+                                            </c:when>
+                                            <c:otherwise><span class="empty-value">Chưa cập nhật</span></c:otherwise>
+                                        </c:choose>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="contact-item">
+                                <div class="contact-icon">
+                                    <i class="bi bi-gender-ambiguous"></i>
+                                </div>
+                                <div>
+                                    <div class="contact-label">Giới tính</div>
+                                    <div class="contact-value">
+                                        <c:choose>
+                                            <c:when test="${profileUser.gender == 'Male'}">Nam</c:when>
+                                            <c:when test="${profileUser.gender == 'Female'}">Nữ</c:when>
+                                            <c:when test="${profileUser.gender == 'Other'}">Khác</c:when>
+                                            <c:when test="${profileUser.gender == 'PreferNotToSay'}">Không muốn tiết lộ</c:when>
                                             <c:otherwise><span class="empty-value">Chưa cập nhật</span></c:otherwise>
                                         </c:choose>
                                     </div>
