@@ -124,8 +124,8 @@
                                             <div class="metric-box">
                                                 <div class="metric-value metric-time">
                                                     <c:choose>
-                                                        <c:when test="${not empty lastActiveText}">
-                                                            <c:out value="${lastActiveText}"/>
+                                                        <c:when test="${not empty profileUser.lastLoginAt}">
+                                                            <c:out value="${fn:substring(profileUser.lastLoginAt, 8, 10)}-${fn:substring(profileUser.lastLoginAt, 5, 7)}-${fn:substring(profileUser.lastLoginAt, 0, 4)}"/>
                                                         </c:when>
                                                         <c:otherwise>Chưa có hoạt động</c:otherwise>
                                                     </c:choose>

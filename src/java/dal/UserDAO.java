@@ -251,7 +251,6 @@ public class UserDAO extends DBContext {
         return null;
     }
 
-
     public boolean updateUserStatus(
             String userId,
             UserStatus status) {
@@ -279,7 +278,6 @@ public class UserDAO extends DBContext {
 
         return false;
     }
-
 
     private User mapUser(ResultSet rs) throws SQLException {
 
@@ -330,6 +328,32 @@ public class UserDAO extends DBContext {
 
         return timestamp.toLocalDateTime();
     }
-    
+
+    public void updateLastLogin(String userId) {
+
+        String sql = """
+                 UPDATE tb_users
+                 SET last_login_at = ?
+                 WHERE user_id = ?
+                 """;
+
+        try {
+
+            PreparedStatement ps
+                    = connection.prepareStatement(sql);
+
+            ps.setTimestamp(
+                    1,
+                    Timestamp.valueOf(LocalDateTime.now())
+            );
+
+            ps.setString(2, userId);
+
+            ps.executeUpdate();
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
 
 }

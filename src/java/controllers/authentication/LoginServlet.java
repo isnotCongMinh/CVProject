@@ -36,8 +36,12 @@ public class LoginServlet extends HttpServlet {
         if (user != null) {
 
             HttpSession session = request.getSession();
+            
+            userDAO.updateLastLogin(user.getUserId());
+            user = userDAO.getUserById(user.getUserId());
 
             session.setAttribute("user", user);
+            
 
             Role role = user.getRole();
             UserStatus status = user.getStatus();
