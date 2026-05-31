@@ -247,11 +247,11 @@
 
                 <div class="form-group">
 
-                    <label>Company Name</label>
+                    <label>Company Representative</label>
 
                     <input type="text"
                            name="fullName"
-                           placeholder="Enter your company name"
+                           placeholder="Enter your company representative"
                            required>
 
                 </div>
