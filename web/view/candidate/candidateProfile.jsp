@@ -275,6 +275,23 @@
                         <div class="contact-list">
                             <div class="contact-item">
                                 <div class="contact-icon">
+                                    <i class="bi bi-person"></i>
+                                </div>
+                                <div>
+                                    <div class="contact-label">Tên người dùng</div>
+                                    <div class="contact-value">
+                                        <c:choose>
+                                            <c:when test="${not empty profileUser.username}">
+                                                <c:out value="${profileUser.username}"/>
+                                            </c:when>
+                                            <c:otherwise><span class="empty-value">Chưa cập nhật</span></c:otherwise>
+                                        </c:choose>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="contact-item">
+                                <div class="contact-icon">
                                     <i class="bi bi-envelope"></i>
                                 </div>
                                 <div>

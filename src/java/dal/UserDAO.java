@@ -9,6 +9,7 @@ import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.util.UUID;
 import model.User;
+import utils.PasswordUtil;
 
 public class UserDAO extends DBContext {
 
@@ -115,10 +116,9 @@ public class UserDAO extends DBContext {
     public boolean isCurrentPasswordCorrect(String userId, String currentPassword) {
 
         String sql = """
-                     SELECT 1
+                     SELECT password
                      FROM tb_users
                      WHERE user_id = ?
-                     AND password = ?
                      """;
 
         try {
@@ -127,11 +127,11 @@ public class UserDAO extends DBContext {
 
             ps.setString(1, userId);
 
-            ps.setString(2, currentPassword);
-
             ResultSet rs = ps.executeQuery();
 
-            return rs.next();
+            if (rs.next()) {
+                return PasswordUtil.matches(currentPassword, rs.getString("password"));
+            }
 
         } catch (SQLException e) {
 
@@ -155,7 +155,7 @@ public class UserDAO extends DBContext {
 
             PreparedStatement ps = connection.prepareStatement(sql);
 
-            ps.setString(1, newPassword);
+            ps.setString(1, PasswordUtil.hashPassword(newPassword));
 
             ps.setTimestamp(2, Timestamp.valueOf(LocalDateTime.now()));
 
@@ -178,7 +178,6 @@ public class UserDAO extends DBContext {
                      SELECT *
                      FROM tb_users
                      WHERE email = ?
-                     AND password = ?
                      """;
 
         try {
@@ -187,11 +186,13 @@ public class UserDAO extends DBContext {
 
             ps.setString(1, email);
 
-            ps.setString(2, password);
-
             ResultSet rs = ps.executeQuery();
 
             if (rs.next()) {
+
+                if (!PasswordUtil.matches(password, rs.getString("password"))) {
+                    return null;
+                }
 
                 return mapUser(rs);
             }
