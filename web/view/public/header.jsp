@@ -1,4 +1,3 @@
-
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 
@@ -114,7 +113,7 @@
                        ${pageContext.request.requestURI.contains('blog') ? 'active-nav' : ''}"
                        href="blog">
 
-                        Blog
+                        Cộng đồng
 
                     </a>
 
@@ -156,7 +155,7 @@
 
                     <c:otherwise>
 
-                        <a href="${pageContext.request.contextPath}/user-detail"
+                        <a href="${pageContext.request.contextPath}/candidate/profile"
                            class="btn btn-outline-primary rounded-pill px-3 d-flex align-items-center gap-2">
 
                             <i class="bi bi-person-circle"></i>

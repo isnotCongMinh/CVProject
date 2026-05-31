@@ -15,9 +15,9 @@ import model.User;
 @WebServlet(name = "CandidateProfileServlet", urlPatterns = {"/candidate/profile", "/user-detail"})
 public class CandidateProfileServlet extends HttpServlet {
 
-    private static final String LOGIN_URL = "/view/authentication/candidate-login.jsp";
+    private static final String LOGIN_URL = "/view/authentication/login.jsp";
     private static final String HOME_URL = "/view/homepage/home-page.jsp";
-    private static final String PROFILE_URL = "/view/homepage/candidateProfile.jsp";
+    private static final String PROFILE_URL = "/view/candidate/candidateProfile.jsp";
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
@@ -65,10 +65,14 @@ public class CandidateProfileServlet extends HttpServlet {
         Candidate candidate = candidateDAO.getCandidateByUserId(userId);
 
         if (candidate == null) {
-            response.sendRedirect(request.getContextPath() + HOME_URL);
-            return;
+            candidate = new Candidate();
+            candidate.setUserId(userId);
         }
 
+        boolean isOwnProfile = userId.equals(profileUser.getUserId())
+                || (candidate.getUserId() != null && userId.equals(candidate.getUserId()));
+
+        request.setAttribute("isOwnProfile", isOwnProfile);
         request.setAttribute("profileUser", profileUser);
         request.setAttribute("candidate", candidate);
 

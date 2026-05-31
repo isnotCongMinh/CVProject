@@ -61,7 +61,7 @@ public class RecruiterListJobController extends HttpServlet {
             int totalJobs = jobDao.countJobs(keyword, statusFilter, userId);
             // total pages
             int totalPages = (int) Math.ceil((double) totalJobs / pageSize);
-            // offset
+            
             
             // query có phân trang
             List<Job> jobs = jobDao.getAllJobs(

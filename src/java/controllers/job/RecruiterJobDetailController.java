@@ -37,7 +37,7 @@ public class RecruiterJobDetailController extends HttpServlet {
         } catch (Exception e) {
             System.err.println("Error: " + e.getMessage());
             request.setAttribute("type", "error" );
-            request.setAttribute("mess", "The system error. Please try again!");      
+            request.setAttribute("mess", "Hệ thống lỗi, vui lòng thử lại sau.");      
         } finally {
             request.getRequestDispatcher(URL_FE).forward(request, response);
         }
