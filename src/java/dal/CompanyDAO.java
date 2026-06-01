@@ -45,6 +45,10 @@ public class CompanyDAO extends DBContext {
 
     }
 
+    public Company getCompanyByUserCreated(String userId) {
+        return getCompanyByUserID(userId);
+    }
+
     private Company mapCompany(ResultSet rs)
             throws SQLException {
 
