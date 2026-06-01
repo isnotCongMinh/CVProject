@@ -19,6 +19,13 @@
 
         <main class="password-page">
             <div class="container password-shell">
+                <div class="password-topbar">
+                    <a href="${pageContext.request.contextPath}/candidate/profile" class="back-profile-btn">
+                        <i class="bi bi-arrow-left"></i>
+                        Quay lại hồ sơ
+                    </a>
+                </div>
+
                 <section class="password-card">
                     <div class="password-card-header">
                         <div class="password-icon">
@@ -99,11 +106,6 @@
                         </div>
 
                         <div class="password-actions-row">
-                            <a href="${pageContext.request.contextPath}/candidate/profile" class="back-profile-btn">
-                                <i class="bi bi-arrow-left"></i>
-                                Quay lại hồ sơ
-                            </a>
-
                             <button type="submit" class="save-password-btn">
                                 Lưu thay đổi
                             </button>
