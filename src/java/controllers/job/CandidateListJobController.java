@@ -5,6 +5,7 @@ import dal.job.JobDAO;
 import enums.JobExperience;
 import enums.JobLevel;
 import enums.JobSalary;
+import enums.JobStatus;
 import java.io.IOException;
 
 import jakarta.servlet.ServletException;
@@ -55,12 +56,12 @@ public class CandidateListJobController extends HttpServlet {
             
             
             // total records
-            int totalJobs = jobDao.countJobs(keyword, location, experience, level, salary, "approve", "");
+            int totalJobs = jobDao.countJobs(keyword, location, experience, level, salary, JobStatus.APPROVE.getValue(), "");
             // total pages
             int totalPages = (int) Math.ceil((double) totalJobs / pageSize);
             
             // query có phân trang
-            List<Job> jobs = jobDao.getAllJobs( keyword, location, experience, level, salary, "approve", "created_at", page, pageSize, "" );
+            List<Job> jobs = jobDao.getAllJobs( keyword, location, experience, level, salary, JobStatus.APPROVE.getValue(), "created_at", page, pageSize, "" );
             
             
             CompanyDAO companyDAO = new CompanyDAO();

@@ -94,10 +94,7 @@ public class LoginServlet extends HttpServlet {
                 return;
             } 
             
-            response.sendRedirect(
-                        request.getContextPath()
-                        + "/view/homepage/home-page.jsp"
-                );
+            response.sendRedirect(request.getContextPath());
             
 
         } // LOGIN FAILED
