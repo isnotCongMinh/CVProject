@@ -211,7 +211,7 @@ public class JobDAO extends DAO {
         return job;
     }
 
-    public int countJobs(String keyword, String location, String experience, String level, String salary, String statusFilter, String userId) {
+    public int countJobs(String keyword, String categoryId, String location, String experience, String level, String salary, String statusFilter, String userId) {
         int total = 0;
         try {
             String sql = """
@@ -224,6 +224,9 @@ public class JobDAO extends DAO {
             }
             if (keyword != null && !keyword.isBlank()) {
                 sql += " and (j.title like ? or j.job_id = ?)";
+            }
+            if (categoryId != null && !categoryId.isBlank()) {
+                sql += " and j.job_category_id = ?";
             }
             if (location != null && !location.isBlank()) {
                 sql += " and j.location = ?";
@@ -249,6 +252,9 @@ public class JobDAO extends DAO {
             if (keyword != null && !keyword.isBlank()) {
                 ps.setString(index++, "%" + keyword + "%");
                 ps.setString(index++, keyword);
+            }
+            if (categoryId != null && !categoryId.isBlank()) {
+                ps.setString(index++, categoryId);
             }
 
             if (location != null && !location.isBlank()) {
@@ -284,7 +290,7 @@ public class JobDAO extends DAO {
         return total;
     }
 
-    public List<Job> getAllJobs(String keyword, String location, String experience, String level, String salary, String statusFilter, String sortBy, int pageNo, int pageSize, String userId) {
+    public List<Job> getAllJobs(String keyword, String categoryId, String location, String experience, String level, String salary, String statusFilter, String sortBy, int pageNo, int pageSize, String userId) {
         int offset = (pageNo - 1) * pageSize;
         List<Job> jobs = new ArrayList<>();
         try {
@@ -298,6 +304,9 @@ public class JobDAO extends DAO {
             }
             if (keyword != null & !keyword.isBlank()) {
                 sql += " and (j.title like ? or j.job_id = ?)";
+            }
+            if (categoryId != null && !categoryId.isBlank()) {
+                sql += " and j.job_category_id = ?";
             }
             if (location != null && !location.isBlank()) {
                 sql += " and j.location = ?";
@@ -327,7 +336,9 @@ public class JobDAO extends DAO {
                 ps.setString(index++, "%" + keyword + "%");
                 ps.setString(index++, keyword);
             }
-
+            if (categoryId != null && !categoryId.isBlank()) {
+                ps.setString(index++, categoryId);
+            }
             if (location != null && !location.isBlank()) {
                 ps.setString(index++, location);
             }
