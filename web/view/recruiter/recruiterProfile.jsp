@@ -29,13 +29,12 @@
 
                     <c:if test="${isOwnProfile}">
                         <div class="profile-actions">
-                            <a href="${pageContext.request.contextPath}/candidate/change-password" class="change-password-btn">
+                            <a href="${pageContext.request.contextPath}/recruiter/change-password" class="change-password-btn">
                                 <i class="bi bi-shield-lock"></i>
                                 Thay đổi mật khẩu
                             </a>
 
-                            <%-- TODO: Replace with /recruiter/update-profile when the recruiter update route is available. --%>
-                            <a href="javascript:void(0)" class="edit-btn">
+                            <a href="${pageContext.request.contextPath}/recruiter/update-profile" class="edit-btn">
                                 <i class="bi bi-pencil-square"></i>
                                 Chỉnh sửa hồ sơ
                             </a>
@@ -51,25 +50,19 @@
                             <div class="summary-card">
                                 <div class="avatar-wrap">
                                     <c:choose>
-                                        <c:when test="${not empty company.logoUrl}">
-                                            <img src="${company.logoUrl}" alt="Company logo" class="avatar-img">
-                                        </c:when>
                                         <c:when test="${not empty profileUser.avatarUrl}">
                                             <img src="${profileUser.avatarUrl}" alt="Recruiter avatar" class="avatar-img">
                                         </c:when>
                                         <c:otherwise>
                                             <div class="avatar-fallback">
                                                 <c:choose>
-                                                    <c:when test="${not empty company.companyName}">
-                                                        <c:out value="${fn:toUpperCase(fn:substring(company.companyName, 0, 1))}"/>
-                                                    </c:when>
                                                     <c:when test="${not empty profileUser.fullName}">
                                                         <c:out value="${fn:toUpperCase(fn:substring(profileUser.fullName, 0, 1))}"/>
                                                     </c:when>
                                                     <c:when test="${not empty profileUser.username}">
                                                         <c:out value="${fn:toUpperCase(fn:substring(profileUser.username, 0, 1))}"/>
                                                     </c:when>
-                                                    <c:otherwise><i class="bi bi-building"></i></c:otherwise>
+                                                    <c:otherwise>U</c:otherwise>
                                                 </c:choose>
                                             </div>
                                         </c:otherwise>
@@ -150,11 +143,26 @@
                         </section>
 
                         <section class="info-card company-about-card">
-                            <div class="section-heading">
-                                <div class="section-icon">
-                                    <i class="bi bi-building"></i>
+                            <div class="company-about-header">
+                                <div class="company-logo-section">
+                                    <c:choose>
+                                        <c:when test="${not empty company.logoUrl}">
+                                            <img src="${company.logoUrl}" alt="Company logo" class="company-logo-img">
+                                        </c:when>
+                                        <c:otherwise>
+                                            <div class="company-logo-fallback">
+                                                <c:choose>
+                                                    <c:when test="${not empty company.companyName}">
+                                                        <c:out value="${fn:toUpperCase(fn:substring(company.companyName, 0, 1))}"/>
+                                                    </c:when>
+                                                    <c:otherwise><i class="bi bi-building"></i></c:otherwise>
+                                                </c:choose>
+                                            </div>
+                                        </c:otherwise>
+                                    </c:choose>
                                 </div>
-                                <div>
+
+                                <div class="company-about-title">
                                     <h2 class="section-title">Thông tin công ty</h2>
                                     <p class="section-subtitle">Thông tin tổng quan giúp ứng viên hiểu thêm về công ty.</p>
                                 </div>
@@ -162,6 +170,10 @@
 
                             <div class="company-description-box">
                                 <p class="company-description"><c:choose><c:when test="${not empty company.description}"><c:out value="${company.description}"/></c:when><c:otherwise><span class="empty-value">Chưa cập nhật thông tin công ty.</span></c:otherwise></c:choose></p>
+                            </div>
+
+                            <div class="company-detail-heading">
+                                <h3>Thông tin chi tiết</h3>
                             </div>
 
                             <div class="company-detail-grid">

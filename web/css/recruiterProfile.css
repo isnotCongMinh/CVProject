@@ -305,8 +305,47 @@ body {
     min-height: 0;
 }
 
-.company-about-card .section-heading {
-    margin-bottom: 14px;
+.company-about-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    text-align: center;
+    margin-bottom: 18px;
+}
+
+.company-logo-section {
+    display: flex;
+    justify-content: center;
+    margin: 0;
+}
+
+.company-logo-img,
+.company-logo-fallback {
+    width: 280px;
+    height: 120px;
+    border-radius: 0px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 12px 24px rgba(15, 23, 42, 0.1);
+}
+
+.company-logo-img {
+    object-fit: cover;
+    background: #ffffff;
+}
+
+.company-logo-fallback {
+    background: linear-gradient(135deg, #0f766e, #2563eb);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 30px;
+    font-weight: 800;
+}
+
+.company-about-title .section-title {
+    margin-bottom: 5px;
 }
 
 .section-heading {
@@ -336,36 +375,48 @@ body {
 }
 
 .company-description-box {
-    border: 1px solid #e5edf7;
-    border-radius: 14px;
+    border-left: 4px solid #bfdbfe;
+    border-radius: 0 14px 14px 0;
     background: #f8fbff;
-    padding: 14px 16px;
+    padding: 13px 16px;
 }
 
 .company-description {
     color: #263445;
-    line-height: 1.68;
+    line-height: 1.72;
     margin: 0;
     white-space: pre-line;
+}
+
+.company-detail-heading {
+    margin: 18px 0 10px;
+}
+
+.company-detail-heading h3 {
+    color: var(--recruiter-text);
+    font-size: 15px;
+    font-weight: 750;
+    margin: 0;
 }
 
 .company-detail-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-    margin-top: 16px;
+    gap: 9px;
+    margin-top: 0;
 }
 
 .company-detail-item {
     display: grid;
-    grid-template-columns: 34px minmax(0, 1fr);
-    gap: 10px;
+    grid-template-columns: 32px minmax(0, 1fr);
+    gap: 9px;
     align-items: start;
     min-width: 0;
+    min-height: 62px;
     border: 1px solid #e7edf5;
     border-radius: 12px;
     background: #ffffff;
-    padding: 10px 12px;
+    padding: 9px 10px;
 }
 
 .company-detail-item-wide {
@@ -373,8 +424,8 @@ body {
 }
 
 .company-detail-icon {
-    width: 34px;
-    height: 34px;
+    width: 32px;
+    height: 32px;
     border-radius: 10px;
     background: var(--recruiter-soft-blue);
     color: var(--recruiter-blue);
@@ -382,7 +433,7 @@ body {
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    font-size: 15px;
+    font-size: 14px;
 }
 
 .company-detail-content {
@@ -399,6 +450,7 @@ body {
     color: var(--recruiter-text);
     font-size: 14px;
     font-weight: 600;
+    line-height: 1.45;
     overflow-wrap: anywhere;
 }
 
@@ -646,5 +698,11 @@ body {
     .link-row-empty i {
         width: 38px;
         height: 38px;
+    }
+
+    .company-logo-img,
+    .company-logo-fallback {
+        width: 96px;
+        height: 96px;
     }
 }

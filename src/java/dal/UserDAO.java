@@ -217,6 +217,49 @@ public class UserDAO extends DBContext {
         return false;
     }
 
+    // UPDATE RECRUITER USER PROFILE
+    public boolean updateRecruiterUserProfile(String userId, String avatarUrl, String fullName,
+            String phoneNumber, LocalDate dateOfBirth, String gender) {
+
+        String sql = """
+                     UPDATE tb_users
+                     SET avatar_url = ?,
+                         full_name = ?,
+                         phone_number = ?,
+                         date_of_birth = ?,
+                         gender = ?,
+                         updated_at = ?
+                     WHERE user_id = ?
+                     """;
+
+        try {
+
+            PreparedStatement ps = connection.prepareStatement(sql);
+
+            ps.setString(1, avatarUrl);
+            ps.setString(2, fullName);
+            ps.setString(3, phoneNumber);
+
+            if (dateOfBirth == null) {
+                ps.setNull(4, Types.DATE);
+            } else {
+                ps.setDate(4, Date.valueOf(dateOfBirth));
+            }
+
+            ps.setString(5, gender);
+            ps.setTimestamp(6, Timestamp.valueOf(LocalDateTime.now()));
+            ps.setString(7, userId);
+
+            return ps.executeUpdate() > 0;
+
+        } catch (SQLException e) {
+
+            e.printStackTrace();
+        }
+
+        return false;
+    }
+
     // LOGIN
     public User login(String email, String password) {
 
