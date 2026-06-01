@@ -26,11 +26,11 @@ public class Job {
     private LocalDateTime approveAt;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
+    private String companyName;
+    private String companyLogo;
+    private String companyPhone;
 
-    public Job() {
-    }
-
-    public Job(String jobId, String companyId, String title, String userCreated, JobSalary salary, String location, JobExperience experience, JobLevel level, int quantity, LocalDateTime expiredAt, String description, String requirements, String benefits, JobStatus status, LocalDateTime approveAt, LocalDateTime createdAt, LocalDateTime updatedAt) {
+    public Job(String jobId, String companyId, String title, String userCreated, JobSalary salary, String location, JobExperience experience, JobLevel level, int quantity, LocalDateTime expiredAt, String description, String requirements, String benefits, JobStatus status, LocalDateTime approveAt, LocalDateTime createdAt, LocalDateTime updatedAt, String companyName, String companyLogo, String companyPhone) {
         this.jobId = jobId;
         this.companyId = companyId;
         this.title = title;
@@ -48,143 +48,174 @@ public class Job {
         this.approveAt = approveAt;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
+        this.companyName = companyName;
+        this.companyLogo = companyLogo;
+        this.companyPhone = companyPhone;
+    }
+
+    public Job() {
     }
 
     public String getJobId() {
         return jobId;
     }
 
-    public String getCompanyId() {
-        return companyId;
-    }
-
-    public String getTitle() {
-        return title;
-    }
-
-    public String getUserCreated() {
-        return userCreated;
-    }
-
-    public JobSalary getSalary() {
-        return salary;
-    }
-
-    public String getLocation() {
-        return location;
-    }
-
-    public JobExperience getExperience() {
-        return experience;
-    }
-
-    public JobLevel getLevel() {
-        return level;
-    }
-
-    public int getQuantity() {
-        return quantity;
-    }
-
-    public LocalDateTime getExpiredAt() {
-        return expiredAt;
-    }
-
-    public String getDescription() {
-        return description;
-    }
-
-    public String getRequirements() {
-        return requirements;
-    }
-
-    public String getBenefits() {
-        return benefits;
-    }
-
-    public JobStatus getStatus() {
-        return status;
-    }
-
-    public LocalDateTime getApproveAt() {
-        return approveAt;
-    }
-
-    public LocalDateTime getCreatedAt() {
-        return createdAt;
-    }
-
-    public LocalDateTime getUpdatedAt() {
-        return updatedAt;
-    }
-
     public void setJobId(String jobId) {
         this.jobId = jobId;
+    }
+
+    public String getCompanyId() {
+        return companyId;
     }
 
     public void setCompanyId(String companyId) {
         this.companyId = companyId;
     }
 
+    public String getTitle() {
+        return title;
+    }
+
     public void setTitle(String title) {
         this.title = title;
+    }
+
+    public String getUserCreated() {
+        return userCreated;
     }
 
     public void setUserCreated(String userCreated) {
         this.userCreated = userCreated;
     }
 
+    public JobSalary getSalary() {
+        return salary;
+    }
+
     public void setSalary(JobSalary salary) {
         this.salary = salary;
+    }
+
+    public String getLocation() {
+        return location;
     }
 
     public void setLocation(String location) {
         this.location = location;
     }
 
+    public JobExperience getExperience() {
+        return experience;
+    }
+
     public void setExperience(JobExperience experience) {
         this.experience = experience;
+    }
+
+    public JobLevel getLevel() {
+        return level;
     }
 
     public void setLevel(JobLevel level) {
         this.level = level;
     }
 
+    public int getQuantity() {
+        return quantity;
+    }
+
     public void setQuantity(int quantity) {
         this.quantity = quantity;
+    }
+
+    public LocalDateTime getExpiredAt() {
+        return expiredAt;
     }
 
     public void setExpiredAt(LocalDateTime expiredAt) {
         this.expiredAt = expiredAt;
     }
 
+    public String getDescription() {
+        return description;
+    }
+
     public void setDescription(String description) {
         this.description = description;
+    }
+
+    public String getRequirements() {
+        return requirements;
     }
 
     public void setRequirements(String requirements) {
         this.requirements = requirements;
     }
 
+    public String getBenefits() {
+        return benefits;
+    }
+
     public void setBenefits(String benefits) {
         this.benefits = benefits;
+    }
+
+    public JobStatus getStatus() {
+        return status;
     }
 
     public void setStatus(JobStatus status) {
         this.status = status;
     }
 
+    public LocalDateTime getApproveAt() {
+        return approveAt;
+    }
+
     public void setApproveAt(LocalDateTime approveAt) {
         this.approveAt = approveAt;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
     }
 
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
     }
 
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
+    }
+
     public void setUpdatedAt(LocalDateTime updatedAt) {
         this.updatedAt = updatedAt;
     }
+
+    public String getCompanyName() {
+        return companyName;
+    }
+
+    public void setCompanyName(String companyName) {
+        this.companyName = companyName;
+    }
+
+    public String getCompanyLogo() {
+        return companyLogo;
+    }
+
+    public void setCompanyLogo(String companyLogo) {
+        this.companyLogo = companyLogo;
+    }
+
+    public String getCompanyPhone() {
+        return companyPhone;
+    }
+
+    public void setCompanyPhone(String companyPhone) {
+        this.companyPhone = companyPhone;
+    }
+    
     
     
 }

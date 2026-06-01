@@ -5,6 +5,7 @@
     import enums.Role;
     import enums.UserStatus;
 
+
     public class User {
 
         private String userId;
@@ -37,144 +38,147 @@
 
         private LocalDateTime lastLoginAt;
 
-        public User() {
-        }
+    public User() {
+    }
 
-        public User(String userId, String username, String email, String phoneNumber, String password, String fullName, String avatarUrl, UserStatus status, Role role, String emailVerifiedAt, LocalDateTime createdAt, LocalDateTime updatedAt, LocalDateTime lastLoginAt) {
-            this.userId = userId;
-            this.username = username;
-            this.email = email;
-            this.phoneNumber = phoneNumber;
-            this.password = password;
-            this.fullName = fullName;
-            this.avatarUrl = avatarUrl;
-            this.status = status;
-            this.role = role;
-            this.emailVerifiedAt = emailVerifiedAt;
-            this.createdAt = createdAt;
-            this.updatedAt = updatedAt;
-            this.lastLoginAt = lastLoginAt;
-        }
+    public User(String userId, String username, String email, String phoneNumber, String password, String fullName, String avatarUrl, LocalDate dateOfBirth, String gender, UserStatus status, Role role, String emailVerifiedAt, LocalDateTime createdAt, LocalDateTime updatedAt, LocalDateTime lastLoginAt) {
+        this.userId = userId;
+        this.username = username;
+        this.email = email;
+        this.phoneNumber = phoneNumber;
+        this.password = password;
+        this.fullName = fullName;
+        this.avatarUrl = avatarUrl;
+        this.dateOfBirth = dateOfBirth;
+        this.gender = gender;
+        this.status = status;
+        this.role = role;
+        this.emailVerifiedAt = emailVerifiedAt;
+        this.createdAt = createdAt;
+        this.updatedAt = updatedAt;
+        this.lastLoginAt = lastLoginAt;
+    }
 
-        public String getUserId() {
-            return userId;
-        }
+    public String getUserId() {
+        return userId;
+    }
 
-        public void setUserId(String userId) {
-            this.userId = userId;
-        }
+    public void setUserId(String userId) {
+        this.userId = userId;
+    }
 
-        public String getFullName() {
-            return fullName;
-        }
+    public String getUsername() {
+        return username;
+    }
 
-        public void setFullName(String fullName) {
-            this.fullName = fullName;
-        }
+    public void setUsername(String username) {
+        this.username = username;
+    }
 
-        public String getEmail() {
-            return email;
-        }
+    public String getEmail() {
+        return email;
+    }
 
-        public void setEmail(String email) {
-            this.email = email;
-        }
+    public void setEmail(String email) {
+        this.email = email;
+    }
 
-        public String getAvatarUrl() {
-            return avatarUrl;
-        }
+    public String getPhoneNumber() {
+        return phoneNumber;
+    }
 
-        public void setAvatarUrl(String avatarUrl) {
-            this.avatarUrl = avatarUrl;
-        }
+    public void setPhoneNumber(String phoneNumber) {
+        this.phoneNumber = phoneNumber;
+    }
 
-        public LocalDate getDateOfBirth() {
-            return dateOfBirth;
-        }
+    public String getPassword() {
+        return password;
+    }
 
-        public void setDateOfBirth(LocalDate dateOfBirth) {
-            this.dateOfBirth = dateOfBirth;
-        }
+    public void setPassword(String password) {
+        this.password = password;
+    }
 
-        public String getGender() {
-            return gender;
-        }
+    public String getFullName() {
+        return fullName;
+    }
 
-        public void setGender(String gender) {
-            this.gender = gender;
-        }
+    public void setFullName(String fullName) {
+        this.fullName = fullName;
+    }
 
-        public String getPhoneNumber() {
-            return phoneNumber;
-        }
+    public String getAvatarUrl() {
+        return avatarUrl;
+    }
 
-        public void setPhoneNumber(String phoneNumber) {
-            this.phoneNumber = phoneNumber;
-        }
+    public void setAvatarUrl(String avatarUrl) {
+        this.avatarUrl = avatarUrl;
+    }
 
-        public String getPassword() {
-            return password;
-        }
+    public LocalDate getDateOfBirth() {
+        return dateOfBirth;
+    }
 
-        public void setPassword(String password) {
-            this.password = password;
-        }
+    public void setDateOfBirth(LocalDate dateOfBirth) {
+        this.dateOfBirth = dateOfBirth;
+    }
 
-        public UserStatus getStatus() {
-            return status;
-        }
+    public String getGender() {
+        return gender;
+    }
 
-        public void setStatus(UserStatus status) {
-            this.status = status;
-        }
+    public void setGender(String gender) {
+        this.gender = gender;
+    }
 
-        public Role getRole() {
-            return role;
-        }
+    public UserStatus getStatus() {
+        return status;
+    }
 
-        public void setRole(Role role) {
-            this.role = role;
-        }
+    public void setStatus(UserStatus status) {
+        this.status = status;
+    }
 
-        public String getEmailVerifiedAt() {
-            return emailVerifiedAt;
-        }
+    public Role getRole() {
+        return role;
+    }
 
-        public void setEmailVerifiedAt(String emailVerifiedAt) {
-            this.emailVerifiedAt = emailVerifiedAt;
-        }
+    public void setRole(Role role) {
+        this.role = role;
+    }
 
-        public LocalDateTime getCreatedAt() {
-            return createdAt;
-        }
+    public String getEmailVerifiedAt() {
+        return emailVerifiedAt;
+    }
 
-        public void setCreatedAt(LocalDateTime createdAt) {
-            this.createdAt = createdAt;
-        }
+    public void setEmailVerifiedAt(String emailVerifiedAt) {
+        this.emailVerifiedAt = emailVerifiedAt;
+    }
 
-        public LocalDateTime getUpdatedAt() {
-            return updatedAt;
-        }
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
 
-        public void setUpdatedAt(LocalDateTime updatedAt) {
-            this.updatedAt = updatedAt;
-        }
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
 
-        public LocalDateTime getLastLoginAt() {
-            return lastLoginAt;
-        }
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
+    }
 
-        public void setLastLoginAt(LocalDateTime lastLoginAt) {
-            this.lastLoginAt = lastLoginAt;
-        }
+    public void setUpdatedAt(LocalDateTime updatedAt) {
+        this.updatedAt = updatedAt;
+    }
 
-        public String getUsername() {
-            return username;
-        }
+    public LocalDateTime getLastLoginAt() {
+        return lastLoginAt;
+    }
 
-        public void setUsername(String username) {
-            this.username = username;
-        }
-
+    public void setLastLoginAt(LocalDateTime lastLoginAt) {
+        this.lastLoginAt = lastLoginAt;
+    }
+        
+        
 
     }

@@ -34,16 +34,16 @@
 
     <!-- MENU -->
     <div class="sidebar-menu">
-        <a href="jobs"
-           class="nav-link ${pageContext.request.requestURI.contains('job') ? 'active' : ''}">
+        <a href="${pageContext.request.contextPath}/view/admin/view-detail-job.jsp"
+           class="nav-link ${pageContext.request.requestURI.contains('view-detail-job') ? 'active' : ''}">
             <i class="bi bi-briefcase"></i>
             <span class="menu-text">
                 Quản lý tin tuyển dụng
             </span>
         </a>
 
-        <a href="admin-users"
-           class="nav-link ${pageContext.request.requestURI.contains('admin-users') ? 'active' : ''}">
+        <a href="${pageContext.request.contextPath}/view/admin/view-list-account.jsp"
+           class="nav-link ${pageContext.request.requestURI.contains('view-list-account') ? 'active' : ''}">
 
             <i class="bi bi-people"></i>
 
@@ -61,7 +61,6 @@
                 Quản lý công ty
             </span>
         </a>
-
         <a href="admin-reports"
            class="nav-link ${pageContext.request.requestURI.contains('admin-reports') ? 'active' : ''}">
 

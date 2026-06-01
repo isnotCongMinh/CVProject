@@ -84,7 +84,7 @@ public class JobDAO extends DAO {
             int index = 1;
             PreparedStatement ps = this.connection.prepareStatement(sql);
             if (userId != null && !userId.isBlank()) {
-                ps.setString(index++, userId);
+ps.setString(index++, userId);
             }
             if (keyword != null && !keyword.isBlank()) {
                 ps.setString(index++, "%" + keyword + "%");
@@ -159,7 +159,7 @@ public class JobDAO extends DAO {
             int index = 1;
             PreparedStatement ps = this.connection.prepareStatement(sql);
             ps.setString(index++, id);
-            ResultSet rs = ps.executeQuery();
+ResultSet rs = ps.executeQuery();
 
             if (rs.next()) {
                 job = new Job();
@@ -227,7 +227,7 @@ public class JobDAO extends DAO {
                 sql += " and j.location = ?";
             }
             if (experience != null && !experience.isBlank()) {
-                sql += " and j.experience = ?";
+sql += " and j.experience = ?";
             }
             if (level != null && !level.isBlank()) {
                 sql += " and j.level = ?";
@@ -310,7 +310,7 @@ public class JobDAO extends DAO {
             if (level != null && !level.isBlank()) {
                 sql += " and j.level = ?";
             }
-            if (salary != null && !salary.isBlank()) {
+if (salary != null && !salary.isBlank()) {
                 sql += " and j.salary = ?";
             }
             if (statusFilter != null && !statusFilter.isBlank()) {
@@ -379,7 +379,7 @@ public class JobDAO extends DAO {
                     job.setApproveAt(approveAt.toLocalDateTime());
                 }
                 Timestamp createdAt = rs.getTimestamp("created_at");
-                if (createdAt != null) {
+if (createdAt != null) {
                     job.setCreatedAt(
                             createdAt.toLocalDateTime()
                     );
