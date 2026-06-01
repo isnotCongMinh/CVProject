@@ -26,6 +26,21 @@
                         <h1 class="page-title">Hồ sơ nhà tuyển dụng</h1>
                         <p class="page-subtitle">Xem thông tin tài khoản tuyển dụng và hồ sơ công ty.</p>
                     </div>
+
+                    <c:if test="${isOwnProfile}">
+                        <div class="profile-actions">
+                            <a href="${pageContext.request.contextPath}/candidate/change-password" class="change-password-btn">
+                                <i class="bi bi-shield-lock"></i>
+                                Thay đổi mật khẩu
+                            </a>
+
+                            <%-- TODO: Replace with /recruiter/update-profile when the recruiter update route is available. --%>
+                            <a href="javascript:void(0)" class="edit-btn">
+                                <i class="bi bi-pencil-square"></i>
+                                Chỉnh sửa hồ sơ
+                            </a>
+                        </div>
+                    </c:if>
                 </div>
 
                 <div class="profile-layout">
@@ -96,19 +111,6 @@
                                         </div>
 
                                         <div class="metric-group">
-
-                                            <div class="metric-box">
-                                                <div class="metric-value metric-size">
-                                                    <c:choose>
-                                                        <c:when test="${not empty company.companySize}">
-                                                            <c:out value="${company.companySize}"/>
-                                                        </c:when>
-                                                        <c:otherwise>--</c:otherwise>
-                                                    </c:choose>
-                                                </div>
-                                                <div class="metric-label">quy mô</div>
-                                            </div>
-
                                             <div class="metric-box">
                                                 <div class="metric-value metric-time">
                                                     <c:out value="${lastActiveText}"/>
@@ -121,20 +123,12 @@
                                     <div class="summary-meta-grid">
                                         <div class="summary-meta-card">
                                             <div class="summary-meta-icon">
-                                                <i class="bi bi-envelope"></i>
+                                                <i class="bi bi-calendar-check"></i>
                                             </div>
                                             <div class="chip-text">
-                                                <div class="summary-meta-label">Email liên hệ</div>
+                                                <div class="summary-meta-label">ngày tạo tài khoản</div>
                                                 <div class="summary-meta-value">
-                                                    <c:choose>
-                                                        <c:when test="${not empty company.email}">
-                                                            <c:out value="${company.email}"/>
-                                                        </c:when>
-                                                        <c:when test="${not empty profileUser.email}">
-                                                            <c:out value="${profileUser.email}"/>
-                                                        </c:when>
-                                                        <c:otherwise><span class="empty-value">Chưa cập nhật</span></c:otherwise>
-                                                    </c:choose>
+                                                    <c:out value="${accountCreatedText}"/>
                                                 </div>
                                             </div>
                                         </div>
@@ -166,7 +160,9 @@
                                 </div>
                             </div>
 
-                            <p class="company-description"><c:choose><c:when test="${not empty company.description}"><c:out value="${company.description}"/></c:when><c:otherwise><span class="empty-value">Chưa cập nhật thông tin công ty.</span></c:otherwise></c:choose></p>
+                            <div class="company-description-box">
+                                <p class="company-description"><c:choose><c:when test="${not empty company.description}"><c:out value="${company.description}"/></c:when><c:otherwise><span class="empty-value">Chưa cập nhật thông tin công ty.</span></c:otherwise></c:choose></p>
+                            </div>
 
                             <div class="company-detail-grid">
                                 <div class="company-detail-item">
@@ -259,39 +255,7 @@
                                     </div>
                                 </div>
 
-                                <div class="company-detail-item">
-                                    <div class="company-detail-icon"><i class="bi bi-globe2"></i></div>
-                                    <div class="company-detail-content">
-                                        <div class="company-detail-label">Website</div>
-                                        <div class="company-detail-value">
-                                            <c:choose>
-                                                <c:when test="${not empty company.websiteUrl}">
-                                                    <a href="${company.websiteUrl}" target="_blank" rel="noopener noreferrer">
-                                                        <c:out value="${company.websiteUrl}"/>
-                                                    </a>
-                                                </c:when>
-                                                <c:otherwise><span class="empty-value">Chưa cập nhật</span></c:otherwise>
-                                            </c:choose>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="company-detail-item">
-                                    <div class="company-detail-icon"><i class="bi bi-building-check"></i></div>
-                                    <div class="company-detail-content">
-                                        <div class="company-detail-label">Trạng thái công ty</div>
-                                        <div class="company-detail-value">
-                                            <c:choose>
-                                                <c:when test="${not empty company.status}">
-                                                    <c:out value="${companyStatusText}"/>
-                                                </c:when>
-                                                <c:otherwise><span class="empty-value">Chưa cập nhật</span></c:otherwise>
-                                            </c:choose>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="company-detail-item">
+                                <div class="company-detail-item company-detail-item-wide">
                                     <div class="company-detail-icon"><i class="bi bi-calendar2-check"></i></div>
                                     <div class="company-detail-content">
                                         <div class="company-detail-label">Ngày duyệt</div>
@@ -364,7 +328,7 @@
                     <aside class="info-card side-card">
                         <div class="section-heading">
                             <div>
-                                <h2 class="section-title">Thông tin tài khoản</h2>
+                                <h2 class="section-title">Thông tin cá nhân</h2>
                             </div>
                         </div>
 
@@ -415,10 +379,36 @@
                             </div>
 
                             <div class="contact-item">
-                                <div class="contact-icon"><i class="bi bi-check-circle"></i></div>
+                                <div class="contact-icon"><i class="bi bi-calendar-event"></i></div>
                                 <div>
-                                    <div class="contact-label">Trạng thái tài khoản</div>
-                                    <div class="contact-value"><c:out value="${accountStatusText}"/></div>
+                                    <div class="contact-label">Ngày sinh</div>
+                                    <div class="contact-value">
+                                        <c:choose>
+                                            <c:when test="${not empty profileUser.dateOfBirth}">
+                                                <c:out value="${fn:substring(profileUser.dateOfBirth, 8, 10)}-${fn:substring(profileUser.dateOfBirth, 5, 7)}-${fn:substring(profileUser.dateOfBirth, 0, 4)}"/>
+                                            </c:when>
+                                            <c:otherwise><span class="empty-value">Chưa cập nhật</span></c:otherwise>
+                                        </c:choose>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="contact-item">
+                                <div class="contact-icon"><i class="bi bi-gender-ambiguous"></i></div>
+                                <div>
+                                    <div class="contact-label">Giới tính</div>
+                                    <div class="contact-value">
+                                        <c:choose>
+                                            <c:when test="${profileUser.gender == 'Male'}">Nam</c:when>
+                                            <c:when test="${profileUser.gender == 'Female'}">Nữ</c:when>
+                                            <c:when test="${profileUser.gender == 'Other'}">Khác</c:when>
+                                            <c:when test="${profileUser.gender == 'PreferNotToSay'}">Không muốn tiết lộ</c:when>
+                                            <c:when test="${not empty profileUser.gender}">
+                                                <c:out value="${profileUser.gender}"/>
+                                            </c:when>
+                                            <c:otherwise><span class="empty-value">Chưa cập nhật</span></c:otherwise>
+                                        </c:choose>
+                                    </div>
                                 </div>
                             </div>
                         </div>
