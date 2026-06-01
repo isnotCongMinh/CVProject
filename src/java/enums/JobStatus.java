@@ -3,8 +3,8 @@ package enums;
 public enum JobStatus {
     ACTIVE("active"),
     INACTIVE("inactive"),
-    LOCKED("locked");
-
+    LOCKED("locked"),
+   PENDING("pending");
     private final String value;
 
     JobStatus(String value) {

@@ -6,7 +6,9 @@ import java.util.ArrayList;
 import java.util.List;
 import model.Job;
 import java.sql.*;
-
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
+import java.sql.Timestamp;
 public class JobDAO extends DAO{
     public int getTotalJobCount() {
     int total = 0;
@@ -99,4 +101,82 @@ public class JobDAO extends DAO{
     }
     return jobs;
 }
+    
+public void createJob(Job job) {
+
+        String sql = """
+                     INSERT INTO tb_jobs
+                     (
+                        job_id,
+                        company_id,
+                        title,
+                        user_created,
+                        salary,
+                        location,
+                        experience,
+                        level,
+                        quantity,
+                        expired_at,
+                        description,
+                        requirements,
+                        benefits,
+                        status,
+                        approve_at,
+                        created_at,
+                        updated_at
+                     )
+                     VALUES
+                     (
+                        ?,?,?,?,?,?,?,?,?,?,
+                        ?,?,?,?,?,GETDATE(),GETDATE()
+                     )
+                     """;
+
+        try {
+
+            PreparedStatement st = connection.prepareStatement(sql);
+
+            st.setString(1, job.getJobId());
+            st.setString(2, job.getCompanyId());
+            st.setString(3, job.getTitle());
+            st.setString(4, job.getUserCreated());
+            st.setString(5, job.getSalary());
+            st.setString(6, job.getLocation());
+            st.setString(7, job.getExperience());
+            st.setString(8, job.getLevel());
+            st.setInt(9, job.getQuantity());
+
+            st.setTimestamp(
+                    10,
+                    Timestamp.valueOf(job.getExpiredAt())
+            );
+
+            st.setString(11, job.getDescription());
+            st.setString(12, job.getRequirements());
+            st.setString(13, job.getBenefits());
+
+            st.setString(
+                    14,
+                    job.getStatus().name()
+            );
+
+            if (job.getApproveAt() != null) {
+
+                st.setTimestamp(
+                        15,
+                        Timestamp.valueOf(job.getApproveAt())
+                );
+
+            } else {
+
+                st.setTimestamp(15, null);
+
+            }
+
+            st.executeUpdate();
+
+        } catch (SQLException e) {
+            System.out.println(e);
+        }
+    }
 }

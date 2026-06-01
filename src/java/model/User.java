@@ -5,7 +5,7 @@ import enums.Role;
 import enums.UserStatus;
 
 public class User {
-
+    
     private String userId;
     
     private String username;
@@ -31,7 +31,7 @@ public class User {
     private LocalDateTime updatedAt;
 
     private LocalDateTime lastLoginAt;
-
+    private String companyId;
     public User() {
     }
 
@@ -153,6 +153,14 @@ public class User {
 
     public void setUsername(String username) {
         this.username = username;
+    }
+
+    public String getCompanyId() {
+        return companyId;
+    }
+
+    public void setCompanyId(String companyId) {
+        this.companyId = companyId;
     }
     
     

@@ -23,14 +23,16 @@ public class Job {
     private LocalDateTime approveAt;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
-
+    private String companyName;
+    private String companyLogo;
+    private String companyPhone;
     public Job() {
     }
 
-    public Job(String jobId, String companyId, String title, String userCreated, String salary, String location, 
-               String experience, String level, int quantity, LocalDateTime expiredAt, 
-               String description, String requirements, String benefits, JobStatus status, 
-               LocalDateTime approveAt, LocalDateTime createdAt, LocalDateTime updatedAt) {
+    public Job(String jobId, String companyId, String title, String userCreated, String salary, String location,
+            String experience, String level, int quantity, LocalDateTime expiredAt,
+            String description, String requirements, String benefits, JobStatus status,
+            LocalDateTime approveAt, LocalDateTime createdAt, LocalDateTime updatedAt) {
         this.jobId = jobId;
         this.companyId = companyId;
         this.title = title;
@@ -184,5 +186,30 @@ public class Job {
 
     public void setTitle(String title) {
         this.title = title;
+    }    
+
+    public String getCompanyName() {
+        return companyName;
     }
+
+    public void setCompanyName(String companyName) {
+        this.companyName = companyName;
+    }
+
+    public String getCompanyLogo() {
+        return companyLogo;
+    }
+
+    public void setCompanyLogo(String companyLogo) {
+        this.companyLogo = companyLogo;
+    }
+
+    public String getCompanyPhone() {
+        return companyPhone;
+    }
+
+    public void setCompanyPhone(String companyPhone) {
+        this.companyPhone = companyPhone;
+    }
+    
 }
