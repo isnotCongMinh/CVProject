@@ -82,7 +82,7 @@
 
             <c:forEach items="${categorys}" var="cat">
 
-                <a href="jobs?keyword=${cat.name}"
+                <a href="jobs?catgory=${cat.jobCategoryId}"
                    class="tag-btn text-decoration-none">
 
                     ${cat.name}
@@ -153,7 +153,7 @@
 
             <c:forEach items="${categorys}" var="cat">
                 <div class="col-md-3 col-sm-6">
-                    <a href="jobs?keyword=${cat.name}"
+                    <a href="jobs?catgory=${cat.jobCategoryId}"
                        class="card category-card border text-decoration-none text-dark h-100 shadow-sm">
 
                         <div class="card-body text-center p-4">

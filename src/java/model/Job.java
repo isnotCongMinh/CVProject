@@ -29,8 +29,9 @@ public class Job {
     private String companyName;
     private String companyLogo;
     private String companyPhone;
+    private String jobCategoryId ;
 
-    public Job(String jobId, String companyId, String title, String userCreated, JobSalary salary, String location, JobExperience experience, JobLevel level, int quantity, LocalDateTime expiredAt, String description, String requirements, String benefits, JobStatus status, LocalDateTime approveAt, LocalDateTime createdAt, LocalDateTime updatedAt, String companyName, String companyLogo, String companyPhone) {
+    public Job(String jobId, String companyId, String title, String userCreated, JobSalary salary, String location, JobExperience experience, JobLevel level, int quantity, LocalDateTime expiredAt, String description, String requirements, String benefits, JobStatus status, LocalDateTime approveAt, LocalDateTime createdAt, LocalDateTime updatedAt, String companyName, String companyLogo, String companyPhone, String jobCategoryId ) {
         this.jobId = jobId;
         this.companyId = companyId;
         this.title = title;
@@ -51,11 +52,20 @@ public class Job {
         this.companyName = companyName;
         this.companyLogo = companyLogo;
         this.companyPhone = companyPhone;
+        this.jobCategoryId = jobCategoryId;
     }
 
     public Job() {
     }
 
+    public String getJobCategoryId() {
+        return jobCategoryId;
+    }
+
+    public void setJobCategoryId(String jobCategoryId) {
+        this.jobCategoryId = jobCategoryId;
+    }
+    
     public String getJobId() {
         return jobId;
     }
