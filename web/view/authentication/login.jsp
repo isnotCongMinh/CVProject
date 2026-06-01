@@ -1,355 +1,142 @@
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
-<jsp:include page="/view/public/modal.jsp"/>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 
 <!DOCTYPE html>
-<html>
+<html lang="vi">
     <head>
         <meta charset="UTF-8">
-        <title>Candidate Login</title>
-
-        <style>
-
-            *{
-                margin: 0;
-                padding: 0;
-                box-sizing: border-box;
-                font-family: Arial, sans-serif;
-            }
-
-            body{
-                min-height: 100vh;
-                display: flex;
-                justify-content: center;
-                align-items: center;
-                background: #f5f5f5;
-                padding: 20px;
-            }
-
-            .home-btn{
-                position: absolute;
-                top: 25px;
-                left: 25px;
-
-                padding: 12px 22px;
-
-                background: white;
-                border-radius: 14px;
-
-                text-decoration: none;
-                color: #111827;
-
-                font-weight: bold;
-
-                box-shadow: 0 5px 15px rgba(0,0,0,0.08);
-
-                transition: 0.3s;
-            }
-
-            .home-btn:hover{
-                background: #111827;
-                color: white;
-            }
-
-            .card{
-                width: 100%;
-                max-width: 520px;
-
-                background: white;
-
-                padding: 50px 35px;
-
-                border-radius: 24px;
-
-                box-shadow: 0 10px 35px rgba(0,0,0,0.08);
-            }
-
-            .title{
-                text-align: center;
-                font-size: 48px;
-                font-weight: 700;
-                color: #111827;
-                margin-bottom: 12px;
-            }
-
-            .description{
-                text-align: center;
-                color: #6b7280;
-                font-size: 18px;
-                margin-bottom: 45px;
-            }
-
-            .error{
-                color: red;
-                text-align: center;
-                margin-bottom: 20px;
-                font-size: 15px;
-            }
-
-            .form-group{
-                margin-bottom: 28px;
-            }
-
-            label{
-                display: block;
-                margin-bottom: 12px;
-                font-size: 16px;
-                font-weight: 700;
-                color: #111827;
-            }
-
-            input{
-                width: 100%;
-                height: 58px;
-
-                border: none;
-                border-radius: 18px;
-
-                background: #f3f4f6;
-
-                padding: 0 18px;
-
-                font-size: 17px;
-                color: #111827;
-
-                transition: 0.3s;
-            }
-
-            input::placeholder{
-                color: #9ca3af;
-            }
-
-            input:focus{
-                outline: none;
-                background: #eef2ff;
-                border: 2px solid #4f46e5;
-            }
-
-            .btn{
-                width: 100%;
-                height: 58px;
-
-                border: none;
-                border-radius: 18px;
-
-                background: #020617;
-                color: white;
-
-                font-size: 24px;
-                font-weight: bold;
-
-                cursor: pointer;
-
-                transition: 0.3s;
-            }
-
-            .btn:hover{
-                opacity: 0.9;
-                transform: translateY(-1px);
-            }
-
-            .divider{
-                display: flex;
-                align-items: center;
-                gap: 16px;
-
-                margin: 35px 0;
-            }
-
-            .divider::before,
-            .divider::after{
-                content: "";
-                flex: 1;
-                height: 1px;
-                background: #d1d5db;
-            }
-
-            .divider span{
-                color: #6b7280;
-                font-size: 18px;
-            }
-
-            .google-btn{
-                width: 100%;
-                height: 58px;
-
-                border: 2px solid #e5e7eb;
-                border-radius: 18px;
-
-                background: white;
-
-                display: flex;
-                justify-content: center;
-                align-items: center;
-                gap: 14px;
-
-                font-size: 18px;
-                font-weight: 600;
-
-                cursor: pointer;
-
-                transition: 0.3s;
-            }
-
-            .google-btn:hover{
-                background: #f9fafb;
-            }
-
-            .google-icon{
-                font-size: 22px;
-            }
-
-            .bottom{
-                margin-top: 40px;
-                text-align: center;
-            }
-
-            .register-text{
-                color: #6b7280;
-                font-size: 18px;
-                margin-bottom: 18px;
-            }
-
-            .register-btn{
-                background: none;
-                border: none;
-
-                color: #111827;
-                font-size: 18px;
-                font-weight: bold;
-
-                cursor: pointer;
-            }
-
-            .register-btn:hover{
-                text-decoration: underline;
-            }
-
-            .forgot-password{
-                display: inline-block;
-                margin-top: 18px;
-
-                text-decoration: none;
-
-                color: #111827;
-                font-size: 18px;
-                font-weight: bold;
-            }
-
-            .forgot-password:hover{
-                text-decoration: underline;
-            }
-
-            .google-btn{
-                display: flex;
-                align-items: center;
-                gap: 10px;
-
-                padding: 10px 16px;
-                border: 1px solid #ccc;
-                border-radius: 8px;
-                background: white;
-                cursor: pointer;
-            }
-
-            .google-icon{
-                width: 20px;
-                height: 20px;
-            }
-
-        </style>
-
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Đăng nhập | CV Project</title>
+
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+        <link rel="stylesheet"
+              href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+        <link rel="stylesheet" href="${pageContext.request.contextPath}/css/login.css">
     </head>
 
     <body>
+        <main class="login-page">
+            <a class="home-link" href="${pageContext.request.contextPath}/home">
+                <i class="bi bi-arrow-left"></i>
+                Trang chủ
+            </a>
 
-        <a class="home-btn"
-           href="${pageContext.request.contextPath}/home">
-            ← Home
-        </a>
+            <section class="login-shell">
+                <div class="login-intro" aria-label="Giới thiệu CV Project">
+                    <div class="brand-mark">
+                        <i class="bi bi-briefcase-fill"></i>
+                        <span>CV Project</span>
+                    </div>
 
-        <div class="card">
+                    <div class="intro-copy">
+                        <span class="intro-kicker">Nền tảng tuyển dụng thông minh</span>
+                        <h1>Kết nối ứng viên phù hợp với cơ hội nghề nghiệp tốt hơn.</h1>
+                        <p>
+                            Quản lý hồ sơ, tìm việc và theo dõi quy trình ứng tuyển trong một trải nghiệm gọn gàng,
+                            chuyên nghiệp.
+                        </p>
+                    </div>
 
-            <h1 class="title">Login</h1>
+                    <div class="intro-visual" aria-hidden="true">
+                        <div class="visual-card visual-card-main">
+                            <div class="visual-icon">
+                                <i class="bi bi-person-check"></i>
+                            </div>
+                            <div>
+                                <strong>Hồ sơ nổi bật</strong>
+                                <span>Cập nhật kỹ năng và kinh nghiệm</span>
+                            </div>
+                        </div>
 
-            <p class="description">
-                Welcome back to your recruitment platform
-            </p>
-
-            <p class="error">
-                ${error}
-            </p>
-
-            <form action="${pageContext.request.contextPath}/login"
-                  method="post">
-
-                <div class="form-group">
-
-                    <label>Email</label>
-
-                    <input type="email"
-                           name="email"
-                           placeholder="Enter your email"
-                           required>
-
+                        <div class="visual-grid">
+                            <div>
+                                <i class="bi bi-search"></i>
+                                <span>Tìm việc nhanh</span>
+                            </div>
+                            <div>
+                                <i class="bi bi-shield-check"></i>
+                                <span>Bảo mật tài khoản</span>
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
-                <div class="form-group">
+                <div class="login-card-wrap">
+                    <section class="login-card" aria-labelledby="loginTitle">
+                        <div class="login-card-head">
+                            <span class="form-icon">
+                                <i class="bi bi-box-arrow-in-right"></i>
+                            </span>
+                            <h2 id="loginTitle">Đăng nhập</h2>
+                            <p>Chào mừng bạn quay trở lại</p>
+                        </div>
 
-                    <label>Password</label>
+                        <c:if test="${not empty error}">
+                            <div class="login-alert" role="alert">
+                                <i class="bi bi-exclamation-circle"></i>
+                                <span><c:out value="${error}"/></span>
+                            </div>
+                        </c:if>
 
-                    <input type="password"
-                           name="password"
-                           placeholder="Enter your password"
-                           required>
+                        <form action="${pageContext.request.contextPath}/login"
+                              method="post"
+                              class="login-form">
+                            <div class="form-field">
+                                <label for="email">Email</label>
+                                <div class="input-shell">
+                                    <i class="bi bi-envelope"></i>
+                                    <input type="email"
+                                           id="email"
+                                           name="email"
+                                           value="<c:out value='${param.email}'/>"
+                                           placeholder="Nhập email của bạn"
+                                           autocomplete="email"
+                                           required>
+                                </div>
+                            </div>
 
+                            <div class="form-field">
+                                <div class="label-row">
+                                    <label for="password">Mật khẩu</label>
+                                    <a href="javascript:void(0)" class="forgot-link">Quên mật khẩu?</a>
+                                </div>
+
+                                <div class="input-shell">
+                                    <i class="bi bi-lock"></i>
+                                    <input type="password"
+                                           id="password"
+                                           name="password"
+                                           placeholder="Nhập mật khẩu"
+                                           autocomplete="current-password"
+                                           required>
+                                    <button type="button"
+                                            class="toggle-password"
+                                            data-toggle-password
+                                            aria-label="Hiện mật khẩu"
+                                            aria-pressed="false">
+                                        <i class="bi bi-eye"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <button class="login-button" type="submit">
+                                Đăng nhập
+                                <i class="bi bi-arrow-right"></i>
+                            </button>
+                        </form>
+
+                        <div class="register-row">
+                            <span>Chưa có tài khoản?</span>
+                            <button onclick="openModal()" class="register-link" type="button">
+                                Đăng ký ngay
+                            </button>
+                        </div>
+                    </section>
                 </div>
+            </section>
+        </main>
 
-                <button class="btn" type="submit">
-                    Login
-                </button>
-
-            </form>
-
-            <div class="divider">
-                <span>or</span>
-            </div>
-
-            <button class="google-btn">
-                <img 
-                    src="https://developers.google.com/identity/images/g-logo.png" 
-                    alt="Google logo"
-                    class="google-icon"
-                    >
-
-                <span>Login with Google</span>
-            </button>
-
-            <div class="bottom">
-
-                <div class="register-text">
-
-                    Don't have an account?
-
-                    <button onclick="openModal()"
-                            class="register-btn"
-                            type="button">
-
-                        Register
-
-                    </button>
-
-                </div>
-
-                <a href="#"
-                   class="forgot-password">
-
-                    Forgot Password
-
-                </a>
-
-            </div>
-
-        </div>
-
+        <jsp:include page="/view/public/modal.jsp"/>
+        <script src="${pageContext.request.contextPath}/js/login.js"></script>
     </body>
 </html>
