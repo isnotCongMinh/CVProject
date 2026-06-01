@@ -1,6 +1,10 @@
 package controllers.job;
 
+import dal.company.CompanyDAO;
 import dal.job.JobDAO;
+import enums.JobExperience;
+import enums.JobLevel;
+import enums.JobSalary;
 import java.io.IOException;
 
 import jakarta.servlet.ServletException;
@@ -8,6 +12,7 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import java.util.Arrays;
 import java.util.List;
 import model.Job;
 
@@ -19,13 +24,64 @@ public class CandidateListJobController extends HttpServlet {
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         try {
+            
+            int page = 1;
+            int pageSize = 10;
+
+            try {
+                String pageParam = request.getParameter("page");
+                if (pageParam != null) {
+                    page = Integer.parseInt(pageParam);
+                }
+            } catch (NumberFormatException e) {
+                page = 1;
+            }
+            
+            // lấy filter
+            String keyword = request.getParameter("keyword");
+            String location = request.getParameter("location");
+            String experience = request.getParameter("experience");
+            String level = request.getParameter("level");
+            String salary = request.getParameter("salary");
+            
+            if (keyword == null) keyword = "";
+            if (location == null) location = "";
+            if (experience == null) experience = "";
+            if (level == null) level = "";
+            if (salary == null) salary = "";
+            
+            
             JobDAO jobDao = new JobDAO();
-            List<Job> jobs = jobDao.getListJobWithPage(1, 10);
+            
+            
+            // total records
+            int totalJobs = jobDao.countJobs(keyword, location, experience, level, salary, "approve", "");
+            // total pages
+            int totalPages = (int) Math.ceil((double) totalJobs / pageSize);
+            
+            // query có phân trang
+            List<Job> jobs = jobDao.getAllJobs( keyword, location, experience, level, salary, "approve", "created_at", page, pageSize, "" );
+            
+            
+            CompanyDAO companyDAO = new CompanyDAO();
+            
+            List<JobExperience> jobExperience = Arrays.asList(JobExperience.values());
+            List<JobLevel> jobLevel = Arrays.asList(JobLevel.values());
+            List<JobSalary> jobSalary = Arrays.asList(JobSalary.values());
+            
+            request.setAttribute("jobExperience", jobExperience);
+            request.setAttribute("jobLevel", jobLevel);
+            request.setAttribute("jobSalary", jobSalary);
+            request.setAttribute("companyDAO", companyDAO);
             request.setAttribute("pagedJobs", jobs);
+            request.setAttribute("currentPage", page);
+            request.setAttribute("totalPages", totalPages);
+            
+            request.setAttribute("searchQuery", keyword);
         } catch (Exception e) {
             System.err.println("Error: " + e.getMessage());
             request.setAttribute("type", "error" );
-            request.setAttribute("mess", "The system error. Please try again!");      
+            request.setAttribute("mess", "Hệ thống lỗi, vui lòng thử lại sau.");      
         } finally {
             request.getRequestDispatcher(URL_FE).forward(request, response);
         }

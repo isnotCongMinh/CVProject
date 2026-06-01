@@ -1,6 +1,15 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 
 <style>
+
+    @import url("https://netdna.bootstrapcdn.com/font-awesome/4.0.3/css/font-awesome.css");
+    @import url('https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;700&display=swap');
+
+    *{
+        font-family:'Rubik',sans-serif;
+    }
+
     .navbar .nav-link {
         color: #6b7280;
         transition: all .2s ease;
@@ -23,9 +32,11 @@
     .navbar-toggler:focus {
         box-shadow: none;
     }
+
 </style>
 
 <nav class="navbar navbar-expand-lg bg-white border-bottom shadow-sm sticky-top py-2">
+
     <div class="container">
 
         <!-- Logo -->
@@ -34,12 +45,15 @@
 
             <div class="bg-primary rounded d-flex justify-content-center align-items-center"
                  style="width:32px;height:32px;">
+
                 <i class="bi bi-briefcase-fill text-white"></i>
+
             </div>
 
             <span class="text-dark fs-5">
                 CV Project
             </span>
+
         </a>
 
         <!-- Mobile Toggle -->
@@ -49,6 +63,7 @@
                 data-bs-target="#mainNavbar">
 
             <i class="bi bi-list fs-3"></i>
+
         </button>
 
         <div class="collapse navbar-collapse" id="mainNavbar">
@@ -57,35 +72,51 @@
             <ul class="navbar-nav mx-auto">
 
                 <li class="nav-item">
-                    <a class="nav-link 
-                    ${pageContext.request.requestURI.contains('home') ? 'active-nav' : ''}"
+
+                    <a class="nav-link
+                       ${pageContext.request.requestURI.contains('home') ? 'active-nav' : ''}"
                        href="home">
+
                         Trang chủ
+
                     </a>
+
                 </li>
 
                 <li class="nav-item">
-                    <a class="nav-link 
-                    ${pageContext.request.requestURI.contains('job') ? 'active-nav' : ''}"
+
+                    <a class="nav-link
+                       ${pageContext.request.requestURI.contains('job') ? 'active-nav' : ''}"
                        href="jobs">
+
                         Việc làm
+
                     </a>
+
                 </li>
 
                 <li class="nav-item">
+
                     <a class="nav-link
-                    ${pageContext.request.requestURI.contains('companies') ? 'active-nav' : ''}"
+                       ${pageContext.request.requestURI.contains('companies') ? 'active-nav' : ''}"
                        href="companies">
+
                         Công ty
+
                     </a>
+
                 </li>
 
                 <li class="nav-item">
+
                     <a class="nav-link
-                    ${pageContext.request.requestURI.contains('blog') ? 'active-nav' : ''}"
+                       ${pageContext.request.requestURI.contains('blog') ? 'active-nav' : ''}"
                        href="blog">
-                        Blog
+
+                        Cộng đồng
+
                     </a>
+
                 </li>
 
             </ul>
@@ -93,27 +124,64 @@
             <!-- Right buttons -->
             <div class="d-flex align-items-center gap-2 mt-3 mt-lg-0">
 
-                <!-- Bell -->
-                <button class="btn btn-light rounded-circle border-0 p-2">
-                    <i class="bi bi-bell fs-5 text-secondary"></i>
-                </button>
+                <c:choose>
 
-                <!-- Login -->
-                <a href="login"
-                   class="btn btn-outline-secondary rounded-pill px-3 d-flex align-items-center gap-2">
+                    <c:when test="${sessionScope.user == null}">
 
-                    <i class="bi bi-person"></i>
-                    Đăng nhập
-                </a>
+                        <button class="btn btn-light rounded-circle border-0 p-2">
 
-                <!-- Register -->
-                <a href="register"
-                   class="btn btn-primary rounded-pill px-3">
+                            <i class="bi bi-bell fs-5 text-secondary"></i>
 
-                    Đăng ký
-                </a>
+                        </button>
+
+                        <button
+                            onclick="location.href='${pageContext.request.contextPath}/view/authentication/login.jsp'"
+                            class="btn btn-outline-secondary rounded-pill px-3 d-flex align-items-center gap-2">
+
+                            <i class="bi bi-person"></i>
+
+                            Đăng nhập
+
+                        </button>
+
+                        <button onclick="openModal()"
+                                class="btn btn-primary rounded-pill px-3">
+
+                            Đăng ký
+
+                        </button>
+
+                    </c:when>
+
+                    <c:otherwise>
+
+                        <a href="${pageContext.request.contextPath}/candidate/profile"
+                           class="btn btn-outline-primary rounded-pill px-3 d-flex align-items-center gap-2">
+
+                            <i class="bi bi-person-circle"></i>
+
+                            ${sessionScope.user.username}
+
+                        </a>
+
+                        <a href="${pageContext.request.contextPath}/logout"
+                           class="btn btn-danger rounded-pill px-3">
+
+                            Logout
+
+                        </a>
+
+                    </c:otherwise>
+
+                </c:choose>
 
             </div>
+
         </div>
+
     </div>
+
 </nav>
+
+<jsp:include page="/view/public/modal.jsp"/>
+

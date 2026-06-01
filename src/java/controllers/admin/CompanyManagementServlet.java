@@ -1,0 +1,129 @@
+package controllers.admin;
+
+import dal.CompanyDAO;
+import dal.UserDAO;
+import enums.CompanyStatus;
+import enums.UserStatus;
+import java.io.IOException;
+import java.io.PrintWriter;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import model.Company;
+
+@WebServlet(name = "CompanyManagementServlet", urlPatterns = {"/admin/company-management"})
+public class CompanyManagementServlet extends HttpServlet {
+
+    @Override
+    protected void doGet(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        CompanyDAO companyDAO = new CompanyDAO();
+
+        String action
+                = request.getParameter("action");
+
+        if ("detail".equals(action)) {
+
+            String companyId
+                    = request.getParameter("companyId");
+
+            Company company
+                    = companyDAO.getCompanyById(companyId);
+
+            request.setAttribute(
+                    "company",
+                    company
+            );
+
+            request.getRequestDispatcher(
+                    "/view/admin/company-detail.jsp"
+            ).forward(request, response);
+
+            return;
+        }
+
+        String statusParam
+                = request.getParameter("status");
+
+        CompanyStatus status = null;
+
+        if (statusParam != null
+                && !statusParam.isBlank()) {
+
+            status
+                    = CompanyStatus.valueOf(statusParam);
+        }
+
+        request.setAttribute(
+                "companies",
+                companyDAO.getCompanies(status)
+        );
+
+        request.getRequestDispatcher(
+                "/view/admin/company-management.jsp"
+        ).forward(request, response);
+    }
+
+    @Override
+    protected void doPost(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        String action
+                = request.getParameter("action");
+
+        String companyId
+                = request.getParameter("companyId");
+
+        CompanyDAO companyDAO
+                = new CompanyDAO();
+
+        if ("approve".equals(action)) {
+
+            companyDAO.updateCompanyStatus(
+                    companyId,
+                    CompanyStatus.APPROVED
+            );
+
+            Company company
+                    = companyDAO.getCompanyById(companyId);
+
+            UserDAO userDAO
+                    = new UserDAO();
+
+            userDAO.updateUserStatus(
+                    company.getUserCreated(),
+                    UserStatus.ACTIVE
+            );
+        }
+        if ("reject".equals(action)) {
+
+            companyDAO.updateCompanyStatus(
+                    companyId,
+                    CompanyStatus.REJECTED
+            );
+
+            Company company
+                    = companyDAO.getCompanyById(companyId);
+
+            UserDAO userDAO
+                    = new UserDAO();
+
+            userDAO.updateUserStatus(
+                    company.getUserCreated(),
+                    UserStatus.INACTIVE
+            );
+        }
+
+        response.sendRedirect(
+                request.getContextPath()
+                + "/admin/company-management"
+        );
+    }
+
+    @Override
+    public String getServletInfo() {
+        return "Short description";
+    }
+
+}

@@ -1,6 +1,6 @@
 <%-- 
-    Document   : chooseType
-    Created on : May 25, 2026, 3:19:42 PM
+    Document   : candidate-info
+    Created on : May 29, 2026, 3:38:15 PM
     Author     : ADMIN
 --%>
 

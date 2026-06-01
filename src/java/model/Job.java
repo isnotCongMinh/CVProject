@@ -1,5 +1,8 @@
 package model;
 
+import enums.JobExperience;
+import enums.JobLevel;
+import enums.JobSalary;
 import enums.JobStatus;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -10,10 +13,10 @@ public class Job {
     private String companyId;
     private String title;
     private String userCreated;
-    private String salary;
+    private JobSalary salary;
     private String location;
-    private String experience;
-    private String level;
+    private JobExperience experience;
+    private JobLevel level;
     private int quantity;
     private LocalDateTime expiredAt;
     private String description;
@@ -26,13 +29,8 @@ public class Job {
     private String companyName;
     private String companyLogo;
     private String companyPhone;
-    public Job() {
-    }
 
-    public Job(String jobId, String companyId, String title, String userCreated, String salary, String location,
-            String experience, String level, int quantity, LocalDateTime expiredAt,
-            String description, String requirements, String benefits, JobStatus status,
-            LocalDateTime approveAt, LocalDateTime createdAt, LocalDateTime updatedAt) {
+    public Job(String jobId, String companyId, String title, String userCreated, JobSalary salary, String location, JobExperience experience, JobLevel level, int quantity, LocalDateTime expiredAt, String description, String requirements, String benefits, JobStatus status, LocalDateTime approveAt, LocalDateTime createdAt, LocalDateTime updatedAt, String companyName, String companyLogo, String companyPhone) {
         this.jobId = jobId;
         this.companyId = companyId;
         this.title = title;
@@ -50,6 +48,12 @@ public class Job {
         this.approveAt = approveAt;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
+        this.companyName = companyName;
+        this.companyLogo = companyLogo;
+        this.companyPhone = companyPhone;
+    }
+
+    public Job() {
     }
 
     public String getJobId() {
@@ -68,6 +72,14 @@ public class Job {
         this.companyId = companyId;
     }
 
+    public String getTitle() {
+        return title;
+    }
+
+    public void setTitle(String title) {
+        this.title = title;
+    }
+
     public String getUserCreated() {
         return userCreated;
     }
@@ -76,11 +88,11 @@ public class Job {
         this.userCreated = userCreated;
     }
 
-    public String getSalary() {
+    public JobSalary getSalary() {
         return salary;
     }
 
-    public void setSalary(String salary) {
+    public void setSalary(JobSalary salary) {
         this.salary = salary;
     }
 
@@ -92,19 +104,19 @@ public class Job {
         this.location = location;
     }
 
-    public String getExperience() {
+    public JobExperience getExperience() {
         return experience;
     }
 
-    public void setExperience(String experience) {
+    public void setExperience(JobExperience experience) {
         this.experience = experience;
     }
 
-    public String getLevel() {
+    public JobLevel getLevel() {
         return level;
     }
 
-    public void setLevel(String level) {
+    public void setLevel(JobLevel level) {
         this.level = level;
     }
 
@@ -180,14 +192,6 @@ public class Job {
         this.updatedAt = updatedAt;
     }
 
-    public String getTitle() {
-        return title;
-    }
-
-    public void setTitle(String title) {
-        this.title = title;
-    }    
-
     public String getCompanyName() {
         return companyName;
     }
@@ -211,5 +215,7 @@ public class Job {
     public void setCompanyPhone(String companyPhone) {
         this.companyPhone = companyPhone;
     }
+    
+    
     
 }

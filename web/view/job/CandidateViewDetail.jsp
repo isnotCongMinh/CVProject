@@ -1,5 +1,5 @@
-<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
-<%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %>
+<%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt" %>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/functions" prefix="fn" %>
 
@@ -14,9 +14,9 @@
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/candidate-view-job.css"/>
 </head>
 <body class="bg-light">
+<%@ include file="./../public/header.jsp" %>
 
 <div class="container py-4" style="max-width: 1200px;">
-    
     <c:choose>
         <%-- TRƯỜNG HỢP KHÔNG TÌM THẤY JOB (404) --%>
         <c:when test="${empty job}">
@@ -43,29 +43,13 @@
                     <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 mb-4">
                         
                         <div class="d-flex align-items-start gap-3 mb-4">
-                            <div class="rounded-3 bg-light border d-flex align-items-center justify-content-center flex-shrink-0" style="width: 64px; height: 64px; overflow: hidden;">
-                                <img src="${job.companyId}" alt="${job.companyId}" class="img-fluid object-fit-contain" style="max-height: 56px;" 
-                                     onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
-                                <span style="display: none; font-size: 1.5rem; font-weight: 700; color: #2563eb;">
-                                    ${fn:substring(job.companyId, 0, 1)}
-                                </span>
-                            </div>
-
                             <div class="flex-grow-1 min-w-0">
                                 <h1 class="h3 fw-bold text-dark mb-1" style="line-height: 1.3;">${job.title}</h1>
-                                <a href="companies/${job.companyId}" class="d-inline-flex align-items-center gap-1 text-primary text-decoration-none hover-underline text-sm">
-                                    <i class="bi bi-building"></i>
-                                    ${job.companyId}
-                                    <i class="bi bi-box-arrow-up-right ms-1" style="font-size: 0.75rem;"></i>
-                                </a>
+                                
                             </div>
                         </div>
 
                         <div class="d-flex flex-wrap gap-2 mb-4">
-                            <span class="badge bg-success bg-opacity-10 text-success border border-success-subtle rounded-pill px-3 py-2 fw-medium text-xs">
-                                ${job.status.getValue() == 'APPROVED' ? 'Đang tuyển' : job.status.getValue() }
-                            </span>
-                            
                         </div>
 
                         <div class="row row-cols-2 row-cols-md-3 g-4 p-4 bg-light rounded-4 mb-4">
@@ -73,7 +57,7 @@
                                 <i class="bi bi-currency-dollar fs-5 text-success mt-1"></i>
                                 <div>
                                     <p class="text-muted mb-0" style="font-size: 0.75rem;">Mức lương</p>
-                                    <p class="text-dark fw-semibold mb-0 text-sm">${job.salary}</p>
+                                    <p class="text-dark fw-semibold mb-0 text-sm">${job.salary.getValue()}</p>
                                 </div>
                             </div>
                             <div class="col d-flex gap-3">
@@ -87,7 +71,7 @@
                                 <i class="bi bi-clock fs-5 text-primary mt-1"></i>
                                 <div>
                                     <p class="text-muted mb-0" style="font-size: 0.75rem;">Kinh nghiệm</p>
-                                    <p class="text-dark fw-semibold mb-0 text-sm">${job.experience}</p>
+                                    <p class="text-dark fw-semibold mb-0 text-sm">${job.experience.getValue()}</p>
                                 </div>
                             </div>
                             <div class="col d-flex gap-3">
@@ -111,7 +95,7 @@
                                 <div>
                                     <p class="text-muted mb-0" style="font-size: 0.75rem;">Cấp độ</p>
                                     <p class="text-dark fw-semibold mb-0 text-sm">
-                                        ${job.level}
+                                        ${job.level.getValue()}
                                     </p>
                                 </div>
                             </div>
@@ -181,59 +165,101 @@
                             </div>
                         </section>
 
-                        <section class="border-top pt-5">
-                            <h3 class="h6 fw-bold mb-4">Thông tin thêm</h3>
-                            <div class="row row-cols-1 row-cols-sm-2 justify-content-between gy-3 text-sm">
-                                <div class="col d-flex justify-content-between pe-sm-4">
-                                    <span class="text-muted">Mã tin</span>
-                                    <span class="text-dark font-monospace fw-medium">${job.jobId}</span>
-                                </div>
-                                <div class="col d-flex justify-content-between ps-sm-4">
-                                    <span class="text-muted">Ngành nghề</span>
-                                    <span class="text-dark fw-medium">${job.companyIndustry}</span>
-                                </div>
-                                <div class="col d-flex justify-content-between pe-sm-4">
-                                    <span class="text-muted">Ngày đăng</span>
-                                    <span class="text-dark"><fmt:formatDate value="${job.createdAt}" pattern="dd/MM/yyyy" /></span>
-                                </div>
-                                <div class="col d-flex justify-content-between ps-sm-4">
-                                    <span class="text-muted">Cập nhật</span>
-                                    <span class="text-dark"><fmt:formatDate value="${job.updatedAt}" pattern="dd/MM/yyyy" /></span>
-                                </div>
-                                <c:if test="${not empty job.approveAt}">
-                                    <div class="col d-flex justify-content-between pe-sm-4">
-                                        <span class="text-muted">Duyệt lúc</span>
-                                        <span class="text-dark"><fmt:formatDate value="${job.approveAt}" pattern="dd/MM/yyyy" /></span>
-                                    </div>
-                                </c:if>
-                            </div>
-                        </section>
+                        
 
                     </div>
                 </div>
-
+                            
                 <div class="col-lg-4 d-flex flex-column gap-4">
                     
-                    <div class="card border-0 shadow-sm rounded-4 p-4">
-                        <h3 class="h6 fw-bold mb-3">Về công ty</h3>
-                        <div class="d-flex align-items-center gap-3 mb-4">
-                            <div class="rounded-3 bg-light border d-flex align-items-center justify-content-center overflow-hidden" style="width: 48px; height: 48px;">
-                                <img src="${job.companyLogo}" alt="${job.companyId}" class="img-fluid object-fit-contain p-1">
-                            </div>
-                            <div>
-                                <p class="fw-semibold text-dark mb-0">${job.companyId}</p>
-                                <p class="text-muted mb-0 text-xs">${job.companyIndustry}</p>
-                            </div>
+                                        <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+
+                        <!-- Header -->
+                        <div class="bg-light px-4 py-3 border-bottom">
+                            <h3 class="h6 fw-bold mb-0">
+                                Về công ty
+                            </h3>
                         </div>
-                        <a href="companies/${job.companyId}" class="btn btn-outline-secondary w-100 d-flex justify-content-center align-items-center gap-2">
-                            <i class="bi bi-building"></i> Xem trang công ty
-                        </a>
+
+                        <div class="p-4">
+
+                            <!-- Company Info -->
+                            <div class="d-flex align-items-start gap-3 mb-4">
+
+                                <!-- Logo -->
+                                <div class="rounded-4 bg-white border shadow-sm d-flex align-items-center justify-content-center flex-shrink-0"
+                                     style="width: 72px; height: 72px; overflow: hidden;">
+
+                                    <img src="${company.logoUrl}"
+                                         alt="${company.companyName}"
+                                         class="img-fluid object-fit-contain p-2"
+                                         onerror="this.style.display='none';
+                                         this.nextElementSibling.style.display='flex';">
+
+                                    <!-- fallback -->
+                                    <div class="d-none w-100 h-100 align-items-center justify-content-center text-primary fw-bold fs-4">
+                                        ${fn:substring(company.companyName,0,1)}
+                                    </div>
+
+                                </div>
+
+                                <!-- Detail -->
+                                <div class="flex-grow-1 min-w-0">
+
+                                    <h4 class="fw-bold text-dark mb-1 text-truncate">
+                                        ${company.companyName}
+                                    </h4>
+
+                                    <div class="small text-muted d-flex flex-column gap-2">
+
+                                        <div class="d-flex align-items-center gap-2">
+                                            <i class="bi bi-people text-secondary"></i>
+                                            <span>
+                                                Quy mô:
+                                                ${company.companySize}
+                                            </span>
+                                        </div>
+
+                                        <div class="d-flex align-items-start gap-2">
+                                            <i class="bi bi-geo-alt text-secondary mt-1"></i>
+                                            <span>
+                                                ${company.address}
+                                            </span>
+                                        </div>
+
+                                        <div class="d-flex align-items-center gap-2">
+                                            <i class="bi bi-globe text-secondary"></i>
+
+                                            <a href="${company.websiteUrl}"
+                                               target="_blank"
+                                               class="text-decoration-none text-primary text-truncate">
+
+                                                ${company.websiteUrl}
+
+                                            </a>
+                                        </div>
+
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Button -->
+                            <a href="company-detail?id=${company.companyId}"
+                               target="_blank"
+                               class="btn btn-primary w-100 rounded-3 d-flex align-items-center justify-content-center gap-2">
+
+                                <i class="bi bi-building"></i>
+                                Xem website công ty
+
+                            </a>
+
+                        </div>
                     </div>
 
-                    <c:if test="${not job.expired}">
+                    <c:if test="${not expired}">
                         <div class="card border-0 shadow-sm rounded-4 p-4 bg-gradient-primary text-white text-center">
                             <h3 class="h5 fw-semibold mb-2">Sẵn sàng ứng tuyển?</h3>
-                            <p class="text-white-50 text-sm mb-4">Còn ${job.daysLeft} ngày để nộp hồ sơ. Đừng bỏ lỡ cơ hội này!</p>
+                            <p class="text-white-50 text-sm mb-4">Còn ${daysLeft} ngày để nộp hồ sơ. Đừng bỏ lỡ cơ hội này!</p>
                             
                             <button id="btnApplySidebar" type="button" class="btn btn-light text-primary fw-medium w-100" onclick="handleApply(this, true)">
                                 Ứng tuyển ngay

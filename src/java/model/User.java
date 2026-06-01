@@ -1,41 +1,47 @@
-package model;
+    package model;
 
-import java.time.LocalDateTime;
-import enums.Role;
-import enums.UserStatus;
+    import java.time.LocalDate;
+    import java.time.LocalDateTime;
+    import enums.Role;
+    import enums.UserStatus;
 
-public class User {
-    
-    private String userId;
-    
-    private String username;
-    
-    private String email;
-    
-    private String phoneNumber;
-    
-    private String password;
-    
-    private String fullName;
 
-    private String avatarUrl;
+    public class User {
 
-    private UserStatus status;
+        private String userId;
 
-    private Role role;
+        private String username;
 
-    private String emailVerifiedAt;
+        private String email;
 
-    private LocalDateTime createdAt;
+        private String phoneNumber;
 
-    private LocalDateTime updatedAt;
+        private String password;
 
-    private LocalDateTime lastLoginAt;
-    private String companyId;
+        private String fullName;
+
+        private String avatarUrl;
+
+        private LocalDate dateOfBirth;
+
+        private String gender;
+
+        private UserStatus status;
+
+        private Role role;
+
+        private String emailVerifiedAt;
+
+        private LocalDateTime createdAt;
+
+        private LocalDateTime updatedAt;
+
+        private LocalDateTime lastLoginAt;
+
     public User() {
     }
 
-    public User(String userId, String username, String email, String phoneNumber, String password, String fullName, String avatarUrl, UserStatus status, Role role, String emailVerifiedAt, LocalDateTime createdAt, LocalDateTime updatedAt, LocalDateTime lastLoginAt) {
+    public User(String userId, String username, String email, String phoneNumber, String password, String fullName, String avatarUrl, LocalDate dateOfBirth, String gender, UserStatus status, Role role, String emailVerifiedAt, LocalDateTime createdAt, LocalDateTime updatedAt, LocalDateTime lastLoginAt) {
         this.userId = userId;
         this.username = username;
         this.email = email;
@@ -43,6 +49,8 @@ public class User {
         this.password = password;
         this.fullName = fullName;
         this.avatarUrl = avatarUrl;
+        this.dateOfBirth = dateOfBirth;
+        this.gender = gender;
         this.status = status;
         this.role = role;
         this.emailVerifiedAt = emailVerifiedAt;
@@ -59,12 +67,12 @@ public class User {
         this.userId = userId;
     }
 
-    public String getFullName() {
-        return fullName;
+    public String getUsername() {
+        return username;
     }
 
-    public void setFullName(String fullName) {
-        this.fullName = fullName;
+    public void setUsername(String username) {
+        this.username = username;
     }
 
     public String getEmail() {
@@ -73,14 +81,6 @@ public class User {
 
     public void setEmail(String email) {
         this.email = email;
-    }
-
-    public String getAvatarUrl() {
-        return avatarUrl;
-    }
-
-    public void setAvatarUrl(String avatarUrl) {
-        this.avatarUrl = avatarUrl;
     }
 
     public String getPhoneNumber() {
@@ -97,6 +97,38 @@ public class User {
 
     public void setPassword(String password) {
         this.password = password;
+    }
+
+    public String getFullName() {
+        return fullName;
+    }
+
+    public void setFullName(String fullName) {
+        this.fullName = fullName;
+    }
+
+    public String getAvatarUrl() {
+        return avatarUrl;
+    }
+
+    public void setAvatarUrl(String avatarUrl) {
+        this.avatarUrl = avatarUrl;
+    }
+
+    public LocalDate getDateOfBirth() {
+        return dateOfBirth;
+    }
+
+    public void setDateOfBirth(LocalDate dateOfBirth) {
+        this.dateOfBirth = dateOfBirth;
+    }
+
+    public String getGender() {
+        return gender;
+    }
+
+    public void setGender(String gender) {
+        this.gender = gender;
     }
 
     public UserStatus getStatus() {
@@ -146,22 +178,7 @@ public class User {
     public void setLastLoginAt(LocalDateTime lastLoginAt) {
         this.lastLoginAt = lastLoginAt;
     }
+        
+        
 
-    public String getUsername() {
-        return username;
     }
-
-    public void setUsername(String username) {
-        this.username = username;
-    }
-
-    public String getCompanyId() {
-        return companyId;
-    }
-
-    public void setCompanyId(String companyId) {
-        this.companyId = companyId;
-    }
-    
-    
-}
