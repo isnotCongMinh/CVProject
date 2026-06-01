@@ -155,14 +155,28 @@
 
                     <c:otherwise>
 
-                        <a href="${pageContext.request.contextPath}/candidate/profile"
-                           class="btn btn-outline-primary rounded-pill px-3 d-flex align-items-center gap-2">
+                        <c:choose>
+                            <c:when test="${sessionScope.user.role.value == 'recruiter'}">
+                                <a href="${pageContext.request.contextPath}/recruiter/profile"
+                                   class="btn btn-outline-primary rounded-pill px-3 d-flex align-items-center gap-2">
 
-                            <i class="bi bi-person-circle"></i>
+                                    <i class="bi bi-person-circle"></i>
 
-                            ${sessionScope.user.username}
+                                    ${sessionScope.user.username}
 
-                        </a>
+                                </a>
+                            </c:when>
+                            <c:otherwise>
+                                <a href="${pageContext.request.contextPath}/candidate/profile"
+                                   class="btn btn-outline-primary rounded-pill px-3 d-flex align-items-center gap-2">
+
+                                    <i class="bi bi-person-circle"></i>
+
+                                    ${sessionScope.user.username}
+
+                                </a>
+                            </c:otherwise>
+                        </c:choose>
 
                         <a href="${pageContext.request.contextPath}/logout"
                            class="btn btn-danger rounded-pill px-3">
