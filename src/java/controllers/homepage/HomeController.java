@@ -3,6 +3,7 @@ package controllers.homepage;
 import dal.company.CompanyDAO;
 import dal.job.JobDAO;
 import dal.jobcategory.JobCategoryDAO;
+import enums.JobStatus;
 import java.io.IOException;
 
 import jakarta.servlet.ServletException;
@@ -29,7 +30,7 @@ public class HomeController extends HttpServlet {
             JobDAO jobDao = new JobDAO();
             CompanyDAO companyDAO = new CompanyDAO();
             
-            List<Job> jobs = jobDao.getAllJobs("", "approve", "created_at", 1, 10, "");
+            List<Job> jobs = jobDao.getAllJobs("", JobStatus.APPROVE.getValue(), "created_at", 1, 10, "");
             request.setAttribute("jobs", jobs);
             request.setAttribute("companyDAO", companyDAO);
         } catch (Exception e) {
