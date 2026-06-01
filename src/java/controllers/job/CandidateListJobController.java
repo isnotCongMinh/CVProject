@@ -2,6 +2,7 @@ package controllers.job;
 
 import dal.company.CompanyDAO;
 import dal.job.JobDAO;
+import dal.jobcategory.JobCategoryDAO;
 import enums.JobExperience;
 import enums.JobLevel;
 import enums.JobSalary;
@@ -16,6 +17,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.util.Arrays;
 import java.util.List;
 import model.Job;
+import model.JobCategory;
 
 @WebServlet(urlPatterns = {"/jobs"})
 public class CandidateListJobController extends HttpServlet {
@@ -44,24 +46,26 @@ public class CandidateListJobController extends HttpServlet {
             String experience = request.getParameter("experience");
             String level = request.getParameter("level");
             String salary = request.getParameter("salary");
+            String category = request.getParameter("category");
             
             if (keyword == null) keyword = "";
             if (location == null) location = "";
             if (experience == null) experience = "";
             if (level == null) level = "";
             if (salary == null) salary = "";
+            if (category == null) salary = "";
             
             
             JobDAO jobDao = new JobDAO();
             
             
             // total records
-            int totalJobs = jobDao.countJobs(keyword, location, experience, level, salary, JobStatus.APPROVE.getValue(), "");
+            int totalJobs = jobDao.countJobs(keyword, category, location, experience, level, salary, JobStatus.APPROVE.getValue(), "");
             // total pages
             int totalPages = (int) Math.ceil((double) totalJobs / pageSize);
             
             // query có phân trang
-            List<Job> jobs = jobDao.getAllJobs( keyword, location, experience, level, salary, JobStatus.APPROVE.getValue(), "created_at", page, pageSize, "" );
+            List<Job> jobs = jobDao.getAllJobs( keyword, category, location, experience, level, salary, JobStatus.APPROVE.getValue(), "created_at", page, pageSize, "" );
             
             
             CompanyDAO companyDAO = new CompanyDAO();
@@ -70,6 +74,11 @@ public class CandidateListJobController extends HttpServlet {
             List<JobLevel> jobLevel = Arrays.asList(JobLevel.values());
             List<JobSalary> jobSalary = Arrays.asList(JobSalary.values());
             
+            JobCategoryDAO jobCategoryDAO = new JobCategoryDAO();
+            List<JobCategory> categorys = jobCategoryDAO.getListJobCategory();
+            request.setAttribute("categorys", categorys);
+            
+            request.setAttribute("category", category);
             request.setAttribute("jobExperience", jobExperience);
             request.setAttribute("jobLevel", jobLevel);
             request.setAttribute("jobSalary", jobSalary);
@@ -77,6 +86,7 @@ public class CandidateListJobController extends HttpServlet {
             request.setAttribute("pagedJobs", jobs);
             request.setAttribute("currentPage", page);
             request.setAttribute("totalPages", totalPages);
+            request.setAttribute("totalJobs", totalJobs);
             
             request.setAttribute("searchQuery", keyword);
         } catch (Exception e) {

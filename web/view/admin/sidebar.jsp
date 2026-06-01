@@ -34,15 +34,15 @@
 
     <!-- MENU -->
     <div class="sidebar-menu">
-        <a href="${pageContext.request.contextPath}/view/admin/view-detail-job.jsp"
-           class="nav-link ${pageContext.request.requestURI.contains('view-detail-job') ? 'active' : ''}">
+        <a href="${pageContext.request.contextPath}/admin/jobs"
+           class="nav-link ${pageContext.request.requestURI.contains('job') ? 'active' : ''}">
             <i class="bi bi-briefcase"></i>
             <span class="menu-text">
                 Quản lý tin tuyển dụng
             </span>
         </a>
 
-        <a href="${pageContext.request.contextPath}/view/admin/view-list-account.jsp"
+        <a href="${pageContext.request.contextPath}/account"
            class="nav-link ${pageContext.request.requestURI.contains('view-list-account') ? 'active' : ''}">
 
             <i class="bi bi-people"></i>
