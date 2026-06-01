@@ -36,12 +36,11 @@ public class LoginServlet extends HttpServlet {
         if (user != null) {
 
             HttpSession session = request.getSession();
-            
+
             userDAO.updateLastLogin(user.getUserId());
             user = userDAO.getUserById(user.getUserId());
 
             session.setAttribute("user", user);
-            
 
             Role role = user.getRole();
             UserStatus status = user.getStatus();
@@ -92,10 +91,21 @@ public class LoginServlet extends HttpServlet {
                         + "/view/admin/sidebar.jsp"
                 );
                 return;
-            } 
-            
+            }
+            if (user.getStatus() == UserStatus.BANNED) {
+
+                request.setAttribute(
+                        "error",
+                        "Your account has been banned."
+                );
+
+                request.getRequestDispatcher(
+                        "/view/authentication/login.jsp"
+                ).forward(request, response);
+
+                return;
+            }
             response.sendRedirect(request.getContextPath());
-            
 
         } // LOGIN FAILED
         else {

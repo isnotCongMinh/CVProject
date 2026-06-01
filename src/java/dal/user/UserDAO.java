@@ -141,22 +141,102 @@ public class UserDAO extends DBContext {
         return list;
 
     }
-    public static void main(String[] args) {
+    
+    public User getUserById(String userId) {
 
-    UserDAO dao = new UserDAO();
+    String sql = "SELECT * FROM tb_users WHERE user_id = ?";
 
-    List<User> list = dao.getAllUsers();
+    try {
 
-    System.out.println("Size = " + list.size());
+        PreparedStatement st = connection.prepareStatement(sql);
 
-    for (User u : list) {
+        st.setString(1, userId);
 
-        System.out.println(
-                u.getUserId() + " | "
-                + u.getFullName() + " | "
-                + u.getRole()
-        );
+        ResultSet rs = st.executeQuery();
 
+        if (rs.next()) {
+
+            User u = new User();
+
+            u.setUserId(rs.getString("user_id"));
+            u.setUsername(rs.getString("username"));
+            u.setEmail(rs.getString("email"));
+            u.setPhoneNumber(rs.getString("phone_number"));
+            u.setFullName(rs.getString("full_name"));
+            u.setAvatarUrl(rs.getString("avatar_url"));
+
+            if (rs.getDate("date_of_birth") != null) {
+                u.setDateOfBirth(
+                        rs.getDate("date_of_birth").toLocalDate()
+                );
+            }
+
+            u.setGender(rs.getString("gender"));
+
+            u.setRole(
+                    Role.valueOf(
+                            rs.getString("role").toUpperCase()
+                    )
+            );
+
+            u.setStatus(
+                    UserStatus.valueOf(
+                            rs.getString("status")
+                    )
+            );
+
+            if (rs.getTimestamp("created_at") != null) {
+                u.setCreatedAt(
+                        rs.getTimestamp("created_at")
+                                .toLocalDateTime()
+                );
+            }
+
+            if (rs.getTimestamp("updated_at") != null) {
+                u.setUpdatedAt(
+                        rs.getTimestamp("updated_at")
+                                .toLocalDateTime()
+                );
+            }
+
+            if (rs.getTimestamp("last_login_at") != null) {
+                u.setLastLoginAt(
+                        rs.getTimestamp("last_login_at")
+                                .toLocalDateTime()
+                );
+            }
+
+            return u;
+        }
+
+    } catch (Exception e) {
+        e.printStackTrace();
     }
-}       
+
+    return null;
+}
+    public boolean updateUserStatus(String userId,
+                                UserStatus status) {
+
+    String sql =
+        "UPDATE tb_users "
+      + "SET status = ? "
+      + "WHERE user_id = ?";
+
+    try {
+
+        PreparedStatement st =
+            connection.prepareStatement(sql);
+
+        st.setString(1, status.name());
+        st.setString(2, userId);
+
+        return st.executeUpdate() > 0;
+
+    } catch (Exception e) {
+        e.printStackTrace();
+    }
+
+    return false;
+}
 }
