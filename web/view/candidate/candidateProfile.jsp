@@ -182,20 +182,20 @@
                             </div>
 
                             <p class="about-text"><c:choose><c:when test="${not empty candidate.aboutMe}"><c:out value="${candidate.aboutMe}"/></c:when><c:otherwise><span class="empty-value">Chưa cập nhật giới thiệu.</span></c:otherwise></c:choose></p>
-                        </section>
+                                </section>
 
-                        <section class="info-card">
-                            <div class="section-heading">
-                                <div class="section-icon">
-                                    <i class="bi bi-link-45deg"></i>
-                                </div>
-                                <div>
-                                    <h2 class="section-title">Liên kết</h2>
-                                    <p class="section-subtitle">Các kênh của ứng viên trên môi trường số.</p>
-                                </div>
-                            </div>
+                                <section class="info-card">
+                                    <div class="section-heading">
+                                        <div class="section-icon">
+                                            <i class="bi bi-link-45deg"></i>
+                                        </div>
+                                        <div>
+                                            <h2 class="section-title">Liên kết</h2>
+                                            <p class="section-subtitle">Các kênh của ứng viên trên môi trường số.</p>
+                                        </div>
+                                    </div>
 
-                            <div class="link-list">
+                                    <div class="link-list">
                                 <c:choose>
                                     <c:when test="${not empty candidate.linkedinUrl}">
                                         <div class="link-row">
