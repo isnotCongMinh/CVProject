@@ -123,12 +123,7 @@
 
                                             <div class="metric-box">
                                                 <div class="metric-value metric-time">
-                                                    <c:choose>
-                                                        <c:when test="${not empty profileUser.lastLoginAt}">
-                                                            <c:out value="${fn:substring(profileUser.lastLoginAt, 8, 10)}-${fn:substring(profileUser.lastLoginAt, 5, 7)}-${fn:substring(profileUser.lastLoginAt, 0, 4)}"/>
-                                                        </c:when>
-                                                        <c:otherwise>Chưa có hoạt động</c:otherwise>
-                                                    </c:choose>
+                                                    <c:out value="${lastActiveText}"/>
                                                 </div>
                                                 <div class="metric-label">hoạt động gần nhất</div>
                                             </div>
@@ -175,7 +170,7 @@
                             </div>
                         </section>
 
-                        <section class="info-card">
+                        <section class="info-card about-card">
                             <div class="section-heading">
                                 <div class="section-icon">
                                     <i class="bi bi-person-lines-fill"></i>
@@ -186,16 +181,7 @@
                                 </div>
                             </div>
 
-                            <p class="about-text">
-                                <c:choose>
-                                    <c:when test="${not empty candidate.aboutMe}">
-                                        <c:out value="${candidate.aboutMe}"/>
-                                    </c:when>
-                                    <c:otherwise>
-                                        <span class="empty-value">Chưa cập nhật giới thiệu.</span>
-                                    </c:otherwise>
-                                </c:choose>
-                            </p>
+                            <p class="about-text"><c:choose><c:when test="${not empty candidate.aboutMe}"><c:out value="${candidate.aboutMe}"/></c:when><c:otherwise><span class="empty-value">Chưa cập nhật giới thiệu.</span></c:otherwise></c:choose></p>
                         </section>
 
                         <section class="info-card">

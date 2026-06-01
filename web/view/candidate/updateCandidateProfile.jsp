@@ -22,7 +22,7 @@
             <div class="container update-profile-shell">
                 <div class="update-page-head">
                     <div>
-                        <div class="breadcrumb-text">Trang chủ / Hồ sơ / Chỉnh sửa hồ sơ</div>
+                        <div class="breadcrumb-text">Trang chủ / Hồ sơ / Hồ sơ ứng viên / Chỉnh sửa hồ sơ</div>
                         <h1 class="page-title">Chỉnh sửa hồ sơ ứng viên</h1>
                         <p class="page-subtitle">Cập nhật thông tin cá nhân, hồ sơ nghề nghiệp và liên kết của bạn.</p>
                     </div>
@@ -119,7 +119,7 @@
                             </div>
                             <div>
                                 <h2>Thông tin cá nhân</h2>
-                                <p>Username và email chỉ hiển thị để đối chiếu, không thể chỉnh sửa.</p>
+                                <p>Nếu bạn muốn thay đổi email đăng nhập, vui lòng gửi yêu cầu hỗ trợ đến <strong>hotro@cvproject.vn</strong>. Nội dung email cần nêu rõ email hiện tại, email mới muốn thay đổi và lý do thay đổi. Sau khi tiếp nhận yêu cầu, CV Project sẽ kiểm tra và hỗ trợ cập nhật email đăng nhập cho bạn.</p>
                             </div>
                         </div>
 

@@ -11,10 +11,19 @@ public final class TimeAgoUtil {
     private TimeAgoUtil() {
     }
 
+    public static String formatLastActive(LocalDateTime lastLoginAt, boolean isOwnProfile) {
+
+        if (isOwnProfile) {
+            return "Đang hoạt động";
+        }
+
+        return formatLastActive(lastLoginAt);
+    }
+
     public static String formatLastActive(LocalDateTime lastLoginAt) {
 
         if (lastLoginAt == null) {
-            return "Chưa có hoạt động";
+            return "--";
         }
 
         Duration duration = Duration.between(lastLoginAt, LocalDateTime.now());

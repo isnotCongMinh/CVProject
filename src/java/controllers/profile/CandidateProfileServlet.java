@@ -78,7 +78,8 @@ public class CandidateProfileServlet extends HttpServlet {
         request.setAttribute("isOwnProfile", isOwnProfile);
         request.setAttribute("profileUser", profileUser);
         request.setAttribute("candidate", candidate);
-        request.setAttribute("lastActiveText", TimeAgoUtil.formatLastActive(profileUser.getLastLoginAt()));
+        request.setAttribute("lastActiveText",
+                TimeAgoUtil.formatLastActive(profileUser.getLastLoginAt(), isOwnProfile));
 
         request.getRequestDispatcher(PROFILE_URL).forward(request, response);
     }

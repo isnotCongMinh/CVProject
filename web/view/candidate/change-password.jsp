@@ -25,7 +25,7 @@
                             <i class="bi bi-shield-lock"></i>
                         </div>
                         <div>
-                            <div class="breadcrumb-text">Trang chủ / Hồ sơ / Thay đổi mật khẩu</div>
+                            <div class="breadcrumb-text">Trang chủ / Hồ sơ / Hồ sơ ứng viên / Thay đổi mật khẩu</div>
                             <h1 class="page-title">Thay đổi mật khẩu</h1>
                             <p class="page-subtitle">Cập nhật mật khẩu đăng nhập để bảo vệ tài khoản của bạn.</p>
                         </div>

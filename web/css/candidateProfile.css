@@ -298,6 +298,16 @@ body {
     padding: 24px;
 }
 
+.about-card {
+    min-height: 0;
+    padding-top: 24px;
+    padding-bottom: 24px;
+}
+
+.about-card .section-heading {
+    margin-bottom: 18px;
+}
+
 .section-heading {
     display: flex;
     align-items: center;
@@ -331,8 +341,9 @@ body {
 
 .about-text {
     color: #263445;
-    line-height: 1.75;
-    margin: 0;
+    line-height: 1.72;
+    margin-top: 30px;
+    margin-bottom: 22px;
     white-space: pre-line;
 }
 
