@@ -14,7 +14,7 @@ import java.util.Arrays;
 import java.util.List;
 import model.Job;
 
-@WebServlet(urlPatterns = {"/admin/jobs"})
+@WebServlet(urlPatterns = {"/admin/list-job"})
 public class AdminListJobController extends HttpServlet {
     
     private final String URL_FE = "/view/admin/view-list-job.jsp";

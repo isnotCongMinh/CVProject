@@ -34,7 +34,7 @@
 
     <!-- MENU -->
     <div class="sidebar-menu">
-        <a href="${pageContext.request.contextPath}/admin/jobs"
+        <a href="${pageContext.request.contextPath}/admin/list-job"
            class="nav-link ${pageContext.request.requestURI.contains('job') ? 'active' : ''}">
             <i class="bi bi-briefcase"></i>
             <span class="menu-text">
