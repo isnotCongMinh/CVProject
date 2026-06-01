@@ -75,26 +75,27 @@ public class CandidateDAO extends DBContext {
     }
 
     // CREATE OR UPDATE CANDIDATE PROFILE BY USER ID
-    public boolean saveCandidateProfile(String userId, Float yearsOfExperience, String aboutMe,
-            String linkedinUrl, String githubUrl, String portfolioUrl) {
+    public boolean saveCandidateProfile(String userId, String jobTitle, Float yearsOfExperience,
+            String aboutMe, String linkedinUrl, String githubUrl, String portfolioUrl) {
 
         if (getCandidateByUserId(userId) == null) {
-            return insertCandidateProfile(userId, yearsOfExperience, aboutMe,
+            return insertCandidateProfile(userId, jobTitle, yearsOfExperience, aboutMe,
                     linkedinUrl, githubUrl, portfolioUrl);
         }
 
-        return updateCandidateProfile(userId, yearsOfExperience, aboutMe,
+        return updateCandidateProfile(userId, jobTitle, yearsOfExperience, aboutMe,
                 linkedinUrl, githubUrl, portfolioUrl);
     }
 
-    private boolean insertCandidateProfile(String userId, Float yearsOfExperience, String aboutMe,
-            String linkedinUrl, String githubUrl, String portfolioUrl) {
+    private boolean insertCandidateProfile(String userId, String jobTitle, Float yearsOfExperience,
+            String aboutMe, String linkedinUrl, String githubUrl, String portfolioUrl) {
 
         String sql = """
                      INSERT INTO tb_candidates
                      (
                          candidate_id,
                          user_id,
+                         job_title,
                          years_of_experience,
                          about_me,
                          linkedin_url,
@@ -105,6 +106,7 @@ public class CandidateDAO extends DBContext {
                      )
                      VALUES
                      (
+                         ?,
                          ?,
                          ?,
                          ?,
@@ -124,13 +126,14 @@ public class CandidateDAO extends DBContext {
 
             ps.setString(1, UUID.randomUUID().toString());
             ps.setString(2, userId);
-            setNullableFloat(ps, 3, yearsOfExperience);
-            ps.setString(4, aboutMe);
-            ps.setString(5, linkedinUrl);
-            ps.setString(6, githubUrl);
-            ps.setString(7, portfolioUrl);
-            ps.setTimestamp(8, now);
+            ps.setString(3, jobTitle);
+            setNullableFloat(ps, 4, yearsOfExperience);
+            ps.setString(5, aboutMe);
+            ps.setString(6, linkedinUrl);
+            ps.setString(7, githubUrl);
+            ps.setString(8, portfolioUrl);
             ps.setTimestamp(9, now);
+            ps.setTimestamp(10, now);
 
             return ps.executeUpdate() > 0;
 
@@ -142,12 +145,13 @@ public class CandidateDAO extends DBContext {
         return false;
     }
 
-    private boolean updateCandidateProfile(String userId, Float yearsOfExperience, String aboutMe,
-            String linkedinUrl, String githubUrl, String portfolioUrl) {
+    private boolean updateCandidateProfile(String userId, String jobTitle, Float yearsOfExperience,
+            String aboutMe, String linkedinUrl, String githubUrl, String portfolioUrl) {
 
         String sql = """
                      UPDATE tb_candidates
-                     SET years_of_experience = ?,
+                     SET job_title = ?,
+                         years_of_experience = ?,
                          about_me = ?,
                          linkedin_url = ?,
                          github_url = ?,
@@ -160,13 +164,14 @@ public class CandidateDAO extends DBContext {
 
             PreparedStatement ps = connection.prepareStatement(sql);
 
-            setNullableFloat(ps, 1, yearsOfExperience);
-            ps.setString(2, aboutMe);
-            ps.setString(3, linkedinUrl);
-            ps.setString(4, githubUrl);
-            ps.setString(5, portfolioUrl);
-            ps.setTimestamp(6, Timestamp.valueOf(LocalDateTime.now()));
-            ps.setString(7, userId);
+            ps.setString(1, jobTitle);
+            setNullableFloat(ps, 2, yearsOfExperience);
+            ps.setString(3, aboutMe);
+            ps.setString(4, linkedinUrl);
+            ps.setString(5, githubUrl);
+            ps.setString(6, portfolioUrl);
+            ps.setTimestamp(7, Timestamp.valueOf(LocalDateTime.now()));
+            ps.setString(8, userId);
 
             return ps.executeUpdate() > 0;
 

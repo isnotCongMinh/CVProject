@@ -88,7 +88,7 @@
                                                     <c:when test="${not empty candidate.jobTitle}">
                                                         <c:out value="${candidate.jobTitle}"/>
                                                     </c:when>
-                                                    <c:otherwise>Candidate</c:otherwise>
+                                                    <c:otherwise>Chưa cập nhật</c:otherwise>
                                                 </c:choose>
                                             </p>
 

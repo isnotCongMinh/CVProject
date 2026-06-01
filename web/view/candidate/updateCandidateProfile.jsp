@@ -222,6 +222,48 @@
 
                         <div class="form-grid">
                             <div>
+                                <label for="jobTitle" class="form-label update-label">Chức danh nghề nghiệp</label>
+                                <select id="jobTitle"
+                                        name="jobTitle"
+                                        class="form-select update-input ${not empty fieldErrors.jobTitle ? 'is-invalid' : ''}"
+                                        data-track="true"
+                                        data-validate="jobTitle">
+                                    <option value="" ${empty formValues.jobTitle ? 'selected' : ''}>Chưa cập nhật</option>
+                                    <option value="Backend Developer" ${formValues.jobTitle == 'Backend Developer' ? 'selected' : ''}>Backend Developer</option>
+                                    <option value="Frontend Developer" ${formValues.jobTitle == 'Frontend Developer' ? 'selected' : ''}>Frontend Developer</option>
+                                    <option value="Fullstack Developer" ${formValues.jobTitle == 'Fullstack Developer' ? 'selected' : ''}>Fullstack Developer</option>
+                                    <option value="Mobile Developer" ${formValues.jobTitle == 'Mobile Developer' ? 'selected' : ''}>Mobile Developer</option>
+                                    <option value="Java Developer" ${formValues.jobTitle == 'Java Developer' ? 'selected' : ''}>Java Developer</option>
+                                    <option value="Tester / QA" ${formValues.jobTitle == 'Tester / QA' ? 'selected' : ''}>Tester / QA</option>
+                                    <option value="Business Analyst" ${formValues.jobTitle == 'Business Analyst' ? 'selected' : ''}>Business Analyst</option>
+                                    <option value="UI/UX Designer" ${formValues.jobTitle == 'UI/UX Designer' ? 'selected' : ''}>UI/UX Designer</option>
+                                    <option value="Data Analyst" ${formValues.jobTitle == 'Data Analyst' ? 'selected' : ''}>Data Analyst</option>
+                                    <option value="DevOps Engineer" ${formValues.jobTitle == 'DevOps Engineer' ? 'selected' : ''}>DevOps Engineer</option>
+                                    <option value="Project Manager" ${formValues.jobTitle == 'Project Manager' ? 'selected' : ''}>Project Manager</option>
+                                    <option value="Other" ${formValues.jobTitle == 'Other' ? 'selected' : ''}>Other</option>
+                                </select>
+                                <div id="jobTitleClientError" class="invalid-feedback"></div>
+                                <c:if test="${not empty fieldErrors.jobTitle}">
+                                    <div class="invalid-feedback d-block"><c:out value="${fieldErrors.jobTitle}"/></div>
+                                </c:if>
+                            </div>
+
+                            <div id="customJobTitleGroup" class="${formValues.jobTitle == 'Other' ? '' : 'd-none'}">
+                                <label for="customJobTitle" class="form-label update-label">Chức danh khác</label>
+                                <input type="text"
+                                       id="customJobTitle"
+                                       name="customJobTitle"
+                                       class="form-control update-input ${not empty fieldErrors.customJobTitle ? 'is-invalid' : ''}"
+                                       value="<c:out value='${formValues.customJobTitle}'/>"
+                                       placeholder="Ví dụ: BrSE, AI Engineer..."
+                                       data-track="true">
+                                <div id="customJobTitleClientError" class="invalid-feedback"></div>
+                                <c:if test="${not empty fieldErrors.customJobTitle}">
+                                    <div class="invalid-feedback d-block"><c:out value="${fieldErrors.customJobTitle}"/></div>
+                                </c:if>
+                            </div>
+
+                            <div>
                                 <label for="yearsOfExperience" class="form-label update-label">Kinh nghiệm làm việc</label>
                                 <select id="yearsOfExperience"
                                         name="yearsOfExperience"
@@ -338,10 +380,28 @@
                 const avatarFileName = document.getElementById('avatarFileName');
                 const avatarPreview = document.getElementById('avatarPreview');
                 const avatarFallback = document.getElementById('avatarFallback');
+                const jobTitleSelect = document.getElementById('jobTitle');
+                const customJobTitleGroup = document.getElementById('customJobTitleGroup');
+                const customJobTitleInput = document.getElementById('customJobTitle');
                 const trackedFields = Array.from(form.querySelectorAll('[data-track="true"]'));
                 const initialValues = new Map();
                 const allowedGenders = ['', 'Male', 'Female', 'Other', 'PreferNotToSay'];
                 const allowedExperienceValues = ['', '0', '0.5', '1', '2', '3', '4', '5', '6'];
+                const allowedJobTitleValues = [
+                    '',
+                    'Backend Developer',
+                    'Frontend Developer',
+                    'Fullstack Developer',
+                    'Mobile Developer',
+                    'Java Developer',
+                    'Tester / QA',
+                    'Business Analyst',
+                    'UI/UX Designer',
+                    'Data Analyst',
+                    'DevOps Engineer',
+                    'Project Manager',
+                    'Other'
+                ];
                 const maxAvatarSize = 10 * 1024 * 1024;
                 const allowedAvatarExtensions = ['jpg', 'jpeg', 'png', 'webp'];
 
@@ -352,6 +412,10 @@
                 const hasChanged = () => trackedFields.some((field) => {
                     if (field.type === 'file') {
                         return field.files.length > 0;
+                    }
+
+                    if (field.name === 'customJobTitle' && jobTitleSelect.value !== 'Other') {
+                        return false;
                     }
 
                     return field.value !== initialValues.get(field.name);
@@ -462,6 +526,30 @@
                         return setFieldError(field, !allowedGenders.includes(value) ? 'Giới tính không hợp lệ.' : '');
                     }
 
+                    if (field.name === 'jobTitle') {
+                        return setFieldError(field, !allowedJobTitleValues.includes(value)
+                            ? 'Chức danh nghề nghiệp không hợp lệ.'
+                            : '');
+                    }
+
+                    if (field.name === 'customJobTitle') {
+                        if (jobTitleSelect.value !== 'Other') {
+                            return setFieldError(field, '');
+                        }
+
+                        if (!value) {
+                            return setFieldError(field, 'Vui lòng nhập chức danh khác.');
+                        }
+
+                        if (value.length > 255) {
+                            return setFieldError(field, 'Chức danh khác tối đa 255 ký tự.');
+                        }
+
+                        return setFieldError(field, Array.from(value).length < 2
+                            ? 'Chức danh khác phải có ít nhất 2 ký tự.'
+                            : '');
+                    }
+
                     if (field.name === 'yearsOfExperience') {
                         return setFieldError(field, !allowedExperienceValues.includes(value)
                             ? 'Kinh nghiệm làm việc không hợp lệ.'
@@ -507,6 +595,16 @@
                     saveButton.classList.toggle('is-ready', changed);
                 };
 
+                const refreshCustomJobTitle = () => {
+                    const isOther = jobTitleSelect.value === 'Other';
+
+                    customJobTitleGroup.classList.toggle('d-none', !isOther);
+
+                    if (!isOther) {
+                        clearFieldError(customJobTitleInput);
+                    }
+                };
+
                 avatarInput.addEventListener('change', () => {
                     const file = avatarInput.files[0];
 
@@ -518,6 +616,11 @@
                         avatarFallback.classList.add('d-none');
                     }
 
+                    refreshSaveButton();
+                });
+
+                jobTitleSelect.addEventListener('change', () => {
+                    refreshCustomJobTitle();
                     refreshSaveButton();
                 });
 
@@ -549,6 +652,7 @@
                     saveButton.innerHTML = '<span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Đang lưu...';
                 });
 
+                refreshCustomJobTitle();
                 refreshSaveButton();
             })();
         </script>

@@ -44,6 +44,8 @@ public class CandidateUpdateProfileServlet extends HttpServlet {
     private static final String UPDATE_PROFILE_URL = "/view/candidate/updateCandidateProfile.jsp";
     private static final String AVATAR_UPLOAD_PATH = "/uploads/avatars";
     private static final long MAX_AVATAR_SIZE = 10L * 1024L * 1024L;
+    private static final int MAX_JOB_TITLE_LENGTH = 255;
+    private static final String JOB_TITLE_OTHER = "Other";
     private static final DateTimeFormatter DATE_OF_BIRTH_FORMATTER =
             DateTimeFormatter.ofPattern("dd/MM/uuuu").withResolverStyle(ResolverStyle.STRICT);
     private static final Set<String> ALLOWED_AVATAR_EXTENSIONS = new HashSet<>(
@@ -54,6 +56,38 @@ public class CandidateUpdateProfileServlet extends HttpServlet {
     );
     private static final Set<String> ALLOWED_EXPERIENCE_VALUES = new HashSet<>(
             Set.of("", "0", "0.5", "1", "2", "3", "4", "5", "6")
+    );
+    private static final Set<String> PRESET_JOB_TITLES = new HashSet<>(
+            Set.of(
+                    "Backend Developer",
+                    "Frontend Developer",
+                    "Fullstack Developer",
+                    "Mobile Developer",
+                    "Java Developer",
+                    "Tester / QA",
+                    "Business Analyst",
+                    "UI/UX Designer",
+                    "Data Analyst",
+                    "DevOps Engineer",
+                    "Project Manager"
+            )
+    );
+    private static final Set<String> ALLOWED_JOB_TITLE_VALUES = new HashSet<>(
+            Set.of(
+                    "",
+                    "Backend Developer",
+                    "Frontend Developer",
+                    "Fullstack Developer",
+                    "Mobile Developer",
+                    "Java Developer",
+                    "Tester / QA",
+                    "Business Analyst",
+                    "UI/UX Designer",
+                    "Data Analyst",
+                    "DevOps Engineer",
+                    "Project Manager",
+                    JOB_TITLE_OTHER
+            )
     );
 
     @Override
@@ -153,6 +187,7 @@ public class CandidateUpdateProfileServlet extends HttpServlet {
 
         boolean candidateUpdated = candidateDAO.saveCandidateProfile(
                 sessionUser.getUserId(),
+                resolveJobTitleForSave(formValues),
                 yearsOfExperience,
                 normalize(formValues.get("aboutMe")),
                 normalize(formValues.get("linkedinUrl")),
@@ -223,6 +258,7 @@ public class CandidateUpdateProfileServlet extends HttpServlet {
         formValues.put("dateOfBirth", profileUser.getDateOfBirth() == null
                 ? "" : profileUser.getDateOfBirth().format(DATE_OF_BIRTH_FORMATTER));
         formValues.put("gender", valueOrEmpty(profileUser.getGender()));
+        addJobTitleFormValues(formValues, candidate.getJobTitle());
         formValues.put("yearsOfExperience", formatYearsOfExperience(candidate.getYearsOfExperience()));
         formValues.put("aboutMe", valueOrEmpty(candidate.getAboutMe()));
         formValues.put("linkedinUrl", valueOrEmpty(candidate.getLinkedinUrl()));
@@ -240,6 +276,8 @@ public class CandidateUpdateProfileServlet extends HttpServlet {
         formValues.put("phoneNumber", valueOrEmpty(request.getParameter("phoneNumber")).trim());
         formValues.put("dateOfBirth", valueOrEmpty(request.getParameter("dateOfBirth")).trim());
         formValues.put("gender", valueOrEmpty(request.getParameter("gender")).trim());
+        formValues.put("jobTitle", valueOrEmpty(request.getParameter("jobTitle")).trim());
+        formValues.put("customJobTitle", valueOrEmpty(request.getParameter("customJobTitle")).trim());
         formValues.put("yearsOfExperience", valueOrEmpty(request.getParameter("yearsOfExperience")).trim());
         formValues.put("aboutMe", valueOrEmpty(request.getParameter("aboutMe")).trim());
         formValues.put("linkedinUrl", valueOrEmpty(request.getParameter("linkedinUrl")).trim());
@@ -255,6 +293,7 @@ public class CandidateUpdateProfileServlet extends HttpServlet {
         validatePhone(formValues.get("phoneNumber"), fieldErrors);
         validateDateOfBirth(formValues.get("dateOfBirth"), fieldErrors);
         validateGender(formValues.get("gender"), fieldErrors);
+        validateJobTitle(formValues, fieldErrors);
         validateYearsOfExperience(formValues.get("yearsOfExperience"), fieldErrors);
         validateUrl("linkedinUrl", formValues.get("linkedinUrl"), "LinkedIn URL không hợp lệ.", fieldErrors);
         validateUrl("githubUrl", formValues.get("githubUrl"), "GitHub URL không hợp lệ.", fieldErrors);
@@ -298,6 +337,36 @@ public class CandidateUpdateProfileServlet extends HttpServlet {
 
         if (!ALLOWED_GENDERS.contains(gender)) {
             fieldErrors.put("gender", "Giới tính không hợp lệ.");
+        }
+    }
+
+    private void validateJobTitle(Map<String, String> formValues, Map<String, String> fieldErrors) {
+
+        String jobTitle = valueOrEmpty(formValues.get("jobTitle")).trim();
+
+        if (!ALLOWED_JOB_TITLE_VALUES.contains(jobTitle)) {
+            fieldErrors.put("jobTitle", "Chức danh nghề nghiệp không hợp lệ.");
+            return;
+        }
+
+        if (!JOB_TITLE_OTHER.equals(jobTitle)) {
+            return;
+        }
+
+        String customJobTitle = valueOrEmpty(formValues.get("customJobTitle")).trim();
+
+        if (customJobTitle.isEmpty()) {
+            fieldErrors.put("customJobTitle", "Vui lòng nhập chức danh khác.");
+            return;
+        }
+
+        if (customJobTitle.length() > MAX_JOB_TITLE_LENGTH) {
+            fieldErrors.put("customJobTitle", "Chức danh khác tối đa 255 ký tự.");
+            return;
+        }
+
+        if (customJobTitle.codePointCount(0, customJobTitle.length()) < 2) {
+            fieldErrors.put("customJobTitle", "Chức danh khác phải có ít nhất 2 ký tự.");
         }
     }
 
@@ -445,6 +514,41 @@ public class CandidateUpdateProfileServlet extends HttpServlet {
         }
 
         return "1";
+    }
+
+    private void addJobTitleFormValues(Map<String, String> formValues, String storedJobTitle) {
+
+        String normalizedJobTitle = normalize(storedJobTitle);
+
+        if (normalizedJobTitle == null) {
+            formValues.put("jobTitle", "");
+            formValues.put("customJobTitle", "");
+            return;
+        }
+
+        if (PRESET_JOB_TITLES.contains(normalizedJobTitle)) {
+            formValues.put("jobTitle", normalizedJobTitle);
+            formValues.put("customJobTitle", "");
+            return;
+        }
+
+        formValues.put("jobTitle", JOB_TITLE_OTHER);
+        formValues.put("customJobTitle", normalizedJobTitle);
+    }
+
+    private String resolveJobTitleForSave(Map<String, String> formValues) {
+
+        String selectedJobTitle = normalize(formValues.get("jobTitle"));
+
+        if (selectedJobTitle == null) {
+            return null;
+        }
+
+        if (JOB_TITLE_OTHER.equals(selectedJobTitle)) {
+            return normalize(formValues.get("customJobTitle"));
+        }
+
+        return selectedJobTitle;
     }
 
     private String normalize(String value) {
