@@ -52,8 +52,8 @@
             </span>
         </a>
 
-        <a href="admin-companies"
-           class="nav-link ${pageContext.request.requestURI.contains('admin-companies') ? 'active' : ''}">
+        <a href="detail-companies"
+           class="nav-link ${pageContext.request.requestURI.contains('company') ? 'active' : ''}">
 
             <i class="bi bi-buildings"></i>
 
@@ -80,17 +80,17 @@
         <div class="d-flex align-items-center gap-3">
 
             <div class="avatar-admin">
-                A
+                R
             </div>
 
             <div class="user-info">
 
                 <div class="fw-semibold small">
-                    Admin User
+                    Nhà tuyển dụng
                 </div>
 
                 <small class="text-muted">
-                    admin@system.vn
+                    recruiter@system.vn
                 </small>
 
             </div>

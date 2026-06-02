@@ -1,0 +1,625 @@
+
+<%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>
+        ${not empty company ? company.companyName : 'Không tìm thấy công ty'}
+    </title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.css"
+          rel="stylesheet">
+
+    <style>
+
+        body {
+            background: #f8fafc;
+            overflow-x: hidden;
+        }
+
+        /* Layout */
+        .admin-wrapper {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .main-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .page-content {
+            padding: 28px;
+        }
+
+        /* Company Logo */
+        .company-logo {
+            width: 120px;
+            height: 120px;
+            border-radius: 18px;
+            object-fit: contain;
+            background: #fff;
+            border: 1px solid #e5e7eb;
+            padding: 10px;
+        }
+
+        /* Card */
+        .card {
+            border: none;
+            border-radius: 20px;
+        }
+
+        /* Info box */
+        .info-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            background: #f8fafc;
+            border-radius: 16px;
+            padding: 18px;
+            height: 100%;
+        }
+
+        .info-item i {
+            color: #0d6efd;
+            font-size: 22px;
+        }
+
+        .info-label {
+            font-size: 14px;
+            color: #64748b;
+            margin-bottom: 4px;
+        }
+
+        .info-value {
+            font-weight: 600;
+            color: #1e293b;
+            word-break: break-word;
+        }
+
+        .description-box {
+            line-height: 1.9;
+            color: #475569;
+            white-space: pre-line;
+        }
+
+        .header-subtitle {
+            color: #64748b;
+        }
+
+        @media(max-width: 768px){
+
+            .page-content {
+                padding: 16px;
+            }
+
+            .company-logo {
+                width: 90px;
+                height: 90px;
+            }
+
+        }
+
+            body {
+                background: #f8fafc;
+                overflow-x: hidden;
+            }
+            
+            /* WRAPPER */
+            .admin-wrapper {
+                display: flex;
+                min-height: 100vh;
+            }
+
+            /* SIDEBAR */
+            .sidebar {
+                width: 280px;
+                background: #fff;
+                border-right: 1px solid #e5e7eb;
+                display: flex;
+                flex-direction: column;
+                transition: .25s ease;
+                position: sticky;
+                top: 0;
+                height: 100vh;
+                z-index: 1000;
+            }
+
+            .sidebar.collapsed {
+                width: 90px;
+            }
+
+            .sidebar-header {
+                height: 72px;
+                border-bottom: 1px solid #f1f5f9;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+            }
+
+            .logo-box {
+                width: 42px;
+                height: 42px;
+                border-radius: 14px;
+                background: #0d6efd;
+                color: white;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 18px;
+            }
+
+            .sidebar-menu {
+                flex: 1;
+                padding: 20px 16px;
+            }
+
+            .sidebar .nav-link {
+                display: flex;
+                align-items: center;
+                gap: 14px;
+                padding: 13px 14px;
+                border-radius: 14px;
+                color: #475569;
+                font-weight: 500;
+                margin-bottom: 10px;
+                transition: .2s ease;
+            }
+
+            .sidebar .nav-link:hover {
+                background: #f8fafc;
+                color: #111827;
+            }
+
+            .sidebar .nav-link.active {
+                background: #eff6ff;
+                color: #2563eb;
+            }
+
+            .sidebar .nav-link i {
+                font-size: 18px;
+                min-width: 20px;
+            }
+
+            .sidebar-footer {
+                padding: 20px;
+                border-top: 1px solid #f1f5f9;
+            }
+
+            .avatar-admin {
+                width: 44px;
+                height: 44px;
+                border-radius: 50%;
+                background: #0d6efd;
+                color: white;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-weight: 700;
+            }
+
+            /* COLLAPSE */
+            .sidebar.collapsed .menu-text,
+            .sidebar.collapsed .brand-text,
+            .sidebar.collapsed .user-info {
+                display: none;
+            }
+
+            .sidebar.collapsed .nav-link {
+                justify-content: center;
+            }
+
+            .sidebar.collapsed .sidebar-footer {
+                display: flex;
+                justify-content: center;
+            }
+
+            .admin-wrapper {
+                display: flex;
+                min-height: 100vh;
+            }
+
+            .main-content {
+                flex: 1;
+                min-width: 0;
+            }
+
+            .page-content {
+                padding: 28px;
+            }
+
+            .card {
+                border: none;
+                border-radius: 18px;
+                box-shadow: 0 2px 8px rgba(0,0,0,.05);
+            }
+
+            .company-logo {
+                width: 70px;
+                height: 70px;
+                object-fit: cover;
+                border-radius: 16px;
+            }
+
+            .info-icon {
+                width: 42px;
+                height: 42px;
+                border-radius: 12px;
+                background: #f1f5f9;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                color: #64748b;
+            }
+
+            .badge-status {
+                font-size: .85rem;
+                padding: 8px 14px;
+                border-radius: 30px;
+            }
+
+            .job-content {
+                line-height: 1.8;
+            }
+            
+            .sidebar-menu .nav-link.active {
+                background: #eff6ff;
+                color: #2563eb;
+            }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="admin-wrapper">
+
+    <!-- SIDEBAR -->
+    <%@ include file="./../recruiter/sidebar.jsp" %>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-content">
+
+        <main class="page-content">
+
+            <c:choose>
+
+                <c:when test="${empty company}">
+
+                    <div class="card shadow-sm">
+
+                        <div class="card-body text-center py-5">
+
+                            <i class="bi bi-building text-secondary"
+                               style="font-size: 4rem;"></i>
+
+                            <h3 class="mt-3 fw-bold">
+                                Không tìm thấy công ty
+                            </h3>
+
+                            <p class="text-muted mb-4">
+                                Công ty không tồn tại hoặc đã bị xóa.
+                            </p>
+
+                            <a href="company-list"
+                               class="btn btn-primary">
+
+                                <i class="bi bi-arrow-left me-1"></i>
+                                Quay lại danh sách
+
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </c:when>
+
+                <c:otherwise>
+
+                    <!-- HEADER -->
+                    <div class="mb-4">
+
+                        <h2 class="fw-bold mb-1">
+                            Chi tiết công ty
+                        </h2>
+
+                        <p class="header-subtitle mb-0">
+                            Thông tin chi tiết doanh nghiệp
+                        </p>
+
+                    </div>
+
+                    <!-- COMPANY HEADER -->
+                    <div class="card shadow-sm mb-4">
+
+                        <div class="card-body p-4">
+
+                            <div class="row align-items-center g-4">
+
+                                <!-- LOGO -->
+                                <div class="col-auto">
+
+                                    <img src="${company.logoUrl}"
+                                         alt="${company.companyName}"
+                                         class="company-logo"
+                                         onerror="this.src='https://via.placeholder.com/120x120?text=Logo';">
+
+                                </div>
+
+                                <!-- COMPANY INFO -->
+                                <div class="col">
+
+                                    <h3 class="fw-bold mb-2">
+                                        ${company.companyName}
+                                    </h3>
+
+                                    <div class="d-flex flex-wrap gap-4 text-muted">
+
+                                        <span>
+                                            <i class="bi bi-people-fill me-1"></i>
+                                            ${company.companySize}
+                                        </span>
+
+                                        <span>
+                                            <i class="bi bi-geo-alt-fill me-1"></i>
+                                            ${company.address}
+                                        </span>
+
+                                        <span>
+                                            <i class="bi bi-envelope-fill me-1"></i>
+                                            ${company.email}
+                                        </span>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <!-- COMPANY INFORMATION -->
+                    <div class="card shadow-sm mb-4">
+
+                        <div class="card-body p-4">
+
+                            <h5 class="fw-bold mb-4">
+                                Thông tin công ty
+                            </h5>
+
+                            <div class="row g-3">
+
+                                <!-- Company Name -->
+                                <div class="col-md-6">
+
+                                    <div class="info-item">
+
+                                        <i class="bi bi-building"></i>
+
+                                        <div>
+
+                                            <div class="info-label">
+                                                Tên công ty
+                                            </div>
+
+                                            <div class="info-value">
+                                                ${company.companyName}
+                                            </div>
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                                <!-- Tax Code -->
+                                <div class="col-md-6">
+
+                                    <div class="info-item">
+
+                                        <i class="bi bi-receipt"></i>
+
+                                        <div>
+
+                                            <div class="info-label">
+                                                Mã số thuế
+                                            </div>
+
+                                            <div class="info-value">
+                                                ${company.taxCode}
+                                            </div>
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                                <!-- Phone -->
+                                <div class="col-md-6">
+
+                                    <div class="info-item">
+
+                                        <i class="bi bi-telephone-fill"></i>
+
+                                        <div>
+
+                                            <div class="info-label">
+                                                Số điện thoại
+                                            </div>
+
+                                            <div class="info-value">
+                                                ${company.phoneNumber}
+                                            </div>
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                                <!-- Email -->
+                                <div class="col-md-6">
+
+                                    <div class="info-item">
+
+                                        <i class="bi bi-envelope-fill"></i>
+
+                                        <div>
+
+                                            <div class="info-label">
+                                                Email
+                                            </div>
+
+                                            <div class="info-value">
+                                                ${company.email}
+                                            </div>
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                                <!-- Website -->
+                                <div class="col-md-6">
+
+                                    <div class="info-item">
+
+                                        <i class="bi bi-globe"></i>
+
+                                        <div>
+
+                                            <div class="info-label">
+                                                Website
+                                            </div>
+
+                                            <div class="info-value">
+
+                                                <c:choose>
+
+                                                    <c:when test="${not empty company.websiteUrl}">
+
+                                                        <a href="${company.websiteUrl}"
+                                                           target="_blank"
+                                                           class="text-decoration-none">
+
+                                                            ${company.websiteUrl}
+
+                                                        </a>
+
+                                                    </c:when>
+
+                                                    <c:otherwise>
+
+                                                        <span class="text-muted">
+                                                            Chưa cập nhật
+                                                        </span>
+
+                                                    </c:otherwise>
+
+                                                </c:choose>
+
+                                            </div>
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                                <!-- Address -->
+                                <div class="col-md-6">
+
+                                    <div class="info-item">
+
+                                        <i class="bi bi-geo-alt-fill"></i>
+
+                                        <div>
+
+                                            <div class="info-label">
+                                                Địa chỉ
+                                            </div>
+
+                                            <div class="info-value">
+                                                ${company.address}
+                                            </div>
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <!-- DESCRIPTION -->
+                    <div class="card shadow-sm">
+
+                        <div class="card-body p-4">
+
+                            <h5 class="fw-bold mb-4">
+                                Giới thiệu công ty
+                            </h5>
+
+                            <div class="description-box">
+
+                                <c:choose>
+
+                                    <c:when test="${not empty company.description}">
+
+                                        ${company.description}
+
+                                    </c:when>
+
+                                    <c:otherwise>
+
+                                        <span class="text-muted">
+                                            Chưa có mô tả công ty
+                                        </span>
+
+                                    </c:otherwise>
+
+                                </c:choose>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </c:otherwise>
+
+            </c:choose>
+
+        </main>
+
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>
+
