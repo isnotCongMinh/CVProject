@@ -228,7 +228,7 @@ public class UserDAO extends DBContext {
                          phone_number = ?,
                          date_of_birth = ?,
                          gender = ?,
-                         updated_at = ?
+                         updated_at = GETDATE()
                      WHERE user_id = ?
                      """;
 
@@ -247,8 +247,7 @@ public class UserDAO extends DBContext {
             }
 
             ps.setString(5, gender);
-            ps.setTimestamp(6, Timestamp.valueOf(LocalDateTime.now()));
-            ps.setString(7, userId);
+            ps.setString(6, userId);
 
             return ps.executeUpdate() > 0;
 

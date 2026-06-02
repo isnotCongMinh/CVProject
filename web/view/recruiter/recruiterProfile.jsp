@@ -131,7 +131,7 @@
                                                 <i class="bi bi-clock-history"></i>
                                             </div>
                                             <div class="chip-text">
-                                                <div class="summary-meta-label">Cập nhật tài khoản</div>
+                                                <div class="summary-meta-label">lần cuối cập nhật tài khoản</div>
                                                 <div class="summary-meta-value">
                                                     <c:out value="${accountUpdatedText}"/>
                                                 </div>
@@ -213,10 +213,10 @@
                                         <div class="company-detail-label">Quy mô công ty</div>
                                         <div class="company-detail-value">
                                             <c:choose>
-                                                <c:when test="${not empty company.companySize}">
-                                                    <c:out value="${company.companySize}"/>
+                                                <c:when test="${empty companySizeText || companySizeText == 'Chưa cập nhật'}">
+                                                    <span class="empty-value">Chưa cập nhật</span>
                                                 </c:when>
-                                                <c:otherwise><span class="empty-value">Chưa cập nhật</span></c:otherwise>
+                                                <c:otherwise><c:out value="${companySizeText}"/></c:otherwise>
                                             </c:choose>
                                         </div>
                                     </div>
@@ -275,6 +275,36 @@
                                             <c:choose>
                                                 <c:when test="${not empty company.approveAt}">
                                                     <c:out value="${companyApproveText}"/>
+                                                </c:when>
+                                                <c:otherwise><span class="empty-value">Chưa cập nhật</span></c:otherwise>
+                                            </c:choose>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="company-detail-item company-detail-item-wide">
+                                    <div class="company-detail-icon"><i class="bi bi-calendar-plus"></i></div>
+                                    <div class="company-detail-content">
+                                        <div class="company-detail-label">Ngày tạo thông tin công ty</div>
+                                        <div class="company-detail-value">
+                                            <c:choose>
+                                                <c:when test="${not empty companyCreatedText && companyCreatedText != '--'}">
+                                                    <c:out value="${companyCreatedText}"/>
+                                                </c:when>
+                                                <c:otherwise><span class="empty-value">Chưa cập nhật</span></c:otherwise>
+                                            </c:choose>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="company-detail-item company-detail-item-wide">
+                                    <div class="company-detail-icon"><i class="bi bi-clock-history"></i></div>
+                                    <div class="company-detail-content">
+                                        <div class="company-detail-label">Lần cuối cập nhật thông tin công ty</div>
+                                        <div class="company-detail-value">
+                                            <c:choose>
+                                                <c:when test="${not empty companyUpdatedText && companyUpdatedText != '--'}">
+                                                    <c:out value="${companyUpdatedText}"/>
                                                 </c:when>
                                                 <c:otherwise><span class="empty-value">Chưa cập nhật</span></c:otherwise>
                                             </c:choose>
