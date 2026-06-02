@@ -5,7 +5,7 @@ import enums.JobLevel;
 import enums.JobSalary;
 import enums.JobStatus;
 import java.time.LocalDateTime;
-import java.util.List;
+
 
 public class Job {
 

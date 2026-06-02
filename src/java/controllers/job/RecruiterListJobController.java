@@ -24,14 +24,14 @@ public class RecruiterListJobController extends HttpServlet {
             throws ServletException, IOException {
         try {
             String userId = "";
-//            User user = (User)request.getSession().getAttribute("user");
-//            if (user == null || !user.getRole().getValue().equalsIgnoreCase("recruiter")) {
-//                request.setAttribute("type", "error" );
-//                request.setAttribute("mess", "Bạn không có quyền truy cập vào trang này"); 
-//                request.setAttribute("href", request.getContextPath() + "/logout");
-//            } else {
-//                userId = user.getUserId();
-//            }
+            User user = (User)request.getSession().getAttribute("user");
+            if (user == null || !user.getRole().getValue().equalsIgnoreCase("recruiter")) {
+                request.setAttribute("type", "error" );
+                request.setAttribute("mess", "Bạn không có quyền truy cập vào trang này"); 
+                request.setAttribute("href", request.getContextPath() + "/logout");
+            } else {
+                userId = user.getUserId();
+            }
             int page = 1;
             int pageSize = 10;
 
