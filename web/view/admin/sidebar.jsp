@@ -74,28 +74,92 @@
     </div>
 
     <!-- FOOTER -->
-    <div class="sidebar-footer">
+    <div class="sidebar-footer border-top p-3">
 
-        <div class="d-flex align-items-center gap-3">
+        <div class="dropdown dropup w-100">
 
-            <div class="avatar-admin">
-                A
-            </div>
+            <!-- Trigger -->
+            <div class="d-flex align-items-center gap-3 p-2 rounded-3"
+                 role="button"
+                 data-bs-toggle="dropdown"
+                 aria-expanded="false"
+                 style="cursor: pointer;">
 
-            <div class="user-info">
-
-                <div class="fw-semibold small">
-                    Admin User
+                <!-- Avatar -->
+                <div class="avatar-admin">
+                    A
                 </div>
 
-                <small class="text-muted">
-                    admin@system.vn
-                </small>
+                <!-- User Info -->
+                <div class="user-info flex-grow-1">
+
+                    <div class="fw-semibold small">
+                        Admin User
+                    </div>
+
+                    <small class="text-muted">
+                        admin@system.vn
+                    </small>
+
+                </div>
+
+                <!-- Arrow -->
+                <i class="bi bi-chevron-up text-muted"></i>
 
             </div>
+
+            <!-- Dropdown -->
+            <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-4 w-100 p-2">
+
+                <!-- Account Info -->
+                <li class="px-3 py-2 border-bottom">
+
+                    <div class="fw-semibold">
+                        Admin User
+                    </div>
+
+                    <small class="text-muted">
+                        admin@system.vn
+                    </small>
+
+                </li>
+
+                <!-- Profile -->
+                <li>
+
+                    <a class="dropdown-item rounded-3 py-2"
+                       href="profile">
+
+                        <i class="bi bi-person-circle me-2"></i>
+                        Thông tin cá nhân
+
+                    </a>
+
+                </li>
+
+                <li>
+                    <hr class="dropdown-divider">
+                </li>
+
+                <!-- Logout -->
+                <li>
+
+                    <a class="dropdown-item rounded-3 text-danger py-2"
+                       href="logout"
+                       onclick="return confirm('Bạn có chắc muốn đăng xuất?')">
+
+                        <i class="bi bi-box-arrow-right me-2"></i>
+                        Đăng xuất
+
+                    </a>
+
+                </li>
+
+            </ul>
 
         </div>
 
     </div>
+
 
 </aside>
