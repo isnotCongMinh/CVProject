@@ -25,7 +25,9 @@ import java.time.format.ResolverStyle;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import model.Company;
 import model.User;
@@ -152,17 +154,25 @@ public class RecruiterUpdateProfileServlet extends HttpServlet {
             }
         }
 
-        boolean userUpdated = userDAO.updateRecruiterUserProfile(
-                sessionUser.getUserId(),
-                avatarUrl,
-                normalize(formValues.get("fullName")),
-                normalize(formValues.get("phoneNumber")),
-                parseDateOrNull(formValues.get("dateOfBirth")),
-                normalize(formValues.get("gender"))
-        );
+        LocalDate dateOfBirth = parseDateOrNull(formValues.get("dateOfBirth"));
+        boolean userChanged = isUserProfileChanged(profileUser, avatarUrl, formValues, dateOfBirth);
+        boolean companyChanged = persistedCompany != null
+                && isCompanyProfileChanged(persistedCompany, logoUrl, formValues);
+
+        boolean userUpdated = true;
+        if (userChanged) {
+            userUpdated = userDAO.updateRecruiterUserProfile(
+                    sessionUser.getUserId(),
+                    avatarUrl,
+                    normalize(formValues.get("fullName")),
+                    normalize(formValues.get("phoneNumber")),
+                    dateOfBirth,
+                    normalize(formValues.get("gender"))
+            );
+        }
 
         boolean companyUpdated = true;
-        if (persistedCompany != null) {
+        if (companyChanged) {
             companyUpdated = companyDAO.updateRecruiterCompanyProfile(
                     persistedCompany.getCompanyId(),
                     normalize(formValues.get("companyName")),
@@ -230,6 +240,36 @@ public class RecruiterUpdateProfileServlet extends HttpServlet {
         return company;
     }
 
+    private boolean isUserProfileChanged(User profileUser, String avatarUrl,
+            Map<String, String> formValues, LocalDate dateOfBirth) {
+
+        return !isSameText(profileUser.getAvatarUrl(), avatarUrl)
+                || !isSameText(profileUser.getFullName(), normalize(formValues.get("fullName")))
+                || !isSameText(profileUser.getPhoneNumber(), normalize(formValues.get("phoneNumber")))
+                || !Objects.equals(profileUser.getDateOfBirth(), dateOfBirth)
+                || !isSameText(profileUser.getGender(), normalize(formValues.get("gender")));
+    }
+
+    private boolean isCompanyProfileChanged(Company company, String logoUrl,
+            Map<String, String> formValues) {
+
+        return !isSameText(company.getCompanyName(), normalize(formValues.get("companyName")))
+                || !isSameText(normalizeCompanySizeForForm(company.getCompanySize()),
+                        normalizeCompanySizeForForm(formValues.get("companySize")))
+                || !isSameText(company.getAddress(), normalize(formValues.get("address")))
+                || !isSameText(company.getPhoneNumber(), normalize(formValues.get("companyPhoneNumber")))
+                || !isSameText(company.getDescription(), normalize(formValues.get("description")))
+                || !isSameText(company.getLogoUrl(), logoUrl)
+                || !isSameText(company.getWebsiteUrl(), normalize(formValues.get("websiteUrl")))
+                || !isSameText(company.getRegistrationCertificateUrl(),
+                        normalize(formValues.get("registrationCertificateUrl")));
+    }
+
+    private boolean isSameText(String currentValue, String submittedValue) {
+
+        return Objects.equals(normalize(currentValue), normalize(submittedValue));
+    }
+
     private Map<String, String> buildFormValues(User profileUser, Company company) {
 
         Map<String, String> formValues = new HashMap<>();
@@ -240,7 +280,7 @@ public class RecruiterUpdateProfileServlet extends HttpServlet {
                 ? "" : profileUser.getDateOfBirth().format(DATE_OF_BIRTH_FORMATTER));
         formValues.put("gender", valueOrEmpty(profileUser.getGender()));
         formValues.put("companyName", valueOrEmpty(company.getCompanyName()));
-        formValues.put("companySize", valueOrEmpty(company.getCompanySize()));
+        formValues.put("companySize", normalizeCompanySizeForForm(company.getCompanySize()));
         formValues.put("address", valueOrEmpty(company.getAddress()));
         formValues.put("companyPhoneNumber", valueOrEmpty(company.getPhoneNumber()));
         formValues.put("description", valueOrEmpty(company.getDescription()));
@@ -274,9 +314,9 @@ public class RecruiterUpdateProfileServlet extends HttpServlet {
             Company persistedCompany, Map<String, String> fieldErrors) {
 
         validatePhone("phoneNumber", formValues.get("phoneNumber"),
-                "Số điện thoại cá nhân phải có định dạng +84xxxxxxxxx.", fieldErrors);
+                "^0\\d{9}$", "Số điện thoại cá nhân phải gồm 10 chữ số và bắt đầu bằng 0.", fieldErrors);
         validatePhone("companyPhoneNumber", formValues.get("companyPhoneNumber"),
-                "Số điện thoại công ty phải có định dạng +84xxxxxxxxx.", fieldErrors);
+                "^\\+84\\d{9}$", "Số điện thoại công ty phải có định dạng +84xxxxxxxxx.", fieldErrors);
         validateDateOfBirth(formValues.get("dateOfBirth"), fieldErrors);
         validateGender(formValues.get("gender"), fieldErrors);
         validateCompanySize(formValues.get("companySize"), fieldErrors);
@@ -293,14 +333,14 @@ public class RecruiterUpdateProfileServlet extends HttpServlet {
         }
     }
 
-    private void validatePhone(String fieldName, String phoneNumber, String message,
+    private void validatePhone(String fieldName, String phoneNumber, String regex, String message,
             Map<String, String> fieldErrors) {
 
         if (normalize(phoneNumber) == null) {
             return;
         }
 
-        if (!phoneNumber.matches("^\\+84\\d{9}$")) {
+        if (!phoneNumber.matches(regex)) {
             fieldErrors.put(fieldName, message);
         }
     }
@@ -346,14 +386,8 @@ public class RecruiterUpdateProfileServlet extends HttpServlet {
             return;
         }
 
-        if (normalizedCompanySize.matches("^-?\\d+$")) {
-            try {
-                if (Long.parseLong(normalizedCompanySize) < 0) {
-                    fieldErrors.put("companySize", "Quy mô công ty không được là số âm.");
-                }
-            } catch (NumberFormatException e) {
-                fieldErrors.put("companySize", "Quy mô công ty quá lớn.");
-            }
+        if (!normalizedCompanySize.matches("^[1-9]\\d*$")) {
+            fieldErrors.put("companySize", "Quy mô công ty phải là số nguyên dương.");
         }
     }
 
@@ -479,6 +513,27 @@ public class RecruiterUpdateProfileServlet extends HttpServlet {
         }
 
         return value;
+    }
+
+    private String normalizeCompanySizeForForm(String companySize) {
+
+        String normalizedCompanySize = valueOrEmpty(companySize).trim();
+
+        if (normalizedCompanySize.isEmpty()) {
+            return "";
+        }
+
+        String lowerCompanySize = normalizedCompanySize.toLowerCase(Locale.ROOT);
+
+        if (lowerCompanySize.endsWith("người")) {
+            String numericPart = normalizedCompanySize.substring(0, lowerCompanySize.lastIndexOf("người")).trim();
+
+            if (numericPart.matches("\\d+")) {
+                return numericPart;
+            }
+        }
+
+        return normalizedCompanySize;
     }
 
     private void forwardToForm(HttpServletRequest request, HttpServletResponse response,

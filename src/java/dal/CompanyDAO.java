@@ -242,7 +242,7 @@ public class CompanyDAO extends DBContext {
                      logo_url = ?,
                      website_url = ?,
                      registration_certificate_url = ?,
-                     updated_at = ?
+                     updated_at = GETDATE()
                  WHERE company_id = ?
                  """;
 
@@ -259,8 +259,7 @@ public class CompanyDAO extends DBContext {
             ps.setString(6, logoUrl);
             ps.setString(7, websiteUrl);
             ps.setString(8, registrationCertificateUrl);
-            ps.setTimestamp(9, Timestamp.valueOf(LocalDateTime.now()));
-            ps.setString(10, companyId);
+            ps.setString(9, companyId);
 
             return ps.executeUpdate() > 0;
 

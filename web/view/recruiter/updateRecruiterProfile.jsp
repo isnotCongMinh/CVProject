@@ -204,7 +204,7 @@
                                        name="phoneNumber"
                                        class="form-control update-input ${not empty fieldErrors.phoneNumber ? 'is-invalid' : ''}"
                                        value="<c:out value='${formValues.phoneNumber}'/>"
-                                       placeholder="+84901234567"
+                                       placeholder="0901234567"
                                        data-track="true">
                                 <div id="phoneNumberClientError" class="invalid-feedback"></div>
                                 <c:if test="${not empty fieldErrors.phoneNumber}">
@@ -281,8 +281,10 @@
                                        name="companySize"
                                        class="form-control update-input ${not empty fieldErrors.companySize ? 'is-invalid' : ''}"
                                        value="<c:out value='${formValues.companySize}'/>"
-                                       placeholder="Ví dụ: 50-100 nhân viên"
+                                       placeholder="Ví dụ: 50000"
+                                       inputmode="numeric"
                                        data-track="true">
+                                <div id="companySizeClientError" class="invalid-feedback"></div>
                                 <c:if test="${not empty fieldErrors.companySize}">
                                     <div class="invalid-feedback d-block"><c:out value="${fieldErrors.companySize}"/></div>
                                 </c:if>
@@ -346,7 +348,7 @@
                                 </c:if>
                             </div>
 
-                            <div>
+                            <div class="form-grid-full">
                                 <label for="description" class="form-label update-label">Giới thiệu công ty</label>
                                 <textarea id="description"
                                           name="description"
@@ -453,10 +455,15 @@
                 const validateField = (field) => {
                     const value = field.type === 'file' ? '' : field.value.trim();
 
-                    if (field.name === 'phoneNumber' || field.name === 'companyPhoneNumber') {
-                        const label = field.name === 'phoneNumber' ? 'cá nhân' : 'công ty';
+                    if (field.name === 'phoneNumber') {
+                        return setFieldError(field, value && !/^0\d{9}$/.test(value)
+                            ? 'Số điện thoại cá nhân phải gồm 10 chữ số và bắt đầu bằng 0.'
+                            : '');
+                    }
+
+                    if (field.name === 'companyPhoneNumber') {
                         return setFieldError(field, value && !/^\+84\d{9}$/.test(value)
-                            ? 'Số điện thoại ' + label + ' phải có định dạng +84xxxxxxxxx.'
+                            ? 'Số điện thoại công ty phải có định dạng +84xxxxxxxxx.'
                             : '');
                     }
 
@@ -488,8 +495,8 @@
                             return setFieldError(field, 'Quy mô công ty tối đa 100 ký tự.');
                         }
 
-                        if (/^-?\d+$/.test(value) && Number(value) < 0) {
-                            return setFieldError(field, 'Quy mô công ty không được là số âm.');
+                        if (value && !/^[1-9]\d*$/.test(value)) {
+                            return setFieldError(field, 'Quy mô công ty phải là số nguyên dương.');
                         }
                     }
 

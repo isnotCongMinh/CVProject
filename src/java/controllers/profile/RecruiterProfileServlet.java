@@ -14,6 +14,7 @@ import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.Locale;
 import model.Company;
 import model.User;
 import utils.TimeAgoUtil;
@@ -24,7 +25,7 @@ public class RecruiterProfileServlet extends HttpServlet {
     private static final String LOGIN_URL = "/view/authentication/login.jsp";
     private static final String HOME_URL = "/view/homepage/home-page.jsp";
     private static final String PROFILE_URL = "/view/recruiter/recruiterProfile.jsp";
-    private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+    private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
@@ -80,6 +81,7 @@ public class RecruiterProfileServlet extends HttpServlet {
         request.setAttribute("accountCreatedText", formatDate(profileUser.getCreatedAt()));
         request.setAttribute("accountUpdatedText", formatDate(profileUser.getUpdatedAt()));
         request.setAttribute("companyStatusText", company == null ? "--" : formatCompanyStatus(company.getStatus()));
+        request.setAttribute("companySizeText", company == null ? "Chưa cập nhật" : formatCompanySize(company.getCompanySize()));
         request.setAttribute("companyApproveText", company == null ? "--" : formatDate(company.getApproveAt()));
         request.setAttribute("companyCreatedText", company == null ? "--" : formatDate(company.getCreatedAt()));
         request.setAttribute("companyUpdatedText", company == null ? "--" : formatDate(company.getUpdatedAt()));
@@ -132,5 +134,24 @@ public class RecruiterProfileServlet extends HttpServlet {
             default:
                 return status.name();
         }
+    }
+
+    private String formatCompanySize(String companySize) {
+
+        if (companySize == null || companySize.trim().isEmpty()) {
+            return "Chưa cập nhật";
+        }
+
+        String normalizedCompanySize = companySize.trim();
+
+        if (normalizedCompanySize.toLowerCase(Locale.ROOT).contains("người")) {
+            return normalizedCompanySize;
+        }
+
+        if (normalizedCompanySize.matches("\\d+")) {
+            return normalizedCompanySize + " người";
+        }
+
+        return normalizedCompanySize;
     }
 }
