@@ -52,8 +52,8 @@
             </span>
         </a>
 
-        <a href="admin-companies"
-           class="nav-link ${pageContext.request.requestURI.contains('admin-companies') ? 'active' : ''}">
+        <a href="detail-companies"
+           class="nav-link ${pageContext.request.requestURI.contains('company') ? 'active' : ''}">
 
             <i class="bi bi-buildings"></i>
 
@@ -75,28 +75,88 @@
     </div>
 
     <!-- FOOTER -->
-    <div class="sidebar-footer">
+    <div class="sidebar-footer border-top p-3">
 
-        <div class="d-flex align-items-center gap-3">
+        <div class="dropdown dropup w-100">
 
-            <div class="avatar-admin">
-                A
-            </div>
+            <!-- Button trigger dropdown -->
+            <div class="d-flex align-items-center gap-3 p-2 rounded-3"
+                 role="button"
+                 data-bs-toggle="dropdown"
+                 aria-expanded="false"
+                 style="cursor: pointer; transition: 0.2s;">
 
-            <div class="user-info">
-
-                <div class="fw-semibold small">
-                    Admin User
+                <!-- Avatar -->
+                <div class="avatar-admin">
+                    R
                 </div>
 
-                <small class="text-muted">
-                    admin@system.vn
-                </small>
+                <!-- User info -->
+                <div class="user-info flex-grow-1">
+
+                    <div class="fw-semibold small">
+                        Nhà tuyển dụng
+                    </div>
+
+                    <small class="text-muted">
+                        recruiter@system.vn
+                    </small>
+
+                </div>
+
+                <!-- Icon -->
+                <i class="bi bi-chevron-up text-muted"></i>
 
             </div>
+
+            <!-- Dropdown menu -->
+            <ul class="dropdown-menu shadow border-0 rounded-4 w-100 p-2">
+
+                <!-- User info -->
+                <li class="px-3 py-2 border-bottom">
+
+                    <div class="fw-semibold">
+                        Nhà tuyển dụng
+                    </div>
+
+                    <small class="text-muted">
+                        recruiter@system.vn
+                    </small>
+
+                </li>
+
+                <!-- Profile -->
+                <li>
+
+                    <a class="dropdown-item rounded-3 py-2"
+                       href="profile">
+
+                        <i class="bi bi-person-circle me-2"></i>
+                        Thông tin cá nhân
+
+                    </a>
+
+                </li>
+
+                <!-- Logout -->
+                <li>
+
+                    <a class="dropdown-item rounded-3 text-danger py-2"
+                       href="logout"
+                       onclick="return confirm('Bạn có chắc muốn đăng xuất?')">
+
+                        <i class="bi bi-box-arrow-right me-2"></i>
+                        Đăng xuất
+
+                    </a>
+
+                </li>
+
+            </ul>
 
         </div>
 
     </div>
+
 
 </aside>
