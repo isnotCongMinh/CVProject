@@ -44,13 +44,35 @@ public class ValidationUtils {
 
         String regex = "^[a-zA-ZÀ-ỹ\\s]{3,20}$";
 
-    return fullName.trim().matches(regex);
+        return fullName.trim().matches(regex);
     }
 
     // Check empty string
     public static boolean isNullOrEmpty(String value) {
 
         return value == null || value.trim().isEmpty();
+    }
+
+    public static boolean isValidTaxCode(String taxCode) {
+        if (taxCode == null) {
+            return false;
+        }
+
+        taxCode = taxCode.trim();
+
+        // 10 số hoặc 10 số-3 số
+        return taxCode.matches("^\\d{10}(-\\d{3})?$");
+    }
+
+    public static boolean isValidAddress(String address) {
+        if (address == null) {
+            return false;
+        }
+
+        address = address.trim();
+
+        return address.length() >= 5
+                && address.length() <= 255;
     }
 
 }

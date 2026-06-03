@@ -74,7 +74,7 @@ public class UserDAO extends DBContext {
             ps.setString(2, username);
             ps.setString(3, fullName);
             ps.setString(4, email);
-            ps.setString(5, password);
+            ps.setString(5, PasswordUtil.hashPassword(password));
             ps.setString(6, role);
             ps.setString(7, status);
             ps.setTimestamp(8, Timestamp.valueOf(LocalDateTime.now()));

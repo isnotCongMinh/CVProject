@@ -1,43 +1,135 @@
-<form action="${pageContext.request.contextPath}/company-register"
-      method="post">
 
-    <input type="text"
-           name="companyName"
-           placeholder="Company Name"
-           required>
+<%@ page contentType="text/html;charset=UTF-8" %>
 
-    <input type="text"
-           name="taxCode"
-           placeholder="Tax Code"
-           required>
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Company Registration</title>
 
-    <input type="text"
-           name="companySize"
-           placeholder="Company Size">
+    <link rel="stylesheet"
+          href="${pageContext.request.contextPath}/css/company-info-style.css">
+</head>
+<body>
 
-    <input type="text"
-           name="address"
-           placeholder="Address"
-           required>
+<div class="page-wrapper">
 
-    <input type="email"
-           name="email"
-           placeholder="Company Email"
-           required>
+    <div class="company-container">
 
-    <input type="text"
-           name="phoneNumber"
-           placeholder="Phone Number">
+        <div class="banner">
+            <h1>Register Your Company</h1>
+            <p>
+                Create a recruiter profile and start hiring qualified
+                candidates on our recruitment platform.
+            </p>
+        </div>
 
-    <input type="text"
-           name="websiteUrl"
-           placeholder="Website">
+        <div class="step-box">
+            <div class="step">1</div>
+            <div class="step-line"></div>
+            <div class="step-label">
+                Company Information
+            </div>
+        </div>
 
-    <textarea name="description"
-              placeholder="Description"></textarea>
+        <div class="form-card">
 
-    <button type="submit">
-        Submit Company
-    </button>
+            <div class="section-title">
+                <h2>Company Details</h2>
+                <p>
+                    Please provide accurate information about your company.
+                </p>
+            </div>
 
-</form>
+            <form action="${pageContext.request.contextPath}/company-register"
+                  method="post"
+                  enctype="multipart/form-data">
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label>Company Name *</label>
+                        <input type="text"
+                               name="companyName"
+                               required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Tax Code *</label>
+                        <input type="text"
+                               name="taxCode"
+                               required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Company Size</label>
+
+                        <select name="companySize">
+                            <option value="">Select company size</option>
+                            <option>1 - 10 Employees</option>
+                            <option>11 - 50 Employees</option>
+                            <option>51 - 200 Employees</option>
+                            <option>201 - 500 Employees</option>
+                            <option>500+ Employees</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Company Email *</label>
+                        <input type="email"
+                               name="email"
+                               required>
+                    </div>
+
+                    <div class="form-group full">
+                        <label>Address *</label>
+                        <input type="text"
+                               name="address"
+                               required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Phone Number</label>
+                        <input type="text"
+                               name="phoneNumber">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Website URL</label>
+                        <input type="text"
+                               name="websiteUrl">
+                    </div>
+
+                    <div class="form-group full">
+                        <label>Company Logo</label>
+
+                        <div class="logo-upload">
+                            <input type="file"
+                                   name="logo"
+                                   accept="image/*">
+                        </div>
+                    </div>
+
+                    <div class="form-group full">
+                        <label>Company Description</label>
+
+                        <textarea name="description"
+                                  placeholder="Tell candidates about your company, culture and mission..."></textarea>
+                    </div>
+
+                </div>
+
+                <button class="submit-btn" type="submit">
+                    Continue Registration
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>
+

@@ -16,6 +16,7 @@ import model.User;
 import dal.CompanyDAO;
 import enums.CompanyStatus;
 import model.Company;
+import utils.ValidationUtils;
 
 /**
  *
@@ -41,6 +42,7 @@ public class CompanyRegisterServlet extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+
         HttpSession session = request.getSession(false);
 
         if (session == null) {
@@ -68,6 +70,38 @@ public class CompanyRegisterServlet extends HttpServlet {
         String phoneNumber = request.getParameter("phoneNumber");
         String websiteUrl = request.getParameter("websiteUrl");
         String description = request.getParameter("description");
+
+        if (!ValidationUtils.isValidFullName(companyName)) {
+            request.setAttribute("error",
+                    "Company name must be between 3 and 20 characters!");
+            request.getRequestDispatcher("/view/info/company-info.jsp")
+                    .forward(request, response);
+            return;
+        }
+
+        if (!ValidationUtils.isValidTaxCode(taxCode)) {
+            request.setAttribute("error",
+                    "Invalid tax code!");
+            request.getRequestDispatcher("/view/info/company-info.jsp")
+                    .forward(request, response);
+            return;
+        }
+
+        if (!ValidationUtils.isValidEmail(email)) {
+            request.setAttribute("error",
+                    "Invalid email format!");
+            request.getRequestDispatcher("/view/info/company-info.jsp")
+                    .forward(request, response);
+            return;
+        }
+
+        if (!ValidationUtils.isValidAddress(address)) {
+            request.setAttribute("error",
+                    "Address must be between 5 and 255 characters!");
+            request.getRequestDispatcher("/view/info/company-info.jsp")
+                    .forward(request, response);
+            return;
+        }
 
         CompanyDAO companyDAO = new CompanyDAO();
 
