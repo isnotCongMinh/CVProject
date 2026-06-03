@@ -251,4 +251,9 @@ public class CandidateDAO extends DBContext {
 
         return timestamp.toLocalDateTime();
     }
+    
+    
+    
+    
+    
 }

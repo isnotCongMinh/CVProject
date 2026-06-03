@@ -75,7 +75,7 @@
 
                     <a class="nav-link
                        ${pageContext.request.requestURI.contains('home') ? 'active-nav' : ''}"
-                       href="home">
+                       href="${pageContext.request.contextPath}/home">
 
                         Trang chủ
 
@@ -87,7 +87,7 @@
 
                     <a class="nav-link
                        ${pageContext.request.requestURI.contains('job') ? 'active-nav' : ''}"
-                       href="jobs">
+                       href="${pageContext.request.contextPath}/jobs">
 
                         Việc làm
 
@@ -116,6 +116,20 @@
                         Cộng đồng
 
                     </a>
+                       
+
+                </li>
+                
+                <li class="nav-item">
+
+                    <a class="nav-link 
+                                ${pageContext.request.requestURI.contains('cv') ? 'active-nav' : ''}"
+                         href="${pageContext.request.contextPath}/cv">
+
+                          CV của tôi
+
+                      </a>
+                       
 
                 </li>
 
@@ -236,7 +250,7 @@
                                 <div class="collapse ps-3" id="cvManagement">
 
                                     <a class="dropdown-item rounded-3"
-                                       href="${pageContext.request.contextPath}/candidate/my-cv">
+                                       href="${pageContext.request.contextPath}/cv">
 
                                         <i class="bi bi-file-person me-2"></i>
                                         CV của tôi
