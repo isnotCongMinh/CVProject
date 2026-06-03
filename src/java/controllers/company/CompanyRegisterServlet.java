@@ -17,11 +17,16 @@ import dal.CompanyDAO;
 import enums.CompanyStatus;
 import model.Company;
 import utils.ValidationUtils;
-
+import jakarta.servlet.annotation.MultipartConfig;
 /**
  *
  * @author ADMIN
  */
+@MultipartConfig(
+        fileSizeThreshold = 1024 * 1024,
+        maxFileSize = 5 * 1024 * 1024,
+        maxRequestSize = 10 * 1024 * 1024
+)
 @WebServlet(name = "CompanyRegisterServlet", urlPatterns = {"/company-register"})
 public class CompanyRegisterServlet extends HttpServlet {
 
@@ -71,9 +76,15 @@ public class CompanyRegisterServlet extends HttpServlet {
         String websiteUrl = request.getParameter("websiteUrl");
         String description = request.getParameter("description");
 
-        if (!ValidationUtils.isValidFullName(companyName)) {
+        if (!ValidationUtils.isValidCompanyName(companyName)) {
+
+            System.out.println("[" + companyName + "]");
+            System.out.println(
+                    ValidationUtils.isValidCompanyName(companyName)
+            );
+
             request.setAttribute("error",
-                    "Company name must be between 3 and 20 characters!");
+                    "Company name must be between 3 and 100 characters!");
             request.getRequestDispatcher("/view/info/company-info.jsp")
                     .forward(request, response);
             return;

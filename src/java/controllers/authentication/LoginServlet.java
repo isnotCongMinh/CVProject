@@ -117,9 +117,14 @@ public class LoginServlet extends HttpServlet {
 
                 if (company.getStatus() == CompanyStatus.PENDING) {
 
+                    session.setAttribute(
+                            "rejectedMessage",
+                            "Your company information was rejected. Please update and resubmit."
+                    );
+
                     response.sendRedirect(
                             request.getContextPath()
-                            + "/view/info/waiting-approval.jsp"
+                            + "/view/info/company-info.jsp"
                     );
 
                     return;
@@ -136,6 +141,11 @@ public class LoginServlet extends HttpServlet {
                 }
 
                 if (company.getStatus() == CompanyStatus.REJECTED) {
+
+                    session.setAttribute(
+                            "rejectedMessage",
+                            "Your company information was rejected. Please update and resubmit."
+                    );
 
                     response.sendRedirect(
                             request.getContextPath()

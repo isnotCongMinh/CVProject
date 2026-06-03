@@ -75,4 +75,16 @@ public class ValidationUtils {
                 && address.length() <= 255;
     }
 
+    public static boolean isValidCompanyName(String companyName) {
+
+        if (companyName == null || companyName.trim().isEmpty()) {
+            return false;
+        }
+
+        String regex
+                = "^[\\p{L}\\d\\s.,&()\\-_/]{3,100}$";
+
+        return companyName.trim().matches(regex);
+    }
+
 }
