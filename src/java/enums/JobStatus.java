@@ -5,6 +5,7 @@ public enum JobStatus {
     PENDING("pending"),
     APPROVE("approve"),
     REJECT("reject"),
+    DRAFT("draft"),
     EXPIRED("expired"),
     DELETED("deleted"),
     ;

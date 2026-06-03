@@ -237,7 +237,7 @@
                     <!-- ACTION -->
                     <div class="d-flex justify-content-end mb-3">
 
-                        <a href="create-job"
+                        <a href="createjob.jsp"
                            class="btn btn-primary">
 
                             <i class="fa-solid fa-plus me-1"></i>
