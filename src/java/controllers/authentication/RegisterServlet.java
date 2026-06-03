@@ -31,7 +31,7 @@ public class RegisterServlet extends HttpServlet {
         if (!ValidationUtils.isValidFullName(fullName)) {
             request.setAttribute(
                     "error",
-                    "Full name must contain at least 2 characters!"
+                    "Full name must contain at least 3 characters and no number!"
             );
 
             forwardToRegisterPage(role, request, response);
@@ -42,7 +42,7 @@ public class RegisterServlet extends HttpServlet {
 
             request.setAttribute(
                     "error",
-                    "Username must be 3-20 characters and contain only letters, numbers or underscore!"
+                    "Username must be 4-20 characters and contain only letters, numbers or underscore!"
             );
 
             forwardToRegisterPage(role, request, response);
