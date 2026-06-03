@@ -3,7 +3,7 @@
 
 <style>
 
-    .modal{
+    .role-modal{
         display:none;
         position:fixed;
         z-index:9999;
@@ -13,7 +13,7 @@
         overflow-y:hidden;
     }
 
-    .modal-content{
+    .role-modal-content{
         width:85%;
         max-width:1000px;
         margin:40px auto;
@@ -126,9 +126,9 @@
 
 </style>
 
-<div id="roleModal" class="modal">
+<div id="roleModal" class="role-modal">
 
-    <div class="modal-content">
+    <div class="role-modal-content">
 
         <span class="close-btn"
               onclick="closeModal()">
@@ -198,7 +198,7 @@
 <script>
 
     function openModal() {
-        document.getElementById("roleModal").style.display = "block";
+        document.getElementById("roleModal").style.display = "flex";
     }
 
     function closeModal() {
