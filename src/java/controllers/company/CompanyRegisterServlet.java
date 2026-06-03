@@ -115,7 +115,7 @@ public class CompanyRegisterServlet extends HttpServlet {
             return;
         }
         if (success) {
-
+            session.invalidate();
             response.sendRedirect(
                     request.getContextPath()
                     + "/view/info/waiting-approval.jsp"

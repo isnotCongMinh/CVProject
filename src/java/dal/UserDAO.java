@@ -356,4 +356,23 @@ public class UserDAO extends DBContext {
         }
     }
 
+    public User findUserByEmail(String email) {
+        String sql = """                         
+                         select * from tb_users
+                         where email = ?
+                         """;
+        try {
+            PreparedStatement ps = connection.prepareStatement(sql);
+            ps.setString(1, email);
+            ResultSet rs = ps.executeQuery();
+
+            if (rs.next()) {
+                return mapUser(rs);
+            }
+        } catch (SQLException | IllegalArgumentException e) {
+            e.printStackTrace();
+        }
+        return null;
+    }
+
 }

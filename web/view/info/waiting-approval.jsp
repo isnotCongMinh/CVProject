@@ -14,8 +14,8 @@
     <body>
         <h1>Waiting admin support</h1>
         <a class="home-btn"
-           href="${pageContext.request.contextPath}/home">
-            ← Home
+           href="${pageContext.request.contextPath}/login">
+            ← Quay lại trang đăng nhập
         </a>
     </body>
 </html>

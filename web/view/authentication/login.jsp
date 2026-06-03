@@ -12,7 +12,7 @@
         <link rel="stylesheet"
               href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
         <link rel="stylesheet" href="${pageContext.request.contextPath}/css/login.css">
-    </head>
+    </head> 
 
     <body>
         <main class="login-page">
@@ -92,6 +92,7 @@
                                            placeholder="Nhập email của bạn"
                                            autocomplete="email"
                                            required>
+                                    <span class="input-placeholder-icon"></span>
                                 </div>
                             </div>
 
@@ -108,6 +109,7 @@
                                            name="password"
                                            placeholder="Nhập mật khẩu"
                                            autocomplete="current-password"
+                                           minlength="8"
                                            required>
                                     <button type="button"
                                             class="toggle-password"
@@ -123,6 +125,18 @@
                                 Đăng nhập
                                 <i class="bi bi-arrow-right"></i>
                             </button>
+                            <div class="divider">
+                                <span>Hoặc</span>
+                            </div>
+
+                            <a href="${pageContext.request.contextPath}/google-login"
+                               class="google-login-btn">
+
+                                <img src="https://developers.google.com/identity/images/g-logo.png"
+                                     alt="Google">
+
+                                <span>Đăng nhập với Google</span>
+                            </a>
                         </form>
 
                         <div class="register-row">

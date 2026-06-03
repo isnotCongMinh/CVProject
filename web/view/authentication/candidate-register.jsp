@@ -1,327 +1,153 @@
-
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 
 <!DOCTYPE html>
 <html>
     <head>
         <meta charset="UTF-8">
-        <title>Recruiter Register</title>
+        <title>Candidate Register</title>
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+        <link rel="stylesheet"
+              href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+        <link rel="stylesheet" href="${pageContext.request.contextPath}/css/candidateRegister.css">
 
-        <style>
-
-            *{
-                margin: 0;
-                padding: 0;
-                box-sizing: border-box;
-                font-family: Arial, sans-serif;
-            }
-
-            body{
-                min-height: 100vh;
-                display: flex;
-                justify-content: center;
-                align-items: center;
-                background: #f5f5f5;
-                padding: 20px;
-            }
-
-            .home-btn{
-                position: absolute;
-                top: 25px;
-                left: 25px;
-
-                padding: 12px 22px;
-
-                background: white;
-                border-radius: 14px;
-
-                text-decoration: none;
-                color: #111827;
-
-                font-weight: bold;
-
-                box-shadow: 0 5px 15px rgba(0,0,0,0.08);
-
-                transition: 0.3s;
-            }
-
-            .home-btn:hover{
-                background: #111827;
-                color: white;
-            }
-
-            .card{
-                width: 100%;
-                max-width: 520px;
-
-                background: white;
-
-                padding: 50px 35px;
-
-                border-radius: 24px;
-
-                box-shadow: 0 10px 35px rgba(0,0,0,0.08);
-            }
-
-            .title{
-                text-align: center;
-                font-size: 48px;
-                font-weight: 700;
-                color: #111827;
-                margin-bottom: 12px;
-            }
-
-            .description{
-                text-align: center;
-                color: #6b7280;
-                font-size: 18px;
-                margin-bottom: 45px;
-            }
-
-            .error{
-                color: red;
-                text-align: center;
-                margin-bottom: 20px;
-                font-size: 15px;
-            }
-
-            .form-group{
-                margin-bottom: 28px;
-            }
-
-            label{
-                display: block;
-                margin-bottom: 12px;
-                font-size: 16px;
-                font-weight: 700;
-                color: #111827;
-            }
-
-            input{
-                width: 100%;
-                height: 58px;
-
-                border: none;
-                border-radius: 18px;
-
-                background: #f3f4f6;
-
-                padding: 0 18px;
-
-                font-size: 17px;
-                color: #111827;
-
-                transition: 0.3s;
-            }
-
-            input::placeholder{
-                color: #9ca3af;
-            }
-
-            input:focus{
-                outline: none;
-                background: #eef2ff;
-                border: 2px solid #4f46e5;
-            }
-
-            .btn{
-                width: 100%;
-                height: 58px;
-
-                border: none;
-                border-radius: 18px;
-
-                background: #020617;
-                color: white;
-
-                font-size: 24px;
-                font-weight: bold;
-
-                cursor: pointer;
-
-                transition: 0.3s;
-            }
-
-            .btn:hover{
-                opacity: 0.9;
-                transform: translateY(-1px);
-            }
-
-            .divider{
-                display: flex;
-                align-items: center;
-                gap: 16px;
-
-                margin: 35px 0;
-            }
-
-            .divider::before,
-            .divider::after{
-                content: "";
-                flex: 1;
-                height: 1px;
-                background: #d1d5db;
-            }
-
-            .divider span{
-                color: #6b7280;
-                font-size: 18px;
-            }
-
-            .google-btn{
-                width: 100%;
-                height: 58px;
-
-                border: 2px solid #e5e7eb;
-                border-radius: 18px;
-
-                background: white;
-
-                display: flex;
-                justify-content: center;
-                align-items: center;
-                gap: 14px;
-
-                font-size: 18px;
-                font-weight: 600;
-
-                cursor: pointer;
-
-                transition: 0.3s;
-            }
-
-            .google-btn:hover{
-                background: #f9fafb;
-            }
-
-            .google-icon{
-                width: 22px;
-                height: 22px;
-            }
-
-            .bottom{
-                margin-top: 40px;
-                text-align: center;
-            }
-
-            .bottom-text{
-                color: #6b7280;
-                font-size: 18px;
-            }
-
-            .bottom a{
-                color: #111827;
-                font-weight: bold;
-                text-decoration: none;
-            }
-
-            .bottom a:hover{
-                text-decoration: underline;
-            }
-
-        </style>
 
     </head>
 
     <body>
 
-        <a class="home-btn"
-           href="${pageContext.request.contextPath}/home">
-            ← Home
-        </a>
+        <main class="register-page">
 
-        <div class="card">
+            <a class="home-link"
+               href="${pageContext.request.contextPath}/home">
+                ← Trang chủ
+            </a>
 
-            <h1 class="title">Register</h1>
+            <section class="register-shell">
 
-            <p class="description"> Create your candidate account </p>
+                <div class="register-intro">
 
-            <p class="error">
-                ${error}
-            </p>
+                    <div class="brand-mark">
+                        <span>💼</span>
+                        <strong>CV Project</strong>
+                    </div>
 
-            <form action="${pageContext.request.contextPath}/register"
-                  method="post">
+                    <div class="intro-copy">
+                        <span class="intro-kicker">
+                            Đăng ký Ứng viên
+                        </span>
 
-                <div class="form-group">
+                        <h1>
+                            Bắt đầu hành trình nghề nghiệp của bạn.
+                        </h1>
 
-                    <label>Full Name</label> <input type="text" name="fullName" placeholder="Enter your full name" required>
-
-                </div>
-
-                <div class="form-group">
-
-                    <label>Username</label>
-
-                    <input type="text"
-                           name="username"
-                           placeholder="Enter username"
-                           required>
+                        <p>
+                            Tạo hồ sơ ứng viên, tìm kiếm việc làm phù hợp
+                            và kết nối với hàng trăm nhà tuyển dụng.
+                        </p>
+                    </div>
 
                 </div>
 
-                <div class="form-group">
+                <div class="register-card-wrap">
 
-                    <label>Email</label>
+                    <section class="register-card">
 
-                    <input type="email"
-                           name="email"
-                           placeholder="Enter your email"
-                           required>
+                        <div class="register-card-head">
+
+                            <div class="form-icon">
+                                👤
+                            </div>
+
+                            <h2>Đăng ký ứng viên</h2>
+
+                            <p>Tạo tài khoản mới</p>
+
+                        </div>
+
+                        <p class="error">
+                            ${error}
+                        </p>
+
+                        <form action="${pageContext.request.contextPath}/register"
+                              method="post"
+                              class="register-form">
+
+                            <div class="form-field">
+                                <label>Họ và tên</label>
+                                <input type="text"
+                                       name="fullName"
+                                       placeholder="Nhập họ tên"
+                                       required>
+                            </div>
+
+                            <div class="form-field">
+                                <label>Tên người dùng</label>
+                                <input type="text"
+                                       name="username"
+                                       placeholder="Nhập tên người dùng"
+                                       required>
+                            </div>
+
+                            <div class="form-field">
+                                <label>Email</label>
+                                <input type="email"
+                                       name="email"
+                                       placeholder="Nhập email"
+                                       required>
+                            </div>
+
+                            <div class="form-field">
+                                <label>Mật khẩu</label>
+                                <input type="password"
+                                       name="password"
+                                       placeholder="Tạo mật khẩu"
+                                       minlength="8"
+                                       required>
+                            </div>
+
+                            <input type="hidden"
+                                   name="role"
+                                   value="CANDIDATE">
+
+                            <button class="register-btn"
+                                    type="submit">
+                                Đăng ký
+                            </button>
+
+                        </form>
+
+                        <div class="divider">
+                            <span>Hoặc</span>
+                        </div>
+
+                        <button class="google-btn">
+
+                            <img
+                                src="https://developers.google.com/identity/images/g-logo.png"
+                                alt="Google">
+
+                            <span>Đăng nhập với Google</span>
+
+                        </button>
+
+                        <div class="bottom">
+
+                            Đã có tài khoản?
+
+                            <a href="${pageContext.request.contextPath}/login">
+                                Đăng nhập
+                            </a>
+
+                        </div>
+
+                    </section>
 
                 </div>
 
-                <div class="form-group">
+            </section>
 
-                    <label>Password</label>
-
-                    <input type="password"
-                           name="password"
-                           placeholder="Create password"
-                           required>
-
-                </div>
-
-                <input type="hidden"
-                       name="role"
-                       value="CANDIDATE">
-
-                <button class="btn" type="submit">
-                    Register
-                </button>
-
-            </form>
-
-            <div class="divider">
-                <span>or</span>
-            </div>
-
-            <button class="google-btn">
-
-                <img
-                    src="https://developers.google.com/identity/images/g-logo.png"
-                    alt="Google logo"
-                    class="google-icon">
-
-                <span>Login with Google</span>
-
-            </button>
-
-            <div class="bottom">
-
-                <div class="bottom-text">
-
-                    Already have an account?
-
-                    <a href="login.jsp">
-                        Login
-                    </a>
-
-                </div>
-
-            </div>
-
-        </div>
+        </main>
 
     </body>
 </html>

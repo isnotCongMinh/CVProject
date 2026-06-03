@@ -136,11 +136,11 @@
         </span>
 
         <h1 class="modal-title">
-            Choose your role
+            Chọn vai trò của bạn
         </h1>
 
         <p class="modal-subtitle">
-            This helps us personalize your experience
+            Điều này giúp chúng tôi cá nhân hóa trải nghiệm của bạn
         </p>
 
         <div class="role-container">
@@ -153,14 +153,14 @@
                     <i class="fa-regular fa-user"></i>
                 </div>
 
-                <h2>Candidate</h2>
+                <h2>Ứng viên</h2>
 
                 <p class="role-main-text">
-                    I am looking for jobs
+                    Tôi đang tìm kiếm việc làm
                 </p>
 
                 <span class="role-sub-text">
-                    Browse and apply for opportunities
+                    Khám phá và ứng tuyển cơ hội
                 </span>
 
             </a>
@@ -173,14 +173,14 @@
                     <i class="fa-regular fa-building"></i>
                 </div>
 
-                <h2>Recruiter</h2>
+                <h2>Nhà tuyển dụng</h2>
 
                 <p class="role-main-text">
-                    I am hiring talent
+                    Tôi đang tìm kiếm ứng viên
                 </p>
 
                 <span class="role-sub-text">
-                    Post jobs and manage candidates
+                    Đăng tin tuyển dụng và quản lý ứng viên
                 </span>
 
             </a>
@@ -188,7 +188,7 @@
         </div>
 
         <p class="bottom-text">
-            You can change your role anytime from settings
+            Hãy chọn kỹ vai trò trước khi tiếp tục
         </p>
 
     </div>

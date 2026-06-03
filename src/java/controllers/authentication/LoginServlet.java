@@ -14,9 +14,20 @@ import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
 import model.Company;
 import model.User;
+import utils.ValidationUtils;
 
 @WebServlet(name = "LoginServlet", urlPatterns = {"/login"})
 public class LoginServlet extends HttpServlet {
+
+    @Override
+    protected void doGet(HttpServletRequest request,
+            HttpServletResponse response)
+            throws ServletException, IOException {
+
+        request.getRequestDispatcher(
+                "/view/authentication/login.jsp")
+                .forward(request, response);
+    }
 
     @Override
     protected void doPost(HttpServletRequest request,
@@ -27,6 +38,34 @@ public class LoginServlet extends HttpServlet {
 
         String password = request.getParameter("password");
 
+        if (!ValidationUtils.isValidEmail(email)) {
+
+            request.setAttribute(
+                    "error",
+                    "Invalid email format!"
+            );
+
+            request.getRequestDispatcher(
+                    "/view/authentication/login.jsp")
+                    .forward(request, response);
+
+            return;
+        }
+
+        if (!ValidationUtils.isValidPassword(password)) {
+
+            request.setAttribute(
+                    "error",
+                    "Password must contain at least 8 characters!"
+            );
+
+            request.getRequestDispatcher(
+                    "/view/authentication/login.jsp")
+                    .forward(request, response);
+
+            return;
+        }
+
         UserDAO userDAO = new UserDAO();
         CompanyDAO companyDAO = new CompanyDAO();
 
@@ -36,12 +75,11 @@ public class LoginServlet extends HttpServlet {
         if (user != null) {
 
             HttpSession session = request.getSession();
-            
+
             userDAO.updateLastLogin(user.getUserId());
             user = userDAO.getUserById(user.getUserId());
 
             session.setAttribute("user", user);
-            
 
             Role role = user.getRole();
             UserStatus status = user.getStatus();
@@ -70,7 +108,7 @@ public class LoginServlet extends HttpServlet {
 
                     response.sendRedirect(
                             request.getContextPath()
-                            + "/view/homepage/home-page.jsp"
+                            + "/view/recruiter/view-list-job.jsp"
                     );
                     return;
                 }
@@ -89,16 +127,15 @@ public class LoginServlet extends HttpServlet {
             if (role == Role.SYSTEM_ADMIN) {
                 response.sendRedirect(
                         request.getContextPath()
-                        + "/view/admin/sidebar.jsp"
+                        + "/view/admin/view-list-job.jsp"
                 );
                 return;
-            } 
-            
+            }
+
             response.sendRedirect(
-                        request.getContextPath()
-                        + "/view/homepage/home-page.jsp"
-                );
-            
+                    request.getContextPath()
+                    + "/view/homepage/home-page.jsp"
+            );
 
         } // LOGIN FAILED
         else {
@@ -114,4 +151,6 @@ public class LoginServlet extends HttpServlet {
 
         }
     }
+
+
 }
