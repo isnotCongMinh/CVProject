@@ -74,6 +74,24 @@ public class LoginServlet extends HttpServlet {
         // LOGIN SUCCESS
         if (user != null) {
 
+            Role role = user.getRole();
+
+            // Admin không bị kiểm tra trạng thái BANNED
+            if (role != Role.SYSTEM_ADMIN
+                    && user.getStatus() == UserStatus.BANNED) {
+
+                request.setAttribute(
+                        "error",
+                        "Your account has been banned."
+                );
+
+                request.getRequestDispatcher(
+                        "/view/authentication/login.jsp"
+                ).forward(request, response);
+
+                return;
+            }
+
             HttpSession session = request.getSession();
 
             userDAO.updateLastLogin(user.getUserId());
@@ -81,10 +99,10 @@ public class LoginServlet extends HttpServlet {
 
             session.setAttribute("user", user);
 
-            Role role = user.getRole();
-            UserStatus status = user.getStatus();
+            role = user.getRole();
 
             if (role == Role.RECRUITER) {
+
                 Company company = companyDAO.getCompanyByUserID(user.getUserId());
 
                 if (company == null) {
@@ -96,11 +114,14 @@ public class LoginServlet extends HttpServlet {
 
                     return;
                 }
+
                 if (company.getStatus() == CompanyStatus.PENDING) {
+
                     response.sendRedirect(
                             request.getContextPath()
                             + "/view/info/waiting-approval.jsp"
                     );
+
                     return;
                 }
 
@@ -110,6 +131,7 @@ public class LoginServlet extends HttpServlet {
                             request.getContextPath()
                             + "/view/recruiter/view-list-job.jsp"
                     );
+
                     return;
                 }
 
@@ -119,16 +141,18 @@ public class LoginServlet extends HttpServlet {
                             request.getContextPath()
                             + "/view/info/company-info.jsp"
                     );
+
                     return;
                 }
-
             }
 
             if (role == Role.SYSTEM_ADMIN) {
+
                 response.sendRedirect(
                         request.getContextPath()
                         + "/view/admin/view-list-job.jsp"
                 );
+
                 return;
             }
 
@@ -150,7 +174,6 @@ public class LoginServlet extends HttpServlet {
             ).forward(request, response);
 
         }
+
     }
-
-
 }

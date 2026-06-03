@@ -238,7 +238,7 @@
                     <!-- FILTER -->
                     <div class="card shadow-sm border-0 mb-4">
                         <div class="card-body">
-                            <form action="jobs" method="get">
+                            <form action="list-job" method="get">
                                 <div class="row g-3">
                                     <div class="col-md">
                                         <div class="input-group">
@@ -453,7 +453,7 @@
                                         <li class="page-item ${currentPage == 1 ? 'disabled' : ''}">
 
                                             <a class="page-link"
-                                               href="${pageContext.request.contextPath}/admin/jobs?page=${currentPage - 1}&keyword=${searchQuery}&statusFilter=${statusFilter}&sortBy=${sortBy}"
+                                               href="${pageContext.request.contextPath}/admin/list-job?page=${currentPage - 1}&keyword=${searchQuery}&statusFilter=${statusFilter}&sortBy=${sortBy}"
                                                aria-label="Previous">
 
                                                 <span aria-hidden="true">
@@ -470,7 +470,7 @@
                                             <li class="page-item ${currentPage == i ? 'active' : ''}">
 
                                                 <a class="page-link"
-                                                   href="${pageContext.request.contextPath}/admin/jobs?page=${i}&keyword=${searchQuery}&statusFilter=${statusFilter}&sortBy=${sortBy}">
+                                                   href="${pageContext.request.contextPath}/admin/list-job?page=${i}&keyword=${searchQuery}&statusFilter=${statusFilter}&sortBy=${sortBy}">
 
                                                     ${i}
 
@@ -484,7 +484,7 @@
                                         <li class="page-item ${currentPage == totalPages ? 'disabled' : ''}">
 
                                             <a class="page-link"
-                                               href="${pageContext.request.contextPath}/admin/jobs?page=${currentPage + 1}&keyword=${searchQuery}&statusFilter=${statusFilter}&sortBy=${sortBy}"
+                                               href="${pageContext.request.contextPath}/admin/list-job?page=${currentPage + 1}&keyword=${searchQuery}&statusFilter=${statusFilter}&sortBy=${sortBy}"
                                                aria-label="Next">
 
                                                 <span aria-hidden="true">

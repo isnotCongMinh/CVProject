@@ -45,6 +45,10 @@ public class CompanyDAO extends DBContext {
 
     }
 
+    public Company getCompanyByUserCreated(String userId) {
+        return getCompanyByUserID(userId);
+    }
+
     private Company mapCompany(ResultSet rs)
             throws SQLException {
 
@@ -206,6 +210,56 @@ public class CompanyDAO extends DBContext {
             );
 
             ps.setString(11, companyId);
+
+            return ps.executeUpdate() > 0;
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return false;
+    }
+
+    public boolean updateRecruiterCompanyProfile(
+            String companyId,
+            String companyName,
+            String companySize,
+            String address,
+            String phoneNumber,
+            String description,
+            String logoUrl,
+            String websiteUrl,
+            String registrationCertificateUrl) {
+
+        String sql = """
+                 UPDATE tb_companies
+                 SET
+                     company_name = ?,
+                     company_size = ?,
+                     address = ?,
+                     phone_number = ?,
+                     description = ?,
+                     logo_url = ?,
+                     website_url = ?,
+                     registration_certificate_url = ?,
+                     updated_at = GETDATE()
+                 WHERE company_id = ?
+                 """;
+
+        try {
+
+            PreparedStatement ps
+                    = connection.prepareStatement(sql);
+
+            ps.setString(1, companyName);
+            ps.setString(2, companySize);
+            ps.setString(3, address);
+            ps.setString(4, phoneNumber);
+            ps.setString(5, description);
+            ps.setString(6, logoUrl);
+            ps.setString(7, websiteUrl);
+            ps.setString(8, registrationCertificateUrl);
+            ps.setString(9, companyId);
 
             return ps.executeUpdate() > 0;
 

@@ -39,7 +39,7 @@
                     <!-- HEADER -->
                     <div class="mb-4">
 
-                        <a href="jobs"
+                        <a href="list-job"
                            class="btn btn-light border mb-3">
 
                             <i class="fa-solid fa-arrow-left me-2"></i>

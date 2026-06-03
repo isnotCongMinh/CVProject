@@ -1,146 +1,344 @@
 *{
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-    font-family: Arial, sans-serif;
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 
 body{
-    background: #f4f7fb;
-    padding: 40px;
+    background:#f5f7fb;
+    padding:40px;
 }
+
+/* =====================================
+   CONTAINER
+===================================== */
 
 .job-container{
-    max-width: 1200px;
-    margin: auto;
-    background: white;
-    padding: 30px;
-    border-radius: 12px;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    max-width:1300px;
+    margin:auto;
+    background:#fff;
+    border-radius:16px;
+    padding:35px;
+    box-shadow:0 4px 20px rgba(0,0,0,0.08);
 }
 
+/* =====================================
+   HEADER
+===================================== */
+
 .job-header{
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 30px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:30px;
 }
 
 .job-header h1{
-    font-size: 35px;
+    font-size:34px;
+    font-weight:700;
+    color:#222;
 }
 
 .status-select{
-    width: 180px;
-    padding: 10px;
+    width:180px;
+    padding:12px;
+    border:1px solid #dcdfe4;
+    border-radius:10px;
+    background:white;
 }
 
+/* =====================================
+   COMPANY
+===================================== */
+
 .company-box{
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 20px;
-    border: 1px solid #ddd;
-    padding: 20px;
-    border-radius: 10px;
-    margin-bottom: 30px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:25px;
+    border:1px solid #e8edf3;
+    border-radius:14px;
+    padding:25px;
+    margin-bottom:35px;
 }
 
 .company-info{
-    flex: 1;
+    flex:1;
 }
 
 .logo-box{
-    width: 120px;
-    height: 120px;
-    border: 1px dashed #bbb;
-    border-radius: 10px;
-    overflow: hidden;
+    width:120px;
+    height:120px;
+    border:2px dashed #d7dce2;
+    border-radius:12px;
+    overflow:hidden;
+    background:#fafafa;
 }
 
 .logo-box img{
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
+    width:100%;
+    height:100%;
+    object-fit:cover;
+}
+
+/* =====================================
+   GRID
+===================================== */
+
+.grid-1{
+    display:grid;
+    grid-template-columns:1fr;
+    gap:20px;
+    margin-bottom:25px;
 }
 
 .grid-2{
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 20px;
-    margin-bottom: 20px;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:25px;
+    margin-bottom:25px;
 }
 
 .grid-3{
-    display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
-    gap: 20px;
-    margin-bottom: 20px;
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:20px;
+    margin-bottom:25px;
 }
+
+/* =====================================
+   FORM
+===================================== */
 
 .form-group{
-    display: flex;
-    flex-direction: column;
+    display:flex;
+    flex-direction:column;
 }
 
-label{
-    margin-bottom: 8px;
-    font-weight: bold;
+.form-group label{
+    font-size:15px;
+    font-weight:600;
+    margin-bottom:8px;
+    color:#222;
 }
 
-input,
+input[type="text"],
+input[type="number"],
+input[type="date"],
 select,
 textarea{
-    width: 100%;
-    padding: 12px;
-    border: 1px solid #ccc;
-    border-radius: 8px;
-    font-size: 15px;
+    width:100%;
+    border:1px solid #d9dde4;
+    border-radius:10px;
+    padding:14px 16px;
+    font-size:15px;
+    background:white;
+    transition:.25s;
+}
+
+input:focus,
+select:focus,
+textarea:focus{
+    outline:none;
+    border-color:#2563eb;
+    box-shadow:0 0 0 4px rgba(37,99,235,.12);
 }
 
 textarea{
-    min-height: 150px;
-    resize: vertical;
+    min-height:160px;
+    resize:vertical;
 }
 
 .margin-bottom{
-    margin-bottom: 20px;
+    margin-bottom:25px;
 }
 
+/* =====================================
+   SECTION TITLE
+===================================== */
+
+.section-block{
+    margin-bottom:30px;
+}
+
+.section-title{
+    font-size:20px;
+    font-weight:700;
+    margin-bottom:15px;
+    color:#1f2937;
+}
+
+/* =====================================
+   OPTION GRID
+===================================== */
+
+.option-grid{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:14px;
+}
+
+.option-card{
+    display:flex;
+    align-items:center;
+    gap:10px;
+
+    padding:16px;
+
+    min-height:60px;
+
+    background:#fff;
+
+    border:1px solid #dfe5ec;
+
+    border-radius:12px;
+
+    cursor:pointer;
+
+    transition:all .2s ease;
+}
+
+.option-card:hover{
+    border-color:#3b82f6;
+    transform:translateY(-2px);
+    box-shadow:0 4px 12px rgba(59,130,246,.12);
+}
+
+.option-card input[type="radio"]{
+    width:18px;
+    height:18px;
+    cursor:pointer;
+}
+
+.option-card span{
+    font-size:15px;
+    font-weight:500;
+    color:#333;
+}
+
+.option-card{
+    border:2px solid #3b82f6;
+    background:#eff6ff;
+}
+
+/* =====================================
+   BUTTONS
+===================================== */
+
 .button-group{
-    display: flex;
-    justify-content: end;
-    gap: 15px;
-    margin-top: 30px;
+    display:flex;
+    justify-content:flex-end;
+    gap:15px;
+    margin-top:35px;
 }
 
 .btn{
-    border: none;
-    padding: 12px 25px;
-    border-radius: 8px;
-    cursor: pointer;
-    font-weight: bold;
+    border:none;
+    border-radius:10px;
+    padding:13px 28px;
+    font-size:15px;
+    font-weight:600;
+    cursor:pointer;
+    transition:.25s;
+}
+
+.btn:hover{
+    transform:translateY(-2px);
 }
 
 .btn-primary{
-    background: #0d6efd;
-    color: white;
+    background:#2563eb;
+    color:white;
+}
+
+.btn-primary:hover{
+    background:#1d4ed8;
 }
 
 .btn-secondary{
-    background: #6c757d;
-    color: white;
+    background:#6b7280;
+    color:white;
+}
+
+.btn-secondary:hover{
+    background:#4b5563;
 }
 
 .btn-danger{
-    background: #dc3545;
-    color: white;
+    background:#ef4444;
+    color:white;
 }
 
-.success-message{
-    background: #d1e7dd;
-    color: #0f5132;
-    padding: 15px;
-    border-radius: 8px;
-    margin-bottom: 20px;
+.btn-danger:hover{
+    background:#dc2626;
 }
+
+/* =====================================
+   SUCCESS MESSAGE
+===================================== */
+
+.success-message{
+    background:#dcfce7;
+    color:#166534;
+    border:1px solid #bbf7d0;
+    padding:15px;
+    border-radius:10px;
+    margin-bottom:20px;
+}
+
+/* =====================================
+   RESPONSIVE
+===================================== */
+
+@media(max-width:1200px){
+
+    .option-grid{
+        grid-template-columns:repeat(3,1fr);
+    }
+
+}
+
+@media(max-width:900px){
+
+    .grid-3{
+        grid-template-columns:1fr;
+    }
+
+    .grid-2{
+        grid-template-columns:1fr;
+    }
+
+    .option-grid{
+        grid-template-columns:repeat(2,1fr);
+    }
+
+    .company-box{
+        flex-direction:column;
+        align-items:flex-start;
+    }
+
+    .logo-box{
+        align-self:center;
+    }
+
+}
+
+@media(max-width:600px){
+
+    .job-container{
+        padding:20px;
+    }
+
+    .job-header{
+        flex-direction:column;
+        align-items:flex-start;
+        gap:15px;
+    }
+
+    .option-grid{
+        grid-template-columns:1fr;
+    }
+
+}
+

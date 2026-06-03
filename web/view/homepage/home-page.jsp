@@ -78,30 +78,19 @@
         </form>
 
         <!-- Tags -->
-        <div class="mt-4 d-flex flex-wrap justify-content-center gap-2">
-            <a href="jobs?keyword=ReactJS" class="tag-btn text-decoration-none">
-                ReactJS
-            </a>
+        <div class="mt-4 d-flex flex-wrap justify-content-center gap-1">
 
-            <a href="jobs?keyword=Java" class="tag-btn text-decoration-none">
-                Java
-            </a>
+            <c:forEach items="${categorys}" var="cat">
 
-            <a href="jobs?keyword=Python" class="tag-btn text-decoration-none">
-                Python
-            </a>
+                <a href="jobs?category=${cat.jobCategoryId}"
+                   class="tag-btn text-decoration-none">
 
-            <a href="jobs?keyword=Node.js" class="tag-btn text-decoration-none">
-                Node.js
-            </a>
+                    ${cat.name}
 
-            <a href="jobs?keyword=DevOps" class="tag-btn text-decoration-none">
-                DevOps
-            </a>
+                </a>
 
-            <a href="jobs?keyword=Data Science" class="tag-btn text-decoration-none">
-                Data Science
-            </a>
+            </c:forEach>
+
         </div>
     </div>
 </section>
@@ -164,7 +153,7 @@
 
             <c:forEach items="${categorys}" var="cat">
                 <div class="col-md-3 col-sm-6">
-                    <a href="jobs?keyword=${cat.name}"
+                    <a href="jobs?category=${cat.jobCategoryId}"
                        class="card category-card border text-decoration-none text-dark h-100 shadow-sm">
 
                         <div class="card-body text-center p-4">

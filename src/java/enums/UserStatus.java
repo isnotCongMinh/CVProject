@@ -3,7 +3,8 @@ package enums;
 public enum UserStatus {
     ACTIVE ("active"),
     INACTIVE ("inactive"),
-    PENDING("pending");
+    PENDING("pending"),
+    BANNED("banned");
     
     private final String value;
     

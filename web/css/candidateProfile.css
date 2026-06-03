@@ -489,6 +489,12 @@ body {
     max-width: 720px;
 }
 
+.password-topbar {
+    display: flex;
+    justify-content: flex-start;
+    margin-bottom: 16px;
+}
+
 .password-card {
     background: rgba(255, 255, 255, 0.97);
     border: 1px solid var(--profile-border);
@@ -580,7 +586,7 @@ body {
 .password-actions-row {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-end;
     gap: 12px;
     margin-top: 6px;
 }
@@ -601,16 +607,21 @@ body {
 
 .back-profile-btn {
     background: #ffffff;
-    border: 1px solid #d1d5db;
-    color: #111827;
+    border: 1px solid #dbe3ee;
+    color: #334155;
+    box-shadow: 0 8px 18px rgba(15, 23, 42, 0.05);
 }
 
 .back-profile-btn:hover {
     background: #f8fafc;
-    border-color: #cbd5e1;
-    color: #111827;
+    border-color: #93c5fd;
+    color: var(--profile-primary);
     transform: translateY(-1px);
-    box-shadow: 0 10px 20px rgba(15, 23, 42, 0.08);
+    box-shadow: 0 12px 24px rgba(37, 99, 235, 0.12);
+}
+
+.back-profile-btn i {
+    font-size: 17px;
 }
 
 .save-password-btn {
@@ -713,14 +724,21 @@ body {
         padding: 24px;
     }
 
-    .password-card-header,
+    .password-card-header {
+        display: grid;
+        grid-template-columns: 1fr;
+    }
+
+    .save-password-btn {
+        width: 100%;
+    }
+
     .password-actions-row {
         display: grid;
         grid-template-columns: 1fr;
     }
 
-    .back-profile-btn,
-    .save-password-btn {
+    .password-topbar .back-profile-btn {
         width: 100%;
     }
 }
