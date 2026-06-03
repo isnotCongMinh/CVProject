@@ -53,7 +53,7 @@ public class CandidateListJobController extends HttpServlet {
             if (experience == null) experience = "";
             if (level == null) level = "";
             if (salary == null) salary = "";
-            if (category == null) salary = "";
+            if (category == null) category = "";
             
             
             JobDAO jobDao = new JobDAO();
