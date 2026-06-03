@@ -89,7 +89,7 @@ public class JobDAO extends DAO {
             if (keyword != null && !keyword.isBlank()) {
                 ps.setString(index++, "%" + keyword + "%");
                 ps.setString(index++, keyword);
-            };
+            }
             if (statusFilter != null && !statusFilter.isBlank()) {
                 ps.setString(index++, statusFilter);
             }
