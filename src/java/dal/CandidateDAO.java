@@ -251,4 +251,41 @@ public class CandidateDAO extends DBContext {
 
         return timestamp.toLocalDateTime();
     }
+
+    public boolean createCandidate(String userId) {
+
+        String sql = """
+        INSERT INTO tb_candidates
+        (
+            candidate_id,
+            user_id,
+            created_at,
+            updated_at
+        )
+        VALUES
+        (
+            ?, ?, ?, ?
+        )
+        """;
+
+        try {
+
+            PreparedStatement ps = connection.prepareStatement(sql);
+
+            Timestamp now = Timestamp.valueOf(LocalDateTime.now());
+
+            ps.setString(1, UUID.randomUUID().toString());
+            ps.setString(2, userId);
+            ps.setTimestamp(3, now);
+            ps.setTimestamp(4, now);
+
+            return ps.executeUpdate() > 0;
+
+        } catch (Exception e) {
+
+            e.printStackTrace();
+        }
+
+        return false;
+    }
 }

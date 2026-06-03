@@ -37,7 +37,7 @@ public class UserDAO extends DBContext {
 
     // REGISTER USER
     public boolean register(String username, String fullName, String email, String password, String role) {
-
+        String userId = UUID.randomUUID().toString();
         String sql = """
                      INSERT INTO tb_users
                      (                                              
@@ -64,7 +64,7 @@ public class UserDAO extends DBContext {
                      """;
 
         try {
-            String userId = UUID.randomUUID().toString();
+            
             PreparedStatement ps = connection.prepareStatement(sql);
             String status = "ACTIVE";
             if (role.equals("RECRUITER")) {
@@ -78,7 +78,19 @@ public class UserDAO extends DBContext {
             ps.setString(6, role);
             ps.setString(7, status);
             ps.setTimestamp(8, Timestamp.valueOf(LocalDateTime.now()));
-            return ps.executeUpdate() > 0;
+            int rows = ps.executeUpdate();
+            if (rows > 0) {
+
+            // Tạo profile rỗng cho Candidate
+            if ("CANDIDATE".equals(role)) {
+
+                CandidateDAO candidateDAO = new CandidateDAO();
+
+                candidateDAO.createCandidate(userId);
+            }
+
+            return true;
+        }
         } catch (SQLException e) {
             e.printStackTrace();
         }
