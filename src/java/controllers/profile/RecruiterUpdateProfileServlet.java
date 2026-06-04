@@ -47,6 +47,9 @@ public class RecruiterUpdateProfileServlet extends HttpServlet {
     private static final String AVATAR_UPLOAD_PATH = "/uploads/avatars";
     private static final String LOGO_UPLOAD_PATH = "/uploads/company-logos";
     private static final long MAX_IMAGE_SIZE = 10L * 1024L * 1024L;
+    private static final String TAX_CODE_DIGITS_REGEX = "^\\d{13}$";
+    private static final String TAX_CODE_FORMAT_MESSAGE =
+            "Mã số thuế phải gồm 13 chữ số. Ví dụ: 0100111111230.";
     private static final DateTimeFormatter DATE_OF_BIRTH_FORMATTER =
             DateTimeFormatter.ofPattern("dd/MM/uuuu").withResolverStyle(ResolverStyle.STRICT);
     private static final Set<String> ALLOWED_IMAGE_EXTENSIONS = new HashSet<>(
@@ -176,6 +179,7 @@ public class RecruiterUpdateProfileServlet extends HttpServlet {
             companyUpdated = companyDAO.updateRecruiterCompanyProfile(
                     persistedCompany.getCompanyId(),
                     normalize(formValues.get("companyName")),
+                    formatTaxCodeForStorage(formValues.get("taxCode")),
                     normalize(formValues.get("companySize")),
                     normalize(formValues.get("address")),
                     normalize(formValues.get("companyPhoneNumber")),
@@ -190,6 +194,13 @@ public class RecruiterUpdateProfileServlet extends HttpServlet {
             forwardToForm(request, response, profileUser, companyForForm, formValues, fieldErrors,
                     "Không thể cập nhật hồ sơ. Vui lòng thử lại.");
             return;
+        }
+
+        if (userChanged) {
+            User refreshedUser = userDAO.getUserById(sessionUser.getUserId());
+            if (refreshedUser != null) {
+                request.getSession().setAttribute("user", refreshedUser);
+            }
         }
 
         response.sendRedirect(request.getContextPath() + PROFILE_URL);
@@ -254,6 +265,8 @@ public class RecruiterUpdateProfileServlet extends HttpServlet {
             Map<String, String> formValues) {
 
         return !isSameText(company.getCompanyName(), normalize(formValues.get("companyName")))
+                || !isSameText(formatTaxCodeForStorage(company.getTaxCode()),
+                        formatTaxCodeForStorage(formValues.get("taxCode")))
                 || !isSameText(normalizeCompanySizeForForm(company.getCompanySize()),
                         normalizeCompanySizeForForm(formValues.get("companySize")))
                 || !isSameText(company.getAddress(), normalize(formValues.get("address")))
@@ -280,6 +293,7 @@ public class RecruiterUpdateProfileServlet extends HttpServlet {
                 ? "" : profileUser.getDateOfBirth().format(DATE_OF_BIRTH_FORMATTER));
         formValues.put("gender", valueOrEmpty(profileUser.getGender()));
         formValues.put("companyName", valueOrEmpty(company.getCompanyName()));
+        formValues.put("taxCode", formatTaxCodeForForm(company.getTaxCode()));
         formValues.put("companySize", normalizeCompanySizeForForm(company.getCompanySize()));
         formValues.put("address", valueOrEmpty(company.getAddress()));
         formValues.put("companyPhoneNumber", valueOrEmpty(company.getPhoneNumber()));
@@ -299,6 +313,7 @@ public class RecruiterUpdateProfileServlet extends HttpServlet {
         formValues.put("dateOfBirth", valueOrEmpty(request.getParameter("dateOfBirth")).trim());
         formValues.put("gender", valueOrEmpty(request.getParameter("gender")).trim());
         formValues.put("companyName", valueOrEmpty(request.getParameter("companyName")).trim());
+        formValues.put("taxCode", valueOrEmpty(request.getParameter("taxCode")).trim());
         formValues.put("companySize", valueOrEmpty(request.getParameter("companySize")).trim());
         formValues.put("address", valueOrEmpty(request.getParameter("address")).trim());
         formValues.put("companyPhoneNumber", valueOrEmpty(request.getParameter("companyPhoneNumber")).trim());
@@ -319,6 +334,7 @@ public class RecruiterUpdateProfileServlet extends HttpServlet {
                 "^\\+84\\d{9}$", "Số điện thoại công ty phải có định dạng +84xxxxxxxxx.", fieldErrors);
         validateDateOfBirth(formValues.get("dateOfBirth"), fieldErrors);
         validateGender(formValues.get("gender"), fieldErrors);
+        validateTaxCode(formValues.get("taxCode"), persistedCompany, fieldErrors);
         validateCompanySize(formValues.get("companySize"), fieldErrors);
         validateUrl("websiteUrl", formValues.get("websiteUrl"), "Website công ty không hợp lệ.", fieldErrors);
         validateUrl("registrationCertificateUrl", formValues.get("registrationCertificateUrl"),
@@ -391,6 +407,59 @@ public class RecruiterUpdateProfileServlet extends HttpServlet {
         }
     }
 
+    private void validateTaxCode(String taxCode, Company persistedCompany, Map<String, String> fieldErrors) {
+
+        String normalizedTaxCode = normalize(taxCode);
+        boolean required = persistedCompany != null && normalize(persistedCompany.getTaxCode()) != null;
+
+        if (normalizedTaxCode == null) {
+            if (required) {
+                fieldErrors.put("taxCode", "Mã số thuế không được để trống.");
+            }
+            return;
+        }
+
+        String digitsOnly = normalizedTaxCode.replace("-", "");
+
+        if (!digitsOnly.matches(TAX_CODE_DIGITS_REGEX)) {
+            fieldErrors.put("taxCode", TAX_CODE_FORMAT_MESSAGE);
+        }
+    }
+
+    private String formatTaxCodeForStorage(String taxCode) {
+
+        String normalizedTaxCode = normalize(taxCode);
+
+        if (normalizedTaxCode == null) {
+            return null;
+        }
+
+        String digitsOnly = normalizedTaxCode.replace("-", "");
+
+        if (!digitsOnly.matches(TAX_CODE_DIGITS_REGEX)) {
+            return normalizedTaxCode;
+        }
+
+        return digitsOnly.substring(0, 10) + "-" + digitsOnly.substring(10);
+    }
+
+    private String formatTaxCodeForForm(String taxCode) {
+
+        String normalizedTaxCode = normalize(taxCode);
+
+        if (normalizedTaxCode == null) {
+            return "";
+        }
+
+        String digitsOnly = normalizedTaxCode.replace("-", "");
+
+        if (digitsOnly.matches(TAX_CODE_DIGITS_REGEX)) {
+            return digitsOnly;
+        }
+
+        return normalizedTaxCode;
+    }
+
     private void validateUrl(String fieldName, String value, String message,
             Map<String, String> fieldErrors) {
 
@@ -433,6 +502,7 @@ public class RecruiterUpdateProfileServlet extends HttpServlet {
     private boolean hasCompanyInput(Map<String, String> formValues, Part logoPart) {
 
         return normalize(formValues.get("companyName")) != null
+                || normalize(formValues.get("taxCode")) != null
                 || normalize(formValues.get("companySize")) != null
                 || normalize(formValues.get("address")) != null
                 || normalize(formValues.get("companyPhoneNumber")) != null

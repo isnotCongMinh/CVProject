@@ -163,7 +163,14 @@
                                 </div>
 
                                 <div class="company-about-title">
-                                    <h2 class="section-title">Thông tin công ty</h2>
+                                    <h2 class="section-title">
+                                        <c:choose>
+                                            <c:when test="${not empty company.companyName}">
+                                                <c:out value="${company.companyName}"/>
+                                            </c:when>
+                                            <c:otherwise>Thông tin công ty</c:otherwise>
+                                        </c:choose>
+                                    </h2>
                                     <p class="section-subtitle">Thông tin tổng quan giúp ứng viên hiểu thêm về công ty.</p>
                                 </div>
                             </div>
@@ -176,141 +183,65 @@
                                 <h3>Thông tin chi tiết</h3>
                             </div>
 
-                            <div class="company-detail-grid">
-                                <div class="company-detail-item">
-                                    <div class="company-detail-icon"><i class="bi bi-building"></i></div>
-                                    <div class="company-detail-content">
-                                        <div class="company-detail-label">Tên công ty</div>
-                                        <div class="company-detail-value">
-                                            <c:choose>
-                                                <c:when test="${not empty company.companyName}">
-                                                    <c:out value="${company.companyName}"/>
-                                                </c:when>
-                                                <c:otherwise><span class="empty-value">Chưa cập nhật</span></c:otherwise>
-                                            </c:choose>
-                                        </div>
+                            <div class="company-detail-list">
+                                <div class="company-detail-row">
+                                    <div class="company-detail-label">Mã số thuế:</div>
+                                    <div class="company-detail-value">
+                                        <c:choose>
+                                            <c:when test="${not empty companyTaxCodeText}">
+                                                <c:out value="${companyTaxCodeText}"/>
+                                            </c:when>
+                                            <c:otherwise>--</c:otherwise>
+                                        </c:choose>
                                     </div>
                                 </div>
 
-                                <div class="company-detail-item">
-                                    <div class="company-detail-icon"><i class="bi bi-receipt"></i></div>
-                                    <div class="company-detail-content">
-                                        <div class="company-detail-label">Mã số thuế</div>
-                                        <div class="company-detail-value">
-                                            <c:choose>
-                                                <c:when test="${not empty company.taxCode}">
-                                                    <c:out value="${company.taxCode}"/>
-                                                </c:when>
-                                                <c:otherwise><span class="empty-value">Chưa cập nhật</span></c:otherwise>
-                                            </c:choose>
-                                        </div>
+                                <div class="company-detail-row">
+                                    <div class="company-detail-label">Quy mô:</div>
+                                    <div class="company-detail-value">
+                                        <c:choose>
+                                            <c:when test="${empty companySizeText || companySizeText == 'Chưa cập nhật'}">--</c:when>
+                                            <c:otherwise><c:out value="${companySizeText}"/></c:otherwise>
+                                        </c:choose>
                                     </div>
                                 </div>
 
-                                <div class="company-detail-item">
-                                    <div class="company-detail-icon"><i class="bi bi-people"></i></div>
-                                    <div class="company-detail-content">
-                                        <div class="company-detail-label">Quy mô công ty</div>
-                                        <div class="company-detail-value">
-                                            <c:choose>
-                                                <c:when test="${empty companySizeText || companySizeText == 'Chưa cập nhật'}">
-                                                    <span class="empty-value">Chưa cập nhật</span>
-                                                </c:when>
-                                                <c:otherwise><c:out value="${companySizeText}"/></c:otherwise>
-                                            </c:choose>
-                                        </div>
+                                <div class="company-detail-row">
+                                    <div class="company-detail-label">Email:</div>
+                                    <div class="company-detail-value">
+                                        <c:choose>
+                                            <c:when test="${not empty company.email}">
+                                                <c:out value="${company.email}"/>
+                                            </c:when>
+                                            <c:otherwise>--</c:otherwise>
+                                        </c:choose>
                                     </div>
                                 </div>
 
-                                <div class="company-detail-item">
-                                    <div class="company-detail-icon"><i class="bi bi-geo-alt"></i></div>
-                                    <div class="company-detail-content">
-                                        <div class="company-detail-label">Địa chỉ</div>
-                                        <div class="company-detail-value">
-                                            <c:choose>
-                                                <c:when test="${not empty company.address}">
-                                                    <c:out value="${company.address}"/>
-                                                </c:when>
-                                                <c:otherwise><span class="empty-value">Chưa cập nhật</span></c:otherwise>
-                                            </c:choose>
-                                        </div>
+                                <div class="company-detail-row">
+                                    <div class="company-detail-label">Số điện thoại:</div>
+                                    <div class="company-detail-value">
+                                        <c:choose>
+                                            <c:when test="${not empty company.phoneNumber}">
+                                                <c:out value="${company.phoneNumber}"/>
+                                            </c:when>
+                                            <c:otherwise>--</c:otherwise>
+                                        </c:choose>
                                     </div>
                                 </div>
 
-                                <div class="company-detail-item">
-                                    <div class="company-detail-icon"><i class="bi bi-envelope"></i></div>
-                                    <div class="company-detail-content">
-                                        <div class="company-detail-label">Email công ty</div>
-                                        <div class="company-detail-value">
-                                            <c:choose>
-                                                <c:when test="${not empty company.email}">
-                                                    <c:out value="${company.email}"/>
-                                                </c:when>
-                                                <c:otherwise><span class="empty-value">Chưa cập nhật</span></c:otherwise>
-                                            </c:choose>
-                                        </div>
+                                <div class="company-detail-row">
+                                    <div class="company-detail-label">Địa chỉ:</div>
+                                    <div class="company-detail-value">
+                                        <c:choose>
+                                            <c:when test="${not empty company.address}">
+                                                <c:out value="${company.address}"/>
+                                            </c:when>
+                                            <c:otherwise>--</c:otherwise>
+                                        </c:choose>
                                     </div>
                                 </div>
 
-                                <div class="company-detail-item">
-                                    <div class="company-detail-icon"><i class="bi bi-telephone"></i></div>
-                                    <div class="company-detail-content">
-                                        <div class="company-detail-label">Số điện thoại công ty</div>
-                                        <div class="company-detail-value">
-                                            <c:choose>
-                                                <c:when test="${not empty company.phoneNumber}">
-                                                    <c:out value="${company.phoneNumber}"/>
-                                                </c:when>
-                                                <c:otherwise><span class="empty-value">Chưa cập nhật</span></c:otherwise>
-                                            </c:choose>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="company-detail-item company-detail-item-wide">
-                                    <div class="company-detail-icon"><i class="bi bi-calendar2-check"></i></div>
-                                    <div class="company-detail-content">
-                                        <div class="company-detail-label">Ngày duyệt</div>
-                                        <div class="company-detail-value">
-                                            <c:choose>
-                                                <c:when test="${not empty company.approveAt}">
-                                                    <c:out value="${companyApproveText}"/>
-                                                </c:when>
-                                                <c:otherwise><span class="empty-value">Chưa cập nhật</span></c:otherwise>
-                                            </c:choose>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="company-detail-item company-detail-item-wide">
-                                    <div class="company-detail-icon"><i class="bi bi-calendar-plus"></i></div>
-                                    <div class="company-detail-content">
-                                        <div class="company-detail-label">Ngày tạo thông tin công ty</div>
-                                        <div class="company-detail-value">
-                                            <c:choose>
-                                                <c:when test="${not empty companyCreatedText && companyCreatedText != '--'}">
-                                                    <c:out value="${companyCreatedText}"/>
-                                                </c:when>
-                                                <c:otherwise><span class="empty-value">Chưa cập nhật</span></c:otherwise>
-                                            </c:choose>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="company-detail-item company-detail-item-wide">
-                                    <div class="company-detail-icon"><i class="bi bi-clock-history"></i></div>
-                                    <div class="company-detail-content">
-                                        <div class="company-detail-label">Lần cuối cập nhật thông tin công ty</div>
-                                        <div class="company-detail-value">
-                                            <c:choose>
-                                                <c:when test="${not empty companyUpdatedText && companyUpdatedText != '--'}">
-                                                    <c:out value="${companyUpdatedText}"/>
-                                                </c:when>
-                                                <c:otherwise><span class="empty-value">Chưa cập nhật</span></c:otherwise>
-                                            </c:choose>
-                                        </div>
-                                    </div>
-                                </div>
                             </div>
                         </section>
 

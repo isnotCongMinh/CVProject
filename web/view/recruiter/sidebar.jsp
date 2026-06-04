@@ -1,4 +1,35 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
+
+<c:set var="sidebarUser" value="${not empty requestScope.currentUser ? requestScope.currentUser : sessionScope.user}" />
+<c:set var="sidebarAvatarUrl" value="${sidebarUser.avatarUrl}" />
+
+<c:choose>
+    <c:when test="${not empty sidebarAvatarUrl and (fn:startsWith(sidebarAvatarUrl, 'http://') or fn:startsWith(sidebarAvatarUrl, 'https://'))}">
+        <c:set var="sidebarAvatarSrc" value="${sidebarAvatarUrl}" />
+    </c:when>
+    <c:when test="${not empty sidebarAvatarUrl and fn:startsWith(sidebarAvatarUrl, '/')}">
+        <c:set var="sidebarAvatarSrc" value="${pageContext.request.contextPath}${sidebarAvatarUrl}" />
+    </c:when>
+    <c:when test="${not empty sidebarAvatarUrl}">
+        <c:set var="sidebarAvatarSrc" value="${pageContext.request.contextPath}/${sidebarAvatarUrl}" />
+    </c:when>
+</c:choose>
+
+<style>
+    .avatar-admin {
+        flex-shrink: 0;
+        overflow: hidden;
+    }
+
+    .avatar-admin-img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+</style>
 
 <aside id="sidebar" class="sidebar">
 
@@ -88,18 +119,44 @@
 
                 <!-- Avatar -->
                 <div class="avatar-admin">
-                    R
+                    <c:choose>
+                        <c:when test="${not empty sidebarAvatarSrc}">
+                            <img src="<c:out value='${sidebarAvatarSrc}'/>"
+                                 alt="Recruiter avatar"
+                                 class="avatar-admin-img">
+                        </c:when>
+                        <c:when test="${not empty sidebarUser.fullName}">
+                            <c:out value="${fn:toUpperCase(fn:substring(sidebarUser.fullName, 0, 1))}"/>
+                        </c:when>
+                        <c:when test="${not empty sidebarUser.username}">
+                            <c:out value="${fn:toUpperCase(fn:substring(sidebarUser.username, 0, 1))}"/>
+                        </c:when>
+                        <c:otherwise>R</c:otherwise>
+                    </c:choose>
                 </div>
 
                 <!-- User info -->
                 <div class="user-info flex-grow-1">
 
                     <div class="fw-semibold small">
-                        Nhà tuyển dụng
+                        <c:choose>
+                            <c:when test="${not empty sidebarUser.fullName}">
+                                <c:out value="${sidebarUser.fullName}"/>
+                            </c:when>
+                            <c:when test="${not empty sidebarUser.username}">
+                                <c:out value="${sidebarUser.username}"/>
+                            </c:when>
+                            <c:otherwise>Nhà tuyển dụng</c:otherwise>
+                        </c:choose>
                     </div>
 
                     <small class="text-muted">
-                        recruiter@system.vn
+                        <c:choose>
+                            <c:when test="${not empty sidebarUser.email}">
+                                <c:out value="${sidebarUser.email}"/>
+                            </c:when>
+                            <c:otherwise>Chưa cập nhật</c:otherwise>
+                        </c:choose>
                     </small>
 
                 </div>
@@ -116,11 +173,24 @@
                 <li class="px-3 py-2 border-bottom">
 
                     <div class="fw-semibold">
-                        Nhà tuyển dụng
+                        <c:choose>
+                            <c:when test="${not empty sidebarUser.fullName}">
+                                <c:out value="${sidebarUser.fullName}"/>
+                            </c:when>
+                            <c:when test="${not empty sidebarUser.username}">
+                                <c:out value="${sidebarUser.username}"/>
+                            </c:when>
+                            <c:otherwise>Nhà tuyển dụng</c:otherwise>
+                        </c:choose>
                     </div>
 
                     <small class="text-muted">
-                        recruiter@system.vn
+                        <c:choose>
+                            <c:when test="${not empty sidebarUser.email}">
+                                <c:out value="${sidebarUser.email}"/>
+                            </c:when>
+                            <c:otherwise>Chưa cập nhật</c:otherwise>
+                        </c:choose>
                     </small>
 
                 </li>
@@ -129,7 +199,7 @@
                 <li>
 
                     <a class="dropdown-item rounded-3 py-2"
-                       href="profile">
+                       href="${pageContext.request.contextPath}/recruiter/profile">
 
                         <i class="bi bi-person-circle me-2"></i>
                         Thông tin cá nhân

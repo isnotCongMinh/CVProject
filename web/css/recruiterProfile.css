@@ -346,6 +346,8 @@ body {
 
 .company-about-title .section-title {
     margin-bottom: 5px;
+    overflow-wrap: anywhere;
+    word-break: break-word;
 }
 
 .section-heading {
@@ -399,59 +401,49 @@ body {
     margin: 0;
 }
 
-.company-detail-grid {
+.company-detail-list {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 9px;
-    margin-top: 0;
+    gap: 0;
 }
 
-.company-detail-item {
+.company-detail-row {
     display: grid;
-    grid-template-columns: 32px minmax(0, 1fr);
-    gap: 9px;
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 24px;
     align-items: start;
-    min-width: 0;
-    min-height: 62px;
-    border: 1px solid #e7edf5;
-    border-radius: 12px;
-    background: #ffffff;
-    padding: 9px 10px;
+    border-bottom: 1px solid #eef2f7;
+    padding: 15px 0;
 }
 
-.company-detail-item-wide {
-    grid-column: 1 / -1;
+.company-detail-row:first-child {
+    padding-top: 0;
 }
 
-.company-detail-icon {
-    width: 32px;
-    height: 32px;
-    border-radius: 10px;
-    background: var(--recruiter-soft-blue);
-    color: var(--recruiter-blue);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    font-size: 14px;
-}
-
-.company-detail-content {
-    min-width: 0;
+.company-detail-row:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
 }
 
 .company-detail-label {
-    color: var(--recruiter-muted);
-    font-size: 12px;
-    margin-bottom: 3px;
+    color: #667085;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.55;
 }
 
 .company-detail-value {
-    color: var(--recruiter-text);
+    color: #101828;
     font-size: 14px;
     font-weight: 600;
-    line-height: 1.45;
+    line-height: 1.55;
+    min-width: 0;
     overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+.company-detail-value-long {
+    font-weight: 500;
+    white-space: pre-line;
 }
 
 .company-detail-value a {
@@ -650,9 +642,14 @@ body {
 
     .summary-card,
     .candidate-main-row,
-    .summary-meta-grid,
-    .company-detail-grid {
+    .summary-meta-grid {
         grid-template-columns: 1fr;
+    }
+
+    .company-detail-row {
+        grid-template-columns: 1fr;
+        gap: 6px;
+        padding: 14px 0;
     }
 
     .summary-card {

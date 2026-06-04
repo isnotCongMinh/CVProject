@@ -275,6 +275,23 @@
                             </div>
 
                             <div>
+                                <label for="taxCode" class="form-label update-label">Mã số thuế</label>
+                                <input type="text"
+                                       id="taxCode"
+                                       name="taxCode"
+                                       class="form-control update-input ${not empty fieldErrors.taxCode ? 'is-invalid' : ''}"
+                                       value="<c:out value='${formValues.taxCode}'/>"
+                                       placeholder="0100111111230"
+                                       data-track="true"
+                                       data-required="${not empty company.taxCode ? 'true' : 'false'}">
+                                <div class="form-hint">Nhập 13 chữ số. Ví dụ: 0100111111230. Hệ thống sẽ tự hiển thị thành 0100111111-230.</div>
+                                <div id="taxCodeClientError" class="invalid-feedback"></div>
+                                <c:if test="${not empty fieldErrors.taxCode}">
+                                    <div class="invalid-feedback d-block"><c:out value="${fieldErrors.taxCode}"/></div>
+                                </c:if>
+                            </div>
+
+                            <div>
                                 <label for="companySize" class="form-label update-label">Quy mô công ty</label>
                                 <input type="text"
                                        id="companySize"
@@ -498,6 +515,20 @@
                         if (value && !/^[1-9]\d*$/.test(value)) {
                             return setFieldError(field, 'Quy mô công ty phải là số nguyên dương.');
                         }
+                    }
+
+                    if (field.name === 'taxCode') {
+                        const digitsOnly = value.replace(/-/g, '');
+
+                        if (!value) {
+                            return setFieldError(field, field.dataset.required === 'true'
+                                ? 'Mã số thuế không được để trống.'
+                                : '');
+                        }
+
+                        return setFieldError(field, !/^\d{13}$/.test(digitsOnly)
+                            ? 'Mã số thuế phải gồm 13 chữ số. Ví dụ: 0100111111230.'
+                            : '');
                     }
 
                     if (field.name === 'websiteUrl' || field.name === 'registrationCertificateUrl') {

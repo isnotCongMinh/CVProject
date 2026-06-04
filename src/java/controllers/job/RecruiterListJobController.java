@@ -1,5 +1,6 @@
 package controllers.job;
 
+import dal.UserDAO;
 import dal.job.JobDAO;
 import enums.JobStatus;
 import java.io.IOException;
@@ -16,7 +17,7 @@ import model.User;
 
 @WebServlet(urlPatterns = {"/recruiter/job-list"})
 public class RecruiterListJobController extends HttpServlet {
-    
+
     private final String URL_FE = "/view/recruiter/view-list-job.jsp";
 
     @Override
@@ -24,13 +25,19 @@ public class RecruiterListJobController extends HttpServlet {
             throws ServletException, IOException {
         try {
             String userId = "";
-            User user = (User)request.getSession().getAttribute("user");
+            User user = (User) request.getSession().getAttribute("user");
             if (user == null || !user.getRole().getValue().equalsIgnoreCase("recruiter")) {
-                request.setAttribute("type", "error" );
-                request.setAttribute("mess", "Bạn không có quyền truy cập vào trang này"); 
+                request.setAttribute("type", "error");
+                request.setAttribute("mess", "Bạn không có quyền truy cập vào trang này");
                 request.setAttribute("href", request.getContextPath() + "/logout");
             } else {
                 userId = user.getUserId();
+                User currentUser = new UserDAO().getUserById(userId);
+
+                if (currentUser != null) {
+                    request.setAttribute("currentUser", currentUser);
+                    request.getSession().setAttribute("user", currentUser);
+                }
             }
             int page = 1;
             int pageSize = 10;
@@ -49,20 +56,23 @@ public class RecruiterListJobController extends HttpServlet {
             String statusFilter = request.getParameter("statusFilter");
             String sortBy = request.getParameter("sortBy");
 
-            if (keyword == null) keyword = "";
-            if (statusFilter == null) statusFilter = "";
+            if (keyword == null) {
+                keyword = "";
+            }
+            if (statusFilter == null) {
+                statusFilter = "";
+            }
             if (sortBy == null || sortBy.isEmpty()) {
                 sortBy = "created_at";
             }
-            
+
             JobDAO jobDao = new JobDAO();
 
             // total records
             int totalJobs = jobDao.countJobs(keyword, statusFilter, userId);
             // total pages
             int totalPages = (int) Math.ceil((double) totalJobs / pageSize);
-            
-            
+
             // query có phân trang
             List<Job> jobs = jobDao.getAllJobs(
                     keyword,
@@ -84,8 +94,8 @@ public class RecruiterListJobController extends HttpServlet {
             request.setAttribute("jobStatusList", jobStatusList);
         } catch (Exception e) {
             System.err.println("Error: " + e.getMessage());
-            request.setAttribute("type", "error" );
-            request.setAttribute("mess", "Hệ thống lỗi, vui lòng thử lại sau.");      
+            request.setAttribute("type", "error");
+            request.setAttribute("mess", "Hệ thống lỗi, vui lòng thử lại sau.");
         } finally {
             request.getRequestDispatcher(URL_FE).forward(request, response);
         }
@@ -95,10 +105,10 @@ public class RecruiterListJobController extends HttpServlet {
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         try {
-            
+
         } catch (Exception e) {
             System.err.println("Error: " + e.getMessage());
-            request.setAttribute("type", "error" );
+            request.setAttribute("type", "error");
             request.setAttribute("mess", "The system error. Please try again!");
         } finally {
             request.getRequestDispatcher(URL_FE).forward(request, response);

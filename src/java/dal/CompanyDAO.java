@@ -223,6 +223,7 @@ public class CompanyDAO extends DBContext {
     public boolean updateRecruiterCompanyProfile(
             String companyId,
             String companyName,
+            String taxCode,
             String companySize,
             String address,
             String phoneNumber,
@@ -235,6 +236,7 @@ public class CompanyDAO extends DBContext {
                  UPDATE tb_companies
                  SET
                      company_name = ?,
+                     tax_code = ?,
                      company_size = ?,
                      address = ?,
                      phone_number = ?,
@@ -252,14 +254,15 @@ public class CompanyDAO extends DBContext {
                     = connection.prepareStatement(sql);
 
             ps.setString(1, companyName);
-            ps.setString(2, companySize);
-            ps.setString(3, address);
-            ps.setString(4, phoneNumber);
-            ps.setString(5, description);
-            ps.setString(6, logoUrl);
-            ps.setString(7, websiteUrl);
-            ps.setString(8, registrationCertificateUrl);
-            ps.setString(9, companyId);
+            ps.setString(2, taxCode);
+            ps.setString(3, companySize);
+            ps.setString(4, address);
+            ps.setString(5, phoneNumber);
+            ps.setString(6, description);
+            ps.setString(7, logoUrl);
+            ps.setString(8, websiteUrl);
+            ps.setString(9, registrationCertificateUrl);
+            ps.setString(10, companyId);
 
             return ps.executeUpdate() > 0;
 

@@ -82,6 +82,7 @@ public class RecruiterProfileServlet extends HttpServlet {
         request.setAttribute("accountUpdatedText", formatDate(profileUser.getUpdatedAt()));
         request.setAttribute("companyStatusText", company == null ? "--" : formatCompanyStatus(company.getStatus()));
         request.setAttribute("companySizeText", company == null ? "Chưa cập nhật" : formatCompanySize(company.getCompanySize()));
+        request.setAttribute("companyTaxCodeText", company == null ? "--" : formatTaxCodeForDisplay(company.getTaxCode()));
         request.setAttribute("companyApproveText", company == null ? "--" : formatDate(company.getApproveAt()));
         request.setAttribute("companyCreatedText", company == null ? "--" : formatDate(company.getCreatedAt()));
         request.setAttribute("companyUpdatedText", company == null ? "--" : formatDate(company.getUpdatedAt()));
@@ -153,5 +154,26 @@ public class RecruiterProfileServlet extends HttpServlet {
         }
 
         return normalizedCompanySize;
+    }
+
+    private String formatTaxCodeForDisplay(String taxCode) {
+
+        if (taxCode == null || taxCode.trim().isEmpty()) {
+            return "--";
+        }
+
+        String normalizedTaxCode = taxCode.trim();
+
+        if (normalizedTaxCode.matches("\\d{10}-\\d{3}")) {
+            return normalizedTaxCode;
+        }
+
+        String digitsOnly = normalizedTaxCode.replace("-", "");
+
+        if (digitsOnly.matches("\\d{13}")) {
+            return digitsOnly.substring(0, 10) + "-" + digitsOnly.substring(10);
+        }
+
+        return "--";
     }
 }
