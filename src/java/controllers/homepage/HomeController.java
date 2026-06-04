@@ -1,7 +1,9 @@
 package controllers.homepage;
 
+import dal.company.CompanyDAO;
 import dal.job.JobDAO;
 import dal.jobcategory.JobCategoryDAO;
+import enums.JobStatus;
 import java.io.IOException;
 
 import jakarta.servlet.ServletException;
@@ -26,12 +28,15 @@ public class HomeController extends HttpServlet {
             List<JobCategory> categorys = jobCategoryDAO.getListJobCategory();
             request.setAttribute("categorys", categorys);
             JobDAO jobDao = new JobDAO();
-            List<Job> jobs = jobDao.getListJobWithPage(1, 10);
+            CompanyDAO companyDAO = new CompanyDAO();
+            
+            List<Job> jobs = jobDao.getAllJobs("", JobStatus.APPROVE.getValue(), "created_at", 1, 10, "");
             request.setAttribute("jobs", jobs);
+            request.setAttribute("companyDAO", companyDAO);
         } catch (Exception e) {
             System.err.println("Error: " + e.getMessage());
             request.setAttribute("type", "error" );
-            request.setAttribute("mess", "The system error. Please try again!");      
+            request.setAttribute("mess", "Hệ thống lỗi, vui lòng thử lại sau.");      
         } finally {
             request.getRequestDispatcher(URL_FE).forward(request, response);
         }
@@ -45,7 +50,7 @@ public class HomeController extends HttpServlet {
         } catch (Exception e) {
             System.err.println("Error: " + e.getMessage());
             request.setAttribute("type", "error" );
-            request.setAttribute("mess", "The system error. Please try again!");
+            request.setAttribute("mess", "Hệ thống lỗi, vui lòng thử lại sau.");
         } finally {
             request.getRequestDispatcher(URL_FE).forward(request, response);
         }

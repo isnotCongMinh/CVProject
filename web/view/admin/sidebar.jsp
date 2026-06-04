@@ -1,0 +1,165 @@
+<%@ page contentType="text/html;charset=UTF-8" language="java" %>
+
+<aside id="sidebar" class="sidebar">
+
+    <!-- HEADER -->
+    <div class="sidebar-header px-3">
+
+        <div class="d-flex align-items-center gap-3">
+
+            <div class="logo-box">
+                <i class="bi bi-shield-lock-fill"></i>
+            </div>
+
+            <div class="brand-text">
+                <div class="fw-bold">
+                    Admin Panel
+                </div>
+
+                <small class="text-muted">
+                    Quản trị viên
+                </small>
+            </div>
+
+        </div>
+
+        <button class="btn btn-light btn-sm"
+                onclick="toggleSidebar()">
+
+            <i id="collapseIcon"
+               class="bi bi-chevron-left"></i>
+
+        </button>
+    </div>
+
+    <!-- MENU -->
+    <div class="sidebar-menu">
+        <a href="${pageContext.request.contextPath}/admin/list-job"
+           class="nav-link ${pageContext.request.requestURI.contains('job') ? 'active' : ''}">
+            <i class="bi bi-briefcase"></i>
+            <span class="menu-text">
+                Quản lý tin tuyển dụng
+            </span>
+        </a>
+
+        <a href="${pageContext.request.contextPath}/account"
+           class="nav-link ${pageContext.request.requestURI.contains('view-list-account') ? 'active' : ''}">
+
+            <i class="bi bi-people"></i>
+
+            <span class="menu-text">
+                Quản lý người dùng
+            </span>
+        </a>
+
+        <a href="${pageContext.request.contextPath}/admin/company-management"
+           class="nav-link ${pageContext.request.requestURI.contains('company-management') ? 'active' : ''}">
+
+            <i class="bi bi-buildings"></i>
+
+            <span class="menu-text">
+                Quản lý công ty
+            </span>
+        </a>
+        <a href="admin-reports"
+           class="nav-link ${pageContext.request.requestURI.contains('admin-reports') ? 'active' : ''}">
+
+            <i class="bi bi-flag"></i>
+
+            <span class="menu-text">
+                Báo cáo vi phạm
+            </span>
+        </a>
+
+    </div>
+
+    <!-- FOOTER -->
+    <div class="sidebar-footer border-top p-3">
+
+        <div class="dropdown dropup w-100">
+
+            <!-- Trigger -->
+            <div class="d-flex align-items-center gap-3 p-2 rounded-3"
+                 role="button"
+                 data-bs-toggle="dropdown"
+                 aria-expanded="false"
+                 style="cursor: pointer;">
+
+                <!-- Avatar -->
+                <div class="avatar-admin">
+                    A
+                </div>
+
+                <!-- User Info -->
+                <div class="user-info flex-grow-1">
+
+                    <div class="fw-semibold small">
+                        Admin User
+                    </div>
+
+                    <small class="text-muted">
+                        admin@system.vn
+                    </small>
+
+                </div>
+
+                <!-- Arrow -->
+                <i class="bi bi-chevron-up text-muted"></i>
+
+            </div>
+
+            <!-- Dropdown -->
+            <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-4 w-100 p-2">
+
+                <!-- Account Info -->
+                <li class="px-3 py-2 border-bottom">
+
+                    <div class="fw-semibold">
+                        Admin User
+                    </div>
+
+                    <small class="text-muted">
+                        admin@system.vn
+                    </small>
+
+                </li>
+
+                <!-- Profile -->
+                <li>
+
+                    <a class="dropdown-item rounded-3 py-2"
+                       href="profile">
+
+                        <i class="bi bi-person-circle me-2"></i>
+                        Thông tin cá nhân
+
+                    </a>
+
+                </li>
+
+                <li>
+                    <hr class="dropdown-divider">
+                </li>
+
+                <!-- Logout -->
+                <li>
+
+                    <a class="dropdown-item rounded-3 text-danger py-2"
+                       href="logout"
+                       onclick="return confirm('Bạn có chắc muốn đăng xuất?')">
+
+                        <i class="bi bi-box-arrow-right me-2"></i>
+                        Đăng xuất
+
+                    </a>
+
+                </li>
+
+            </ul>
+
+        </div>
+
+    </div>
+
+
+</aside>

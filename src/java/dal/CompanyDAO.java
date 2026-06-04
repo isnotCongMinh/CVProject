@@ -1,0 +1,437 @@
+package dal;
+
+import enums.Role;
+import enums.CompanyStatus;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.UUID;
+import model.Company;
+import dal.DBContext;
+import java.util.UUID;
+import java.sql.Timestamp;
+import java.time.LocalDateTime;
+import dal.UserDAO;
+import java.sql.Time;
+import java.util.ArrayList;
+import java.util.List;
+import model.User;
+
+public class CompanyDAO extends DBContext {
+
+    public Company getCompanyByUserID(String userID) {
+        String sql = """
+                 SELECT *
+                 FROM tb_companies
+                 WHERE user_created = ?
+                 """;
+        try {
+            PreparedStatement ps
+                    = connection.prepareStatement(sql);
+
+            ps.setString(1, userID);
+
+            ResultSet rs = ps.executeQuery();
+
+            if (rs.next()) {
+                return mapCompany(rs);
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return null;
+
+    }
+
+    public Company getCompanyByUserCreated(String userId) {
+        return getCompanyByUserID(userId);
+    }
+
+    private Company mapCompany(ResultSet rs)
+            throws SQLException {
+
+        Company company = new Company();
+
+        company.setCompanyId(
+                rs.getString("company_id"));
+
+        company.setUserCreated(
+                rs.getString("user_created"));
+
+        company.setCompanyName(
+                rs.getString("company_name"));
+
+        company.setTaxCode(
+                rs.getString("tax_code"));
+
+        company.setCompanySize(
+                rs.getString("company_size"));
+
+        company.setAddress(
+                rs.getString("address"));
+
+        company.setEmail(
+                rs.getString("email"));
+
+        company.setPhoneNumber(
+                rs.getString("phone_number"));
+
+        company.setDescription(
+                rs.getString("description"));
+
+        company.setLogoUrl(
+                rs.getString("logo_url"));
+
+        company.setWebsiteUrl(
+                rs.getString("website_url"));
+
+        company.setRegistrationCertificateUrl(
+                rs.getString("registration_certificate_url"));
+
+        company.setStatus(
+                CompanyStatus.valueOf(
+                        rs.getString("status")));
+
+        if (rs.getTimestamp("approve_at") != null) {
+            company.setApproveAt(
+                    rs.getTimestamp("approve_at")
+                            .toLocalDateTime());
+        }
+
+        if (rs.getTimestamp("created_at") != null) {
+            company.setCreatedAt(
+                    rs.getTimestamp("created_at")
+                            .toLocalDateTime());
+        }
+
+        if (rs.getTimestamp("updated_at") != null) {
+            company.setUpdatedAt(
+                    rs.getTimestamp("updated_at")
+                            .toLocalDateTime());
+        }
+
+        return company;
+    }
+
+    public boolean insertCompany(String userCreated, String companyName, String taxCode, String companySize, String address, String email, String phoneNumber, String websiteUrl, String description) {
+        String sql = """
+                     INSERT INTO tb_companies(
+                         company_id,
+                         user_created,
+                         company_name,
+                         tax_code,
+                         company_size,
+                         address,
+                         email,
+                         phone_number,
+                         description,
+                         website_url,
+                         status,
+                         created_at
+                     )
+                     VALUES(
+                         ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+                     )
+                     """;
+        try {
+            String company_id = UUID.randomUUID().toString();
+
+            String status = "PENDING";
+
+            PreparedStatement ps = connection.prepareStatement(sql);
+            ps.setString(1, company_id);
+            ps.setString(2, userCreated);
+            ps.setString(3, companyName);
+            ps.setString(4, taxCode);
+            ps.setString(5, companySize);
+            ps.setString(6, address);
+            ps.setString(7, email);
+            ps.setString(8, phoneNumber);
+            ps.setString(9, description);
+            ps.setString(10, websiteUrl);
+            ps.setString(11, status);
+            ps.setTimestamp(12, Timestamp.valueOf(LocalDateTime.now()));
+            return ps.executeUpdate() > 0;
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return false;
+    }
+
+    public boolean updateCompany(
+            String companyId,
+            String companyName,
+            String taxCode,
+            String companySize,
+            String address,
+            String email,
+            String phoneNumber,
+            String websiteUrl,
+            String description) {
+
+        String sql = """
+                 UPDATE tb_companies
+                 SET
+                     company_name = ?,
+                     tax_code = ?,
+                     company_size = ?,
+                     address = ?,
+                     email = ?,
+                     phone_number = ?,
+                     description = ?,
+                     website_url = ?,
+                     status = ?,
+                     updated_at = ?
+                 WHERE company_id = ?
+                 """;
+
+        try {
+
+            PreparedStatement ps
+                    = connection.prepareStatement(sql);
+
+            ps.setString(1, companyName);
+            ps.setString(2, taxCode);
+            ps.setString(3, companySize);
+            ps.setString(4, address);
+            ps.setString(5, email);
+            ps.setString(6, phoneNumber);
+            ps.setString(7, description);
+            ps.setString(8, websiteUrl);
+
+            // gửi duyệt lại
+            ps.setString(9, "PENDING");
+
+            ps.setTimestamp(
+                    10,
+                    Timestamp.valueOf(LocalDateTime.now())
+            );
+
+            ps.setString(11, companyId);
+
+            return ps.executeUpdate() > 0;
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return false;
+    }
+
+    public boolean updateRecruiterCompanyProfile(
+            String companyId,
+            String companyName,
+            String taxCode,
+            String companySize,
+            String address,
+            String phoneNumber,
+            String description,
+            String logoUrl,
+            String websiteUrl,
+            String registrationCertificateUrl) {
+
+        String sql = """
+                 UPDATE tb_companies
+                 SET
+                     company_name = ?,
+                     tax_code = ?,
+                     company_size = ?,
+                     address = ?,
+                     phone_number = ?,
+                     description = ?,
+                     logo_url = ?,
+                     website_url = ?,
+                     registration_certificate_url = ?,
+                     updated_at = GETDATE()
+                 WHERE company_id = ?
+                 """;
+
+        try {
+
+            PreparedStatement ps
+                    = connection.prepareStatement(sql);
+
+            ps.setString(1, companyName);
+            ps.setString(2, taxCode);
+            ps.setString(3, companySize);
+            ps.setString(4, address);
+            ps.setString(5, phoneNumber);
+            ps.setString(6, description);
+            ps.setString(7, logoUrl);
+            ps.setString(8, websiteUrl);
+            ps.setString(9, registrationCertificateUrl);
+            ps.setString(10, companyId);
+
+            return ps.executeUpdate() > 0;
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return false;
+    }
+
+    public List<Company> getPendingCompanies() {
+
+        List<Company> list = new ArrayList<>();
+
+        String sql = """
+                 SELECT *
+                 FROM tb_companies
+                 WHERE status = ?
+                 ORDER BY created_at DESC
+                 """;
+
+        try {
+
+            PreparedStatement ps
+                    = connection.prepareStatement(sql);
+
+            ps.setString(1, CompanyStatus.PENDING.name());
+
+            ResultSet rs = ps.executeQuery();
+
+            while (rs.next()) {
+                list.add(mapCompany(rs));
+            }
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return list;
+    }
+
+    public boolean updateCompanyStatus(
+            String companyId,
+            CompanyStatus status) {
+
+        String sql = """
+                 UPDATE tb_companies
+                 SET
+                     status = ?,
+                     updated_at = ?,
+                     approve_at = ?
+                 WHERE company_id = ?
+                 """;
+
+        try {
+
+            PreparedStatement ps
+                    = connection.prepareStatement(sql);
+
+            Timestamp now
+                    = Timestamp.valueOf(LocalDateTime.now());
+
+            ps.setString(1, status.name());
+            ps.setTimestamp(2, now);
+
+            if (status == CompanyStatus.APPROVED) {
+                ps.setTimestamp(3, now);
+            } else {
+                ps.setTimestamp(3, null);
+            }
+
+            ps.setString(4, companyId);
+
+            return ps.executeUpdate() > 0;
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return false;
+    }
+
+    public List<Company> getCompanies(
+            CompanyStatus status) {
+
+        List<Company> list = new ArrayList<>();
+
+        String sql;
+
+        if (status == null) {
+
+            sql = """
+              SELECT *
+              FROM tb_companies
+              ORDER BY created_at DESC
+              """;
+
+            try {
+
+                PreparedStatement ps
+                        = connection.prepareStatement(sql);
+
+                ResultSet rs = ps.executeQuery();
+
+                while (rs.next()) {
+                    list.add(mapCompany(rs));
+                }
+
+            } catch (SQLException e) {
+                e.printStackTrace();
+            }
+
+        } else {
+
+            sql = """
+              SELECT *
+              FROM tb_companies
+              WHERE status = ?
+              ORDER BY created_at DESC
+              """;
+
+            try {
+
+                PreparedStatement ps
+                        = connection.prepareStatement(sql);
+
+                ps.setString(1, status.name());
+
+                ResultSet rs = ps.executeQuery();
+
+                while (rs.next()) {
+                    list.add(mapCompany(rs));
+                }
+
+            } catch (SQLException e) {
+                e.printStackTrace();
+            }
+
+        }
+
+        return list;
+    }
+
+    public Company getCompanyById(String companyId) {
+
+        String sql = """
+                 SELECT *
+                 FROM tb_companies
+                 WHERE company_id = ?
+                 """;
+
+        try {
+
+            PreparedStatement ps
+                    = connection.prepareStatement(sql);
+
+            ps.setString(1, companyId);
+
+            ResultSet rs = ps.executeQuery();
+
+            if (rs.next()) {
+                return mapCompany(rs);
+            }
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return null;
+    }
+
+}

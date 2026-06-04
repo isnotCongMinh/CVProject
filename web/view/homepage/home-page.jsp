@@ -6,16 +6,8 @@
 <head>
     <meta charset="UTF-8">
     <title>Trang chủ tuyển dụng</title>
-    
-    
-
-    <!-- Bootstrap 5 -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-
-    <!-- Bootstrap Icons -->
-    <link rel="stylesheet"
-          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/homepage.css"/>
 </head>
 <body>
@@ -78,30 +70,19 @@
         </form>
 
         <!-- Tags -->
-        <div class="mt-4 d-flex flex-wrap justify-content-center gap-2">
-            <a href="jobs?keyword=ReactJS" class="tag-btn text-decoration-none">
-                ReactJS
-            </a>
+        <div class="mt-4 d-flex flex-wrap justify-content-center gap-1">
 
-            <a href="jobs?keyword=Java" class="tag-btn text-decoration-none">
-                Java
-            </a>
+            <c:forEach items="${categorys}" var="cat">
 
-            <a href="jobs?keyword=Python" class="tag-btn text-decoration-none">
-                Python
-            </a>
+                <a href="jobs?category=${cat.jobCategoryId}"
+                   class="tag-btn text-decoration-none">
 
-            <a href="jobs?keyword=Node.js" class="tag-btn text-decoration-none">
-                Node.js
-            </a>
+                    ${cat.name}
 
-            <a href="jobs?keyword=DevOps" class="tag-btn text-decoration-none">
-                DevOps
-            </a>
+                </a>
 
-            <a href="jobs?keyword=Data Science" class="tag-btn text-decoration-none">
-                Data Science
-            </a>
+            </c:forEach>
+
         </div>
     </div>
 </section>
@@ -164,7 +145,7 @@
 
             <c:forEach items="${categorys}" var="cat">
                 <div class="col-md-3 col-sm-6">
-                    <a href="jobs?keyword=${cat.name}"
+                    <a href="jobs?category=${cat.jobCategoryId}"
                        class="card category-card border text-decoration-none text-dark h-100 shadow-sm">
 
                         <div class="card-body text-center p-4">
@@ -211,35 +192,69 @@
         <div class="row">
 
             <c:forEach items="${jobs}" var="job">
+
                 <div class="col-md-4 mb-4">
 
-                    <div class="card h-100 shadow-sm">
-                        <div class="card-body">
+                    <div class="card h-100 shadow-sm border-0 rounded-4">
 
-                            <h5>${job.title}</h5>
+                        <div class="card-body p-4">
 
-                            <p class="text-muted mb-2">
-                                ${job.companyId}
-                            </p>
+                            <!-- Logo + thông tin -->
+                            <div class="d-flex align-items-center gap-3 mb-3">
 
-                            <p>
-                                <i class="bi bi-geo-alt"></i>
+                                <div class="rounded-3 border bg-white d-flex
+                                            align-items-center justify-content-center
+                                            overflow-hidden flex-shrink-0"
+                                     style="width: 56px; height: 56px;">
+
+                                    <img src="${companyDAO.getDetailCompany(job.companyId).getLogoUrl()}"
+                                         
+                                         class="img-fluid object-fit-contain p-1"
+                                         style="max-height: 48px;"
+                                         onerror="this.style.display='none';">
+
+                                </div>
+
+                                <div class="flex-grow-1">
+                                    <h5 class="fw-bold mb-0">
+                                        ${job.title}
+                                    </h5>
+                                    
+                                    <p class="text-muted small mb-1">
+                                        ${companyDAO.getDetailCompany(job.companyId).getCompanyName()}
+                                    </p>
+
+                                    
+
+                                </div>
+
+                            </div>
+
+                            <!-- Địa điểm -->
+                            <p class="text-secondary mb-2">
+                                <i class="bi bi-geo-alt text-danger"></i>
                                 ${job.location}
                             </p>
 
-                            <p class="text-primary fw-bold">
-                                ${job.salary}
+                            <!-- Lương -->
+                            <p class="text-primary fw-bold fs-5 mb-3">
+                                ${job.experience.getValue()}
                             </p>
 
+                            <!-- Button -->
                             <a href="job-detail?id=${job.jobId}"
-                               class="btn btn-primary">
+                               class="btn btn-primary rounded-3 w-100">
+
                                 Xem chi tiết
+
                             </a>
 
                         </div>
+
                     </div>
 
                 </div>
+
             </c:forEach>
 
         </div>

@@ -1,0 +1,645 @@
+/* =========================
+Candidate Register Style
+Đồng bộ với login.css
+========================= */
+
+:root {
+--bg: #f4f8fb;
+--card: #ffffff;
+--text: #102033;
+--muted: #64748b;
+--border: #dbe5ee;
+--primary: #0f766e;
+--primary-dark: #0b5f59;
+--blue: #2563eb;
+--soft: #eef7ff;
+--shadow: 0 24px 70px rgba(15, 23, 42, 0.12);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  }
+
+body {
+min-height: 100vh;
+font-family: "Inter", "Segoe UI", Arial, sans-serif;
+
+
+background:
+    radial-gradient(circle at top left,
+    rgba(37, 99, 235, 0.12),
+    transparent 34%),
+    linear-gradient(
+    135deg,
+    #f8fbff 0%,
+    var(--bg) 52%,
+    #edf7f6 100%);
+
+}
+
+/* =========================
+PAGE
+========================= */
+
+.register-page {
+min-height: 100vh;
+padding: 32px;
+position: relative;
+}
+
+/* =========================
+HOME BUTTON
+========================= */
+
+.home-link {
+position: absolute;
+top: 28px;
+left: 32px;
+
+ 
+display: inline-flex;
+align-items: center;
+gap: 8px;
+
+min-height: 44px;
+padding: 10px 16px;
+
+text-decoration: none;
+
+background: rgba(255,255,255,0.9);
+color: var(--text);
+
+border: 1px solid rgba(219,229,238,.9);
+border-radius: 14px;
+
+font-size: 14px;
+font-weight: 700;
+
+box-shadow: 0 10px 24px rgba(15,23,42,.08);
+
+transition:
+    background .2s ease,
+    border-color .2s ease,
+    transform .2s ease,
+    box-shadow .2s ease;
+
+
+}
+
+.home-link:hover {
+background: #fff;
+border-color: #bfdbfe;
+color: var(--primary-dark);
+
+
+transform: translateY(-2px);
+
+box-shadow:
+    0 16px 32px rgba(15,23,42,.12);
+
+
+}
+
+/* =========================
+LAYOUT
+========================= */
+
+.register-shell {
+max-width: 1120px;
+margin: 0 auto;
+
+
+min-height: calc(100vh - 64px);
+
+display: grid;
+align-items: center;
+gap: 44px;
+
+grid-template-columns:
+    minmax(0, 1.05fr)
+    minmax(390px, .95fr);
+
+
+}
+
+/* =========================
+INTRO
+========================= */
+
+.register-intro {
+display: grid;
+gap: 30px;
+
+ 
+padding-top: 10px;
+ 
+
+}
+
+.brand-mark {
+display: inline-flex;
+align-items: center;
+gap: 10px;
+
+ 
+font-size: 18px;
+font-weight: 800;
+
+color: var(--primary-dark);
+ 
+
+}
+
+.brand-mark span {
+width: 44px;
+height: 44px;
+
+ 
+display: flex;
+align-items: center;
+justify-content: center;
+
+border-radius: 14px;
+
+background: #e7f7f4;
+ 
+
+}
+
+.intro-copy {
+max-width: 590px;
+}
+
+.intro-kicker {
+display: inline-block;
+
+ 
+margin-bottom: 14px;
+
+color: var(--blue);
+
+font-size: 14px;
+font-weight: 800;
+
+text-transform: uppercase;
+ 
+
+}
+
+.intro-copy h1 {
+margin: 0 0 18px;
+
+ 
+font-size: 46px;
+font-weight: 800;
+line-height: 1.08;
+ 
+
+}
+
+.intro-copy p {
+color: #475569;
+
+ 
+font-size: 17px;
+line-height: 1.7;
+ 
+
+}
+
+/* =========================
+CARD
+========================= */
+
+.register-card-wrap {
+display: flex;
+justify-content: flex-end;
+}
+
+.register-card {
+width: 100%;
+max-width: 500px;
+
+ 
+padding: 34px;
+
+background: rgba(255,255,255,.96);
+
+border: 1px solid rgba(219,229,238,.95);
+border-radius: 28px;
+
+box-shadow: var(--shadow);
+
+animation: fadeUp .5s ease;
+
+transition:
+    transform .25s ease,
+    box-shadow .25s ease;
+ 
+
+}
+
+.register-card:hover {
+transform: translateY(-3px);
+
+ 
+box-shadow:
+    0 32px 80px rgba(15,23,42,.15);
+ 
+
+}
+
+.register-card-head {
+text-align: center;
+margin-bottom: 24px;
+}
+
+.form-icon {
+width: 58px;
+height: 58px;
+
+ 
+margin: 0 auto 16px;
+
+display: flex;
+align-items: center;
+justify-content: center;
+
+border-radius: 18px;
+
+background: var(--soft);
+
+font-size: 26px;
+ 
+
+}
+
+.register-card h2 {
+margin: 0 0 8px;
+
+ 
+font-size: 30px;
+font-weight: 800;
+ 
+
+}
+
+.register-card-head p {
+color: var(--muted);
+}
+
+/* =========================
+ERROR
+========================= */
+
+.error {
+margin-bottom: 18px;
+
+ 
+text-align: center;
+
+color: #dc2626;
+font-size: 14px;
+ 
+
+}
+
+/* =========================
+FORM
+========================= */
+
+.register-form {
+display: grid;
+gap: 18px;
+}
+
+.form-field label {
+display: block;
+
+ 
+margin-bottom: 8px;
+
+color: #1e293b;
+
+font-size: 14px;
+font-weight: 750;
+ 
+
+}
+
+.form-field input {
+width: 100%;
+height: 54px;
+
+ 
+padding: 0 16px;
+
+border: 1px solid var(--border);
+border-radius: 16px;
+
+background: #f8fafc;
+
+font-size: 15px;
+color: var(--text);
+
+transition:
+    border-color .18s ease,
+    box-shadow .18s ease,
+    background .18s ease;
+ 
+
+}
+
+.form-field input::placeholder {
+color: #94a3b8;
+}
+
+.form-field input:focus {
+outline: none;
+
+ 
+background: #fff;
+
+border-color: #93c5fd;
+
+box-shadow:
+    0 0 0 4px
+    rgba(37,99,235,.12);
+ 
+
+}
+
+/* =========================
+REGISTER BUTTON
+========================= */
+
+.register-btn {
+width: 100%;
+min-height: 54px;
+
+ 
+border: none;
+border-radius: 16px;
+
+cursor: pointer;
+
+color: white;
+
+font-size: 16px;
+font-weight: 800;
+
+background:
+    linear-gradient(
+    135deg,
+    #0f766e,
+    #2563eb);
+
+box-shadow:
+    0 14px 28px rgba(37,99,235,.22);
+
+transition:
+    transform .18s ease,
+    box-shadow .18s ease;
+ 
+
+}
+
+.register-btn:hover {
+transform: translateY(-2px);
+
+ 
+box-shadow:
+    0 20px 38px rgba(37,99,235,.35);
+ 
+
+}
+
+/* =========================
+DIVIDER
+========================= */
+
+.divider {
+margin: 24px 0;
+
+ 
+position: relative;
+
+text-align: center;
+ 
+
+}
+
+.divider::before {
+content: "";
+
+ 
+position: absolute;
+
+left: 0;
+top: 50%;
+
+width: 100%;
+height: 1px;
+
+background: #e5e7eb;
+ 
+
+}
+
+.divider span {
+position: relative;
+
+ 
+padding: 0 12px;
+
+background: white;
+
+color: #94a3b8;
+font-size: 14px;
+font-weight: 600;
+ 
+
+}
+
+/* =========================
+GOOGLE BUTTON
+========================= */
+
+.google-btn {
+width: 100%;
+min-height: 54px;
+
+ 
+border: 1px solid var(--border);
+border-radius: 16px;
+
+background: white;
+
+display: flex;
+align-items: center;
+justify-content: center;
+gap: 12px;
+
+cursor: pointer;
+
+transition:
+    transform .18s ease,
+    box-shadow .18s ease,
+    border-color .18s ease,
+    background .18s ease;
+ 
+
+}
+
+.google-btn:hover {
+background: #f8fafc;
+
+ 
+border-color: #cbd5e1;
+
+transform: translateY(-2px);
+
+box-shadow:
+    0 14px 26px rgba(15,23,42,.08);
+ 
+
+}
+
+.google-btn img {
+width: 20px;
+height: 20px;
+}
+
+/* =========================
+BOTTOM
+========================= */
+
+.bottom {
+margin-top: 24px;
+padding-top: 20px;
+
+ 
+border-top: 1px solid #edf2f7;
+
+text-align: center;
+
+color: var(--muted);
+ 
+
+}
+
+.bottom a {
+color: var(--primary);
+
+ 
+font-weight: 800;
+
+text-decoration: none;
+
+transition: color .2s ease;
+ 
+
+}
+
+.bottom a:hover {
+color: var(--primary-dark);
+
+ 
+text-decoration: underline;
+ 
+
+}
+
+/* =========================
+ANIMATION
+========================= */
+
+@keyframes fadeUp {
+
+ 
+from {
+    opacity: 0;
+    transform: translateY(24px);
+}
+
+to {
+    opacity: 1;
+    transform: translateY(0);
+}
+ 
+
+}
+
+/* =========================
+RESPONSIVE
+========================= */
+
+@media (max-width: 991px) {
+
+ 
+.register-page {
+    padding: 26px;
+}
+
+.home-link {
+    left: 26px;
+    top: 22px;
+}
+
+.register-shell {
+    grid-template-columns: 1fr;
+    max-width: 680px;
+
+    gap: 28px;
+
+    padding-top: 58px;
+}
+
+.register-intro {
+    text-align: center;
+}
+
+.intro-copy {
+    margin: 0 auto;
+}
+
+.intro-copy h1 {
+    font-size: 36px;
+}
+
+.register-card-wrap {
+    justify-content: center;
+}
+ 
+
+}
+
+@media (max-width: 575px) {
+
+ 
+.register-page {
+    padding: 18px;
+}
+
+.home-link {
+    left: 18px;
+    top: 16px;
+}
+
+.register-intro {
+    display: none;
+}
+
+.register-card {
+    padding: 26px 20px;
+    border-radius: 22px;
+}
+
+.register-card h2 {
+    font-size: 27px;
+}
+ 
+
+}
