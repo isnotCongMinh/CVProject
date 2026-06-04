@@ -228,8 +228,8 @@
 
                 <li class="nav-item">
                     <a class="nav-link
-                       ${pageContext.request.requestURI.contains('blog') ? 'active-nav' : ''}"
-                       href="blog">
+                       ${pageContext.request.requestURI.contains('blogs') ? 'active-nav' : ''}"
+                       href="blogs">
                         Blog
                     </a>
                 </li>
