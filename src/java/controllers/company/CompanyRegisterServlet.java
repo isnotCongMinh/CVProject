@@ -18,6 +18,7 @@ import enums.CompanyStatus;
 import model.Company;
 import utils.ValidationUtils;
 import jakarta.servlet.annotation.MultipartConfig;
+
 /**
  *
  * @author ADMIN
@@ -77,38 +78,76 @@ public class CompanyRegisterServlet extends HttpServlet {
         String description = request.getParameter("description");
 
         if (!ValidationUtils.isValidCompanyName(companyName)) {
-
-            System.out.println("[" + companyName + "]");
-            System.out.println(
-                    ValidationUtils.isValidCompanyName(companyName)
+            keepFormData(
+                    request,
+                    companyName,
+                    taxCode,
+                    companySize,
+                    address,
+                    email,
+                    phoneNumber,
+                    websiteUrl,
+                    description
             );
-
             request.setAttribute("error",
-                    "Company name must be between 3 and 100 characters!");
+                    "Tên công ty không hợp lệ. Vui lòng chỉ sử dụng chữ cái, số và các ký tự . , & ( ) - _ /");
             request.getRequestDispatcher("/view/info/company-info.jsp")
                     .forward(request, response);
             return;
         }
 
         if (!ValidationUtils.isValidTaxCode(taxCode)) {
+            keepFormData(
+                    request,
+                    companyName,
+                    taxCode,
+                    companySize,
+                    address,
+                    email,
+                    phoneNumber,
+                    websiteUrl,
+                    description
+            );
             request.setAttribute("error",
-                    "Invalid tax code!");
+                    "Mã số thuế không hợp lệ.\n" + "Ví dụ hợp lệ: 0102575014 hoặc 0102575014-001");
             request.getRequestDispatcher("/view/info/company-info.jsp")
                     .forward(request, response);
             return;
         }
 
         if (!ValidationUtils.isValidEmail(email)) {
+            keepFormData(
+                    request,
+                    companyName,
+                    taxCode,
+                    companySize,
+                    address,
+                    email,
+                    phoneNumber,
+                    websiteUrl,
+                    description
+            );
             request.setAttribute("error",
-                    "Invalid email format!");
+                    "Sai định dạng email!");
             request.getRequestDispatcher("/view/info/company-info.jsp")
                     .forward(request, response);
             return;
         }
 
         if (!ValidationUtils.isValidAddress(address)) {
+            keepFormData(
+                    request,
+                    companyName,
+                    taxCode,
+                    companySize,
+                    address,
+                    email,
+                    phoneNumber,
+                    websiteUrl,
+                    description
+            );
             request.setAttribute("error",
-                    "Address must be between 5 and 255 characters!");
+                    "Địa chỉ phải từ 5-255 ký tự");
             request.getRequestDispatcher("/view/info/company-info.jsp")
                     .forward(request, response);
             return;
@@ -171,12 +210,32 @@ public class CompanyRegisterServlet extends HttpServlet {
 
         request.setAttribute(
                 "error",
-                "Cannot save company information."
+                "Không thể lưu công ty! Hãy thử lại."
         );
 
         request.getRequestDispatcher(
                 "/view/info/company-info.jsp"
         ).forward(request, response);
+    }
+
+    private void keepFormData(HttpServletRequest request,
+            String companyName,
+            String taxCode,
+            String companySize,
+            String address,
+            String email,
+            String phoneNumber,
+            String websiteUrl,
+            String description) {
+
+        request.setAttribute("companyName", companyName);
+        request.setAttribute("taxCode", taxCode);
+        request.setAttribute("companySize", companySize);
+        request.setAttribute("address", address);
+        request.setAttribute("email", email);
+        request.setAttribute("phoneNumber", phoneNumber);
+        request.setAttribute("websiteUrl", websiteUrl);
+        request.setAttribute("description", description);
     }
 
     @Override
