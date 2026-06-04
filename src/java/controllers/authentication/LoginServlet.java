@@ -42,7 +42,7 @@ public class LoginServlet extends HttpServlet {
 
             request.setAttribute(
                     "error",
-                    "Invalid email format!"
+                    "Sai định dạng email!"
             );
 
             request.getRequestDispatcher(
@@ -52,19 +52,19 @@ public class LoginServlet extends HttpServlet {
             return;
         }
 
-        if (!ValidationUtils.isValidPassword(password)) {
-
-            request.setAttribute(
-                    "error",
-                    "Password must contain at least 8 characters!"
-            );
-
-            request.getRequestDispatcher(
-                    "/view/authentication/login.jsp")
-                    .forward(request, response);
-
-            return;
-        }
+//        if (!ValidationUtils.isValidPassword(password)) {
+//
+//            request.setAttribute(
+//                    "error",
+//                    "Mật khẩu phải dài 8 kí tự, ít nhất 1 chữ!"
+//            );
+//
+//            request.getRequestDispatcher(
+//                    "/view/authentication/login.jsp")
+//                    .forward(request, response);
+//
+//            return;
+//        }
 
         UserDAO userDAO = new UserDAO();
         CompanyDAO companyDAO = new CompanyDAO();
@@ -134,7 +134,7 @@ public class LoginServlet extends HttpServlet {
 
                     response.sendRedirect(
                             request.getContextPath()
-                            + "/view/recruiter/view-list-job.jsp"
+                            + "/recruiter/job-list"
                     );
 
                     return;

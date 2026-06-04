@@ -31,7 +31,7 @@ public class RegisterServlet extends HttpServlet {
         if (!ValidationUtils.isValidFullName(fullName)) {
             request.setAttribute(
                     "error",
-                    "Full name must contain at least 3 characters and no number!"
+                    "Họ và tên không được chứa số và kí tự đặc biệt"
             );
 
             forwardToRegisterPage(role, request, response);
@@ -42,7 +42,7 @@ public class RegisterServlet extends HttpServlet {
 
             request.setAttribute(
                     "error",
-                    "Username must be 4-20 characters and contain only letters, numbers or underscore!"
+                    "Tên người dùng phải có chữ, có thể có số và _"
             );
 
             forwardToRegisterPage(role, request, response);
@@ -53,7 +53,7 @@ public class RegisterServlet extends HttpServlet {
 
             request.setAttribute(
                     "error",
-                    "Invalid email format!"
+                    "Lỗi định dạng email!"
             );
 
             forwardToRegisterPage(role, request, response);
@@ -64,7 +64,7 @@ public class RegisterServlet extends HttpServlet {
 
             request.setAttribute(
                     "error",
-                    "Password must be at least 8 characters and contain uppercase, lowercase letters, numbers!"
+                    "Mật khẩu phải có ít nhất 1 chữ hoa, 1 chữ thường, 1 số và tối thiểu 8 kí tự!"
             );
 
             forwardToRegisterPage(role, request, response);
@@ -73,7 +73,7 @@ public class RegisterServlet extends HttpServlet {
 
         UserDAO userDAO = new UserDAO();
         if (userDAO.isEmailExist(email)) {
-            request.setAttribute("error", "Email already exists!");
+            request.setAttribute("error", "Đã tồn tại email! Hãy đăng nhập");
 
             if (role.equals("CANDIDATE")) {
                 request.getRequestDispatcher("/view/authentication/candidate-register.jsp")
