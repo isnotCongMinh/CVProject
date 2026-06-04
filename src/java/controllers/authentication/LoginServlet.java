@@ -109,7 +109,7 @@ public class LoginServlet extends HttpServlet {
 
                     response.sendRedirect(
                             request.getContextPath()
-                            + "/view/info/company-info.jsp"
+                            + "/recruiter/detail-companies"
                     );
 
                     return;
@@ -124,7 +124,7 @@ public class LoginServlet extends HttpServlet {
 
                     response.sendRedirect(
                             request.getContextPath()
-                            + "/view/info/company-info.jsp"
+                            + "/recruiter/detail-companies"
                     );
 
                     return;
@@ -134,7 +134,7 @@ public class LoginServlet extends HttpServlet {
 
                     response.sendRedirect(
                             request.getContextPath()
-                            + "/view/recruiter/view-list-job.jsp"
+                            + "/recruiter/job-list"
                     );
 
                     return;
@@ -149,7 +149,7 @@ public class LoginServlet extends HttpServlet {
 
                     response.sendRedirect(
                             request.getContextPath()
-                            + "/view/info/company-info.jsp"
+                            + "/recruiter/detail-companies"
                     );
 
                     return;
@@ -160,16 +160,13 @@ public class LoginServlet extends HttpServlet {
 
                 response.sendRedirect(
                         request.getContextPath()
-                        + "/view/admin/view-list-job.jsp"
+                        + "/admin/list-job"
                 );
 
                 return;
             }
 
-            response.sendRedirect(
-                    request.getContextPath()
-                    + "/view/homepage/home-page.jsp"
-            );
+            response.sendRedirect(request.getContextPath());
 
         } // LOGIN FAILED
         else {

@@ -34,7 +34,7 @@
 
     <!-- MENU -->
     <div class="sidebar-menu">
-        <a href="job-list"
+        <a href="${pageContext.request.contextPath}/recruiter/job-list"
            class="nav-link ${pageContext.request.requestURI.contains('job') ? 'active' : ''}">
             <i class="bi bi-briefcase"></i>
             <span class="menu-text">
@@ -42,33 +42,15 @@
             </span>
         </a>
 
-        <a href="admin-users"
-           class="nav-link ${pageContext.request.requestURI.contains('admin-users') ? 'active' : ''}">
+        
 
-            <i class="bi bi-people"></i>
-
-            <span class="menu-text">
-                Quản lý người dùng
-            </span>
-        </a>
-
-        <a href="detail-companies"
+        <a href="${pageContext.request.contextPath}/recruiter/detail-companies"
            class="nav-link ${pageContext.request.requestURI.contains('company') ? 'active' : ''}">
 
             <i class="bi bi-buildings"></i>
 
             <span class="menu-text">
                 Quản lý công ty
-            </span>
-        </a>
-
-        <a href="admin-reports"
-           class="nav-link ${pageContext.request.requestURI.contains('admin-reports') ? 'active' : ''}">
-
-            <i class="bi bi-flag"></i>
-
-            <span class="menu-text">
-                Báo cáo vi phạm
             </span>
         </a>
 
@@ -142,8 +124,7 @@
                 <li>
 
                     <a class="dropdown-item rounded-3 text-danger py-2"
-                       href="logout"
-                       onclick="return confirm('Bạn có chắc muốn đăng xuất?')">
+                       href="${pageContext.request.contextPath}/logout">
 
                         <i class="bi bi-box-arrow-right me-2"></i>
                         Đăng xuất
@@ -160,3 +141,18 @@
 
 
 </aside>
+                       
+<script>
+    function toggleSidebar() {
+        const sidebar = document.getElementById("sidebar");
+        const icon = document.getElementById("collapseIcon");
+        sidebar.classList.toggle("collapsed");
+        if (sidebar.classList.contains("collapsed")) {
+            icon.classList.remove("bi-chevron-left");
+            icon.classList.add("bi-chevron-right");
+        } else {
+            icon.classList.remove("bi-chevron-right");
+            icon.classList.add("bi-chevron-left");
+        }
+    }
+ </script>

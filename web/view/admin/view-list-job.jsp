@@ -509,34 +509,6 @@
 
         </div>
         <%@ include file="./../public/notify.jsp" %>    
-        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"></script>
-
-        <script>
-
-                                                                   function toggleSidebar() {
-
-                                                                       const sidebar = document.getElementById("sidebar");
-
-                                                                       const icon = document.getElementById("collapseIcon");
-
-                                                                       sidebar.classList.toggle("collapsed");
-
-                                                                       if (sidebar.classList.contains("collapsed")) {
-
-                                                                           icon.classList.remove("bi-chevron-left");
-                                                                           icon.classList.add("bi-chevron-right");
-
-                                                                       } else {
-
-                                                                           icon.classList.remove("bi-chevron-right");
-                                                                           icon.classList.add("bi-chevron-left");
-
-                                                                       }
-
-                                                                   }
-
-        </script>
-
     </body>
 
 </html>
