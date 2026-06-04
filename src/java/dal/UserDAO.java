@@ -64,7 +64,7 @@ public class UserDAO extends DBContext {
                      """;
 
         try {
-            
+
             PreparedStatement ps = connection.prepareStatement(sql);
             String status = "ACTIVE";
             if (role.equals("RECRUITER")) {
@@ -81,16 +81,16 @@ public class UserDAO extends DBContext {
             int rows = ps.executeUpdate();
             if (rows > 0) {
 
-            // Tạo profile rỗng cho Candidate
-            if ("CANDIDATE".equals(role)) {
+                // Tạo profile rỗng cho Candidate
+                if ("CANDIDATE".equals(role)) {
 
-                CandidateDAO candidateDAO = new CandidateDAO();
+                    CandidateDAO candidateDAO = new CandidateDAO();
 
-                candidateDAO.createCandidate(userId);
+                    candidateDAO.createCandidate(userId);
+                }
+
+                return true;
             }
-
-            return true;
-        }
         } catch (SQLException e) {
             e.printStackTrace();
         }
@@ -175,6 +175,35 @@ public class UserDAO extends DBContext {
             ps.setTimestamp(2, Timestamp.valueOf(LocalDateTime.now()));
 
             ps.setString(3, userId);
+
+            return ps.executeUpdate() > 0;
+
+        } catch (SQLException e) {
+
+            e.printStackTrace();
+        }
+
+        return false;
+    }
+
+    public boolean updatePasswordbyEmail(String email, String newPassword) {
+
+        String sql = """
+                     UPDATE tb_users
+                     SET password = ?,
+                         updated_at = ?
+                     WHERE email = ?
+                     """;
+
+        try {
+
+            PreparedStatement ps = connection.prepareStatement(sql);
+
+            ps.setString(1, PasswordUtil.hashPassword(newPassword));
+
+            ps.setTimestamp(2, Timestamp.valueOf(LocalDateTime.now()));
+
+            ps.setString(3, email);
 
             return ps.executeUpdate() > 0;
 

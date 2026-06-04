@@ -100,7 +100,7 @@
                             <div class="form-field">
                                 <div class="label-row">
                                     <label for="password">Mật khẩu</label>
-                                    <a href="javascript:void(0)" class="forgot-link">Quên mật khẩu?</a>
+                                    <a href="${pageContext.request.contextPath}/forgot" class="forgot-link">Quên mật khẩu?</a>
                                 </div>
 
                                 <div class="input-shell">
