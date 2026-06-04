@@ -104,17 +104,17 @@ public class LoginServlet extends HttpServlet {
             if (role == Role.RECRUITER) {
 
                 Company company = companyDAO.getCompanyByUserID(user.getUserId());
-
+                session.setAttribute("company", company);
                 if (company == null) {
 
                     response.sendRedirect(
                             request.getContextPath()
                             + "/view/info/company-info.jsp"
                     );
-
+                    
                     return;
                 }
-
+   
                 if (company.getStatus() == CompanyStatus.PENDING) {
 
                     session.setAttribute(
