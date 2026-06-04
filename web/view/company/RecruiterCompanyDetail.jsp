@@ -582,7 +582,7 @@
                                 Giới thiệu công ty
                             </h5>
 
-                            <div class="description-box">
+                            <div class="">
 
                                 <c:choose>
 

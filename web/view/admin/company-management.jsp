@@ -255,7 +255,7 @@
                                                     </td>
                                                     <td>
                                                         <div class="d-flex align-items-center gap-2 flex-nowrap">
-                                                            <a href="${pageContext.request.contextPath}/admin/company-management?action=detail&companyId=${c.companyId}"
+                                                            <a href="${pageContext.request.contextPath}/admin/company?id=${c.companyId}"
                                                                class="btn btn-outline-primary btn-sm">
                                                                 Xem chi tiết
                                                             </a>

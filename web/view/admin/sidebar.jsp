@@ -53,7 +53,7 @@
         </a>
 
         <a href="${pageContext.request.contextPath}/admin/company-management"
-           class="nav-link ${pageContext.request.requestURI.contains('company-management') ? 'active' : ''}">
+           class="nav-link ${pageContext.request.requestURI.contains('company') ? 'active' : ''}">
 
             <i class="bi bi-buildings"></i>
 
