@@ -5,8 +5,8 @@
 <c:set var="sidebarUser" value="${not empty requestScope.currentUser ? requestScope.currentUser : sessionScope.user}" />
 <c:set var="sidebarAvatarUrl" value="${sidebarUser.avatarUrl}" />
 <c:set var="isRecruiterProfilePage" value="${pageContext.request.requestURI.contains('/recruiter/profile')}" />
-<c:set var="isRecruiterJobPage" value="${pageContext.request.requestURI.contains('/recruiter/job-list') || pageContext.request.requestURI.contains('/recruiter/detail-job') || pageContext.request.requestURI.contains('/createjob')}" />
-<c:set var="isRecruiterCompanyPage" value="${pageContext.request.requestURI.contains('/recruiter/detail-companies')}" />
+<c:set var="isRecruiterJobPage" value="${pageContext.request.requestURI.contains('job') || pageContext.request.requestURI.contains('/recruiter/detail-job') || pageContext.request.requestURI.contains('/createjob')}" />
+<c:set var="isRecruiterCompanyPage" value="${pageContext.request.requestURI.contains('company')}" />
 
 <c:choose>
     <c:when test="${not empty sidebarAvatarUrl and (fn:startsWith(sidebarAvatarUrl, 'http://') or fn:startsWith(sidebarAvatarUrl, 'https://'))}">
