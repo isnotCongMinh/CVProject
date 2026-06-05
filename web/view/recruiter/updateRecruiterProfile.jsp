@@ -301,6 +301,7 @@
                                        placeholder="Ví dụ: 50000"
                                        inputmode="numeric"
                                        data-track="true">
+                                <div class="form-hint">Nhập số nguyên, ví dụ: 50000. Hồ sơ sẽ hiển thị thành 50.000.</div>
                                 <div id="companySizeClientError" class="invalid-feedback"></div>
                                 <c:if test="${not empty fieldErrors.companySize}">
                                     <div class="invalid-feedback d-block"><c:out value="${fieldErrors.companySize}"/></div>

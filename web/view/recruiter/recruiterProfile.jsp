@@ -201,8 +201,10 @@
                                     <div class="company-detail-label">Quy mô:</div>
                                     <div class="company-detail-value">
                                         <c:choose>
-                                            <c:when test="${empty companySizeText || companySizeText == 'Chưa cập nhật'}">--</c:when>
-                                            <c:otherwise><c:out value="${companySizeText}"/></c:otherwise>
+                                            <c:when test="${not empty formattedCompanySize}">
+                                                <c:out value="${formattedCompanySize}"/>
+                                            </c:when>
+                                            <c:otherwise>Chưa cập nhật</c:otherwise>
                                         </c:choose>
                                     </div>
                                 </div>

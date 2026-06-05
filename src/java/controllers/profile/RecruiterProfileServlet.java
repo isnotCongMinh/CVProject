@@ -12,9 +12,9 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
+import java.text.DecimalFormat;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.Locale;
 import model.Company;
 import model.User;
 import utils.TimeAgoUtil;
@@ -82,7 +82,9 @@ public class RecruiterProfileServlet extends HttpServlet {
         request.setAttribute("accountCreatedText", formatDate(profileUser.getCreatedAt()));
         request.setAttribute("accountUpdatedText", formatDate(profileUser.getUpdatedAt()));
         request.setAttribute("companyStatusText", company == null ? "--" : formatCompanyStatus(company.getStatus()));
-        request.setAttribute("companySizeText", company == null ? "Chưa cập nhật" : formatCompanySize(company.getCompanySize()));
+        String formattedCompanySize = company == null ? "Chưa cập nhật" : formatCompanySize(company.getCompanySize());
+        request.setAttribute("formattedCompanySize", formattedCompanySize);
+        request.setAttribute("companySizeText", formattedCompanySize);
         request.setAttribute("companyTaxCodeText", company == null ? "--" : formatTaxCodeForDisplay(company.getTaxCode()));
         request.setAttribute("companyApproveText", company == null ? "--" : formatDate(company.getApproveAt()));
         request.setAttribute("companyCreatedText", company == null ? "--" : formatDate(company.getCreatedAt()));
@@ -146,15 +148,22 @@ public class RecruiterProfileServlet extends HttpServlet {
 
         String normalizedCompanySize = companySize.trim();
 
-        if (normalizedCompanySize.toLowerCase(Locale.ROOT).contains("người")) {
-            return normalizedCompanySize;
+        if (!normalizedCompanySize.matches("\\d+")) {
+            return "Chưa cập nhật";
         }
 
-        if (normalizedCompanySize.matches("\\d+")) {
-            return normalizedCompanySize + " người";
-        }
+        try {
+            long parsedCompanySize = Long.parseLong(normalizedCompanySize);
 
-        return normalizedCompanySize;
+            if (parsedCompanySize <= 0) {
+                return "Chưa cập nhật";
+            }
+
+            DecimalFormat formatter = new DecimalFormat("#,###");
+            return formatter.format(parsedCompanySize).replace(",", ".");
+        } catch (NumberFormatException e) {
+            return "Chưa cập nhật";
+        }
     }
 
     private String formatTaxCodeForDisplay(String taxCode) {
