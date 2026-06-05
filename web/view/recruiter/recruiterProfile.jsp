@@ -156,7 +156,13 @@
                                                     <c:when test="${not empty company.companyName}">
                                                         <c:out value="${fn:toUpperCase(fn:substring(company.companyName, 0, 1))}"/>
                                                     </c:when>
-                                                    <c:otherwise><i class="bi bi-building"></i></c:otherwise>
+                                                    <c:when test="${not empty profileUser.username}">
+                                                        <c:out value="${fn:toUpperCase(fn:substring(profileUser.username, 0, 1))}"/>
+                                                    </c:when>
+                                                    <c:when test="${not empty profileUser.fullName}">
+                                                        <c:out value="${fn:toUpperCase(fn:substring(profileUser.fullName, 0, 1))}"/>
+                                                    </c:when>
+                                                    <c:otherwise>C</c:otherwise>
                                                 </c:choose>
                                             </div>
                                         </c:otherwise>
