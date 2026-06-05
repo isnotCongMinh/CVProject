@@ -434,4 +434,72 @@ public class CompanyDAO extends DBContext {
         return null;
     }
 
+    public boolean registerCompany(
+            String userId,
+            String companyName,
+            String taxCode,
+            String companySize,
+            String address,
+            String email,
+            String phoneNumber,
+            String websiteUrl,
+            String description) {
+
+        String sql = """
+        INSERT INTO tb_companies
+        (
+            company_id,
+            user_created,
+            company_name,
+            tax_code,
+            company_size,
+            address,
+            email,
+            phone_number,
+            description,
+            website_url,
+            status,
+            created_at
+        )
+        VALUES
+        (
+            ?,?,?,?,?,?,?,?,?,?,?,?
+        )
+        """;
+
+        try {
+
+            PreparedStatement ps
+                    = connection.prepareStatement(sql);
+
+            ps.setString(1, UUID.randomUUID().toString());
+            ps.setString(2, userId);
+
+            ps.setString(3, companyName);
+            ps.setString(4, taxCode);
+            ps.setString(5, companySize);
+            ps.setString(6, address);
+
+            ps.setString(7, email);
+            ps.setString(8, phoneNumber);
+            ps.setString(9, description);
+
+            ps.setString(10, websiteUrl);
+
+            ps.setString(11, "PENDING");
+
+            ps.setTimestamp(
+                    12,
+                    Timestamp.valueOf(LocalDateTime.now())
+            );
+
+            return ps.executeUpdate() > 0;
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return false;
+    }
+
 }

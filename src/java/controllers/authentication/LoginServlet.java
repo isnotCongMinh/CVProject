@@ -65,7 +65,6 @@ public class LoginServlet extends HttpServlet {
 //
 //            return;
 //        }
-
         UserDAO userDAO = new UserDAO();
         CompanyDAO companyDAO = new CompanyDAO();
 
@@ -103,39 +102,65 @@ public class LoginServlet extends HttpServlet {
 
             if (role == Role.RECRUITER) {
 
-                Company company = companyDAO.getCompanyByUserID(user.getUserId());
-                session.setAttribute("company", company);
+                // User bị khóa
+                if (user.getStatus() == UserStatus.BANNED) {
+
+                    request.setAttribute(
+                            "error",
+                            "Tài khoản của bạn đã bị khóa."
+                    );
+
+                    request.getRequestDispatcher(
+                            "/view/authentication/login.jsp"
+                    ).forward(request, response);
+
+                    return;
+                }
+
+                if (user.getStatus() == UserStatus.INACTIVE) {
+
+                    request.setAttribute(
+                            "error",
+                            "Tài khoản chưa được kích hoạt."
+                    );
+
+                    request.getRequestDispatcher(
+                            "/view/authentication/login.jsp"
+                    ).forward(request, response);
+
+                    return;
+                }
+
+                // Chờ admin duyệt
+                if (user.getStatus() == UserStatus.PENDING) {
+
+                    response.sendRedirect(
+                            request.getContextPath()
+                            + "/view/info/waiting-approval.jsp"
+                    );
+
+                    return;
+                }
+
+                Company company = companyDAO.getCompanyByUserID(
+                        user.getUserId()
+                );
+
+                session.setAttribute(
+                        "company",
+                        company
+                );
+
                 if (company == null) {
 
-                    response.sendRedirect(
-                            request.getContextPath()
-                            + "/view/info/company-info.jsp"
-                    );
-                    
-                    return;
-                }
-   
-                if (company.getStatus() == CompanyStatus.PENDING) {
-
-                    session.setAttribute(
-                            "rejectedMessage",
-                            "Your company information was rejected. Please update and resubmit."
+                    request.setAttribute(
+                            "error",
+                            "Không tìm thấy thông tin công ty."
                     );
 
-                    response.sendRedirect(
-                            request.getContextPath()
-                            + "/view/info/company-info.jsp"
-                    );
-
-                    return;
-                }
-
-                if (company.getStatus() == CompanyStatus.APPROVED) {
-
-                    response.sendRedirect(
-                            request.getContextPath()
-                            + "/recruiter/job-list"
-                    );
+                    request.getRequestDispatcher(
+                            "/view/authentication/login.jsp"
+                    ).forward(request, response);
 
                     return;
                 }
@@ -144,7 +169,7 @@ public class LoginServlet extends HttpServlet {
 
                     session.setAttribute(
                             "rejectedMessage",
-                            "Your company information was rejected. Please update and resubmit."
+                            "Công ty của bạn đã bị từ chối. Hãy cập nhật lại thông tin."
                     );
 
                     response.sendRedirect(
@@ -154,6 +179,38 @@ public class LoginServlet extends HttpServlet {
 
                     return;
                 }
+
+                if (company.getStatus() == CompanyStatus.PENDING) {
+
+                    response.sendRedirect(
+                            request.getContextPath()
+                            + "/view/info/waiting-approval.jsp"
+                    );
+
+                    return;
+                }
+
+                if (company.getStatus() == CompanyStatus.LOCKED) {
+
+                    request.setAttribute(
+                            "error",
+                            "Công ty của bạn hiện đang bị khóa."
+                    );
+
+                    request.getRequestDispatcher(
+                            "/view/authentication/login.jsp"
+                    ).forward(request, response);
+
+                    return;
+                }
+
+                // APPROVED
+                response.sendRedirect(
+                        request.getContextPath()
+                        + "/recruiter/job-list"
+                );
+
+                return;
             }
 
             if (role == Role.SYSTEM_ADMIN) {
@@ -176,7 +233,7 @@ public class LoginServlet extends HttpServlet {
 
             request.setAttribute(
                     "error",
-                    "Invalid email or password!"
+                    "Sai tài khoản hoặc mật khẩu!"
             );
 
             request.getRequestDispatcher(

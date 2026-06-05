@@ -458,4 +458,60 @@ public class UserDAO extends DBContext {
         return null;
     }
 
+    public String registerRecruiter(
+            String username,
+            String fullName,
+            String email,
+            String password) {
+
+        String userId = UUID.randomUUID().toString();
+
+        String sql = """
+        INSERT INTO tb_users
+        (
+            user_id,
+            username,
+            full_name,
+            email,
+            password,
+            role,
+            status,
+            created_at
+        )
+        VALUES
+        (
+            ?,?,?,?,?,?,?,?
+        )
+        """;
+
+        try {
+
+            PreparedStatement ps
+                    = connection.prepareStatement(sql);
+
+            ps.setString(1, userId);
+            ps.setString(2, username);
+            ps.setString(3, fullName);
+            ps.setString(4, email);
+            ps.setString(5, PasswordUtil.hashPassword(password));
+
+            ps.setString(6, "RECRUITER");
+            ps.setString(7, "PENDING");
+
+            ps.setTimestamp(
+                    8,
+                    Timestamp.valueOf(LocalDateTime.now())
+            );
+
+            if (ps.executeUpdate() > 0) {
+                return userId;
+            }
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return null;
+    }
+
 }

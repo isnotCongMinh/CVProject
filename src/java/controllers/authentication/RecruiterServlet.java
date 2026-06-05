@@ -1,0 +1,223 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/JSP_Servlet/Servlet.java to edit this template
+ */
+package controllers.authentication;
+
+import java.io.IOException;
+import java.io.PrintWriter;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import utils.ValidationUtils;
+import dal.UserDAO;
+import dal.CompanyDAO;
+
+/**
+ *
+ * @author ADMIN
+ */
+@WebServlet(name = "RecruiterServlet", urlPatterns = {"/recruiterregister"})
+public class RecruiterServlet extends HttpServlet {
+
+    @Override
+    protected void doGet(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        request.getRequestDispatcher(
+                "/view/authentication/recruiter-register.jsp"
+        ).forward(request, response);
+    }
+
+    @Override
+    protected void doPost(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        String fullName = request.getParameter("fullName");
+        String username = request.getParameter("username");
+        String email = request.getParameter("email");
+        String password = request.getParameter("password");
+
+        String companyName = request.getParameter("companyName");
+        String taxCode = request.getParameter("taxCode");
+        String companySize = request.getParameter("companySize");
+        String companyEmail = request.getParameter("companyEmail");
+        String phoneNumber = request.getParameter("phoneNumber");
+        String websiteUrl = request.getParameter("websiteUrl");
+        String address = request.getParameter("address");
+        String description = request.getParameter("description");
+        UserDAO userDAO = new UserDAO();
+        CompanyDAO companyDAO = new CompanyDAO();
+
+        if (!ValidationUtils.isValidFullName(fullName)) {
+            keepFormData(request, fullName, username, email, password, companyName, taxCode, companySize, address, companyEmail, phoneNumber, websiteUrl, description);
+            request.setAttribute(
+                    "error",
+                    "Họ và tên không được chứa số và kí tự đặc biệt"
+            );
+
+            request.getRequestDispatcher(
+                    "/view/authentication/recruiter-register.jsp"
+            ).forward(request, response);
+            return;
+        };
+
+        if (!ValidationUtils.isValidUsername(username)) {
+            keepFormData(request, fullName, username, email, password, companyName, taxCode, companySize, address, companyEmail, phoneNumber, websiteUrl, description);
+            request.setAttribute(
+                    "error",
+                    "Tên người dùng phải có chữ, có thể có số và _"
+            );
+
+            request.getRequestDispatcher(
+                    "/view/authentication/recruiter-register.jsp"
+            ).forward(request, response);
+            return;
+        }
+
+        if (!ValidationUtils.isValidEmail(email)) {
+            keepFormData(request, fullName, username, email, password, companyName, taxCode, companySize, address, companyEmail, phoneNumber, websiteUrl, description);
+            request.setAttribute(
+                    "error",
+                    "Lỗi định dạng email!"
+            );
+
+            request.getRequestDispatcher(
+                    "/view/authentication/recruiter-register.jsp"
+            ).forward(request, response);
+            return;
+        }
+
+        if (!ValidationUtils.isValidPassword(password)) {
+            keepFormData(request, fullName, username, email, password, companyName, taxCode, companySize, address, companyEmail, phoneNumber, websiteUrl, description);
+            request.setAttribute(
+                    "error",
+                    "Mật khẩu phải có ít nhất 1 chữ hoa, 1 chữ thường, 1 số và tối thiểu 8 kí tự!"
+            );
+
+            request.getRequestDispatcher(
+                    "/view/authentication/recruiter-register.jsp"
+            ).forward(request, response);
+            return;
+        }
+
+        if (!ValidationUtils.isValidCompanyName(companyName)) {
+            keepFormData(request, fullName, username, email, password, companyName, taxCode, companySize, address, companyEmail, phoneNumber, websiteUrl, description);
+            request.setAttribute("error",
+                    "Tên công ty không hợp lệ. Vui lòng chỉ sử dụng chữ cái, số và các ký tự . , & ( ) - _ /");
+            request.getRequestDispatcher("/view/authentication/recruiter-register.jsp")
+                    .forward(request, response);
+            return;
+        }
+
+        if (!ValidationUtils.isValidTaxCode(taxCode)) {
+            keepFormData(request, fullName, username, email, password, companyName, taxCode, companySize, address, companyEmail, phoneNumber, websiteUrl, description);
+            request.setAttribute("error",
+                    "Mã số thuế không hợp lệ.\n" + "Ví dụ hợp lệ: 0102575014 hoặc 0102575014-001");
+            request.getRequestDispatcher("/view/authentication/recruiter-register.jsp")
+                    .forward(request, response);
+            return;
+        }
+
+        if (!ValidationUtils.isValidEmail(email)) {
+            keepFormData(request, fullName, username, email, password, companyName, taxCode, companySize, address, companyEmail, phoneNumber, websiteUrl, description);
+            request.setAttribute("error",
+                    "Sai định dạng email!");
+            request.getRequestDispatcher("/view/authentication/recruiter-register.jsp")
+                    .forward(request, response);
+            return;
+        }
+
+        if (!ValidationUtils.isValidAddress(address)) {
+            keepFormData(request, fullName, username, email, password, companyName, taxCode, companySize, address, companyEmail, phoneNumber, websiteUrl, description);
+            request.setAttribute("error",
+                    "Địa chỉ phải từ 5-255 ký tự");
+            request.getRequestDispatcher("/view/authentication/recruiter-register.jsp")
+                    .forward(request, response);
+            return;
+        }
+
+        String userId = userDAO.registerRecruiter(
+                username,
+                fullName,
+                email,
+                password
+        );
+
+        if (userId == null) {
+
+            request.setAttribute(
+                    "error",
+                    "Không thể tạo tài khoản!"
+            );
+
+            request.getRequestDispatcher(
+                    "/view/authentication/recruiter-register.jsp")
+                    .forward(request, response);
+
+            return;
+        }
+
+        boolean success = companyDAO.registerCompany(
+                userId,
+                companyName,
+                taxCode,
+                companySize,
+                address,
+                companyEmail,
+                phoneNumber,
+                websiteUrl,
+                description
+        );
+
+        if (!success) {
+
+            request.setAttribute(
+                    "error",
+                    "Không thể tạo công ty!"
+            );
+
+            request.getRequestDispatcher(
+                    "/view/authentication/recruiter-register.jsp")
+                    .forward(request, response);
+
+            return;
+        }
+
+        response.sendRedirect(
+                request.getContextPath()
+                + "/view/info/waiting-approval.jsp"
+        );
+
+    }
+
+    private void keepFormData(HttpServletRequest request,
+            String fullName,
+            String username,
+            String email,
+            String password,
+            String companyName,
+            String taxCode,
+            String companySize,
+            String address,
+            String companyEmail,
+            String phoneNumber,
+            String websiteUrl,
+            String description) {
+
+        request.setAttribute("companyName", companyName);
+        request.setAttribute("taxCode", taxCode);
+        request.setAttribute("companySize", companySize);
+        request.setAttribute("address", address);
+        request.setAttribute("email", email);
+        request.setAttribute("phoneNumber", phoneNumber);
+        request.setAttribute("websiteUrl", websiteUrl);
+        request.setAttribute("description", description);
+    }
+
+    @Override
+    public String getServletInfo() {
+        return "Short description";
+    }// </editor-fold>
+
+}

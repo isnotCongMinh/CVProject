@@ -157,80 +157,137 @@
 
                     <td>
 
-                <c:choose>
+                        <c:choose>
 
-                    <c:when test="${c.status == 'PENDING'}">
-                        <span class="pending">
-                            PENDING
-                        </span>
-                    </c:when>
+                            <c:when test="${c.status == 'PENDING'}">
+                                <span class="pending">
+                                    PENDING
+                                </span>
+                            </c:when>
 
-                    <c:when test="${c.status == 'APPROVED'}">
-                        <span class="approved">
-                            APPROVED
-                        </span>
-                    </c:when>
+                            <c:when test="${c.status == 'APPROVED'}">
+                                <span class="approved">
+                                    APPROVED
+                                </span>
+                            </c:when>
 
-                    <c:otherwise>
-                        <span class="rejected">
-                            REJECTED
-                        </span>
-                    </c:otherwise>
+                            <c:otherwise>
+                                <span class="rejected">
+                                    REJECTED
+                                </span>
+                            </c:otherwise>
 
-                </c:choose>
+                        </c:choose>
 
-                </td>
+                    </td>
 
-                <td>
+                    <td>
 
-                    <a class="detail"
-                       href="${pageContext.request.contextPath}/admin/company-management?action=detail&companyId=${c.companyId}">
-                        Detail
-                    </a>
+                        <a class="detail"
+                           href="${pageContext.request.contextPath}/admin/company-management?action=detail&companyId=${c.companyId}">
+                            Detail
+                        </a>
 
-                <c:if test="${c.status == 'PENDING'}">
+                        <c:if test="${c.status == 'PENDING'}">
 
-                    <form action="${pageContext.request.contextPath}/admin/company-management"
-                          method="post">
+                            <form action="${pageContext.request.contextPath}/admin/company-management"
+                                  method="post">
 
-                        <input type="hidden"
-                               name="companyId"
-                               value="${c.companyId}">
+                                <input type="hidden"
+                                       name="companyId"
+                                       value="${c.companyId}">
 
-                        <button class="btn approve"
-                                type="submit"
-                                name="action"
-                                value="approve">
-                            Approve
-                        </button>
+                                <button class="btn approve"
+                                        type="submit"
+                                        name="action"
+                                        value="approve">
+                                    Approve
+                                </button>
 
-                    </form>
+                            </form>
 
-                    <form action="${pageContext.request.contextPath}/admin/company-management"
-                          method="post">
+                            <button class="btn reject"
+                                    type="button"
+                                    onclick="rejectCompany('${c.companyId}')">
+                                Reject
+                            </button>
 
-                        <input type="hidden"
-                               name="companyId"
-                               value="${c.companyId}">
+                        </c:if>
 
-                        <button class="btn reject"
-                                type="submit"
-                                name="action"
-                                value="reject">
-                            Reject
-                        </button>
-
-                    </form>
-
-                </c:if>
-
-                </td>
+                    </td>
 
                 </tr>
 
             </c:forEach>
 
         </table>
+        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script> 
+        <form id="rejectForm"
+              action="${pageContext.request.contextPath}/admin/company-management"
+              method="post"
+              style="display:none;">
 
+            <input type="hidden"
+                   name="action"
+                   value="reject">
+
+            <input type="hidden"
+                   name="companyId"
+                   id="rejectCompanyId">
+
+            <input type="hidden"
+                   name="reason"
+                   id="rejectReason">
+
+        </form>
+        <script>
+
+                                        function rejectCompany(companyId) {
+
+                                            Swal.fire({
+
+                                                title: 'Reject Company',
+
+                                                input: 'textarea',
+
+                                                inputLabel: 'Reason',
+
+                                                inputPlaceholder:
+                                                        'Enter reject reason...',
+
+                                                showCancelButton: true,
+
+                                                confirmButtonText: 'Reject',
+
+                                                inputValidator: (value) => {
+
+                                                    if (!value) {
+                                                        return 'Please enter reason!';
+                                                    }
+
+                                                }
+
+                                            }).then((result) => {
+
+                                                if (result.isConfirmed) {
+
+                                                    document.getElementById(
+                                                            'rejectCompanyId'
+                                                            ).value = companyId;
+
+                                                    document.getElementById(
+                                                            'rejectReason'
+                                                            ).value = result.value;
+
+                                                    document.getElementById(
+                                                            'rejectForm'
+                                                            ).submit();
+                                                }
+
+                                            });
+
+                                        }
+
+        </script>
     </body>
 </html>

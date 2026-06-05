@@ -12,6 +12,9 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import model.Company;
+import model.User;
+import utils.EmailTemplateUtil;
+import utils.MailUtil;
 
 @WebServlet(name = "CompanyManagementServlet", urlPatterns = {"/admin/company-management"})
 public class CompanyManagementServlet extends HttpServlet {
@@ -95,8 +98,19 @@ public class CompanyManagementServlet extends HttpServlet {
                     company.getUserCreated(),
                     UserStatus.ACTIVE
             );
+
+            User user = userDAO.getUserById(
+                    company.getUserCreated()
+            );
+            MailUtil.sendEmail(
+                    user.getEmail(),
+                    "Đăng kí công ty thành công!",
+                    EmailTemplateUtil.companyApproved()
+            );
         }
         if ("reject".equals(action)) {
+
+            String reason = request.getParameter("reason");
 
             companyDAO.updateCompanyStatus(
                     companyId,
@@ -112,6 +126,16 @@ public class CompanyManagementServlet extends HttpServlet {
             userDAO.updateUserStatus(
                     company.getUserCreated(),
                     UserStatus.INACTIVE
+            );
+            
+            User user = userDAO.getUserById(
+                    company.getUserCreated()
+            );
+
+            MailUtil.sendEmail(
+                    user.getEmail(),
+                    "Đăng kí công ty bị từ chối!",
+                    EmailTemplateUtil.companyRejected(reason)
             );
         }
 
