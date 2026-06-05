@@ -230,7 +230,13 @@
                     <a class="nav-link
                        ${pageContext.request.requestURI.contains('blogs') ? 'active-nav' : ''}"
                        href="blogs">
+<<<<<<< Updated upstream
                         Blog
+=======
+
+                        Cộng đồng
+
+>>>>>>> Stashed changes
                     </a>
                 </li>
 
