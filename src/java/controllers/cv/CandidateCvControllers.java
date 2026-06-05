@@ -1,10 +1,8 @@
 package controllers.cv;
 
-
 import dal.candidate.CandidateDAO;
 import dal.cv.CvDAO;
 import enums.CvStatus;
-import enums.JobStatus;
 import java.io.IOException;
 
 import jakarta.servlet.ServletException;
@@ -21,62 +19,63 @@ import model.cv.Cv;
 
 @WebServlet(urlPatterns = {"/cv"})
 public class CandidateCvControllers extends HttpServlet {
-    
+
     private final String URL_FE = "/view/candidate/cv/view-list-cv.jsp";
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+
         try {
-            
-            String userId = "";
-            User user = (User)request.getSession().getAttribute("user");
+            User user = (User) request.getSession().getAttribute("user");
             if (user == null || !user.getRole().getValue().equalsIgnoreCase("candidate")) {
-                request.setAttribute("type", "error" );
-                request.setAttribute("mess", "Bạn không có quyền truy cập vào trang này"); 
+                request.setAttribute("type", "error");
+                request.setAttribute("mess", "Bạn không có quyền truy cập vào trang này");
                 request.setAttribute("href", request.getContextPath() + "/logout");
             } else {
-                userId = user.getUserId();
-            }
-            int page = 1;
-            int pageSize = 10;
+                String userId = user.getUserId();
+                int page = 1;
+                int pageSize = 10;
 
-            try {
-                String pageParam = request.getParameter("page");
-                if (pageParam != null) {
-                    page = Integer.parseInt(pageParam);
+                try {
+                    String pageParam = request.getParameter("page");
+                    if (pageParam != null) {
+                        page = Integer.parseInt(pageParam);
+                    }
+                } catch (NumberFormatException e) {
+                    page = 1;
                 }
-            } catch (NumberFormatException e) {
-                page = 1;
-            }
 
-            // lấy filter
-            String keyword = request.getParameter("keyword");
-            String statusFilter = request.getParameter("statusFilter");
-            
-            if (keyword == null) keyword = "";
-            if (statusFilter == null) statusFilter = "";
-            
-            CandidateDAO candidateDAO = new CandidateDAO();
-            Candidate candidate = candidateDAO.getCandidateDetailByUserId(userId);
-            
-            CvDAO cvDAO = new CvDAO();
-            List<Cv> cvList = cvDAO.getListCvByCandidateId(candidate.getCandidateId());
-            
-            request.setAttribute("cvList", cvList);
-            List<CvStatus> CvStatusList = Arrays.asList(CvStatus.values());
-            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-            
-            
-            request.setAttribute("formatter", formatter);
-            request.setAttribute("statusFilter", statusFilter);
-            request.setAttribute("searchQuery", keyword);
-            request.setAttribute("CvStatusList", CvStatusList);
-            
+                // lấy filter
+                String keyword = request.getParameter("keyword");
+                String statusFilter = request.getParameter("statusFilter");
+
+                if (keyword == null) {
+                    keyword = "";
+                }
+                if (statusFilter == null) {
+                    statusFilter = "";
+                }
+
+                CandidateDAO candidateDAO = new CandidateDAO();
+                Candidate candidate = candidateDAO.getCandidateDetailByUserId(userId);
+
+                CvDAO cvDAO = new CvDAO();
+                List<Cv> cvList = cvDAO.getListCvByCandidateId(candidate.getCandidateId());
+
+                request.setAttribute("cvList", cvList);
+                List<CvStatus> CvStatusList = Arrays.asList(CvStatus.values());
+                DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+
+                request.setAttribute("formatter", formatter);
+                request.setAttribute("statusFilter", statusFilter);
+                request.setAttribute("searchQuery", keyword);
+                request.setAttribute("CvStatusList", CvStatusList);
+            }
         } catch (Exception e) {
             System.err.println("Error: " + e.getMessage());
-            request.setAttribute("type", "error" );
-            request.setAttribute("mess", "The system error. Please try again!");      
+            request.setAttribute("type", "error");
+            request.setAttribute("mess", "The system error. Please try again!");
         } finally {
             request.getRequestDispatcher(URL_FE).forward(request, response);
         }
@@ -86,10 +85,10 @@ public class CandidateCvControllers extends HttpServlet {
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         try {
-            
+
         } catch (Exception e) {
             System.err.println("Error: " + e.getMessage());
-            request.setAttribute("type", "error" );
+            request.setAttribute("type", "error");
             request.setAttribute("mess", "The system error. Please try again!");
         } finally {
             request.getRequestDispatcher(URL_FE).forward(request, response);
