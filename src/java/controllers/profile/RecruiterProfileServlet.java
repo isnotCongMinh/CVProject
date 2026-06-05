@@ -74,6 +74,7 @@ public class RecruiterProfileServlet extends HttpServlet {
         Company company = companyDAO.getCompanyByUserCreated(userId);
 
         request.setAttribute("profileUser", profileUser);
+        request.setAttribute("currentUser", profileUser);
         request.setAttribute("company", company);
         request.setAttribute("isOwnProfile", true);
         request.setAttribute("lastActiveText", TimeAgoUtil.formatLastActive(profileUser.getLastLoginAt(), true));

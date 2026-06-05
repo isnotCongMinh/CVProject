@@ -10,21 +10,22 @@
         <base href="${pageContext.request.contextPath}/">
         <title>Hồ sơ nhà tuyển dụng</title>
 
-        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
         <link rel="stylesheet"
-              href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+              href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.css">
         <link rel="stylesheet" href="${pageContext.request.contextPath}/css/recruiterProfile.css">
     </head>
     <body>
-        <%@ include file="./../public/header.jsp" %>
+        <div class="admin-wrapper recruiter-layout">
+            <%@ include file="./sidebar.jsp" %>
 
-        <main class="recruiter-page">
-            <div class="container recruiter-shell">
+            <main class="main-content">
+                <div class="page-content recruiter-page">
+                    <div class="recruiter-shell recruiter-profile-content">
                 <div class="page-head">
                     <div>
-                        <div class="breadcrumb-text">Trang chủ / Hồ sơ / Hồ sơ nhà tuyển dụng</div>
-                        <h1 class="page-title">Hồ sơ nhà tuyển dụng</h1>
-                        <p class="page-subtitle">Xem thông tin tài khoản tuyển dụng và hồ sơ công ty.</p>
+                        <h1 class="page-title">Hồ sơ của tôi</h1>
+                        <p class="page-subtitle">Xem thông tin tài khoản và công ty.</p>
                     </div>
 
                     <c:if test="${isOwnProfile}">
@@ -387,7 +388,12 @@
                         </div>
                     </aside>
                 </div>
-            </div>
-        </main>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <%@ include file="./../public/notify.jsp" %>
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"></script>
     </body>
 </html>

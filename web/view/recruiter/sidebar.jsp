@@ -4,6 +4,9 @@
 
 <c:set var="sidebarUser" value="${not empty requestScope.currentUser ? requestScope.currentUser : sessionScope.user}" />
 <c:set var="sidebarAvatarUrl" value="${sidebarUser.avatarUrl}" />
+<c:set var="isRecruiterProfilePage" value="${pageContext.request.requestURI.contains('/recruiter/profile')}" />
+<c:set var="isRecruiterJobPage" value="${pageContext.request.requestURI.contains('/recruiter/job-list') || pageContext.request.requestURI.contains('/recruiter/detail-job') || pageContext.request.requestURI.contains('/createjob')}" />
+<c:set var="isRecruiterCompanyPage" value="${pageContext.request.requestURI.contains('/recruiter/detail-companies')}" />
 
 <c:choose>
     <c:when test="${not empty sidebarAvatarUrl and (fn:startsWith(sidebarAvatarUrl, 'http://') or fn:startsWith(sidebarAvatarUrl, 'https://'))}">
@@ -28,6 +31,17 @@
         width: 100%;
         height: 100%;
         object-fit: cover;
+    }
+
+    .sidebar-footer .account-trigger.active {
+        background: #eff6ff;
+        color: #2563eb;
+    }
+
+    .sidebar-footer .dropdown-item.active {
+        background: #eff6ff;
+        color: #2563eb;
+        font-weight: 600;
     }
 </style>
 
@@ -66,17 +80,15 @@
     <!-- MENU -->
     <div class="sidebar-menu">
         <a href="${pageContext.request.contextPath}/recruiter/job-list"
-           class="nav-link ${pageContext.request.requestURI.contains('job') ? 'active' : ''}">
+           class="nav-link ${isRecruiterJobPage ? 'active' : ''}">
             <i class="bi bi-briefcase"></i>
             <span class="menu-text">
                 Quản lý tin tuyển dụng
             </span>
         </a>
 
-        
-
         <a href="${pageContext.request.contextPath}/recruiter/detail-companies"
-           class="nav-link ${pageContext.request.requestURI.contains('company') ? 'active' : ''}">
+           class="nav-link ${isRecruiterCompanyPage ? 'active' : ''}">
 
             <i class="bi bi-buildings"></i>
 
@@ -93,7 +105,7 @@
         <div class="dropdown dropup w-100">
 
             <!-- Button trigger dropdown -->
-            <div class="d-flex align-items-center gap-3 p-2 rounded-3"
+            <div class="account-trigger d-flex align-items-center gap-3 p-2 rounded-3 ${isRecruiterProfilePage ? 'active' : ''}"
                  role="button"
                  data-bs-toggle="dropdown"
                  aria-expanded="false"
@@ -180,7 +192,7 @@
                 <!-- Profile -->
                 <li>
 
-                    <a class="dropdown-item rounded-3 py-2"
+                    <a class="dropdown-item rounded-3 py-2 ${isRecruiterProfilePage ? 'active' : ''}"
                        href="${pageContext.request.contextPath}/recruiter/profile">
 
                         <i class="bi bi-person-circle me-2"></i>

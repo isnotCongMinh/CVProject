@@ -22,9 +22,8 @@
             <div class="container candidate-shell">
                 <div class="page-head">
                     <div>
-                        <div class="breadcrumb-text">Trang chủ / Hồ sơ / Hồ sơ ứng viên</div>
-                        <h1 class="page-title">Hồ sơ ứng viên</h1>
-                        <p class="page-subtitle">Xem thông tin cá nhân, hồ sơ nghề nghiệp.</p>
+                        <h1 class="page-title">Hồ sơ của tôi</h1>
+                        <p class="page-subtitle">Xem thông tin tài khoản, hồ sơ nghề nghiệp.</p>
                     </div>
 
                     <c:if test="${isOwnProfile}">
@@ -93,12 +92,7 @@
                                             </p>
 
                                             <span class="status-pill summary-status">
-                                                <c:choose>
-                                                    <c:when test="${not empty profileUser.status}">
-                                                        <c:out value="${profileUser.status}"/>
-                                                    </c:when>
-                                                    <c:otherwise>ACTIVE</c:otherwise>
-                                                </c:choose>
+                                                <c:out value="${accountStatusText}"/>
                                             </span>
                                         </div>
 
