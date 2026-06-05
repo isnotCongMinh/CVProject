@@ -61,6 +61,37 @@
                 Quản lý công ty
             </span>
         </a>
+           
+        
+       
+        <a href="${pageContext.request.contextPath}/"
+            class="nav-link ${pageContext.request.requestURI.contains('1') ? 'active' : ''}">
+             <i class="bi bi-people"></i>
+             <span class="menu-text">
+                 Quản lý cộng đồng
+             </span>
+         </a>
+         <a href="${pageContext.request.contextPath}/"
+            class="nav-link ${pageContext.request.requestURI.contains('1') ? 'active' : ''}">
+             <i class="bi bi-box-seam"></i>
+             <span class="menu-text">
+                 Quản lý gói đăng ký
+             </span>
+         </a>
+         <a href="${pageContext.request.contextPath}/"
+            class="nav-link ${pageContext.request.requestURI.contains('1') ? 'active' : ''}">
+             <i class="bi bi-clock-history"></i>
+             <span class="menu-text">
+                 Lịch sử mua gói
+             </span>
+         </a>
+         <a href="${pageContext.request.contextPath}/"
+            class="nav-link ${pageContext.request.requestURI.contains('1') ? 'active' : ''}">
+             <i class="bi bi-grid"></i>
+             <span class="menu-text">
+                 Quản lý danh mục
+             </span>
+         </a>
         
 
     </div>

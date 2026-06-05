@@ -268,6 +268,16 @@
                                 </div>
 
                             </li>
+                            
+                            <li>
+                                <a class="dropdown-item rounded-3"
+                                   href="${pageContext.request.contextPath}/">
+
+                                    <i class="bi bi-boxes me-2"></i>
+                                    Danh sách gói dịch vụ
+
+                                </a>
+                            </li>
 
                             <li><hr class="dropdown-divider"></li>
 
