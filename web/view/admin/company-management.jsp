@@ -199,7 +199,7 @@
 
                                                 <div class="d-flex gap-2">
 
-                                                    <a href="${pageContext.request.contextPath}/admin/company-management?action=detail&companyId=${c.companyId}"
+                                                    <a href="${pageContext.request.contextPath}/admin/company?id=${c.companyId}"
                                                        class="btn btn-outline-primary btn-sm">
 
                                                         Detail
