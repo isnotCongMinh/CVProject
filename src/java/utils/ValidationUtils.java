@@ -42,7 +42,7 @@ public class ValidationUtils {
             return false;
         }
 
-        String regex = "^[a-zA-ZÀ-ỹ\\s]{3,20}$";
+        String regex = "^[a-zA-ZÀ-ỹ\\s]{3,100}$";
 
         return fullName.trim().matches(regex);
     }

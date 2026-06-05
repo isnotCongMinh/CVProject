@@ -104,24 +104,6 @@
 
                                         <div class="metric-group">
                                             <div class="metric-box">
-                                                <div class="metric-value experience-value">
-                                                    <c:choose>
-                                                        <c:when test="${candidate.yearsOfExperience == null}">--</c:when>
-                                                        <c:when test="${candidate.yearsOfExperience == 0}">Chưa có kinh nghiệm</c:when>
-                                                        <c:when test="${candidate.yearsOfExperience > 0 and candidate.yearsOfExperience < 1}">Dưới 1 năm</c:when>
-                                                        <c:when test="${candidate.yearsOfExperience >= 6}">Trên 5 năm</c:when>
-                                                        <c:when test="${candidate.yearsOfExperience >= 5}">5 năm</c:when>
-                                                        <c:when test="${candidate.yearsOfExperience >= 4}">4 năm</c:when>
-                                                        <c:when test="${candidate.yearsOfExperience >= 3}">3 năm</c:when>
-                                                        <c:when test="${candidate.yearsOfExperience >= 2}">2 năm</c:when>
-                                                        <c:when test="${candidate.yearsOfExperience >= 1}">1 năm</c:when>
-                                                        <c:otherwise>--</c:otherwise>
-                                                    </c:choose>
-                                                </div>
-                                                <div class="metric-label">kinh nghiệm</div>
-                                            </div>
-
-                                            <div class="metric-box">
                                                 <div class="metric-value metric-time">
                                                     <c:out value="${lastActiveText}"/>
                                                 </div>
