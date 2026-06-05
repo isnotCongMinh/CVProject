@@ -29,14 +29,10 @@ public class RecruiterCompanyDetailController extends HttpServlet {
                 request.setAttribute("href", request.getContextPath() + "/logout");
             } else {
                 userId = user.getUserId();
+                CompanyDAO companyDAO = new CompanyDAO();
+                Company company = companyDAO.getDetailCompanyByUserId(userId);
+                request.setAttribute("company", company);
             }
-            
-            CompanyDAO companyDAO = new CompanyDAO();
-            Company company = companyDAO.getDetailCompanyByUserId(userId);
-            request.setAttribute("company", company);
-            
-
-
         } catch (Exception e) {
             System.err.println("Error: " + e.getMessage());
             request.setAttribute("type", "error" );
