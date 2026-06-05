@@ -165,7 +165,9 @@
     .sidebar-footer {
         background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
         border-top: 1px solid #eef2f7 !important;
+        overflow: visible;
         padding: 16px !important;
+        position: relative;
     }
 
     .sidebar-footer .account-trigger {
@@ -219,6 +221,7 @@
         border-radius: 16px !important;
         max-width: 100%;
         overflow: hidden;
+        z-index: 2000;
         box-shadow: 0 18px 45px rgba(15, 23, 42, 0.14) !important;
     }
 
