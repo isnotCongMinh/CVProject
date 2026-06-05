@@ -3,68 +3,47 @@ package model;
 import java.time.LocalDateTime;
 
 public class Comment {
-
     private String commentId;
-
     private String postId;
-
-    private String userCmt;
-
-    private String name;
-
+    private String userCreated;
+    private String content;
     private LocalDateTime createdAt;
 
-    public Comment() {
-    }
 
-    public Comment(String commentId, String postId,
-                   String userCmt, String name,
-                   LocalDateTime createdAt) {
-
+    public Comment() {}
+    public Comment(String commentId, String postId, String userCreated, String content) {
         this.commentId = commentId;
         this.postId = postId;
-        this.userCmt = userCmt;
-        this.name = name;
-        this.createdAt = createdAt;
+        this.userCreated = userCreated;
+        this.content = content;
     }
 
-    public String getCommentId() {
-        return commentId;
-    }
 
-    public void setCommentId(String commentId) {
-        this.commentId = commentId;
-    }
 
-    public String getPostId() {
-        return postId;
-    }
+    public String getCommentId() { return commentId; }
+    public void setCommentId(String commentId) { this.commentId = commentId; }
 
-    public void setPostId(String postId) {
-        this.postId = postId;
-    }
+    public String getPostId() { return postId; }
+    public void setPostId(String postId) { this.postId = postId; }
 
-    public String getUserCmt() {
-        return userCmt;
-    }
+    public String getUserCreated() { return userCreated; }
+    public void setUserCreated(String userCreated) { this.userCreated = userCreated; }
 
-    public void setUserCmt(String userCmt) {
-        this.userCmt = userCmt;
-    }
+    public String getContent() { return content; }
+    public void setContent(String content) { this.content = content; }
 
-    public String getName() {
-        return name;
-    }
+    public LocalDateTime getCreatedAt() { return createdAt; }
+    public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
 
-    public void setName(String name) {
-        this.name = name;
-    }
 
-    public LocalDateTime getCreatedAt() {
-        return createdAt;
-    }
-
-    public void setCreatedAt(LocalDateTime createdAt) {
-        this.createdAt = createdAt;
+    @Override
+    public String toString() {
+        return "Comment{" +
+                "commentId='" + commentId + '\'' +
+                ", postId='" + postId + '\'' +
+                ", userCreated='" + userCreated + '\'' +
+                ", content='" + content + '\'' +
+                ", createdAt=" + createdAt +
+                '}';
     }
 }
