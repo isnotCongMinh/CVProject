@@ -13,23 +13,22 @@
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
         <link rel="stylesheet"
               href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+        <link rel="stylesheet" href="${pageContext.request.contextPath}/css/recruiterProfile.css">
         <link rel="stylesheet" href="${pageContext.request.contextPath}/css/updateRecruiterProfile.css">
     </head>
     <body>
-        <%@ include file="./../public/header.jsp" %>
+        <div class="admin-wrapper recruiter-layout">
+            <%@ include file="./sidebar.jsp" %>
 
-        <main class="update-profile-page">
-            <div class="container update-profile-shell">
+            <main class="main-content">
+                <div class="page-content recruiter-page">
+                    <div class="update-profile-page">
+                        <div class="update-profile-shell">
                 <div class="update-page-head">
                     <div>
-                        <div class="breadcrumb-text">Trang chủ / Hồ sơ / Hồ sơ nhà tuyển dụng / Chỉnh sửa hồ sơ</div>
-                        <h1 class="page-title">Chỉnh sửa hồ sơ nhà tuyển dụng</h1>
-                        <p class="page-subtitle">Cập nhật thông tin cá nhân và hồ sơ công ty hiển thị với ứng viên.</p>
+                        <h1 class="page-title">Chỉnh sửa hồ sơ</h1>
+                        <p class="page-subtitle">Cập nhật thông tin cá nhân và hồ sơ công ty.</p>
                     </div>
-                    <a href="${pageContext.request.contextPath}/recruiter/profile" class="cancel-top-btn">
-                        <i class="bi bi-arrow-left"></i>
-                        Quay lại hồ sơ
-                    </a>
                 </div>
 
                 <c:if test="${not empty errorMessage}">
@@ -387,9 +386,13 @@
                         </button>
                     </div>
                 </form>
-            </div>
-        </main>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
 
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"></script>
         <script>
             (() => {
                 const form = document.getElementById('updateRecruiterProfileForm');
