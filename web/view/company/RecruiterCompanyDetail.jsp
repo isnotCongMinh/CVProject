@@ -334,7 +334,7 @@
                     <div class="mb-4">
 
                         <h2 class="fw-bold mb-1">
-                            Chi tiết công ty
+                            Thông tin công ty
                         </h2>
 
                         <p class="header-subtitle mb-0">
@@ -582,7 +582,7 @@
                                 Giới thiệu công ty
                             </h5>
 
-                            <div class="description-box">
+                            <div class="">
 
                                 <c:choose>
 
