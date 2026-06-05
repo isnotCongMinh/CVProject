@@ -53,7 +53,7 @@
         </a>
 
         <a href="${pageContext.request.contextPath}/admin/company-management"
-           class="nav-link ${pageContext.request.requestURI.contains('company-management') ? 'active' : ''}">
+           class="nav-link ${pageContext.request.requestURI.contains('company') ? 'active' : ''}">
 
             <i class="bi bi-buildings"></i>
 
@@ -61,15 +61,7 @@
                 Quản lý công ty
             </span>
         </a>
-        <a href="admin-reports"
-           class="nav-link ${pageContext.request.requestURI.contains('admin-reports') ? 'active' : ''}">
-
-            <i class="bi bi-flag"></i>
-
-            <span class="menu-text">
-                Báo cáo vi phạm
-            </span>
-        </a>
+        
 
     </div>
 
@@ -145,8 +137,7 @@
                 <li>
 
                     <a class="dropdown-item rounded-3 text-danger py-2"
-                       href="logout"
-                       onclick="return confirm('Bạn có chắc muốn đăng xuất?')">
+                       href="${pageContext.request.contextPath}/logout">
 
                         <i class="bi bi-box-arrow-right me-2"></i>
                         Đăng xuất
@@ -163,3 +154,22 @@
 
 
 </aside>
+                       
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"></script>
+
+ <script>
+     function toggleSidebar() {
+         const sidebar = document.getElementById("sidebar");
+         const icon = document.getElementById("collapseIcon");
+
+         sidebar.classList.toggle("collapsed");
+
+         if (sidebar.classList.contains("collapsed")) {
+             icon.classList.remove("bi-chevron-left");
+             icon.classList.add("bi-chevron-right");
+         } else {
+             icon.classList.remove("bi-chevron-right");
+             icon.classList.add("bi-chevron-left");
+         }
+     }
+ </script>

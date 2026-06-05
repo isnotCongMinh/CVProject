@@ -409,4 +409,89 @@ public class JobDAO extends DAO {
         }
         return jobs;
     }
+
+public boolean insertJob(Job job) {
+
+    String sql = """
+        INSERT INTO tb_jobs (
+            job_id,
+            company_id,
+            user_created,
+            title,
+            salary,
+            location,
+            experience,
+            level,
+            quantity,
+            expired_at,
+            description,
+            requirements,
+            benefits,
+            status,
+            created_at,
+            updated_at
+        )
+        VALUES (
+            ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
+            ?, ?, ?, ?, GETDATE(), GETDATE()
+        )
+        """;
+
+    try {
+
+        PreparedStatement st =
+                connection.prepareStatement(sql);
+
+        st.setString(1, job.getJobId());
+        st.setString(2, job.getCompanyId());
+        st.setString(3, job.getUserCreated());
+
+        st.setString(4, job.getTitle());
+
+        st.setString(5,
+                job.getSalary().name());
+
+        st.setString(6,
+                job.getLocation());
+
+        st.setString(7,
+                job.getExperience().name());
+
+        st.setString(8,
+                job.getLevel().name());
+
+        st.setInt(9,
+                job.getQuantity());
+
+        st.setTimestamp(
+                10,
+                java.sql.Timestamp.valueOf(
+                        job.getExpiredAt()
+                )
+        );
+
+        st.setString(11,
+                job.getDescription());
+
+        st.setString(12,
+                job.getRequirements());
+
+        st.setString(13,
+                job.getBenefits());
+
+        st.setString(14,
+                job.getStatus().getValue());
+
+        return st.executeUpdate() > 0;
+
+    } catch (Exception e) {
+
+        e.printStackTrace();
+
+    }
+
+    return false;
+}
+
+
 }

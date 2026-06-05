@@ -117,38 +117,8 @@ public class LoginServlet extends HttpServlet {
                     return;
                 }
 
-                if (user.getStatus() == UserStatus.INACTIVE) {
-
-                    request.setAttribute(
-                            "error",
-                            "Tài khoản chưa được kích hoạt."
-                    );
-
-                    request.getRequestDispatcher(
-                            "/view/authentication/login.jsp"
-                    ).forward(request, response);
-
-                    return;
-                }
-
-                // Chờ admin duyệt
-                if (user.getStatus() == UserStatus.PENDING) {
-
-                    response.sendRedirect(
-                            request.getContextPath()
-                            + "/view/info/waiting-approval.jsp"
-                    );
-
-                    return;
-                }
-
                 Company company = companyDAO.getCompanyByUserID(
                         user.getUserId()
-                );
-
-                session.setAttribute(
-                        "company",
-                        company
                 );
 
                 if (company == null) {
@@ -165,21 +135,12 @@ public class LoginServlet extends HttpServlet {
                     return;
                 }
 
-                if (company.getStatus() == CompanyStatus.REJECTED) {
+                session.setAttribute(
+                        "company",
+                        company
+                );
 
-                    session.setAttribute(
-                            "rejectedMessage",
-                            "Công ty của bạn đã bị từ chối. Hãy cập nhật lại thông tin."
-                    );
-
-                    response.sendRedirect(
-                            request.getContextPath()
-                            + "/view/info/company-info.jsp"
-                    );
-
-                    return;
-                }
-
+                // Công ty đang chờ duyệt
                 if (company.getStatus() == CompanyStatus.PENDING) {
 
                     response.sendRedirect(
@@ -190,6 +151,18 @@ public class LoginServlet extends HttpServlet {
                     return;
                 }
 
+                // Công ty bị từ chối -> cho sửa lại
+                if (company.getStatus() == CompanyStatus.REJECTED) {
+
+                    response.sendRedirect(
+                            request.getContextPath()
+                            + "/resubmit-company"
+                    );
+
+                    return;
+                }
+
+                // Công ty bị khóa
                 if (company.getStatus() == CompanyStatus.LOCKED) {
 
                     request.setAttribute(
@@ -217,16 +190,13 @@ public class LoginServlet extends HttpServlet {
 
                 response.sendRedirect(
                         request.getContextPath()
-                        + "/view/admin/view-list-job.jsp"
+                        + "/admin/list-job"
                 );
 
                 return;
             }
 
-            response.sendRedirect(
-                    request.getContextPath()
-                    + "/view/homepage/home-page.jsp"
-            );
+            response.sendRedirect(request.getContextPath());
 
         } // LOGIN FAILED
         else {

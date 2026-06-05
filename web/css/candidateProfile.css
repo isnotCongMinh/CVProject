@@ -36,12 +36,6 @@ body {
     margin-bottom: 22px;
 }
 
-.breadcrumb-text {
-    color: var(--profile-muted);
-    font-size: 14px;
-    margin-bottom: 10px;
-}
-
 .page-title {
     font-size: 30px;
     font-weight: 750;
@@ -208,9 +202,10 @@ body {
 
 .metric-group {
     display: grid;
-    grid-template-columns: repeat(2, minmax(116px, 1fr));
-    gap: 12px;
-    min-width: 260px;
+    grid-template-columns: minmax(150px, 190px);
+    justify-content: end;
+    
+    width: 150px
 }
 
 .metric-box {
@@ -645,6 +640,7 @@ body {
     }
 
     .metric-group {
+        justify-content: start;
         min-width: 0;
     }
 }
@@ -685,7 +681,8 @@ body {
     }
 
     .metric-group {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: minmax(0, 1fr);
+        justify-content: stretch;
     }
 }
 

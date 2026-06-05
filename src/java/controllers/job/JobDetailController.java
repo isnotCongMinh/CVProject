@@ -1,5 +1,4 @@
 package controllers.job;
-
 import dal.company.CompanyDAO;
 import dal.job.JobDAO;
 import java.io.IOException;
@@ -12,12 +11,11 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
-import java.util.List;
 import model.Company;
 import model.Job;
 
 @WebServlet(urlPatterns = {"/job-detail"})
-public class CandidateJobDetailController extends HttpServlet {
+public class JobDetailController extends HttpServlet {
     
     private final String URL_FE = "/view/job/CandidateViewDetail.jsp";
 

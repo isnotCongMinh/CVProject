@@ -13,18 +13,165 @@
 }
 
 body {
-    background:
-        radial-gradient(circle at top left, rgba(37, 99, 235, 0.08), transparent 32%),
-        var(--recruiter-bg);
+    background: #f8fafc;
     color: var(--recruiter-text);
+    overflow-x: hidden;
+}
+
+.admin-wrapper,
+.recruiter-layout {
+    display: flex;
+    min-height: 100vh;
+    width: 100%;
+    background: #f8fafc;
+}
+
+.sidebar {
+    width: 280px;
+    flex: 0 0 280px;
+    background: #ffffff;
+    border-right: 1px solid #e5e7eb;
+    display: flex;
+    flex-direction: column;
+    transition: .25s ease;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    z-index: 1000;
+}
+
+.sidebar.collapsed {
+    width: 90px;
+    flex-basis: 90px;
+}
+
+.sidebar-header {
+    height: 72px;
+    border-bottom: 1px solid #f1f5f9;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.logo-box {
+    width: 42px;
+    height: 42px;
+    border-radius: 14px;
+    background: #0d6efd;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+}
+
+.sidebar-menu {
+    flex: 1;
+    padding: 20px 16px;
+}
+
+.sidebar .nav-link {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 13px 14px;
+    border-radius: 14px;
+    color: #475569;
+    font-weight: 500;
+    margin-bottom: 10px;
+    transition: .2s ease;
+}
+
+.sidebar .nav-link:hover {
+    background: #f8fafc;
+    color: #111827;
+}
+
+.sidebar .nav-link.active,
+.sidebar-menu .nav-link.active {
+    background: #eff6ff;
+    color: #2563eb;
+}
+
+.sidebar .nav-link i {
+    font-size: 18px;
+    min-width: 20px;
+}
+
+.sidebar-footer {
+    padding: 20px;
+    border-top: 1px solid #f1f5f9;
+}
+
+.avatar-admin {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #0d6efd;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+}
+
+.sidebar.collapsed .menu-text,
+.sidebar.collapsed .brand-text,
+.sidebar.collapsed .user-info {
+    display: none;
+}
+
+.sidebar.collapsed .nav-link {
+    justify-content: center;
+}
+
+.sidebar.collapsed .sidebar-footer {
+    display: flex;
+    justify-content: center;
+}
+
+.main-content {
+    flex: 1;
+    min-width: 0;
+    width: calc(100% - 280px);
+    overflow-x: hidden;
+}
+
+.sidebar.collapsed + .main-content {
+    width: calc(100% - 90px);
+}
+
+.page-content {
+    padding: 28px;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+}
+
+.sidebar-footer .account-trigger.active {
+    background: #eff6ff;
+    color: #2563eb;
+}
+
+.sidebar-footer .dropdown-item.active {
+    background: #eff6ff;
+    color: #2563eb;
+    font-weight: 600;
 }
 
 .recruiter-page {
-    padding: 32px 0 56px;
+    padding: 0;
 }
 
 .recruiter-shell {
     max-width: 1180px;
+    width: 100%;
+    min-width: 0;
+    margin: 0 auto;
+}
+
+.recruiter-profile-content {
+    padding-top: 30px;
 }
 
 .page-head {
@@ -33,12 +180,6 @@ body {
     justify-content: space-between;
     gap: 18px;
     margin-bottom: 22px;
-}
-
-.breadcrumb-text {
-    color: var(--recruiter-muted);
-    font-size: 14px;
-    margin-bottom: 10px;
 }
 
 .page-title {
@@ -113,11 +254,15 @@ body {
     grid-template-columns: minmax(0, 1fr) 340px;
     gap: 24px;
     align-items: start;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
 }
 
 .main-column {
     display: grid;
     gap: 22px;
+    min-width: 0;
 }
 
 .profile-card,
@@ -131,10 +276,14 @@ body {
 .profile-card {
     padding: 0;
     overflow: hidden;
+    max-width: 100%;
 }
 
 .profile-banner {
+    width: 100%;
+    max-width: 100%;
     min-height: 58px;
+    height: 58px;
     background: linear-gradient(135deg, #0f766e 0%, #2563eb 100%);
 }
 
@@ -145,6 +294,8 @@ body {
     align-items: start;
     padding: 0 28px 28px;
     margin-top: -36px;
+    max-width: 100%;
+    min-width: 0;
 }
 
 .avatar-wrap {
@@ -317,12 +468,14 @@ body {
 .company-logo-section {
     display: flex;
     justify-content: center;
+    max-width: 100%;
     margin: 0;
 }
 
 .company-logo-img,
 .company-logo-fallback {
-    width: 280px;
+    width: min(280px, 100%);
+    max-width: 100%;
     height: 120px;
     border-radius: 0px;
     border: 1px solid #e2e8f0;
@@ -517,6 +670,8 @@ body {
 .side-card {
     position: static;
     top: auto;
+    min-width: 0;
+    max-width: 100%;
 }
 
 .contact-list {
@@ -624,6 +779,23 @@ body {
 }
 
 @media (max-width: 991px) {
+    .sidebar {
+        position: fixed;
+        left: -100%;
+    }
+
+    .sidebar.show {
+        left: 0;
+    }
+
+    .main-content {
+        width: 100%;
+    }
+
+    .sidebar.collapsed + .main-content {
+        width: 100%;
+    }
+
     .page-head,
     .profile-layout {
         display: grid;
@@ -636,8 +808,8 @@ body {
 }
 
 @media (max-width: 767px) {
-    .recruiter-page {
-        padding: 24px 0 42px;
+    .page-content {
+        padding: 24px 16px 42px;
     }
 
     .summary-card,

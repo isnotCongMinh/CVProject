@@ -54,9 +54,6 @@ public class CandidateUpdateProfileServlet extends HttpServlet {
     private static final Set<String> ALLOWED_GENDERS = new HashSet<>(
             Set.of("Male", "Female", "Other", "PreferNotToSay")
     );
-    private static final Set<String> ALLOWED_EXPERIENCE_VALUES = new HashSet<>(
-            Set.of("", "0", "0.5", "1", "2", "3", "4", "5", "6")
-    );
     private static final Set<String> PRESET_JOB_TITLES = new HashSet<>(
             Set.of(
                     "Backend Developer",
@@ -173,7 +170,7 @@ public class CandidateUpdateProfileServlet extends HttpServlet {
         }
 
         LocalDate dateOfBirth = parseDateOrNull(formValues.get("dateOfBirth"));
-        Float yearsOfExperience = parseFloatOrNull(formValues.get("yearsOfExperience"));
+        Float yearsOfExperience = candidate.getYearsOfExperience();
         String gender = normalize(formValues.get("gender"));
 
         boolean userUpdated = userDAO.updateCandidateUserProfile(
@@ -259,7 +256,6 @@ public class CandidateUpdateProfileServlet extends HttpServlet {
                 ? "" : profileUser.getDateOfBirth().format(DATE_OF_BIRTH_FORMATTER));
         formValues.put("gender", valueOrEmpty(profileUser.getGender()));
         addJobTitleFormValues(formValues, candidate.getJobTitle());
-        formValues.put("yearsOfExperience", formatYearsOfExperience(candidate.getYearsOfExperience()));
         formValues.put("aboutMe", valueOrEmpty(candidate.getAboutMe()));
         formValues.put("linkedinUrl", valueOrEmpty(candidate.getLinkedinUrl()));
         formValues.put("githubUrl", valueOrEmpty(candidate.getGithubUrl()));
@@ -278,7 +274,6 @@ public class CandidateUpdateProfileServlet extends HttpServlet {
         formValues.put("gender", valueOrEmpty(request.getParameter("gender")).trim());
         formValues.put("jobTitle", valueOrEmpty(request.getParameter("jobTitle")).trim());
         formValues.put("customJobTitle", valueOrEmpty(request.getParameter("customJobTitle")).trim());
-        formValues.put("yearsOfExperience", valueOrEmpty(request.getParameter("yearsOfExperience")).trim());
         formValues.put("aboutMe", valueOrEmpty(request.getParameter("aboutMe")).trim());
         formValues.put("linkedinUrl", valueOrEmpty(request.getParameter("linkedinUrl")).trim());
         formValues.put("githubUrl", valueOrEmpty(request.getParameter("githubUrl")).trim());
@@ -294,7 +289,6 @@ public class CandidateUpdateProfileServlet extends HttpServlet {
         validateDateOfBirth(formValues.get("dateOfBirth"), fieldErrors);
         validateGender(formValues.get("gender"), fieldErrors);
         validateJobTitle(formValues, fieldErrors);
-        validateYearsOfExperience(formValues.get("yearsOfExperience"), fieldErrors);
         validateUrl("linkedinUrl", formValues.get("linkedinUrl"), "LinkedIn URL không hợp lệ.", fieldErrors);
         validateUrl("githubUrl", formValues.get("githubUrl"), "GitHub URL không hợp lệ.", fieldErrors);
         validateUrl("portfolioUrl", formValues.get("portfolioUrl"), "Portfolio URL không hợp lệ.", fieldErrors);
@@ -367,13 +361,6 @@ public class CandidateUpdateProfileServlet extends HttpServlet {
 
         if (customJobTitle.codePointCount(0, customJobTitle.length()) < 2) {
             fieldErrors.put("customJobTitle", "Chức danh khác phải có ít nhất 2 ký tự.");
-        }
-    }
-
-    private void validateYearsOfExperience(String yearsOfExperience, Map<String, String> fieldErrors) {
-
-        if (!ALLOWED_EXPERIENCE_VALUES.contains(valueOrEmpty(yearsOfExperience).trim())) {
-            fieldErrors.put("yearsOfExperience", "Kinh nghiệm làm việc không hợp lệ.");
         }
     }
 
@@ -468,52 +455,6 @@ public class CandidateUpdateProfileServlet extends HttpServlet {
     private LocalDate parseDateOfBirth(String value) {
 
         return LocalDate.parse(value, DATE_OF_BIRTH_FORMATTER);
-    }
-
-    private Float parseFloatOrNull(String value) {
-
-        if (normalize(value) == null) {
-            return null;
-        }
-
-        return Float.valueOf(value);
-    }
-
-    private String formatYearsOfExperience(Float yearsOfExperience) {
-
-        if (yearsOfExperience == null) {
-            return "";
-        }
-
-        if (yearsOfExperience <= 0f) {
-            return "0";
-        }
-
-        if (yearsOfExperience < 1f) {
-            return "0.5";
-        }
-
-        if (yearsOfExperience >= 6f) {
-            return "6";
-        }
-
-        if (yearsOfExperience >= 5f) {
-            return "5";
-        }
-
-        if (yearsOfExperience >= 4f) {
-            return "4";
-        }
-
-        if (yearsOfExperience >= 3f) {
-            return "3";
-        }
-
-        if (yearsOfExperience >= 2f) {
-            return "2";
-        }
-
-        return "1";
     }
 
     private void addJobTitleFormValues(Map<String, String> formValues, String storedJobTitle) {

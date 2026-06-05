@@ -264,29 +264,6 @@
                             </div>
 
                             <div>
-                                <label for="yearsOfExperience" class="form-label update-label">Kinh nghiệm làm việc</label>
-                                <select id="yearsOfExperience"
-                                        name="yearsOfExperience"
-                                        class="form-select update-input ${not empty fieldErrors.yearsOfExperience ? 'is-invalid' : ''}"
-                                        data-track="true"
-                                        data-validate="yearsOfExperience">
-                                    <option value="" ${empty formValues.yearsOfExperience ? 'selected' : ''}>Chưa cập nhật</option>
-                                    <option value="0" ${formValues.yearsOfExperience == '0' ? 'selected' : ''}>Chưa có kinh nghiệm</option>
-                                    <option value="0.5" ${formValues.yearsOfExperience == '0.5' ? 'selected' : ''}>Dưới 1 năm</option>
-                                    <option value="1" ${formValues.yearsOfExperience == '1' ? 'selected' : ''}>1 năm</option>
-                                    <option value="2" ${formValues.yearsOfExperience == '2' ? 'selected' : ''}>2 năm</option>
-                                    <option value="3" ${formValues.yearsOfExperience == '3' ? 'selected' : ''}>3 năm</option>
-                                    <option value="4" ${formValues.yearsOfExperience == '4' ? 'selected' : ''}>4 năm</option>
-                                    <option value="5" ${formValues.yearsOfExperience == '5' ? 'selected' : ''}>5 năm</option>
-                                    <option value="6" ${formValues.yearsOfExperience == '6' ? 'selected' : ''}>Trên 5 năm</option>
-                                </select>
-                                <div id="yearsOfExperienceClientError" class="invalid-feedback"></div>
-                                <c:if test="${not empty fieldErrors.yearsOfExperience}">
-                                    <div class="invalid-feedback d-block"><c:out value="${fieldErrors.yearsOfExperience}"/></div>
-                                </c:if>
-                            </div>
-
-                            <div>
                                 <label for="aboutMe" class="form-label update-label">Giới thiệu</label>
                                 <textarea id="aboutMe"
                                           name="aboutMe"
@@ -386,7 +363,6 @@
                 const trackedFields = Array.from(form.querySelectorAll('[data-track="true"]'));
                 const initialValues = new Map();
                 const allowedGenders = ['', 'Male', 'Female', 'Other', 'PreferNotToSay'];
-                const allowedExperienceValues = ['', '0', '0.5', '1', '2', '3', '4', '5', '6'];
                 const allowedJobTitleValues = [
                     '',
                     'Backend Developer',
@@ -547,12 +523,6 @@
 
                         return setFieldError(field, Array.from(value).length < 2
                             ? 'Chức danh khác phải có ít nhất 2 ký tự.'
-                            : '');
-                    }
-
-                    if (field.name === 'yearsOfExperience') {
-                        return setFieldError(field, !allowedExperienceValues.includes(value)
-                            ? 'Kinh nghiệm làm việc không hợp lệ.'
                             : '');
                     }
 

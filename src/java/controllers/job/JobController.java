@@ -20,7 +20,7 @@ import model.Job;
 import model.JobCategory;
 
 @WebServlet(urlPatterns = {"/jobs"})
-public class CandidateListJobController extends HttpServlet {
+public class JobController extends HttpServlet {
     private final String URL_FE = "/view/job/CandidateViewList.jsp";
 
     @Override

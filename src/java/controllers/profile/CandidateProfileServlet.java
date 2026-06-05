@@ -3,6 +3,7 @@ package controllers.profile;
 import dal.CandidateDAO;
 import dal.UserDAO;
 import enums.Role;
+import enums.UserStatus;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -80,7 +81,28 @@ public class CandidateProfileServlet extends HttpServlet {
         request.setAttribute("candidate", candidate);
         request.setAttribute("lastActiveText",
                 TimeAgoUtil.formatLastActive(profileUser.getLastLoginAt(), isOwnProfile));
+        request.setAttribute("accountStatusText", formatUserStatus(profileUser.getStatus()));
 
         request.getRequestDispatcher(PROFILE_URL).forward(request, response);
+    }
+
+    private String formatUserStatus(UserStatus status) {
+
+        if (status == null) {
+            return "Hoạt động";
+        }
+
+        switch (status) {
+            case ACTIVE:
+                return "Hoạt động";
+            case INACTIVE:
+                return "Không hoạt động";
+            case PENDING:
+                return "Chờ kích hoạt";
+            case BANNED:
+                return "Bị khóa";
+            default:
+                return status.name();
+        }
     }
 }

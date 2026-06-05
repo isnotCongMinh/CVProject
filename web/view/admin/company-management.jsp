@@ -1,5 +1,4 @@
-<%@page contentType="text/html" pageEncoding="UTF-8"%>
-
+<%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 
 <!DOCTYPE html>
@@ -8,220 +7,259 @@
         <meta charset="UTF-8">
         <title>Company Management</title>
 
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.css" rel="stylesheet">
+
         <style>
 
             body{
-                font-family: Arial, sans-serif;
-                padding: 30px;
-                background: #f5f7fa;
+                background:#f8fafc;
             }
 
-            .header{
-                display:flex;
-                justify-content:space-between;
-                align-items:center;
-                margin-bottom:20px;
+            .page-content{
+                padding:30px;
             }
 
-            .filters{
-                display:flex;
-                gap:10px;
-                margin-bottom:20px;
+            .table td{
+                vertical-align:middle;
             }
 
-            .filters a{
-                text-decoration:none;
-                padding:8px 15px;
-                border-radius:6px;
-                background:white;
-                border:1px solid #ddd;
-                color:black;
-            }
-
-            .filters a:hover{
-                background:#0d6efd;
-                color:white;
-            }
-
-            table{
-                width:100%;
-                border-collapse:collapse;
-                background:white;
-            }
-
-            th{
-                background:#0d6efd;
-                color:white;
-                padding:12px;
-            }
-
-            td{
-                padding:12px;
-                border-bottom:1px solid #ddd;
-            }
-
-            .pending{
-                color:orange;
-                font-weight:bold;
-            }
-
-            .approved{
-                color:green;
-                font-weight:bold;
-            }
-
-            .rejected{
-                color:red;
-                font-weight:bold;
-            }
-
-            .btn{
-                border:none;
-                padding:7px 12px;
-                border-radius:5px;
-                cursor:pointer;
-            }
-
-            .approve{
-                background:#198754;
-                color:white;
-            }
-
-            .reject{
-                background:#dc3545;
-                color:white;
-            }
-
-            .detail{
-                background:#0d6efd;
-                color:white;
-                text-decoration:none;
-                padding:7px 12px;
-                border-radius:5px;
-            }
-
-            form{
-                display:inline;
+            .table th{
+                white-space:nowrap;
             }
 
         </style>
 
     </head>
+
     <body>
 
-        <div class="header">
+        <%@ include file="./sidebar.jsp" %>
 
-            <h2>Company Management</h2>
+        <div class="page-content">
 
-        </div>
+            <div class="mb-4">
 
-        <div class="filters">
+                <h2 class="fw-bold">
+                    Company Management
+                </h2>
 
-            <a href="${pageContext.request.contextPath}/admin/company-management">
-                All
-            </a>
+                <p class="text-muted">
+                    Manage recruiter companies
+                </p>
 
-            <a href="${pageContext.request.contextPath}/admin/company-management?status=PENDING">
-                Pending
-            </a>
+            </div>
 
-            <a href="${pageContext.request.contextPath}/admin/company-management?status=APPROVED">
-                Approved
-            </a>
+            <!-- FILTER -->
 
-            <a href="${pageContext.request.contextPath}/admin/company-management?status=REJECTED">
-                Rejected
-            </a>
+            <div class="card shadow-sm border-0 mb-4">
 
-        </div>
+                <div class="card-body">
 
-        <table>
+                    <div class="d-flex gap-2 flex-wrap">
 
-            <tr>
-                <th>Company Name</th>
-                <th>Email</th>
-                <th>Phone</th>
-                <th>Status</th>
-                <th>Actions</th>
-            </tr>
+                        <a href="${pageContext.request.contextPath}/admin/company-management"
+                           class="btn btn-outline-primary">
 
-            <c:forEach items="${companies}" var="c">
+                            All
 
-                <tr>
-
-                    <td>${c.companyName}</td>
-
-                    <td>${c.email}</td>
-
-                    <td>${c.phoneNumber}</td>
-
-                    <td>
-
-                        <c:choose>
-
-                            <c:when test="${c.status == 'PENDING'}">
-                                <span class="pending">
-                                    PENDING
-                                </span>
-                            </c:when>
-
-                            <c:when test="${c.status == 'APPROVED'}">
-                                <span class="approved">
-                                    APPROVED
-                                </span>
-                            </c:when>
-
-                            <c:otherwise>
-                                <span class="rejected">
-                                    REJECTED
-                                </span>
-                            </c:otherwise>
-
-                        </c:choose>
-
-                    </td>
-
-                    <td>
-
-                        <a class="detail"
-                           href="${pageContext.request.contextPath}/admin/company-management?action=detail&companyId=${c.companyId}">
-                            Detail
                         </a>
 
-                        <c:if test="${c.status == 'PENDING'}">
+                        <a href="${pageContext.request.contextPath}/admin/company-management?status=PENDING"
+                           class="btn btn-outline-warning">
 
-                            <form action="${pageContext.request.contextPath}/admin/company-management"
-                                  method="post">
+                            Pending
 
-                                <input type="hidden"
-                                       name="companyId"
-                                       value="${c.companyId}">
+                        </a>
 
-                                <button class="btn approve"
-                                        type="submit"
-                                        name="action"
-                                        value="approve">
-                                    Approve
-                                </button>
+                        <a href="${pageContext.request.contextPath}/admin/company-management?status=APPROVED"
+                           class="btn btn-outline-success">
 
-                            </form>
+                            Approved
 
-                            <button class="btn reject"
-                                    type="button"
-                                    onclick="rejectCompany('${c.companyId}')">
-                                Reject
-                            </button>
+                        </a>
 
-                        </c:if>
+                        <a href="${pageContext.request.contextPath}/admin/company-management?status=REJECTED"
+                           class="btn btn-outline-danger">
 
-                    </td>
+                            Rejected
 
-                </tr>
+                        </a>
 
-            </c:forEach>
+                    </div>
 
-        </table>
-        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script> 
+                </div>
+
+            </div>
+
+            <!-- TABLE -->
+
+            <div class="card shadow-sm border-0">
+
+                <div class="table-responsive">
+
+                    <table class="table table-hover mb-0">
+
+                        <thead class="table-light">
+
+                            <tr>
+
+                                <th>Company Name</th>
+
+                                <th>Email</th>
+
+                                <th>Phone</th>
+
+                                <th>Status</th>
+
+                                <th>Action</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            <c:choose>
+
+                                <c:when test="${empty companies}">
+
+                                    <tr>
+
+                                        <td colspan="5"
+                                            class="text-center py-5 text-muted">
+
+                                            No companies found
+
+                                        </td>
+
+                                    </tr>
+
+                                </c:when>
+
+                                <c:otherwise>
+
+                                    <c:forEach items="${companies}" var="c">
+
+                                        <tr>
+
+                                            <td class="fw-semibold">
+                                                ${c.companyName}
+                                            </td>
+
+                                            <td>
+                                                ${c.email}
+                                            </td>
+
+                                            <td>
+                                                ${c.phoneNumber}
+                                            </td>
+
+                                            <td>
+
+                                                <c:choose>
+
+                                                    <c:when test="${c.status == 'PENDING'}">
+
+                                                        <span class="badge bg-warning text-dark">
+                                                            Pending
+                                                        </span>
+
+                                                    </c:when>
+
+                                                    <c:when test="${c.status == 'APPROVED'}">
+
+                                                        <span class="badge bg-success">
+                                                            Approved
+                                                        </span>
+
+                                                    </c:when>
+
+                                                    <c:when test="${c.status == 'REJECTED'}">
+
+                                                        <span class="badge bg-danger">
+                                                            Rejected
+                                                        </span>
+
+                                                    </c:when>
+
+                                                    <c:otherwise>
+
+                                                        <span class="badge bg-secondary">
+                                                            Locked
+                                                        </span>
+
+                                                    </c:otherwise>
+
+                                                </c:choose>
+
+                                            </td>
+
+                                            <td>
+
+                                                <div class="d-flex gap-2">
+
+                                                    <a href="${pageContext.request.contextPath}/admin/company-management?action=detail&companyId=${c.companyId}"
+                                                       class="btn btn-outline-primary btn-sm">
+
+                                                        Detail
+
+                                                    </a>
+
+                                                    <c:if test="${c.status == 'PENDING'}">
+
+                                                        <form action="${pageContext.request.contextPath}/admin/company-management"
+                                                              method="post">
+
+                                                            <input type="hidden"
+                                                                   name="companyId"
+                                                                   value="${c.companyId}">
+
+                                                            <button type="submit"
+                                                                    name="action"
+                                                                    value="approve"
+                                                                    class="btn btn-success btn-sm">
+
+                                                                Approve
+
+                                                            </button>
+
+                                                        </form>
+
+                                                        <button type="button"
+                                                                class="btn btn-danger btn-sm"
+                                                                onclick="rejectCompany('${c.companyId}')">
+
+                                                            Reject
+
+                                                        </button>
+
+                                                    </c:if>
+
+                                                </div>
+
+                                            </td>
+
+                                        </tr>
+
+                                    </c:forEach>
+
+                                </c:otherwise>
+
+                            </c:choose>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- REJECT FORM -->
+
         <form id="rejectForm"
               action="${pageContext.request.contextPath}/admin/company-management"
               method="post"
@@ -240,54 +278,62 @@
                    id="rejectReason">
 
         </form>
+
+        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
         <script>
 
-                                        function rejectCompany(companyId) {
+                                                                    function rejectCompany(companyId) {
 
-                                            Swal.fire({
+                                                                        Swal.fire({
 
-                                                title: 'Reject Company',
+                                                                            title: 'Reject Company',
 
-                                                input: 'textarea',
+                                                                            input: 'textarea',
 
-                                                inputLabel: 'Reason',
+                                                                            inputLabel: 'Reason',
 
-                                                inputPlaceholder:
-                                                        'Enter reject reason...',
+                                                                            inputPlaceholder:
+                                                                                    'Enter reject reason...',
 
-                                                showCancelButton: true,
+                                                                            showCancelButton: true,
 
-                                                confirmButtonText: 'Reject',
+                                                                            confirmButtonText: 'Reject',
 
-                                                inputValidator: (value) => {
+                                                                            cancelButtonText: 'Cancel',
 
-                                                    if (!value) {
-                                                        return 'Please enter reason!';
-                                                    }
+                                                                            inputValidator: (value) => {
 
-                                                }
+                                                                                if (!value) {
+                                                                                    return 'Please enter reason!';
+                                                                                }
 
-                                            }).then((result) => {
+                                                                            }
 
-                                                if (result.isConfirmed) {
+                                                                        }).then((result) => {
 
-                                                    document.getElementById(
-                                                            'rejectCompanyId'
-                                                            ).value = companyId;
+                                                                            if (result.isConfirmed) {
 
-                                                    document.getElementById(
-                                                            'rejectReason'
-                                                            ).value = result.value;
+                                                                                document.getElementById(
+                                                                                        'rejectCompanyId'
+                                                                                        ).value = companyId;
 
-                                                    document.getElementById(
-                                                            'rejectForm'
-                                                            ).submit();
-                                                }
+                                                                                document.getElementById(
+                                                                                        'rejectReason'
+                                                                                        ).value = result.value;
 
-                                            });
+                                                                                document.getElementById(
+                                                                                        'rejectForm'
+                                                                                        ).submit();
+                                                                            }
 
-                                        }
+                                                                        });
+
+                                                                    }
 
         </script>
+
+        <%@ include file="./../public/notify.jsp" %>
+
     </body>
 </html>

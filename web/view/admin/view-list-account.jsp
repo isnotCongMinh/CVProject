@@ -215,9 +215,5 @@
             </div> <!-- end main -->
 
         </div> <!-- end main-content -->
-
-    </div> <!-- end admin-wrapper -->
-
-</body>
-</body>
+    </body>
 </html>

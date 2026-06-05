@@ -22,9 +22,8 @@
             <div class="container candidate-shell">
                 <div class="page-head">
                     <div>
-                        <div class="breadcrumb-text">Trang chủ / Hồ sơ / Hồ sơ ứng viên</div>
-                        <h1 class="page-title">Hồ sơ ứng viên</h1>
-                        <p class="page-subtitle">Xem thông tin cá nhân, hồ sơ nghề nghiệp.</p>
+                        <h1 class="page-title">Hồ sơ của tôi</h1>
+                        <p class="page-subtitle">Xem thông tin tài khoản, hồ sơ nghề nghiệp.</p>
                     </div>
 
                     <c:if test="${isOwnProfile}">
@@ -93,34 +92,11 @@
                                             </p>
 
                                             <span class="status-pill summary-status">
-                                                <c:choose>
-                                                    <c:when test="${not empty profileUser.status}">
-                                                        <c:out value="${profileUser.status}"/>
-                                                    </c:when>
-                                                    <c:otherwise>ACTIVE</c:otherwise>
-                                                </c:choose>
+                                                <c:out value="${accountStatusText}"/>
                                             </span>
                                         </div>
 
                                         <div class="metric-group">
-                                            <div class="metric-box">
-                                                <div class="metric-value experience-value">
-                                                    <c:choose>
-                                                        <c:when test="${candidate.yearsOfExperience == null}">--</c:when>
-                                                        <c:when test="${candidate.yearsOfExperience == 0}">Chưa có kinh nghiệm</c:when>
-                                                        <c:when test="${candidate.yearsOfExperience > 0 and candidate.yearsOfExperience < 1}">Dưới 1 năm</c:when>
-                                                        <c:when test="${candidate.yearsOfExperience >= 6}">Trên 5 năm</c:when>
-                                                        <c:when test="${candidate.yearsOfExperience >= 5}">5 năm</c:when>
-                                                        <c:when test="${candidate.yearsOfExperience >= 4}">4 năm</c:when>
-                                                        <c:when test="${candidate.yearsOfExperience >= 3}">3 năm</c:when>
-                                                        <c:when test="${candidate.yearsOfExperience >= 2}">2 năm</c:when>
-                                                        <c:when test="${candidate.yearsOfExperience >= 1}">1 năm</c:when>
-                                                        <c:otherwise>--</c:otherwise>
-                                                    </c:choose>
-                                                </div>
-                                                <div class="metric-label">kinh nghiệm</div>
-                                            </div>
-
                                             <div class="metric-box">
                                                 <div class="metric-value metric-time">
                                                     <c:out value="${lastActiveText}"/>
