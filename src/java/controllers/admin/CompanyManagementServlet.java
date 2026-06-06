@@ -117,6 +117,11 @@ public class CompanyManagementServlet extends HttpServlet {
                     CompanyStatus.REJECTED
             );
 
+            companyDAO.rejectCompany(
+                    companyId,
+                    reason
+            );
+
             Company company
                     = companyDAO.getCompanyById(companyId);
 
@@ -127,7 +132,7 @@ public class CompanyManagementServlet extends HttpServlet {
                     company.getUserCreated(),
                     UserStatus.INACTIVE
             );
-            
+
             User user = userDAO.getUserById(
                     company.getUserCreated()
             );
