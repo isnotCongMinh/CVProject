@@ -151,7 +151,7 @@
                 <li>
 
                     <a class="dropdown-item rounded-3 py-2"
-                       href="profile">
+                       href="${pageContext.request.contextPath}/admin/profile">
 
                         <i class="bi bi-person-circle me-2"></i>
                         Thông tin cá nhân
