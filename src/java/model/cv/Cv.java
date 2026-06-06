@@ -17,6 +17,7 @@ public class Cv {
     private String address;
     private String careerObjective;
     private String hobby;
+    private LocalDateTime dateOfBirth;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
     private CvStatus status;
@@ -24,10 +25,7 @@ public class Cv {
     public Cv() {
     }
 
-    public Cv(String cvId, String candidateId, String fullName, String expectedJobTitle, 
-              String avatarUrl, Boolean gender, String phoneNumber, String email, 
-              String website, String address, String careerObjective, String hobby, 
-              LocalDateTime createdAt, LocalDateTime updatedAt, CvStatus status) {
+    public Cv(String cvId, String candidateId, String fullName, String expectedJobTitle, String avatarUrl, Boolean gender, String phoneNumber, String email, String website, String address, String careerObjective, String hobby, LocalDateTime dateOfBirth, LocalDateTime createdAt, LocalDateTime updatedAt, CvStatus status) {
         this.cvId = cvId;
         this.candidateId = candidateId;
         this.fullName = fullName;
@@ -40,6 +38,7 @@ public class Cv {
         this.address = address;
         this.careerObjective = careerObjective;
         this.hobby = hobby;
+        this.dateOfBirth = dateOfBirth;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
         this.status = status;
@@ -141,6 +140,14 @@ public class Cv {
         this.hobby = hobby;
     }
 
+    public LocalDateTime getDateOfBirth() {
+        return dateOfBirth;
+    }
+
+    public void setDateOfBirth(LocalDateTime dateOfBirth) {
+        this.dateOfBirth = dateOfBirth;
+    }
+
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
@@ -164,4 +171,6 @@ public class Cv {
     public void setStatus(CvStatus status) {
         this.status = status;
     }
+
+    
 }
