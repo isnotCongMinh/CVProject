@@ -53,7 +53,7 @@
                         <i class="bi bi-geo-alt"></i>
                     </span>
 
-                    <select name="location" class="form-select border-0">
+                    <select id="city"  name="location" class="form-select border-0">
                         <option value="">Tất cả địa điểm</option>
                         <option value="Hà Nội">Hà Nội</option>
                         <option value="TP. Hồ Chí Minh">TP. Hồ Chí Minh</option>
@@ -291,5 +291,23 @@
     </div>
 </section>
 <%@ include file="./../public/notify.jsp" %>
+<script>
+            const citySelect = document.getElementById("city");
+            window.onload = async () => {
+                try {
+                    const response = await fetch("https://esgoo.net/api-tinhthanh/1/0.htm");
+                    const data = await response.json();
+                    citySelect.innerHTML = '<option value="">Chọn tỉnh</option>';
+                    data.data.forEach(province => {
+                        const option = document.createElement("option");
+                        option.value = province.full_name;
+                        option.textContent = province.full_name;
+                        citySelect.appendChild(option);
+                    });
+                } catch (e) {
+                    console.error("LOAD PROVINCES ERROR", e);
+                }
+            };
+        </script>
 </body>
 </html>
