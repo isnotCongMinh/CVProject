@@ -277,6 +277,35 @@
 
                 </div>
 
+                                    <!-- Pagination -->
+                <c:if test="${totalPages > 0}">
+                    <div class="d-flex justify-content-center mt-4">
+                        <nav>
+                            <ul class="pagination gap-1">
+                                <li class="page-item ${currentPage == 1 ? 'disabled' : ''}">
+                                    <a class="page-link"
+                                       href="${pageContext.request.contextPath}/cv?page=${currentPage - 1}&keyword=${searchQuery}&status=${param.status}">
+                                        <i class="bi bi-chevron-left" style="font-size:12px;"></i>
+                                    </a>
+                                </li>
+                                <c:forEach begin="1" end="${totalPages}" var="i">
+                                    <li class="page-item ${currentPage == i ? 'active' : ''}">
+                                        <a class="page-link"
+                                           href="${pageContext.request.contextPath}/cv?page=${i}&keyword=${searchQuery}&status=${param.status}">
+                                            ${i}
+                                        </a>
+                                    </li>
+                                </c:forEach>
+                                <li class="page-item ${currentPage == totalPages ? 'disabled' : ''}">
+                                    <a class="page-link"
+                                       href="${pageContext.request.contextPath}/cv?page=${currentPage + 1}&keyword=${searchQuery}&status=${param.status}">
+                                        <i class="bi bi-chevron-right" style="font-size:12px;"></i>
+                                    </a>
+                                </li>
+                            </ul>
+                        </nav>
+                    </div>
+                </c:if>
                 <%@ include file="./../../public/notify.jsp" %>
         </body>
 

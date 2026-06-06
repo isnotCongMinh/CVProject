@@ -48,7 +48,7 @@ public class CandidateCvControllers extends HttpServlet {
 
                 // lấy filter
                 String keyword = request.getParameter("keyword");
-                String statusFilter = request.getParameter("statusFilter");
+                String statusFilter = request.getParameter("status");
 
                 if (keyword == null) {
                     keyword = "";
@@ -57,13 +57,21 @@ public class CandidateCvControllers extends HttpServlet {
                     statusFilter = "";
                 }
 
+                
                 CandidateDAO candidateDAO = new CandidateDAO();
                 Candidate candidate = candidateDAO.getCandidateDetailByUserId(userId);
 
                 CvDAO cvDAO = new CvDAO();
-                List<Cv> cvList = cvDAO.getListCvByCandidateId(candidate.getCandidateId());
 
-                request.setAttribute("cvList", cvList);
+                // total records
+                int totalCv = cvDAO.countCv(keyword, statusFilter, candidate.getCandidateId());
+                // total pages
+                int totalPages = (int) Math.ceil((double) totalCv / pageSize);
+                // query có phân trang
+                List<Cv> cv = cvDAO.getAllCV( keyword,statusFilter, page, pageSize, candidate.getCandidateId() );
+                
+                
+                request.setAttribute("cvList", cv);
                 List<CvStatus> CvStatusList = Arrays.asList(CvStatus.values());
                 DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
@@ -71,6 +79,8 @@ public class CandidateCvControllers extends HttpServlet {
                 request.setAttribute("statusFilter", statusFilter);
                 request.setAttribute("searchQuery", keyword);
                 request.setAttribute("CvStatusList", CvStatusList);
+                request.setAttribute("currentPage", page);
+                request.setAttribute("totalPages", totalPages);
             }
         } catch (Exception e) {
             System.err.println("Error: " + e.getMessage());
