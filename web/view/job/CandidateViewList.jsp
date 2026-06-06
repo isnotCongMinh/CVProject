@@ -743,12 +743,8 @@
                                 <i class="bi bi-geo-alt-fill"></i>Địa điểm làm việc
                             </div>
                             <div class="filter-input-box">
-                                <select name="location" id="locationSelect">
+                                <select name="location" id="city" class="form-select">
                                     <option value="">Tất cả địa điểm</option>
-                                    <c:forEach items="${locationOptions}" var="loc">
-                                        <option value="${loc}" ${param.location==loc ? 'selected' : '' }>
-                                            ${loc}</option>
-                                        </c:forEach>
                                 </select>
                             </div>
                         </div>
@@ -999,6 +995,33 @@
             }
         </script>
         <%@ include file="./../public/notify.jsp" %>
+        <script>
+    const locationSelect = document.getElementById("city");
+    const selectedLocation = "${param.location}";
+
+    window.onload = async () => {
+        try {
+            const response = await fetch("https://esgoo.net/api-tinhthanh/1/0.htm");
+            const data = await response.json();
+            
+            locationSelect.innerHTML = '<option value="">Tất cả địa điểm</option>';
+            
+            data.data.forEach(province => {
+                const option = document.createElement("option");
+                option.value = province.full_name;
+                option.textContent = province.full_name;
+                
+                if (province.full_name === selectedLocation) {
+                    option.selected = true; 
+                }
+                locationSelect.appendChild(option);
+            });
+            
+        } catch (e) {
+            console.error("LOAD PROVINCES ERROR", e);
+        }
+    };
+</script>
     </body>
 
 </html>

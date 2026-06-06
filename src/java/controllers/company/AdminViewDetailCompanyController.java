@@ -1,7 +1,7 @@
 package controllers.company;
 
-import dal.UserDAO;
 import dal.company.CompanyDAO;
+import dal.user.UserDAO;
 import java.io.IOException;
 
 import jakarta.servlet.ServletException;

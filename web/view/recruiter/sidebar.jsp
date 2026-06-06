@@ -5,8 +5,8 @@
 <c:set var="sidebarUser" value="${not empty requestScope.currentUser ? requestScope.currentUser : sessionScope.user}" />
 <c:set var="sidebarAvatarUrl" value="${sidebarUser.avatarUrl}" />
 <c:set var="isRecruiterProfilePage" value="${pageContext.request.requestURI.contains('/recruiter/profile')}" />
-<c:set var="isRecruiterJobPage" value="${pageContext.request.requestURI.contains('/recruiter/job-list') || pageContext.request.requestURI.contains('/recruiter/detail-job') || pageContext.request.requestURI.contains('/createjob')}" />
-<c:set var="isRecruiterCompanyPage" value="${pageContext.request.requestURI.contains('/recruiter/detail-companies')}" />
+<c:set var="isRecruiterJobPage" value="${pageContext.request.requestURI.contains('job') || pageContext.request.requestURI.contains('/recruiter/detail-job') || pageContext.request.requestURI.contains('/createjob')}" />
+<c:set var="isRecruiterCompanyPage" value="${pageContext.request.requestURI.contains('company')}" />
 
 <c:choose>
     <c:when test="${not empty sidebarAvatarUrl and (fn:startsWith(sidebarAvatarUrl, 'http://') or fn:startsWith(sidebarAvatarUrl, 'https://'))}">
@@ -165,7 +165,9 @@
     .sidebar-footer {
         background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
         border-top: 1px solid #eef2f7 !important;
+        overflow: visible;
         padding: 16px !important;
+        position: relative;
     }
 
     .sidebar-footer .account-trigger {
@@ -219,6 +221,7 @@
         border-radius: 16px !important;
         max-width: 100%;
         overflow: hidden;
+        z-index: 2000;
         box-shadow: 0 18px 45px rgba(15, 23, 42, 0.14) !important;
     }
 
@@ -401,7 +404,30 @@
                 Quản lý công ty
             </span>
         </a>
-
+           
+        <a href="${pageContext.request.contextPath}/"
+            class="nav-link ${pageContext.request.requestURI.contains('1') ? 'active' : ''}">
+             <i class="bi bi-people"></i>
+             <span class="menu-text">
+                 Quản lý cộng đồng
+             </span>
+         </a>
+         <a href="${pageContext.request.contextPath}/"
+            class="nav-link ${pageContext.request.requestURI.contains('1') ? 'active' : ''}">
+             <i class="bi bi-box-seam"></i>
+             <span class="menu-text">
+                Danh sách CV
+             </span>
+         </a>
+         <a href="${pageContext.request.contextPath}/"
+            class="nav-link ${pageContext.request.requestURI.contains('1') ? 'active' : ''}">
+             <i class="bi bi-clock-history"></i>
+             <span class="menu-text">
+                 Danh sách gói dịch vụ
+             </span>
+         </a>
+         
+           
     </div>
 
     <!-- FOOTER -->

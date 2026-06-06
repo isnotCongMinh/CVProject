@@ -4,28 +4,14 @@
 <!DOCTYPE html>
 <html>
     <head>
-
         <meta charset="UTF-8">
+        <title>Quản lý tin tuyển dụng</title>
 
-        <title>
-            Quản lý tin tuyển dụng
-        </title>
-
-
-        <!-- Bootstrap -->
-        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css"
-              rel="stylesheet">
-
-        <!-- Bootstrap Icon -->
-        <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.css"
-              rel="stylesheet">
-
-        <!-- Font Awesome -->
-        <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
-              rel="stylesheet">
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.css" rel="stylesheet">
+        <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" rel="stylesheet">
 
         <style>
-
             body {
                 background: #f8fafc;
                 overflow-x: hidden;
@@ -51,9 +37,7 @@
                 z-index: 1000;
             }
 
-            .sidebar.collapsed {
-                width: 90px;
-            }
+            .sidebar.collapsed { width: 90px; }
 
             .sidebar-header {
                 height: 72px;
@@ -127,18 +111,10 @@
             /* COLLAPSE */
             .sidebar.collapsed .menu-text,
             .sidebar.collapsed .brand-text,
-            .sidebar.collapsed .user-info {
-                display: none;
-            }
+            .sidebar.collapsed .user-info { display: none; }
 
-            .sidebar.collapsed .nav-link {
-                justify-content: center;
-            }
-
-            .sidebar.collapsed .sidebar-footer {
-                display: flex;
-                justify-content: center;
-            }
+            .sidebar.collapsed .nav-link { justify-content: center; }
+            .sidebar.collapsed .sidebar-footer { display: flex; justify-content: center; }
 
             /* MAIN CONTENT */
             .main-content {
@@ -158,13 +134,8 @@
                 border-radius: 18px;
             }
 
-            .stat-card:hover {
-                transform: translateY(-3px);
-            }
-
-            .stat-card.active {
-                border-color: #0d6efd;
-            }
+            .stat-card:hover { transform: translateY(-3px); }
+            .stat-card.active { border-color: #0d6efd; }
 
             /* TABLE */
             .company-logo {
@@ -174,287 +145,241 @@
                 border-radius: 10px;
             }
 
-            .table td {
-                vertical-align: middle;
-            }
-
-            .table th {
-                white-space: nowrap;
-            }
+            .table td { vertical-align: middle; }
+            .table th { white-space: nowrap; }
 
             /* MOBILE */
             @media(max-width: 991px) {
-
                 .sidebar {
                     position: fixed;
                     left: -100%;
                 }
-
-                .sidebar.show {
-                    left: 0;
-                }
-
-                .main-content {
-                    width: 100%;
-                }
-
+                .sidebar.show { left: 0; }
+                .main-content { width: 100%; }
             }
 
-            .sidebar-menu .nav-link.active {
-                background: #eff6ff;
-                color: #2563eb;
+            /* Custom form styling */
+            .form-section-title {
+                font-size: 1.1rem;
+                font-weight: 600;
+                color: #334155;
+                margin-bottom: 1rem;
+                padding-bottom: 0.5rem;
+                border-bottom: 1px solid #e2e8f0;
             }
-
+            
+            .radio-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+                gap: 12px;
+            }
         </style>
-
-
-
     </head>
 
     <body>
-
         <div class="admin-wrapper">
 
-            <!-- SIDEBAR -->
             <jsp:include page="/view/recruiter/sidebar.jsp" />
 
-            <!-- MAIN -->
             <div class="main-content">
-
                 <main class="page-content">
-                    <div class="job-container">
+                    <div class="job-container container-fluid px-0">
 
-                        <!-- HEADER -->
-                        <div>
-
+                        <div class="d-flex align-items-center justify-content-between mb-4">
                             <div>
-
-                                <h1>Tạo tin tuyển dụng mới</h1>
-
+                                <h2 class="h3 mb-1 text-gray-800 fw-bold">Tạo tin tuyển dụng mới</h2>
+                                <p class="text-muted mb-0">Điền các thông tin chi tiết để đăng bài tuyển dụng</p>
                             </div>
-
                         </div>
 
-                        <!-- SUCCESS MESSAGE -->
                         <c:if test="${not empty message}">
-                            <div>
-                                ${message}
+                            <div class="alert alert-success alert-dismissible fade show shadow-sm border-0" role="alert">
+                                <i class="bi bi-check-circle-fill me-2"></i> ${message}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                             </div>
                         </c:if>
 
-                        <!-- COMPANY INFO -->
-                        <div>
+                        <div class="card shadow-sm border-0 rounded-4">
+                            <div class="card-body p-4 p-lg-5">
+                                <form id="createForm" action="${pageContext.request.contextPath}/createjob" method="post">
+                                    
+                                    <div class="form-section-title mt-0"><i class="bi bi-info-circle me-2"></i>Thông tin chung</div>
+                                    <div class="row g-4 mb-4">
+                                        <div class="col-md-6">
+                                            <label class="form-label fw-medium text-dark">Tiêu đề công việc <span class="text-danger">*</span></label>
+                                            <input type="text" class="form-control form-control-lg fs-6" name="job_title" placeholder="VD: Frontend Developer" required>
+                                        </div>
+                                        
+                                        <div class="col-md-6">
+                                            <label class="form-label fw-medium text-dark">Cấp bậc công việc</label>
+                                            <select class="form-select form-select-lg fs-6" name="level">
+                                                <option value="INTERN">Intern</option>
+                                                <option value="FRESHER">Fresher</option>
+                                                <option value="JUNIOR">Junior</option>
+                                                <option value="MIDDLE">Middle</option>
+                                                <option value="SENIOR">Senior</option>
+                                                <option value="LEADER">Leader</option>
+                                                <option value="TEAM_LEADER">Team Leader</option>
+                                                <option value="MANAGER">Manager</option>
+                                                <option value="DIRECTOR">Director</option>
+                                            </select>
+                                        </div>
 
-                            <div>
+                                        <div class="col-md-4">
+                                            <label class="form-label fw-medium text-dark">Tỉnh/Thành phố <span class="text-danger">*</span></label>
+                                            <select id="city" class="form-select" name="location" required>
+                                                <option value="">Chọn tỉnh</option>
+                                            </select>
+                                        </div>
 
-                                <label>Tên công ty</label>
+                                        <div class="col-md-4">
+                                            <label class="form-label fw-medium text-dark">Số lượng tuyển <span class="text-danger">*</span></label>
+                                            <input type="text" class="form-control" name="quantity" inputmode="numeric" pattern="[0-9]+" placeholder="Nhập số lượng" required>
+                                        </div>
 
-                                <input type="text"
-                                       value="${company.companyName}"
-                                       readonly>
+                                        <div class="col-md-4">
+                                            <label class="form-label fw-medium text-dark">Hạn nộp hồ sơ <span class="text-danger">*</span></label>
+                                            <input type="date" class="form-control" name="expired_at" required>
+                                        </div>
+                                    </div>
 
+                                    <div class="form-section-title mt-5"><i class="bi bi-wallet2 me-2"></i>Lương & Kinh nghiệm</div>
+                                    <div class="row g-4 mb-4">
+                                        
+                                        <div class="col-xl-6">
+                                            <div class="p-4 bg-light rounded-3 border h-100">
+                                                <label class="form-label fw-bold text-primary mb-3">Mức lương đề nghị</label>
+                                                <div class="radio-grid">
+                                                    <div class="form-check">
+                                                        <input class="form-check-input" type="radio" name="salary" id="sal1" value="UNDER_10_MILLION">
+                                                        <label class="form-check-label" for="sal1">Dưới 10 triệu</label>
+                                                    </div>
+                                                    <div class="form-check">
+                                                        <input class="form-check-input" type="radio" name="salary" id="sal2" value="FROM_10_TO_15_MILLION">
+                                                        <label class="form-check-label" for="sal2">10 - 15 triệu</label>
+                                                    </div>
+                                                    <div class="form-check">
+                                                        <input class="form-check-input" type="radio" name="salary" id="sal3" value="FROM_15_TO_20_MILLION">
+                                                        <label class="form-check-label" for="sal3">15 - 20 triệu</label>
+                                                    </div>
+                                                    <div class="form-check">
+                                                        <input class="form-check-input" type="radio" name="salary" id="sal4" value="FROM_20_TO_25_MILLION">
+                                                        <label class="form-check-label" for="sal4">20 - 25 triệu</label>
+                                                    </div>
+                                                    <div class="form-check">
+                                                        <input class="form-check-input" type="radio" name="salary" id="sal5" value="FROM_25_TO_30_MILLION">
+                                                        <label class="form-check-label" for="sal5">25 - 30 triệu</label>
+                                                    </div>
+                                                    <div class="form-check">
+                                                        <input class="form-check-input" type="radio" name="salary" id="sal6" value="FROM_30_TO_50_MILLION">
+                                                        <label class="form-check-label" for="sal6">30 - 50 triệu</label>
+                                                    </div>
+                                                    <div class="form-check">
+                                                        <input class="form-check-input" type="radio" name="salary" id="sal7" value="OVER_50_MILLION">
+                                                        <label class="form-check-label" for="sal7">Trên 50 triệu</label>
+                                                    </div>
+                                                    <div class="form-check">
+                                                        <input class="form-check-input" type="radio" name="salary" id="sal8" value="NEGOTIABLE">
+                                                        <label class="form-check-label" for="sal8">Thỏa thuận</label>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-xl-6">
+                                            <div class="p-4 bg-light rounded-3 border h-100">
+                                                <label class="form-label fw-bold text-primary mb-3">Yêu cầu kinh nghiệm</label>
+                                                <div class="radio-grid">
+                                                    <div class="form-check">
+                                                        <input class="form-check-input" type="radio" name="experience" id="exp1" value="NO_EXPERIENCE" checked>
+                                                        <label class="form-check-label" for="exp1">Không yêu cầu</label>
+                                                    </div>
+                                                    <div class="form-check">
+                                                        <input class="form-check-input" type="radio" name="experience" id="exp2" value="UNDER_1_YEAR">
+                                                        <label class="form-check-label" for="exp2">Dưới 1 năm</label>
+                                                    </div>
+                                                    <div class="form-check">
+                                                        <input class="form-check-input" type="radio" name="experience" id="exp3" value="ONE_YEAR">
+                                                        <label class="form-check-label" for="exp3">1 năm</label>
+                                                    </div>
+                                                    <div class="form-check">
+                                                        <input class="form-check-input" type="radio" name="experience" id="exp4" value="TWO_YEARS">
+                                                        <label class="form-check-label" for="exp4">2 năm</label>
+                                                    </div>
+                                                    <div class="form-check">
+                                                        <input class="form-check-input" type="radio" name="experience" id="exp5" value="THREE_YEARS">
+                                                        <label class="form-check-label" for="exp5">3 năm</label>
+                                                    </div>
+                                                    <div class="form-check">
+                                                        <input class="form-check-input" type="radio" name="experience" id="exp6" value="FOUR_YEARS">
+                                                        <label class="form-check-label" for="exp6">4 năm</label>
+                                                    </div>
+                                                    <div class="form-check">
+                                                        <input class="form-check-input" type="radio" name="experience" id="exp7" value="FIVE_YEARS">
+                                                        <label class="form-check-label" for="exp7">5 năm</label>
+                                                    </div>
+                                                    <div class="form-check">
+                                                        <input class="form-check-input" type="radio" name="experience" id="exp8" value="OVER_5_YEARS">
+                                                        <label class="form-check-label" for="exp8">Trên 5 năm</label>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-section-title mt-5"><i class="bi bi-file-earmark-text me-2"></i>Nội dung chi tiết</div>
+                                    <div class="row g-4 mb-4">
+                                        <div class="col-12">
+                                            <label class="form-label fw-medium text-dark">Mô tả công việc</label>
+                                            <textarea class="form-control" name="description" rows="5" placeholder="Nhập chi tiết công việc..."></textarea>
+                                        </div>
+
+                                        <div class="col-12">
+                                            <label class="form-label fw-medium text-dark">Yêu cầu ứng viên</label>
+                                            <textarea class="form-control" name="requirements" rows="5" placeholder="Nhập các yêu cầu về kỹ năng, thái độ..."></textarea>
+                                        </div>
+
+                                        <div class="col-12">
+                                            <label class="form-label fw-medium text-dark">Quyền lợi được hưởng</label>
+                                            <textarea class="form-control" name="benefits" rows="5" placeholder="Nhập các quyền lợi, bảo hiểm, thưởng..."></textarea>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-section-title mt-5"><i class="bi bi-telephone me-2"></i>Liên hệ</div>
+                                    <div class="row g-4 mb-5">
+                                        <div class="col-md-6">
+                                            <label class="form-label fw-medium text-dark">Số điện thoại liên hệ</label>
+                                            <div class="input-group">
+                                                <span class="input-group-text bg-light"><i class="bi bi-telephone-fill text-muted"></i></span>
+                                                <input type="text" class="form-control bg-light text-muted" value="${company.phoneNumber}" readonly>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <hr class="mb-4">
+                                    <div class="d-flex flex-wrap gap-3 justify-content-end">
+                                        <a href="${pageContext.request.contextPath}/recruiter/job-list" class="btn btn-light border px-4 py-2 fw-medium">
+                                            Hủy bỏ
+                                        </a>
+                                        <button type="reset" class="btn btn-outline-secondary px-4 py-2 fw-medium">
+                                            <i class="bi bi-arrow-counterclockwise me-1"></i> Làm mới
+                                        </button>
+                                        <button type="submit" class="btn btn-primary px-4 py-2 fw-medium">
+                                            <i class="bi bi-send-fill me-1"></i> Gửi duyệt ngay
+                                        </button>
+                                    </div>
+                                    
+                                </form>
                             </div>
-
-                            <div>
-
-                                <label>Company Logo</label>
-
-                                <img src="${company.logoUrl}"
-                                     alt="Company Logo">
-
-                            </div>
-
                         </div>
 
-                        <!-- FORM -->
-                        <form id="createForm"
-                              action="${pageContext.request.contextPath}/createjob"
-                              method="post">
-
-                            <!-- ROW 1 -->
-                            <div >
-                                <div>
-                                    <label>tiêu đề</label>
-                                    <input type="text"
-                                           name="job_title"
-                                           placeholder="Frontend Developer"
-                                           required>
-                                </div>
-                                <div>
-                                    <label>Cấp bậc công việc</label>
-                                    <select name="level">
-                                        <option value="INTERN">Intern</option>
-                                        <option value="FRESHER">Fresher</option>
-                                        <option value="JUNIOR">Junior</option>
-                                        <option value="MIDDLE">Middle</option>
-                                        <option value="SENIOR">Senior</option>
-                                        <option value="LEADER">Leader</option>
-                                        <option value="TEAM_LEADER">Team Leader</option>
-                                        <option value="MANAGER">Manager</option>
-                                        <option value="DIRECTOR">Director</option>
-                                    </select>
-                                </div>
-                                <div>
-                                    <label>Expired Date</label>
-                                    <input type="date"
-                                           name="expired_at"
-                                           required>
-                                </div>
-                            </div>
-
-                            <!-- LOCATION -->
-                            <div>
-                                <div>
-                                    <label>Tỉnh/Thành phố</label>
-                                    <select id="city"
-                                            name="location"
-                                            required>
-                                        <option value="">Chọn tỉnh</option>
-                                    </select>
-                                </div>
-                            </div>
-
-                            <!-- SALARY -->
-                            <div>
-                                <h3>Lương</h3>
-                                <div>                        
-                                    <label >
-                                        <input type="radio" name="salary" value="UNDER_10_MILLION">
-                                        <span>Dưới 10 triệu</span>
-                                    </label>
-                                    <label>
-                                        <input type="radio" name="salary" value="FROM_10_TO_15_MILLION">
-                                        <span>10 - 15 triệu</span>
-                                    </label>
-                                    <label >
-                                        <input type="radio" name="salary" value="FROM_15_TO_20_MILLION">
-                                        <span>15 - 20 triệu</span>
-                                    </label>
-                                    <label>
-                                        <input type="radio" name="salary" value="FROM_20_TO_25_MILLION">
-                                        <span>20 - 25 triệu</span>
-                                    </label>
-                                    <label>
-                                        <input type="radio" name="salary" value="FROM_25_TO_30_MILLION">
-                                        <span>25 - 30 triệu</span>
-                                    </label>
-                                    <label>
-                                        <input type="radio" name="salary" value="FROM_30_TO_50_MILLION">
-                                        <span>30 - 50 triệu</span>
-                                    </label>
-                                    <label>
-                                        <input type="radio" name="salary" value="OVER_50_MILLION">
-                                        <span>Above 50 triệu</span>
-                                    </label>
-                                    <label>
-                                        <input type="radio" name="salary" value="NEGOTIABLE">
-                                        <span>Có thể thương lượng</span>
-                                    </label>
-                                </div>
-                            </div>
-
-                            <!-- EXPERIENCE -->
-                            <div>
-                                <h3>Kinh nghiệm</h3>
-                                <div>
-                                    <label>
-                                        <input type="radio" name="experience" value="NO_EXPERIENCE" checked>
-                                        <span>Không kinh nghiệm</span>
-                                    </label>
-                                    <label >
-                                        <input type="radio" name="experience" value="UNDER_1_YEAR">
-                                        <span>Dưới 1 năm</span>
-                                    </label>
-                                    <label>
-                                        <input type="radio" name="experience" value="ONE_YEAR">
-                                        <span>1 năm</span>
-                                    </label>
-                                    <label >
-                                        <input type="radio" name="experience" value="TWO_YEARS">
-                                        <span>2 năm</span>
-                                    </label>
-                                    <label>
-                                        <input type="radio" name="experience" value="THREE_YEARS">
-                                        <span>3 năm</span>
-                                    </label>
-                                    <label >
-                                        <input type="radio" name="experience" value="FOUR_YEARS">
-                                        <span>4 năm</span>
-                                    </label>
-                                    <label >
-                                        <input type="radio" name="experience" value="FIVE_YEARS">
-                                        <span>5 năm</span>
-                                    </label>
-                                    <label >
-                                        <input type="radio" name="experience" value="OVER_5_YEARS">
-                                        <span>trên 5 năm</span>
-                                    </label>
-                                </div>
-                            </div>
-
-                            <!-- QUANTITY -->
-                            <div >
-                                <div >
-                                    <label>Số lượng</label>
-                                    <input type="text"
-                                           name="quantity"
-                                           inputmode="numeric"
-                                           pattern="[0-9]+"
-                                           placeholder="Nhập số lượng"
-                                           required>
-                                </div>
-                            </div>
-
-                            <!-- CONTACT -->
-                            <div >
-                                <div >
-                                    <label>Số điện thoại liên hệ</label>
-                                    <input type="text" value="${company.phoneNumber}" readonly>
-                                </div>
-                            </div>
-
-                            <!-- DESCRIPTION -->
-                            <div >
-                                <label>Mô tả công việc</label>
-                                <textarea name="description"
-
-                                          placeholder="Enter job description here..."></textarea>
-                            </div>
-
-                            <!-- REQUIREMENTS -->
-                            <div >
-                                <label>Những yêu cầu</label>
-                                <textarea name="requirements"
-
-                                          placeholder="Enter job requirements here..."></textarea>
-                            </div>
-
-                            <!-- BENEFITS -->
-                            <div>
-                                <label>Những lợi ích</label>
-                                <textarea name="benefits"
-
-                                          placeholder="Enter benefits here..."></textarea>
-                            </div>
-
-                            <!-- BUTTONS -->
-                            <div >
-                                <button type="submit" name="action" value="add" >Add To List</button>
-                                <button type="submit" >Submit For Review</button>
-                                <button type="reset" >Reset</button>
-                                <a href="${pageContext.request.contextPath}/recruiter/job-list"
-                                   >
-                                    Cancel
-                                </a>
-                            </div>
-                        </form>
                     </div>
-
-
                 </main>
             </div>
         </div>
-        <%@ include file="./../public/notify.jsp" %>                                           
+        
+        <%@ include file="./../public/notify.jsp" %>                                          
+        
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"></script>
         <script>
             function toggleSidebar() {
@@ -471,39 +396,22 @@
             }
         </script>
         <script>
-
             const citySelect = document.getElementById("city");
             window.onload = async () => {
                 try {
-                    const response =
-                            await fetch("https://esgoo.net/api-tinhthanh/1/0.htm");
+                    const response = await fetch("https://esgoo.net/api-tinhthanh/1/0.htm");
                     const data = await response.json();
-
-                    citySelect.innerHTML = '<option value="">Select Province</option>';
-
+                    citySelect.innerHTML = '<option value="">Chọn tỉnh</option>';
                     data.data.forEach(province => {
-
-                        const option =
-                                document.createElement("option");
-
-                        option.value =
-                                province.full_name;
-
-                        option.textContent =
-                                province.full_name;
-
+                        const option = document.createElement("option");
+                        option.value = province.full_name;
+                        option.textContent = province.full_name;
                         citySelect.appendChild(option);
-
                     });
-
                 } catch (e) {
-
-                    console.error(
-                            "LOAD PROVINCES ERROR", e);
+                    console.error("LOAD PROVINCES ERROR", e);
                 }
             };
-
         </script>
-
     </body>
 </html>

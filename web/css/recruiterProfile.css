@@ -467,6 +467,7 @@ body {
 
 .company-logo-section {
     display: flex;
+    align-items: center;
     justify-content: center;
     max-width: 100%;
     margin: 0;
@@ -474,17 +475,18 @@ body {
 
 .company-logo-img,
 .company-logo-fallback {
-    width: min(280px, 100%);
-    max-width: 100%;
+    width: 220px;
     height: 120px;
-    border-radius: 0px;
+    aspect-ratio: 1 / 1;
     border: 1px solid #e2e8f0;
-    box-shadow: 0 12px 24px rgba(15, 23, 42, 0.1);
+    box-shadow: 0 14px 28px rgba(15, 23, 42, 0.12);
+    flex-shrink: 0;
 }
 
 .company-logo-img {
-    object-fit: cover;
+    object-fit: contain;
     background: #ffffff;
+    padding: 10px;
 }
 
 .company-logo-fallback {
@@ -493,8 +495,10 @@ body {
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 30px;
+    font-size: 34px;
     font-weight: 800;
+    line-height: 1;
+    text-transform: uppercase;
 }
 
 .company-about-title .section-title {
