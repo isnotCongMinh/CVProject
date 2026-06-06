@@ -117,7 +117,7 @@
 <div class="container">
 
     <h2 class="section-title">
-        DANH SÁCH CÁC CÔNG TY NỔI BẬT
+        DANH SÁCH CÁC CÔNG TY
     </h2>
 
     <div class="row g-4">
