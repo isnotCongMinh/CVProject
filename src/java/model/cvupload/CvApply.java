@@ -25,15 +25,13 @@ public class CvApply {
     private ApplyStatus status;
     private String attachmentUrl;
     private LocalDateTime applyAt;
+    private LocalDateTime dateOfBirth;
+
 
     public CvApply() {
     }
 
-    public CvApply(String cvId, String jobId, String candidateId, String fullName, 
-                   String expectedJobTitle, String avatarUrl, Boolean gender, 
-                   String phoneNumber, String email, String website, String address, 
-                   String careerObjective, String hobby, Float score, Boolean isReading, 
-                   ApplyType applyType, ApplyStatus status, String attachmentUrl, LocalDateTime applyAt) {
+    public CvApply(String cvId, String jobId, String candidateId, String fullName, String expectedJobTitle, String avatarUrl, Boolean gender, String phoneNumber, String email, String website, String address, String careerObjective, String hobby, Float score, Boolean isReading, ApplyType applyType, ApplyStatus status, String attachmentUrl, LocalDateTime applyAt, LocalDateTime dateOfBirth) {
         this.cvId = cvId;
         this.jobId = jobId;
         this.candidateId = candidateId;
@@ -53,6 +51,7 @@ public class CvApply {
         this.status = status;
         this.attachmentUrl = attachmentUrl;
         this.applyAt = applyAt;
+        this.dateOfBirth = dateOfBirth;
     }
 
     public String getCvId() {
@@ -205,5 +204,13 @@ public class CvApply {
 
     public void setApplyAt(LocalDateTime applyAt) {
         this.applyAt = applyAt;
+    }
+
+    public LocalDateTime getDateOfBirth() {
+        return dateOfBirth;
+    }
+
+    public void setDateOfBirth(LocalDateTime dateOfBirth) {
+        this.dateOfBirth = dateOfBirth;
     }
 }
