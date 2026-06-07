@@ -87,9 +87,6 @@ public class CompanyDAO extends DBContext {
         company.setWebsiteUrl(
                 rs.getString("website_url"));
 
-        company.setRegistrationCertificateUrl(
-                rs.getString("registration_certificate_url"));
-
         company.setStatus(
                 CompanyStatus.valueOf(
                         rs.getString("status")));
@@ -232,8 +229,7 @@ public class CompanyDAO extends DBContext {
             String phoneNumber,
             String description,
             String logoUrl,
-            String websiteUrl,
-            String registrationCertificateUrl) {
+            String websiteUrl) {
 
         String sql = """
                  UPDATE tb_companies
@@ -246,7 +242,6 @@ public class CompanyDAO extends DBContext {
                      description = ?,
                      logo_url = ?,
                      website_url = ?,
-                     registration_certificate_url = ?,
                      updated_at = GETDATE()
                  WHERE company_id = ?
                  """;
@@ -264,8 +259,7 @@ public class CompanyDAO extends DBContext {
             ps.setString(6, description);
             ps.setString(7, logoUrl);
             ps.setString(8, websiteUrl);
-            ps.setString(9, registrationCertificateUrl);
-            ps.setString(10, companyId);
+            ps.setString(9, companyId);
 
             return ps.executeUpdate() > 0;
 
