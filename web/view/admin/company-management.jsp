@@ -9,6 +9,7 @@
 
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
         <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.css" rel="stylesheet">
+        <link href="${pageContext.request.contextPath}/css/sidebar.css" rel="stylesheet">
 
         <style>
 
@@ -34,69 +35,71 @@
 
     <body>
 
-        <%@ include file="./sidebar.jsp" %>
+        <div class="admin-wrapper">
+            <%@ include file="./sidebar.jsp" %>
 
-        <div class="page-content">
+            <main class="main-content">
+                <div class="page-content">
 
-            <div class="mb-4">
+                    <div class="mb-4">
 
-                <h2 class="fw-bold">
-                    Company Management
-                </h2>
+                        <h2 class="fw-bold">
+                            Quản lý công ty
+                        </h2>
 
-                <p class="text-muted">
-                    Manage recruiter companies
-                </p>
-
-            </div>
-
-            <!-- FILTER -->
-
-            <div class="card shadow-sm border-0 mb-4">
-
-                <div class="card-body">
-
-                    <div class="d-flex gap-2 flex-wrap">
-
-                        <a href="${pageContext.request.contextPath}/admin/company-management"
-                           class="btn btn-outline-primary">
-
-                            All
-
-                        </a>
-
-                        <a href="${pageContext.request.contextPath}/admin/company-management?status=PENDING"
-                           class="btn btn-outline-warning">
-
-                            Pending
-
-                        </a>
-
-                        <a href="${pageContext.request.contextPath}/admin/company-management?status=APPROVED"
-                           class="btn btn-outline-success">
-
-                            Approved
-
-                        </a>
-
-                        <a href="${pageContext.request.contextPath}/admin/company-management?status=REJECTED"
-                           class="btn btn-outline-danger">
-
-                            Rejected
-
-                        </a>
+                        <p class="text-muted">
+                            Quản lý doanh nghiệp tuyển dụng
+                        </p>
 
                     </div>
 
-                </div>
+                    <!-- FILTER -->
 
-            </div>
+                    <div class="card shadow-sm border-0 mb-4">
 
-            <!-- TABLE -->
+                        <div class="card-body">
 
-            <div class="card shadow-sm border-0">
+                            <div class="d-flex gap-2 flex-wrap">
 
-                <div class="table-responsive">
+                                <a href="${pageContext.request.contextPath}/admin/company-management"
+                                   class="btn btn-outline-primary">
+
+                                    Tất cả
+
+                                </a>
+
+                                <a href="${pageContext.request.contextPath}/admin/company-management?status=PENDING"
+                                   class="btn btn-outline-warning">
+
+                                    Đang chờ xét duyệt
+
+                                </a>
+
+                                <a href="${pageContext.request.contextPath}/admin/company-management?status=APPROVED"
+                                   class="btn btn-outline-success">
+
+                                    Đã được chấp nhận
+
+                                </a>
+
+                                <a href="${pageContext.request.contextPath}/admin/company-management?status=REJECTED"
+                                   class="btn btn-outline-danger">
+
+                                    Bị từ chối
+
+                                </a>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <!-- TABLE -->
+
+                    <div class="card shadow-sm border-0">
+
+                        <div class="table-responsive">
 
                     <table class="table table-hover mb-0">
 
@@ -129,7 +132,7 @@
                                         <td colspan="5"
                                             class="text-center py-5 text-muted">
 
-                                            No companies found
+                                            Không tìm thấy công ty
 
                                         </td>
 
@@ -162,7 +165,7 @@
                                                     <c:when test="${c.status == 'PENDING'}">
 
                                                         <span class="badge bg-warning text-dark">
-                                                            Pending
+                                                            Đang chờ xét duyệt
                                                         </span>
 
                                                     </c:when>
@@ -170,7 +173,7 @@
                                                     <c:when test="${c.status == 'APPROVED'}">
 
                                                         <span class="badge bg-success">
-                                                            Approved
+                                                            Đã được chấp nhận
                                                         </span>
 
                                                     </c:when>
@@ -178,7 +181,7 @@
                                                     <c:when test="${c.status == 'REJECTED'}">
 
                                                         <span class="badge bg-danger">
-                                                            Rejected
+                                                            Đã bị từ chối
                                                         </span>
 
                                                     </c:when>
@@ -186,7 +189,7 @@
                                                     <c:otherwise>
 
                                                         <span class="badge bg-secondary">
-                                                            Locked
+                                                            Đã khoá
                                                         </span>
 
                                                     </c:otherwise>
@@ -202,7 +205,7 @@
                                                     <a href="${pageContext.request.contextPath}/admin/company?id=${c.companyId}"
                                                        class="btn btn-outline-primary btn-sm">
 
-                                                        Detail
+                                                        Chi tiết
 
                                                     </a>
 
@@ -220,7 +223,7 @@
                                                                     value="approve"
                                                                     class="btn btn-success btn-sm">
 
-                                                                Approve
+                                                                Chấp nhận
 
                                                             </button>
 
@@ -230,7 +233,7 @@
                                                                 class="btn btn-danger btn-sm"
                                                                 onclick="rejectCompany('${c.companyId}')">
 
-                                                            Reject
+                                                            Từ chối
 
                                                         </button>
 
@@ -252,10 +255,12 @@
 
                     </table>
 
+                        </div>
+
+                    </div>
+
                 </div>
-
-            </div>
-
+            </main>
         </div>
 
         <!-- REJECT FORM -->

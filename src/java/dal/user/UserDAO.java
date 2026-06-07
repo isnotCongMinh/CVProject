@@ -160,9 +160,14 @@ public class UserDAO extends DBContext {
 
         String sql = "SELECT * FROM tb_users WHERE user_id = ?";
 
+
         try {
 
-            PreparedStatement st = connection.prepareStatement(sql);
+        PreparedStatement st = connection.prepareStatement(sql);
+        st.setQueryTimeout(10);
+
+
+            
 
             st.setString(1, userId);
 

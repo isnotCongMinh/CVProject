@@ -82,12 +82,61 @@ body {
 .sidebar-footer {
     padding: 20px;
     border-top: 1px solid #f1f5f9;
+    overflow: visible;
+    position: relative;
 }
 
+.sidebar-footer .dropdown {
+    width: 100%;
+}
+
+.account-trigger {
+    align-items: center;
+    background: transparent;
+    border: 0;
+    border-radius: 14px;
+    color: #0f172a;
+    display: flex;
+    gap: 12px;
+    padding: 10px;
+    text-align: left;
+    transition: background .2s ease;
+    width: 100%;
+}
+
+.account-trigger:hover,
+.account-trigger:focus {
+    background: #f8fafc;
+    outline: none;
+}
+
+.account-avatar-wrap,
+.account-avatar,
+.account-avatar-fallback,
 .avatar-admin {
-    width: 44px;
-    height: 44px;
+    width: 44px !important;
+    height: 44px !important;
+    min-width: 44px;
+    max-width: 44px;
+    min-height: 44px;
+    max-height: 44px;
+    flex: 0 0 44px;
     border-radius: 50%;
+}
+
+.account-avatar-wrap {
+    align-items: center;
+    display: flex;
+    justify-content: center;
+}
+
+.account-avatar {
+    display: block;
+    object-fit: cover;
+}
+
+.account-avatar-fallback,
+.avatar-admin {
     background: #0d6efd;
     color: white;
     display: flex;
@@ -96,10 +145,79 @@ body {
     font-weight: 700;
 }
 
+.account-user-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.account-name,
+.account-email,
+.account-dropdown-name,
+.account-dropdown-email {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.account-name {
+    color: #0f172a;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.35;
+}
+
+.account-email {
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.35;
+    margin-top: 2px;
+}
+
+.account-caret {
+    color: #94a3b8;
+    flex: 0 0 auto;
+    font-size: 14px;
+}
+
+.sidebar .account-menu,
+.sidebar .admin-account-menu,
+.sidebar .dropdown-menu {
+    border: 0;
+    border-radius: 14px;
+    box-shadow: 0 16px 40px rgba(15, 23, 42, 0.14);
+    min-width: 220px;
+    max-width: 240px;
+    overflow: hidden;
+    padding: 8px;
+    z-index: 3000;
+}
+
+.account-dropdown-header {
+    border-bottom: 1px solid #e2e8f0;
+    margin-bottom: 6px;
+    padding: 10px 12px;
+}
+
+.account-dropdown-name {
+    color: #0f172a;
+    font-size: 14px;
+    font-weight: 700;
+    max-width: 190px;
+}
+
+.account-dropdown-email {
+    color: #64748b;
+    font-size: 13px;
+    max-width: 190px;
+}
+
 /* COLLAPSE */
 .sidebar.collapsed .menu-text,
 .sidebar.collapsed .brand-text,
-.sidebar.collapsed .user-info {
+.sidebar.collapsed .user-info,
+.sidebar.collapsed .account-user-info,
+.sidebar.collapsed .account-caret {
     display: none;
 }
 
@@ -110,6 +228,30 @@ body {
 .sidebar.collapsed .sidebar-footer {
     display: flex;
     justify-content: center;
+    padding: 16px 12px;
+}
+
+.sidebar.collapsed .sidebar-footer .dropdown {
+    width: auto;
+}
+
+.sidebar.collapsed .account-trigger {
+    justify-content: center;
+    padding: 8px;
+}
+
+.sidebar.collapsed .admin-account-menu {
+    min-width: 200px;
+    max-width: 220px;
+}
+
+.sidebar.collapsed .account-menu {
+    min-width: 190px;
+}
+
+.sidebar.collapsed .account-dropdown-name,
+.sidebar.collapsed .account-dropdown-email {
+    max-width: 170px;
 }
 
 .admin-wrapper {

@@ -2,25 +2,25 @@ package model.cvupload;
 
 public class ReferenceApply {
 
-    private String awardId;
+    private String referenceId;
     private String cvId;
     private String name;
 
     public ReferenceApply() {
     }
 
-    public ReferenceApply(String awardId, String cvId, String name) {
-        this.awardId = awardId;
+    public ReferenceApply(String referenceId, String cvId, String name) {
+        this.referenceId = referenceId;
         this.cvId = cvId;
         this.name = name;
     }
 
-    public String getAwardId() {
-        return awardId;
+    public String getReferenceId() {
+        return referenceId;
     }
 
-    public void setAwardId(String awardId) {
-        this.awardId = awardId;
+    public void setReferenceId(String referenceId) {
+        this.referenceId = referenceId;
     }
 
     public String getCvId() {
@@ -38,4 +38,6 @@ public class ReferenceApply {
     public void setName(String name) {
         this.name = name;
     }
+
+    
 }

@@ -17,23 +17,16 @@ public class Company {
     private String description;
     private String logoUrl;
     private String websiteUrl;
-    private String registrationCertificateUrl;
     private CompanyStatus status;
     private LocalDateTime approveAt;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
+    private String rejectReason;
 
     public Company() {
     }
 
-    public Company(String companyId, String userCreated, String companyName,
-                   String taxCode, String companySize, String address,
-                   String email, String phoneNumber, String description,
-                   String logoUrl, String websiteUrl,
-                   String registrationCertificateUrl,
-                   CompanyStatus status, LocalDateTime approveAt,
-                   LocalDateTime createdAt, LocalDateTime updatedAt) {
-
+    public Company(String companyId, String userCreated, String companyName, String taxCode, String companySize, String address, String email, String phoneNumber, String description, String logoUrl, String websiteUrl, CompanyStatus status, LocalDateTime approveAt, LocalDateTime createdAt, LocalDateTime updatedAt, String rejectReason) {
         this.companyId = companyId;
         this.userCreated = userCreated;
         this.companyName = companyName;
@@ -45,12 +38,22 @@ public class Company {
         this.description = description;
         this.logoUrl = logoUrl;
         this.websiteUrl = websiteUrl;
-        this.registrationCertificateUrl = registrationCertificateUrl;
         this.status = status;
         this.approveAt = approveAt;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
+        this.rejectReason = rejectReason;
     }
+
+    public String getRejectReason() {
+        return rejectReason;
+    }
+
+    public void setRejectReason(String rejectReason) {
+        this.rejectReason = rejectReason;
+    }
+
+    
 
     public String getCompanyId() {
         return companyId;
@@ -138,14 +141,6 @@ public class Company {
 
     public void setWebsiteUrl(String websiteUrl) {
         this.websiteUrl = websiteUrl;
-    }
-
-    public String getRegistrationCertificateUrl() {
-        return registrationCertificateUrl;
-    }
-
-    public void setRegistrationCertificateUrl(String registrationCertificateUrl) {
-        this.registrationCertificateUrl = registrationCertificateUrl;
     }
 
     public CompanyStatus getStatus() {

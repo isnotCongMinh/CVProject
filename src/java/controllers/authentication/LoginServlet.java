@@ -24,9 +24,28 @@ public class LoginServlet extends HttpServlet {
             HttpServletResponse response)
             throws ServletException, IOException {
 
+        HttpSession session = request.getSession(false);
+
+        if (session != null) {
+
+            String error = (String) session.getAttribute("error");
+
+            if (error != null) {
+                request.setAttribute("error", error);
+                session.removeAttribute("error");
+            }
+
+            String success = (String) session.getAttribute("success");
+
+            if (success != null) {
+                request.setAttribute("success", success);
+                session.removeAttribute("success");
+            }
+        }
+
         request.getRequestDispatcher(
-                "/view/authentication/login.jsp")
-                .forward(request, response);
+                "/view/authentication/login.jsp"
+        ).forward(request, response);
     }
 
     @Override
@@ -143,9 +162,13 @@ public class LoginServlet extends HttpServlet {
                 // Công ty đang chờ duyệt
                 if (company.getStatus() == CompanyStatus.PENDING) {
 
+                    request.getSession().setAttribute(
+                            "error",
+                            "Công ty của bạn đang chờ quản trị viên phê duyệt."
+                    );
+
                     response.sendRedirect(
-                            request.getContextPath()
-                            + "/view/info/waiting-approval.jsp"
+                            request.getContextPath() + "/login"
                     );
 
                     return;

@@ -1,0 +1,49 @@
+package dal.cv;
+
+import dal.DAO;
+import java.sql.*;
+import java.util.ArrayList;
+import java.util.List;
+import model.cv.Award;
+
+
+public class AwardDAO extends DAO {
+    public List<Award> getListAwardByCvId(String cvId) {
+        try {
+            List<Award> awardList = new ArrayList<>();
+            String sql = """
+                         select * from [tb_awards]
+                         where cv_id = ?
+                         """;
+            int index = 1;
+            PreparedStatement ps = this.connection.prepareStatement(sql);
+            ps.setString(index++, cvId);
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+
+                Award award = new Award();
+
+                award.setAwardId(rs.getString("award_id"));
+
+                award.setCvId(rs.getString("cv_id"));
+
+                // convert datetime -> LocalDateTime
+                Timestamp issueDate =rs.getTimestamp("issue_date");
+
+                award.setIssueDate(issueDate != null? issueDate.toLocalDateTime(): null);
+
+                award.setName(rs.getString("name"));
+
+                awardList.add(award);
+            }
+
+            rs.close();
+            ps.close();
+
+            return awardList;
+        } catch(Exception e) {
+            this.status = e.getMessage();
+            throw new IllegalArgumentException("Hệ thống lỗi. Vui lòng thử lại sau!");
+        }
+    }
+}

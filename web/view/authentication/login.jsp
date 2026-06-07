@@ -79,6 +79,14 @@
                             </div>
                         </c:if>
 
+                        
+
+                        <c:if test="${not empty success}">
+                            <div class="alert alert-success">
+                                ${success}
+                            </div>
+                        </c:if>
+
                         <form action="${pageContext.request.contextPath}/login"
                               method="post"
                               class="login-form">

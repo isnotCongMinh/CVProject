@@ -184,9 +184,13 @@ public class RecruiterServlet extends HttpServlet {
             return;
         }
 
+        request.getSession().setAttribute(
+                "success",
+                "Đăng ký tài khoản và công ty thành công! Vui lòng chờ quản trị viên phê duyệt."
+        );
+
         response.sendRedirect(
-                request.getContextPath()
-                + "/view/info/waiting-approval.jsp"
+                request.getContextPath() + "/login"
         );
 
     }
