@@ -48,7 +48,44 @@
         </c:otherwise>
     </c:choose>
 </c:if>
+<style>
+    .account-trigger {
+    min-width: 0;
+}
 
+.account-user-info {
+    min-width: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.account-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: #0f172a;
+
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.account-email {
+    font-size: 12px;
+    color: #64748b;
+
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    display: block;
+    max-width: 100%;
+}
+
+.account-caret {
+    flex-shrink: 0;
+}
+</style>
 <aside id="sidebar" class="sidebar">
 
     <!-- HEADER -->
@@ -178,17 +215,16 @@
                     </c:choose>
                 </span>
 
-                <!-- User Info -->
+               <!-- User Info -->
                 <span class="account-user-info user-info flex-grow-1">
-
                     <span class="account-name">
                         <c:out value="${sidebarName}" />
                     </span>
 
-                    <span class="account-email">
+                    <span class="account-email"
+                          title="${sidebarEmail}">
                         <c:out value="${sidebarEmail}" />
                     </span>
-
                 </span>
 
                 <!-- Arrow -->

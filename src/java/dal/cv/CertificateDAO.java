@@ -1,0 +1,52 @@
+package dal.cv;
+
+import dal.DAO;
+import java.sql.*;
+import java.util.ArrayList;
+import java.util.List;
+import model.cv.Certificate;
+
+
+public class CertificateDAO extends DAO {
+    public List<Certificate> getListCertificateByCvId(String cvId) {
+        try {
+            List<Certificate> certificateList = new ArrayList<>();
+            String sql = """
+                         select * from tb_certificates
+                         where cv_id = ?
+                         """;
+            int index = 1;
+            PreparedStatement ps = this.connection.prepareStatement(sql);
+            ps.setString(index++, cvId);
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+
+                Certificate certificate =new Certificate();
+
+                certificate.setCertificateId(rs.getString("certificate_id")
+                );
+
+                certificate.setCvId(rs.getString("cv_id")
+                );
+
+                // convert datetime -> LocalDateTime
+                Timestamp issueDate =rs.getTimestamp("issue_date");
+
+                certificate.setIssueDate(issueDate != null? issueDate.toLocalDateTime(): null
+                );
+
+                certificate.setName(rs.getString("name")
+                );
+
+                certificateList.add(certificate);
+            }
+
+            ps.close();
+            rs.close();
+            return certificateList;
+        } catch(Exception e) {
+            this.status = e.getMessage();
+            throw new IllegalArgumentException("Hệ thống lỗi. Vui lòng thử lại sau!");
+        }
+    }
+}

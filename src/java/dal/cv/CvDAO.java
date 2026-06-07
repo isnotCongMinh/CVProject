@@ -7,7 +7,6 @@ package dal.cv;
 import dal.DAO;
 import enums.CvStatus;
 import java.sql.*;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import model.cv.Cv;
@@ -246,5 +245,58 @@ public class CvDAO extends DAO {
 
         return cvs;
     }
+
+    public Cv getDetailCv(String id) {
+        Cv cv = null;
+        try {
+            String sql = """
+                    SELECT *
+                    FROM tb_cv c
+                    WHERE c.[cv_id] = ?
+                    """;
+            int index = 1;
+            PreparedStatement ps = this.connection.prepareStatement(sql);
+            ps.setString(index++, id);
+            ResultSet rs = ps.executeQuery();
+
+            if (rs.next()) {
+                cv = new Cv();
+                cv.setAddress(rs.getString("address"));
+                cv.setAvatarUrl(rs.getString("avatar_url"));
+                cv.setCandidateId(rs.getString("candidate_id"));
+                cv.setCareerObjective(rs.getString("career_objective"));
+                Timestamp createdAt = rs.getTimestamp("created_at");
+                Timestamp updatedAt = rs.getTimestamp("updated_at");
+                cv.setCreatedAt(createdAt != null ? createdAt.toLocalDateTime() : null);
+                cv.setUpdatedAt(updatedAt != null ? updatedAt.toLocalDateTime() : null);
+                cv.setCvId(rs.getString("cv_id"));
+                cv.setEmail(rs.getString("email"));
+                cv.setFullName(rs.getString("full_name"));
+                cv.setGender(rs.getBoolean("gender"));
+                cv.setHobby(rs.getString("hobby"));
+                cv.setPhoneNumber(rs.getString("phone_number"));
+                cv.setWebsite(rs.getString("website"));
+                String status = rs.getString("status");
+                if (status != null) {
+                    cv.setStatus(CvStatus.valueOf(status.toUpperCase()));
+                }
+
+                cv.setExpectedJobTitle(rs.getString("expected_job_title"));
+                
+            }
+
+            rs.close();
+            ps.close();
+
+        } catch (Exception e) {
+            this.status = e.getMessage();
+            e.printStackTrace();
+            throw new IllegalArgumentException("Hệ thống lỗi vui lòng thực hiện sau.");
+        }
+        return cv;
+    }
+    
+    
+    
 
 }

@@ -161,7 +161,7 @@
                             ${c.description}
                         </p>
 
-                        <a href="#"
+                        <a href="${pageContext.request.contextPath}/company-detail?id=${c.companyId}"
                            class="btn btn-outline-primary w-100">
 
                             Xem công ty
