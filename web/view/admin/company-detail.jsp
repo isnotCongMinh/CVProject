@@ -249,6 +249,22 @@
                         Quay lại danh sách
                     </a>
 
+                    <c:choose>
+                        <c:when test="${empty company}">
+                            <div class="card shadow-sm border-0">
+                                <div class="card-body text-center p-5">
+                                    <i class="bi bi-building-x text-secondary" style="font-size:72px;"></i>
+                                    <h4 class="fw-bold mt-3 mb-2">Khong tim thay cong ty</h4>
+                                    <p class="text-muted mb-4">Cong ty khong ton tai hoac ban khong co quyen xem thong tin nay.</p>
+                                    <a href="${pageContext.request.contextPath}/admin/company-management"
+                                       class="btn btn-primary">
+                                        Quay lai danh sach
+                                    </a>
+                                </div>
+                            </div>
+                        </c:when>
+                        <c:otherwise>
+
                     <div class="mb-4">
                         <h2 class="fw-bold">
                             Chi tiết công ty
@@ -262,11 +278,25 @@
                         <div class="card-body p-4">
                             <div class="row align-items-center g-4">
                                 <div class="col-auto">
-                                    <img src="${company.logoUrl}"
-                                         alt="${company.companyName}"
-                                         class="company-logo"
-                                         style="width: 80px; height: 80px; border-radius: 16px;"
-                                         onerror="this.src='https://via.placeholder.com/120x120?text=Logo';">
+                                    <c:choose>
+                                        <c:when test="${not empty company.logoUrl}">
+                                            <img src="${company.logoUrl}"
+                                                 alt="${company.companyName}"
+                                                 class="company-logo"
+                                                 style="width: 80px; height: 80px; border-radius: 16px;"
+                                                 onerror="this.classList.add('d-none'); this.nextElementSibling.classList.remove('d-none');">
+                                            <div class="company-logo d-none bg-primary-subtle text-primary align-items-center justify-content-center"
+                                                 style="width: 80px; height: 80px; border-radius: 16px; display: flex;">
+                                                <i class="bi bi-building fs-2"></i>
+                                            </div>
+                                        </c:when>
+                                        <c:otherwise>
+                                            <div class="company-logo bg-primary-subtle text-primary d-flex align-items-center justify-content-center"
+                                                 style="width: 80px; height: 80px; border-radius: 16px;">
+                                                <i class="bi bi-building fs-2"></i>
+                                            </div>
+                                        </c:otherwise>
+                                    </c:choose>
                                 </div>
 
                                 <div class="col">
@@ -433,6 +463,8 @@
                         </div>
                     </div>
 
+                        </c:otherwise>
+                    </c:choose>
                 </main>
             </div>
         </div>
