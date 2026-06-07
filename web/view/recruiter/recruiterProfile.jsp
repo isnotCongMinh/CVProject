@@ -285,24 +285,6 @@
                                     </c:otherwise>
                                 </c:choose>
 
-                                <c:choose>
-                                    <c:when test="${not empty company.registrationCertificateUrl}">
-                                        <div class="link-row">
-                                            <i class="bi bi-file-earmark-check"></i>
-                                            <span class="link-label">Giấy phép</span>
-                                            <a href="${company.registrationCertificateUrl}" target="_blank" rel="noopener noreferrer">
-                                                <c:out value="${company.registrationCertificateUrl}"/>
-                                            </a>
-                                        </div>
-                                    </c:when>
-                                    <c:otherwise>
-                                        <div class="link-row-empty">
-                                            <i class="bi bi-file-earmark-check"></i>
-                                            <span class="link-label">Giấy phép</span>
-                                            <span>Chưa cập nhật</span>
-                                        </div>
-                                    </c:otherwise>
-                                </c:choose>
                             </div>
                         </section>
                     </div>
