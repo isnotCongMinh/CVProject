@@ -12,9 +12,11 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.*;
 import java.io.File;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
+import model.PostAttachment;
 
 @MultipartConfig(
         maxFileSize = 5 * 1024 * 1024, // 5MB mỗi file
@@ -69,7 +71,44 @@ public class PostControllers extends HttpServlet {
             req.setAttribute("comments", comments);
             req.setAttribute("commentCount", commentCount);
             req.getRequestDispatcher("/view/Blogs/post-detail.jsp").forward(req, resp);
+        } else if (uri.endsWith("/blog/edit")) {
+    String postId = req.getParameter("postId");
+    System.out.println("DEBUG edit - postId: " + postId);
+    
+    if (postId == null) {
+        resp.sendRedirect(req.getContextPath() + "/blog");
+        return;
+    }
+    Post post = postDAO.getPostById(postId);
+    System.out.println("DEBUG edit - post: " + post);
+    
+    if (post == null) {
+        resp.sendRedirect(req.getContextPath() + "/blog");
+        return;
+    }
+
+    String userId = getSessionUserId(req);
+    User sessionUser = (User) req.getSession(false).getAttribute("user");
+    System.out.println("DEBUG edit - userId: " + userId);
+    System.out.println("DEBUG edit - sessionUser: " + sessionUser);
+
+    if (userId == null
+            || (!post.getUserCreated().getUserId().equals(userId)
+            && !sessionUser.getRole().name().equals("SYSTEM_ADMIN"))) {
+        System.out.println("DEBUG edit - redirect vì không có quyền");
+        resp.sendRedirect(req.getContextPath() + "/blog");
+        return;
+    }
+
+    List<PostAttachment> attachments = attachmentDAO.getByPostId(postId);
+    req.setAttribute("post", post);
+    req.setAttribute("existingAttachments", attachments);
+    System.out.println("DEBUG edit - forwarding to post-form.jsp");
+    req.getRequestDispatcher("/view/Blogs/post-form.jsp").forward(req, resp);
+       } else if (uri.endsWith("/blog/new")) {
+            req.getRequestDispatcher("/view/Blogs/post-form.jsp").forward(req, resp);
         }
+
     }
 
     @Override
@@ -98,36 +137,36 @@ public class PostControllers extends HttpServlet {
     }
 
     // ===== POST HANDLERS =====
-   private void handleCreatePost(HttpServletRequest req, HttpServletResponse resp, String userId)
+    private void handleCreatePost(HttpServletRequest req, HttpServletResponse resp, String userId)
+            throws IOException, ServletException {
+        String title = getPartAsString(req, "title");
+        String content = getPartAsString(req, "content");
+
+        if (title == null || title.trim().isEmpty()) {
+            req.setAttribute("error", "Vui lòng nhập tiêu đề!");
+            req.getRequestDispatcher("/view/Blogs/post-form.jsp").forward(req, resp);
+            return;
+        }
+        if (content == null || content.trim().isEmpty()) {
+            req.setAttribute("error", "Vui lòng nhập nội dung bài đăng!");
+            req.getRequestDispatcher("/view/Blogs/post-form.jsp").forward(req, resp);
+            return;
+        }
+
+        String postId = UUID.randomUUID().toString();
+        boolean ok = postDAO.createPost(postId, userId, title.trim(), content.trim());
+
+        if (ok) {
+            saveFileAttachments(req, resp, postId);
+            saveUrlAttachments(req, postId);
+        }
+        resp.sendRedirect(req.getContextPath() + "/blog" + (ok ? "" : "?error=create_failed"));
+    }
+
+    private void handleUpdatePost(HttpServletRequest req, HttpServletResponse resp, String userId)
         throws IOException, ServletException {
-    String title = getPartAsString(req, "title");
-    String content = getPartAsString(req, "content");
-
-    if (title == null || title.trim().isEmpty()) {
-        req.setAttribute("error", "Vui lòng nhập tiêu đề!");
-        req.getRequestDispatcher("/view/Blogs/post-form.jsp").forward(req, resp);
-        return;
-    }
-    if (content == null || content.trim().isEmpty()) {
-        req.setAttribute("error", "Vui lòng nhập nội dung bài đăng!");
-        req.getRequestDispatcher("/view/Blogs/post-form.jsp").forward(req, resp);
-        return;
-    }
-
-    String postId = UUID.randomUUID().toString();
-    boolean ok = postDAO.createPost(postId, userId, title.trim(), content.trim());
-
-    if (ok) {
-        saveFileAttachments(req, resp, postId);
-        saveUrlAttachments(req, postId);
-    }
-    resp.sendRedirect(req.getContextPath() + "/blog" + (ok ? "" : "?error=create_failed"));
-}
-
-private void handleUpdatePost(HttpServletRequest req, HttpServletResponse resp, String userId)
-        throws IOException, ServletException {
-    String postId = getPartAsString(req, "postId");
-    String title = getPartAsString(req, "title");
+    String postId  = getPartAsString(req, "postId");
+    String title   = getPartAsString(req, "title");
     String content = getPartAsString(req, "content");
 
     if (postId == null || title == null || title.trim().isEmpty()
@@ -140,7 +179,22 @@ private void handleUpdatePost(HttpServletRequest req, HttpServletResponse resp, 
     boolean ok = postDAO.updatePost(postId, title.trim(), content.trim(), userId);
 
     if (ok) {
-        attachmentDAO.deleteAllByPostId(postId);
+        // Lấy danh sách ID ảnh cũ được giữ lại
+        List<String> keepIds = new ArrayList<>();
+        Collection<Part> parts = req.getParts();
+        for (Part part : parts) {
+            if (part.getName().equals("keepAttachmentIds")) {
+                try (var is = part.getInputStream()) {
+                    String id = new String(is.readAllBytes(),
+                            java.nio.charset.StandardCharsets.UTF_8).trim();
+                    if (!id.isEmpty()) keepIds.add(id);
+                }
+            }
+        }
+        // Xoá những ảnh không nằm trong keepIds
+        attachmentDAO.deleteExcept(postId, keepIds);
+
+        // Lưu ảnh mới
         saveFileAttachments(req, resp, postId);
         saveUrlAttachments(req, postId);
     }
@@ -265,7 +319,7 @@ private void handleUpdatePost(HttpServletRequest req, HttpServletResponse resp, 
             part.write(uploadPath + File.separator + uniqueName);
 
             // Lưu URL vào DB
-            String url = "/"+ UPLOAD_DIR + "/" + uniqueName;
+            String url = "/" + UPLOAD_DIR + "/" + uniqueName;
             attachmentDAO.save(postId, url);
             count++;
         }

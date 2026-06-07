@@ -51,6 +51,26 @@ public class PostAttachmentDAO extends DAO {
         }
         return false;
     }
+    public boolean deleteExcept(String postId, List<String> keepIds) {
+    if (keepIds == null || keepIds.isEmpty()) {
+        return deleteAllByPostId(postId);
+    }
+
+    // Tạo placeholders: (?, ?, ?)
+    String placeholders = String.join(",", Collections.nCopies(keepIds.size(), "?"));
+    String sql = "DELETE FROM tb_post_attachments WHERE post_id = ? AND post_attachments_id NOT IN (" + placeholders + ")";
+
+    try (PreparedStatement ps = connection.prepareStatement(sql)) {
+        ps.setString(1, postId);
+        for (int i = 0; i < keepIds.size(); i++) {
+            ps.setString(i + 2, keepIds.get(i));
+        }
+        return ps.executeUpdate() >= 0;
+    } catch (SQLException e) {
+        e.printStackTrace();
+    }
+    return false;
+}
 
     private PostAttachment mapRow(ResultSet rs) throws SQLException {
         PostAttachment a = new PostAttachment();

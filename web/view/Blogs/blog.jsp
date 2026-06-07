@@ -4,6 +4,7 @@
 <!DOCTYPE html>
 <html lang="vi">
     <head>
+                <base href="${pageContext.request.contextPath}/">
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Bài đăng – CV Project</title>
@@ -180,7 +181,7 @@
                                         </c:choose>
 
                                         <%-- Sửa / Xoá chỉ hiện với chủ bài hoặc admin --%>
-                                        <c:if test="${sessionScope.user.userId eq post.userCreated
+                                        <c:if test="${sessionScope.user.userId eq post.userCreated.userId
                                                       or sessionScope.user.role eq 'SYSTEM_ADMIN'}">
                                               <a href="${pageContext.request.contextPath}/view/Blogs/post-form.jsp?postId=${post.postId}"
                                                  class="btn-icon btn-icon-edit"

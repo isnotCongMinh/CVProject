@@ -66,6 +66,7 @@ public class PostDAO extends DAO {
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
                     Post post = mapRow(rs);
+                      post.setAttachments(attachmentDAO.getByPostId(post.getPostId()));
                     return post;
                 }
             }
