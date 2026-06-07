@@ -88,7 +88,17 @@
                                            class="form-control admin-password-input"
                                            value=""
                                            autocomplete="new-password">
-                                    <div class="admin-password-hint">Mật khẩu mới cần có ít nhất 6 ký tự.</div>
+                                    <div class="admin-password-hint">Mật khẩu mới cần tối thiểu 10 ký tự, gồm chữ hoa, chữ thường, số và ký tự đặc biệt.</div>
+                                    <c:if test="${not empty passwordErrors}">
+                                        <div class="alert alert-danger admin-password-alert mt-2 mb-0" role="alert">
+                                            <i class="bi bi-exclamation-circle"></i>
+                                            <ul class="mb-0 ps-3">
+                                                <c:forEach var="err" items="${passwordErrors}">
+                                                    <li><c:out value="${err}" /></li>
+                                                </c:forEach>
+                                            </ul>
+                                        </div>
+                                    </c:if>
                                 </div>
 
                                 <div>

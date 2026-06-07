@@ -9,6 +9,8 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 import model.User;
 
 @WebServlet(name = "AdminChangePasswordServlet", urlPatterns = {"/admin/change-password"})
@@ -17,7 +19,7 @@ public class AdminChangePasswordServlet extends HttpServlet {
     private static final String LOGIN_URL = "/login";
     private static final String HOME_URL = "/home";
     private static final String CHANGE_PASSWORD_URL = "/view/admin/change-password.jsp";
-    private static final int MIN_PASSWORD_LENGTH = 6;
+    private static final int MIN_PASSWORD_LENGTH = 10;
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
@@ -68,6 +70,17 @@ public class AdminChangePasswordServlet extends HttpServlet {
 
         if (errorMessage != null) {
             forwardToForm(request, response, currentUser, errorMessage, null);
+            return;
+        }
+
+        List<String> passwordErrors = validateNewPassword(newPassword);
+        boolean passwordsMismatch = !newPassword.equals(confirmPassword);
+
+        if (!passwordErrors.isEmpty() || passwordsMismatch) {
+            forwardToForm(request, response, currentUser,
+                    passwordsMismatch ? "Mật khẩu mới và xác nhận mật khẩu không khớp." : null,
+                    null,
+                    passwordErrors);
             return;
         }
 
@@ -130,15 +143,34 @@ public class AdminChangePasswordServlet extends HttpServlet {
             return "Vui lòng nhập đầy đủ thông tin.";
         }
 
-        if (newPassword.length() < MIN_PASSWORD_LENGTH) {
-            return "Mật khẩu mới phải có ít nhất " + MIN_PASSWORD_LENGTH + " ký tự.";
-        }
-
-        if (!newPassword.equals(confirmPassword)) {
-            return "Mật khẩu mới và xác nhận mật khẩu không khớp.";
-        }
-
         return null;
+    }
+
+    private List<String> validateNewPassword(String newPassword) {
+
+        List<String> passwordErrors = new ArrayList<>();
+
+        if (newPassword == null || newPassword.length() < MIN_PASSWORD_LENGTH) {
+            passwordErrors.add("Mật khẩu admin phải có tối thiểu " + MIN_PASSWORD_LENGTH + " ký tự.");
+        }
+
+        if (newPassword == null || !newPassword.matches(".*[A-Z].*")) {
+            passwordErrors.add("Mật khẩu admin phải có ít nhất 1 chữ hoa.");
+        }
+
+        if (newPassword == null || !newPassword.matches(".*[a-z].*")) {
+            passwordErrors.add("Mật khẩu admin phải có ít nhất 1 chữ thường.");
+        }
+
+        if (newPassword == null || !newPassword.matches(".*\\d.*")) {
+            passwordErrors.add("Mật khẩu admin phải có ít nhất 1 số.");
+        }
+
+        if (newPassword == null || !newPassword.matches(".*[^A-Za-z0-9\\s].*")) {
+            passwordErrors.add("Mật khẩu admin phải có ít nhất 1 ký tự đặc biệt.");
+        }
+
+        return passwordErrors;
     }
 
     private boolean isEmpty(String value) {
@@ -147,6 +179,13 @@ public class AdminChangePasswordServlet extends HttpServlet {
 
     private void forwardToForm(HttpServletRequest request, HttpServletResponse response, User currentUser,
             String errorMessage, String successMessage)
+            throws ServletException, IOException {
+
+        forwardToForm(request, response, currentUser, errorMessage, successMessage, null);
+    }
+
+    private void forwardToForm(HttpServletRequest request, HttpServletResponse response, User currentUser,
+            String errorMessage, String successMessage, List<String> passwordErrors)
             throws ServletException, IOException {
 
         request.setAttribute("currentUser", currentUser);
@@ -158,6 +197,10 @@ public class AdminChangePasswordServlet extends HttpServlet {
 
         if (successMessage != null) {
             request.setAttribute("successMessage", successMessage);
+        }
+
+        if (passwordErrors != null && !passwordErrors.isEmpty()) {
+            request.setAttribute("passwordErrors", passwordErrors);
         }
 
         request.getRequestDispatcher(CHANGE_PASSWORD_URL).forward(request, response);
