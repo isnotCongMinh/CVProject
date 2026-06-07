@@ -44,11 +44,11 @@
                     <div class="mb-4">
 
                         <h2 class="fw-bold">
-                            Company Management
+                            Quản lý công ty
                         </h2>
 
                         <p class="text-muted">
-                            Manage recruiter companies
+                            Quản lý doanh nghiệp tuyển dụng
                         </p>
 
                     </div>
@@ -64,28 +64,28 @@
                                 <a href="${pageContext.request.contextPath}/admin/company-management"
                                    class="btn btn-outline-primary">
 
-                                    All
+                                    Tất cả
 
                                 </a>
 
                                 <a href="${pageContext.request.contextPath}/admin/company-management?status=PENDING"
                                    class="btn btn-outline-warning">
 
-                                    Pending
+                                    Đang chờ xét duyệt
 
                                 </a>
 
                                 <a href="${pageContext.request.contextPath}/admin/company-management?status=APPROVED"
                                    class="btn btn-outline-success">
 
-                                    Approved
+                                    Đã được chấp nhận
 
                                 </a>
 
                                 <a href="${pageContext.request.contextPath}/admin/company-management?status=REJECTED"
                                    class="btn btn-outline-danger">
 
-                                    Rejected
+                                    Bị từ chối
 
                                 </a>
 
@@ -132,7 +132,7 @@
                                         <td colspan="5"
                                             class="text-center py-5 text-muted">
 
-                                            No companies found
+                                            Không tìm thấy công ty
 
                                         </td>
 
@@ -165,7 +165,7 @@
                                                     <c:when test="${c.status == 'PENDING'}">
 
                                                         <span class="badge bg-warning text-dark">
-                                                            Pending
+                                                            Đang chờ xét duyệt
                                                         </span>
 
                                                     </c:when>
@@ -173,7 +173,7 @@
                                                     <c:when test="${c.status == 'APPROVED'}">
 
                                                         <span class="badge bg-success">
-                                                            Approved
+                                                            Đã được chấp nhận
                                                         </span>
 
                                                     </c:when>
@@ -181,7 +181,7 @@
                                                     <c:when test="${c.status == 'REJECTED'}">
 
                                                         <span class="badge bg-danger">
-                                                            Rejected
+                                                            Đã bị từ chối
                                                         </span>
 
                                                     </c:when>
@@ -189,7 +189,7 @@
                                                     <c:otherwise>
 
                                                         <span class="badge bg-secondary">
-                                                            Locked
+                                                            Đã khoá
                                                         </span>
 
                                                     </c:otherwise>
@@ -205,7 +205,7 @@
                                                     <a href="${pageContext.request.contextPath}/admin/company?id=${c.companyId}"
                                                        class="btn btn-outline-primary btn-sm">
 
-                                                        Detail
+                                                        Chi tiết
 
                                                     </a>
 
@@ -223,7 +223,7 @@
                                                                     value="approve"
                                                                     class="btn btn-success btn-sm">
 
-                                                                Approve
+                                                                Chấp nhận
 
                                                             </button>
 
@@ -233,7 +233,7 @@
                                                                 class="btn btn-danger btn-sm"
                                                                 onclick="rejectCompany('${c.companyId}')">
 
-                                                            Reject
+                                                            Từ chối
 
                                                         </button>
 
