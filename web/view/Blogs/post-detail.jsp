@@ -50,7 +50,23 @@
                                 <!-- Author -->
                                 <div class="d-flex align-items-center gap-3">
                                     <div class="post-avatar" style="width:48px;height:48px;font-size:18px">
-                                        ${fn:toUpperCase(fn:substring(post.userCreated, 0, 1))}
+                                        <c:choose>
+
+                                            <c:when test="${not empty post.userCreated.avatarUrl}">
+                                                <img src="${pageContext.request.contextPath}${post.userCreated.avatarUrl}"
+                                                     alt="avatar"
+                                                     style="width:100%;height:100%;object-fit:cover;border-radius:50%;">
+                                            </c:when>
+
+                                            <c:when test="${not empty post.userCreated.fullName}">
+                                                ${fn:toUpperCase(fn:substring(post.userCreated.fullName,0,1))}
+                                            </c:when>
+
+                                            <c:otherwise>
+                                                U
+                                            </c:otherwise>
+
+                                        </c:choose>
                                     </div>
                                     <div>
                                         <div class="author-name" style="font-size:15px">
@@ -178,7 +194,7 @@
                                             </div>
                                             <div class="cmt-bubble">
                                                 <div class="cmt-meta">
-                                                    <span class="cmt-author">${fn:escapeXml(cmt.userCreated)}</span>
+                                                    <span class="cmt-author">${fn:escapeXml(post.userCreated.fullName)}</span>
                                                     <span class="cmt-time">
                                                         <c:if test="${cmt.createdAt != null}">
                                                             ${fn:substring(cmt.createdAt.toString(), 0, 16).replace('T', ' ')}
@@ -187,7 +203,7 @@
                                                 </div>
                                                 <p class="cmt-text">${fn:escapeXml(cmt.content)}</p>
 
-                                                <c:if test="${sessionScope.user.userId eq post.userCreated
+                                                <c:if test="${sessionScope.user.userId eq post.userCreated.userId
                                                               or sessionScope.user.role eq 'SYSTEM_ADMIN'}">
                                                       <button class="btn-cmt-del"
                                                               onclick="confirmDeleteComment('${cmt.commentId}', '${post.postId}')">

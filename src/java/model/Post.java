@@ -8,7 +8,7 @@ import java.util.List;
 public class Post {
 
     private String postId;
-    private String userCreated;
+    private User userCreated;
     private String content;
     private PostStatus status;
     private LocalDateTime approveAt;
@@ -28,8 +28,7 @@ public class Post {
     public Post() {
     }
 
-    public Post(String postId, String userCreated, String content, PostStatus status,
-            LocalDateTime approveAt, LocalDateTime createdAt, LocalDateTime updatedAt) {
+    public Post(String postId, User userCreated, String content, PostStatus status, LocalDateTime approveAt, LocalDateTime createdAt, LocalDateTime updatedAt, String title) {
         this.postId = postId;
         this.userCreated = userCreated;
         this.content = content;
@@ -37,6 +36,7 @@ public class Post {
         this.approveAt = approveAt;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
+        this.title = title;
     }
 
     public String getPostId() {
@@ -47,11 +47,11 @@ public class Post {
         this.postId = postId;
     }
 
-    public String getUserCreated() {
+    public User getUserCreated() {
         return userCreated;
     }
 
-    public void setUserCreated(String userCreated) {
+    public void setUserCreated(User userCreated) {
         this.userCreated = userCreated;
     }
 
@@ -102,4 +102,5 @@ public class Post {
     public void setAttachments(List<PostAttachment> attachments) {
         this.attachments = attachments;
     }
+    
 }
