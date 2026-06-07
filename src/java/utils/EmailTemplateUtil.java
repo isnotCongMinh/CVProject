@@ -28,15 +28,24 @@ public class EmailTemplateUtil {
     public static String forgotPasswordOtp(String otp) {
 
         return """
-            <h2>Thay đổi mật khẩu</h2>
+        <div style="font-family: Arial, sans-serif;">
+            <h2>Yêu cầu đặt lại mật khẩu</h2>
 
-            <p>Mã xác thực:</p>
+            <p>Bạn vừa yêu cầu đặt lại mật khẩu tài khoản.</p>
 
-            <h1>
-            """ + otp + """
+            <p>Mã xác thực của bạn là:</p>
+
+            <h1 style="
+                color: #2563eb;
+                letter-spacing: 5px;
+                text-align: center;">
+        """ + otp + """
             </h1>
 
-            <p>Mã này chỉ tồn tại 5 phút.</p>
-            """;
+            <p>Mã này có hiệu lực trong 5 phút.</p>
+
+            <p>Nếu bạn không thực hiện yêu cầu này, vui lòng bỏ qua email.</p>
+        </div>
+        """;
     }
 }

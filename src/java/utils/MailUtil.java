@@ -39,7 +39,7 @@ public class MailUtil {
 
         try {
 
-            Message message = new MimeMessage(session);
+            MimeMessage message = new MimeMessage(session);
 
             message.setFrom(
                     new InternetAddress(EMAIL)
@@ -50,7 +50,10 @@ public class MailUtil {
                     InternetAddress.parse(to)
             );
 
-            message.setSubject(subject);
+            message.setSubject(
+                    subject,
+                    "UTF-8"
+            );
 
             message.setContent(
                     content,
