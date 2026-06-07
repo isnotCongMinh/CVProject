@@ -257,7 +257,17 @@
                                                class="form-control password-input"
                                                value=""
                                                autocomplete="new-password">
-                                        <div class="password-hint">Mật khẩu mới cần có ít nhất 6 ký tự.</div>
+                                        <div class="password-hint">Mật khẩu mới cần có tối thiểu 8 ký tự, gồm chữ hoa, chữ thường và số.</div>
+                                        <c:if test="${not empty passwordErrors}">
+                                            <div class="alert alert-danger password-alert mt-2 mb-0" role="alert">
+                                                <i class="bi bi-exclamation-circle"></i>
+                                                <ul class="mb-0 ps-3">
+                                                    <c:forEach var="err" items="${passwordErrors}">
+                                                        <li><c:out value="${err}"/></li>
+                                                    </c:forEach>
+                                                </ul>
+                                            </div>
+                                        </c:if>
                                     </div>
 
                                     <div>
