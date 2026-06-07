@@ -2,9 +2,11 @@ package model;
 
 import enums.PostStatus;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 public class Post {
-    
+
     private String postId;
     private String userCreated;
     private String content;
@@ -12,12 +14,22 @@ public class Post {
     private LocalDateTime approveAt;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
+    private List<PostAttachment> attachments = new ArrayList<>();
+    private String title;
+
+    public String getTitle() {
+        return title;
+    }
+
+    public void setTitle(String title) {
+        this.title = title;
+    }
 
     public Post() {
     }
 
-    public Post(String postId, String userCreated, String content, PostStatus status, 
-                LocalDateTime approveAt, LocalDateTime createdAt, LocalDateTime updatedAt) {
+    public Post(String postId, String userCreated, String content, PostStatus status,
+            LocalDateTime approveAt, LocalDateTime createdAt, LocalDateTime updatedAt) {
         this.postId = postId;
         this.userCreated = userCreated;
         this.content = content;
@@ -81,5 +93,13 @@ public class Post {
 
     public void setUpdatedAt(LocalDateTime updatedAt) {
         this.updatedAt = updatedAt;
+    }
+
+    public List<PostAttachment> getAttachments() {
+        return attachments;
+    }
+
+    public void setAttachments(List<PostAttachment> attachments) {
+        this.attachments = attachments;
     }
 }
