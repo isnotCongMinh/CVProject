@@ -15,7 +15,7 @@ import model.Company;
 import model.Job;
 
 @WebServlet(urlPatterns = {"/job-detail"})
-public class JobDetailController extends HttpServlet {
+public class CandidateJobDetailController extends HttpServlet {
     
     private final String URL_FE = "/view/job/CandidateViewDetail.jsp";
 
