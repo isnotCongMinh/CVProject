@@ -521,7 +521,7 @@
                     }
 
                     if (field.name === 'websiteUrl') {
-                        return setFieldError(field, !isValidUrl(value) ? 'URL không hợp lệ.' : '');
+                        return setFieldError(field, !isValidUrl(value) ? 'URL không hợp lệ.Xin vui lòng nhập URL đầy đủ' : '');
                     }
 
                     if (field.type === 'file' && field.files.length > 0) {
