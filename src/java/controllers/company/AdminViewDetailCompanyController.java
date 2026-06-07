@@ -22,11 +22,28 @@ public class AdminViewDetailCompanyController extends HttpServlet {
             throws ServletException, IOException {
         try {
             String id = request.getParameter("id");
+            if (id == null || id.trim().isEmpty()) {
+                request.setAttribute("type", "error" );
+                request.setAttribute("mess", "Không tìm thấy công ty cần xem.");
+                return;
+            }
+
             CompanyDAO companyDAO = new CompanyDAO();
-            Company company = companyDAO.getDetailCompany(id);
+            Company company = companyDAO.getDetailCompany(id.trim());
+            if (company == null || company.getCompanyId() == null) {
+                request.setAttribute("type", "error" );
+                request.setAttribute("mess", "Công ty không tồn tại.");
+                return;
+            }
             
             UserDAO userDAO = new UserDAO();
             User user = userDAO.getUserById(company.getUserCreated());
+            if (user == null) {
+                request.setAttribute("type", "error" );
+                request.setAttribute("mess", "Không tìm thấy người đại diện của công ty.");
+                return;
+            }
+
             request.setAttribute("company", company);
             request.setAttribute("user", user);
             

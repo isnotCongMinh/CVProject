@@ -71,7 +71,7 @@ public class JobDAO extends DAO {
             if (userId != null && !userId.isBlank()) {
                 sql += " and j.user_created = ? ";
             }
-            if (keyword != null & !keyword.isBlank()) {
+            if (keyword != null && !keyword.isBlank()) {
                 sql += " and (j.title like ? or j.job_id = ?)";
             }
             if (statusFilter != null && !statusFilter.isBlank()) {
@@ -302,7 +302,7 @@ public class JobDAO extends DAO {
             if (userId != null && !userId.isBlank()) {
                 sql += " and j.user_created = ? ";
             }
-            if (keyword != null & !keyword.isBlank()) {
+            if (keyword != null && !keyword.isBlank()) {
                 sql += " and (j.title like ? or j.job_id = ?)";
             }
             if (categoryId != null && !categoryId.isBlank()) {

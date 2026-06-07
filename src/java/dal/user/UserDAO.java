@@ -149,6 +149,7 @@ public class UserDAO extends DBContext {
     try {
 
         PreparedStatement st = connection.prepareStatement(sql);
+        st.setQueryTimeout(10);
 
         st.setString(1, userId);
 
