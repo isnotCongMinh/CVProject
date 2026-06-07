@@ -29,7 +29,7 @@ public class AdminViewDetailCompanyController extends HttpServlet {
             }
 
             CompanyDAO companyDAO = new CompanyDAO();
-            Company company = companyDAO.getDetailCompany(id.trim());
+            Company company = companyDAO.getDetailCompany(id);
             if (company == null || company.getCompanyId() == null) {
                 request.setAttribute("type", "error" );
                 request.setAttribute("mess", "Công ty không tồn tại.");

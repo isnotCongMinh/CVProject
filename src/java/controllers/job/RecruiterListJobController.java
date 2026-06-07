@@ -32,12 +32,7 @@ public class RecruiterListJobController extends HttpServlet {
                 request.setAttribute("href", request.getContextPath() + "/logout");
             } else {
                 userId = user.getUserId();
-                User currentUser = new UserDAO().getUserById(userId);
-
-                if (currentUser != null) {
-                    request.setAttribute("currentUser", currentUser);
-                    request.getSession().setAttribute("user", currentUser);
-                }
+                
             }
             int page = 1;
             int pageSize = 10;
