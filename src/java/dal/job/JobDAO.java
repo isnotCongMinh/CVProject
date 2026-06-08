@@ -492,6 +492,196 @@ public boolean insertJob(Job job) {
 
     return false;
 }
+public boolean deleteJob(String jobId) {
 
+    String sql =
+            "DELETE FROM tb_jobs WHERE job_id = ?";
 
+    try {
+
+        PreparedStatement st =
+                connection.prepareStatement(sql);
+
+        st.setString(1, jobId);
+
+        return st.executeUpdate() > 0;
+
+    } catch (Exception e) {
+
+        e.printStackTrace();
+
+    }
+
+    return false;
+}
+public Job getJobById(String jobId) {
+
+    String sql =
+            "SELECT * FROM tb_jobs WHERE job_id = ?";
+
+    try {
+
+        PreparedStatement st =
+                connection.prepareStatement(sql);
+
+        st.setString(1, jobId);
+
+        ResultSet rs =
+                st.executeQuery();
+
+        if (rs.next()) {
+
+            Job job = new Job();
+
+            job.setJobId(
+                    rs.getString("job_id")
+            );
+
+            job.setCompanyId(
+                    rs.getString("company_id")
+            );
+
+            job.setUserCreated(
+                    rs.getString("user_created")
+            );
+
+            job.setTitle(
+                    rs.getString("title")
+            );
+
+            job.setSalary(
+                    JobSalary.valueOf(
+                            rs.getString("salary")
+                    )
+            );
+
+            job.setLocation(
+                    rs.getString("location")
+            );
+
+            job.setExperience(
+                    JobExperience.valueOf(
+                            rs.getString("experience")
+                    )
+            );
+
+            job.setLevel(
+                    JobLevel.valueOf(
+                            rs.getString("level")
+                    )
+            );
+
+            job.setQuantity(
+                    rs.getInt("quantity")
+            );
+
+            if (rs.getTimestamp("expired_at") != null) {
+
+                job.setExpiredAt(
+                        rs.getTimestamp("expired_at")
+                                .toLocalDateTime()
+                );
+
+            }
+
+            job.setDescription(
+                    rs.getString("description")
+            );
+
+            job.setRequirements(
+                    rs.getString("requirements")
+            );
+
+            job.setBenefits(
+                    rs.getString("benefits")
+            );
+
+            job.setStatus(
+                    JobStatus.fromValue(
+                            rs.getString("status")
+                    )
+            );
+
+            return job;
+        }
+
+    } catch (Exception e) {
+
+        e.printStackTrace();
+
+    }
+
+    return null;
+}
+public boolean updateJob(Job job) {
+
+    String sql = """
+        UPDATE tb_jobs
+        SET
+            title = ?,
+            salary = ?,
+            location = ?,
+            experience = ?,
+            level = ?,
+            quantity = ?,
+            expired_at = ?,
+            description = ?,
+            requirements = ?,
+            benefits = ?,
+            updated_at = GETDATE()
+        WHERE job_id = ?
+        """;
+
+    try {
+
+        PreparedStatement st =
+                connection.prepareStatement(sql);
+
+        st.setString(1,
+                job.getTitle());
+
+        st.setString(2,
+                job.getSalary().name());
+
+        st.setString(3,
+                job.getLocation());
+
+        st.setString(4,
+                job.getExperience().name());
+
+        st.setString(5,
+                job.getLevel().name());
+
+        st.setInt(6,
+                job.getQuantity());
+
+        st.setTimestamp(
+                7,
+                java.sql.Timestamp.valueOf(
+                        job.getExpiredAt()
+                )
+        );
+
+        st.setString(8,
+                job.getDescription());
+
+        st.setString(9,
+                job.getRequirements());
+
+        st.setString(10,
+                job.getBenefits());
+
+        st.setString(11,
+                job.getJobId());
+
+        return st.executeUpdate() > 0;
+
+    } catch (Exception e) {
+
+        e.printStackTrace();
+
+    }
+
+    return false;
+}
 }

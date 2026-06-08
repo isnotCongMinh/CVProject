@@ -19,4 +19,21 @@ public enum JobStatus {
     public String getValue() {
         return value;
     }
+     public static JobStatus fromValue(String value) {
+
+        for (JobStatus status : values()) {
+
+            if (status.getValue()
+                    .equalsIgnoreCase(value)) {
+
+                return status;
+
+            }
+
+        }
+
+        throw new IllegalArgumentException(
+                "Invalid JobStatus: " + value
+        );
+    }
 }
