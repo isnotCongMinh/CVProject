@@ -12,26 +12,120 @@
 
     <link rel="stylesheet"
           href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <style>
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: "Segoe UI", sans-serif;
+        }
+
+        .forgot-card {
+            border: none;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.15);
+        }
+
+        .card-body {
+            padding: 40px;
+        }
+
+        .icon-wrapper {
+            width: 80px;
+            height: 80px;
+            background: rgba(79,70,229,0.1);
+            color: #4f46e5;
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+        }
+
+        .title {
+            font-weight: 700;
+            color: #1f2937;
+        }
+
+        .subtitle {
+            color: #6b7280;
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: #374151;
+        }
+
+        .form-control {
+            height: 50px;
+            border-radius: 12px;
+            border: 1px solid #d1d5db;
+        }
+
+        .form-control:focus {
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 0.2rem rgba(79,70,229,0.15);
+        }
+
+        .btn-reset {
+            height: 50px;
+            border-radius: 12px;
+            font-weight: 600;
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            border: none;
+            transition: all 0.3s ease;
+        }
+
+        .btn-reset:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(79,70,229,0.3);
+        }
+
+        .back-link {
+            text-decoration: none;
+            font-weight: 500;
+            color: #4f46e5;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+        .alert {
+            border-radius: 12px;
+        }
+    </style>
 </head>
 
 <body>
 
-<div class="container mt-5">
+<div class="container">
 
     <div class="row justify-content-center">
 
-        <div class="col-md-5">
+        <div class="col-md-5 col-lg-4">
 
-            <div class="card shadow">
+            <div class="card forgot-card">
 
                 <div class="card-body">
 
-                    <h3 class="text-center mb-4">
+                    <div class="icon-wrapper">
+                        <i class="bi bi-shield-lock"></i>
+                    </div>
+
+                    <h3 class="text-center title mb-2">
                         Quên mật khẩu
                     </h3>
 
-                    <p class="text-muted text-center">
-                        Nhập email đã đăng ký để nhận hướng dẫn đặt lại mật khẩu.
+                    <p class="text-center subtitle">
+                        Nhập email đã đăng ký để nhận hướng dẫn đặt lại mật khẩu
                     </p>
 
                     <c:if test="${not empty error}">
@@ -49,7 +143,7 @@
                     <form action="${pageContext.request.contextPath}/forgot"
                           method="post">
 
-                        <div class="mb-3">
+                        <div class="mb-4">
 
                             <label class="form-label">
                                 Email
@@ -60,21 +154,27 @@
                                    name="email"
                                    placeholder="Nhập email của bạn"
                                    required>
+
                         </div>
 
                         <button type="submit"
-                                class="btn btn-primary w-100">
+                                class="btn btn-primary btn-reset w-100">
 
+                            <i class="bi bi-envelope-paper me-2"></i>
                             Gửi yêu cầu
 
                         </button>
 
                     </form>
 
-                    <div class="text-center mt-3">
+                    <div class="text-center mt-4">
 
-                        <a href="${pageContext.request.contextPath}/view/authentication/login.jsp">
+                        <a class="back-link"
+                           href="${pageContext.request.contextPath}/view/authentication/login.jsp">
+
+                            <i class="bi bi-arrow-left"></i>
                             Quay lại đăng nhập
+
                         </a>
 
                     </div>

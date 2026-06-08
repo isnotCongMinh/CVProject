@@ -13,6 +13,7 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
+import utils.ValidationUtils;
 
 /**
  *
@@ -62,6 +63,19 @@ public class ResetServlet extends HttpServlet {
 
         String newPassword
                 = request.getParameter("newPassword");
+
+        if (!ValidationUtils.isValidPassword(newPassword)) {
+
+            request.setAttribute("error",
+                    "Mật khẩu phải có ít nhất 8 ký tự, "
+                    + "bao gồm chữ hoa, chữ thường và số");
+
+            request.getRequestDispatcher(
+                    "/view/authentication/reset.jsp")
+                    .forward(request, response);
+
+            return;
+        }
 
         UserDAO dao = new UserDAO();
 
