@@ -56,6 +56,8 @@ public class PostControllers extends HttpServlet {
             req.setAttribute("currentPage", page);
             req.setAttribute("totalPages", totalPages);
             req.getRequestDispatcher("/view/Blogs/blog.jsp").forward(req, resp);
+            } else if (uri.endsWith("/blog/create")) {
+    req.getRequestDispatcher("/view/Blogs/post-form.jsp").forward(req, resp);
 
         } else if (uri.endsWith("/blog/detail")) {
             String postId = req.getParameter("postId");
