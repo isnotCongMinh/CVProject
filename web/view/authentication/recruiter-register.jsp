@@ -153,11 +153,19 @@
 
                                 <div class="form-field">
                                     <label>Mật khẩu *</label>
-                                    <input type="password"
-                                           name="password"
-                                           minlength="8"
-                                           placeholder="Ít nhất 8 ký tự"
-                                           required>
+                                    <div class="input-shell">
+                                        <input type="password"
+                                               name="password"
+                                               class="password-input"
+                                               minlength="8"
+                                               placeholder="Ít nhất 8 ký tự"
+                                               required>
+
+                                        <button type="button"
+                                                class="toggle-password">
+                                            <i class="bi bi-eye"></i>
+                                        </button>
+                                    </div>
                                 </div>
 
                             </div>
@@ -279,6 +287,6 @@
 
 
         </main>
-
+        <script src="${pageContext.request.contextPath}/js/register.js"></script>
     </body>
 </html>

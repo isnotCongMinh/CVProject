@@ -526,3 +526,7 @@ body {
         align-items: flex-start;
     }
 }
+
+input[type="password"]::-ms-reveal {
+    display: none;
+}
