@@ -351,7 +351,7 @@
                                             <label class="form-label fw-medium text-dark">Số điện thoại liên hệ</label>
                                             <div class="input-group">
                                                 <span class="input-group-text bg-light"><i class="bi bi-telephone-fill text-muted"></i></span>
-                                                <input type="text" class="form-control bg-light text-muted" value="${company.phoneNumber}" readonly>
+                                                <input type="text" class="form-control bg-light text-muted" value="${sessionScope.user.phoneNumber}" readonly>
                                             </div>
                                         </div>
                                     </div>

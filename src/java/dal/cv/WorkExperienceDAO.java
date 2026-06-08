@@ -1,0 +1,55 @@
+package dal.cv;
+
+import dal.DAO;
+import java.sql.*;
+import java.util.ArrayList;
+import java.util.List;
+import model.cv.WorkExperience;
+
+
+public class WorkExperienceDAO extends DAO {
+    public List<WorkExperience> getListWorkExperienceByCvId(String cvId) {
+        try {
+            List<WorkExperience> workExperienceList = new ArrayList<>();
+            String sql = """
+                         select * from [tb_work_experiences]
+                         where cv_id = ?
+                         """;
+            int index = 1;
+            PreparedStatement ps = this.connection.prepareStatement(sql);
+            ps.setString(index++, cvId);
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+
+                WorkExperience we =new WorkExperience();
+
+                we.setExperienceId(rs.getString("experience_id"));
+
+                we.setCvId(rs.getString("cv_id"));
+
+                // convert datetime -> LocalDateTime
+                Timestamp startDate =rs.getTimestamp("date_start");
+
+                Timestamp endDate =rs.getTimestamp("date_end");
+
+                we.setDateStart(startDate != null? startDate.toLocalDateTime(): null);
+
+                we.setDateEnd(endDate != null? endDate.toLocalDateTime(): null);
+
+                we.setCompanyName(rs.getString("company_name"));
+
+                we.setPosition(rs.getString("position") );
+
+                we.setDescription(rs.getString("description"));
+
+                workExperienceList.add(we);
+            }
+            ps.close();
+            rs.close();
+            return workExperienceList;
+        } catch(Exception e) {
+            this.status = e.getMessage();
+            throw new IllegalArgumentException("Hệ thống lỗi. Vui lòng thử lại sau!");
+        }
+    }
+}

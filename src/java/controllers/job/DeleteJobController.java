@@ -3,9 +3,9 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/JSP_Servlet/Servlet.java to edit this template
  */
 
-package controllers.user;
+package controllers.job;
 
-import dal.user.UserDAO;
+import dal.job.JobDAO;
 import java.io.IOException;
 import java.io.PrintWriter;
 import jakarta.servlet.ServletException;
@@ -13,15 +13,13 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import java.util.List;
-import model.User;
 
 /**
  *
  * @author THIS PC
  */
-@WebServlet(name="SearchAccountController", urlPatterns={"/searchAccount"})
-public class SearchAccountController extends HttpServlet {
+@WebServlet(name="DeleteJobController", urlPatterns={"/delete-job"})
+public class DeleteJobController extends HttpServlet {
    
     /** 
      * Processes requests for both HTTP <code>GET</code> and <code>POST</code> methods.
@@ -38,10 +36,10 @@ public class SearchAccountController extends HttpServlet {
             out.println("<!DOCTYPE html>");
             out.println("<html>");
             out.println("<head>");
-            out.println("<title>Servlet SearchAccountController</title>");  
+            out.println("<title>Servlet DeleteJobController</title>");  
             out.println("</head>");
             out.println("<body>");
-            out.println("<h1>Servlet SearchAccountController at " + request.getContextPath () + "</h1>");
+            out.println("<h1>Servlet DeleteJobController at " + request.getContextPath () + "</h1>");
             out.println("</body>");
             out.println("</html>");
         }
@@ -59,18 +57,30 @@ public class SearchAccountController extends HttpServlet {
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
     throws ServletException, IOException {
         //processRequest(request, response);
-          String search = request.getParameter("search");
-        String role = request.getParameter("role");
-        String sort = request.getParameter("sort");
+         String jobId =
+                request.getParameter("id");
 
-        UserDAO dao = new UserDAO();
+        JobDAO dao =
+                new JobDAO();
 
-        List<User> list = dao.searchUsers(search, role, sort);
+        boolean success =
+                dao.deleteJob(jobId);
 
-        request.setAttribute("listUser", list);
+        if (success) {
 
-        request.getRequestDispatcher("view/admin/view-list-account.jsp")
-                .forward(request, response);
+            response.sendRedirect(
+                    request.getContextPath()
+                    + "/recruiter/job-list"
+            );
+
+        } else {
+
+            response.sendRedirect(
+                    request.getContextPath()
+                    + "/recruiter/job-list?error=delete"
+            );
+
+        }
     } 
 
     /** 

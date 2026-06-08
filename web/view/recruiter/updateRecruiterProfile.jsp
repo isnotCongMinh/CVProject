@@ -350,21 +350,6 @@
                                 </c:if>
                             </div>
 
-                            <div>
-                                <label for="registrationCertificateUrl" class="form-label update-label">URL giấy phép đăng ký</label>
-                                <input type="url"
-                                       id="registrationCertificateUrl"
-                                       name="registrationCertificateUrl"
-                                       class="form-control update-input ${not empty fieldErrors.registrationCertificateUrl ? 'is-invalid' : ''}"
-                                       value="<c:out value='${formValues.registrationCertificateUrl}'/>"
-                                       placeholder="https://..."
-                                       data-track="true">
-                                <div id="registrationCertificateUrlClientError" class="invalid-feedback"></div>
-                                <c:if test="${not empty fieldErrors.registrationCertificateUrl}">
-                                    <div class="invalid-feedback d-block"><c:out value="${fieldErrors.registrationCertificateUrl}"/></div>
-                                </c:if>
-                            </div>
-
                             <div class="form-grid-full">
                                 <label for="description" class="form-label update-label">Giới thiệu công ty</label>
                                 <textarea id="description"
@@ -535,8 +520,8 @@
                             : '');
                     }
 
-                    if (field.name === 'websiteUrl' || field.name === 'registrationCertificateUrl') {
-                        return setFieldError(field, !isValidUrl(value) ? 'URL không hợp lệ.' : '');
+                    if (field.name === 'websiteUrl') {
+                        return setFieldError(field, !isValidUrl(value) ? 'URL không hợp lệ.Xin vui lòng nhập URL đầy đủ' : '');
                     }
 
                     if (field.type === 'file' && field.files.length > 0) {

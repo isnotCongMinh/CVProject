@@ -17,7 +17,6 @@ public class Company {
     private String description;
     private String logoUrl;
     private String websiteUrl;
-    private String registrationCertificateUrl;
     private CompanyStatus status;
     private LocalDateTime approveAt;
     private LocalDateTime createdAt;
@@ -27,7 +26,7 @@ public class Company {
     public Company() {
     }
 
-    public Company(String companyId, String userCreated, String companyName, String taxCode, String companySize, String address, String email, String phoneNumber, String description, String logoUrl, String websiteUrl, String registrationCertificateUrl, CompanyStatus status, LocalDateTime approveAt, LocalDateTime createdAt, LocalDateTime updatedAt, String rejectReason) {
+    public Company(String companyId, String userCreated, String companyName, String taxCode, String companySize, String address, String email, String phoneNumber, String description, String logoUrl, String websiteUrl, CompanyStatus status, LocalDateTime approveAt, LocalDateTime createdAt, LocalDateTime updatedAt, String rejectReason) {
         this.companyId = companyId;
         this.userCreated = userCreated;
         this.companyName = companyName;
@@ -39,7 +38,6 @@ public class Company {
         this.description = description;
         this.logoUrl = logoUrl;
         this.websiteUrl = websiteUrl;
-        this.registrationCertificateUrl = registrationCertificateUrl;
         this.status = status;
         this.approveAt = approveAt;
         this.createdAt = createdAt;
@@ -143,14 +141,6 @@ public class Company {
 
     public void setWebsiteUrl(String websiteUrl) {
         this.websiteUrl = websiteUrl;
-    }
-
-    public String getRegistrationCertificateUrl() {
-        return registrationCertificateUrl;
-    }
-
-    public void setRegistrationCertificateUrl(String registrationCertificateUrl) {
-        this.registrationCertificateUrl = registrationCertificateUrl;
     }
 
     public CompanyStatus getStatus() {

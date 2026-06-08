@@ -117,7 +117,7 @@
 <div class="container">
 
     <h2 class="section-title">
-        DANH SÁCH CÁC CÔNG TY NỔI BẬT
+        DANH SÁCH CÁC CÔNG TY
     </h2>
 
     <div class="row g-4">
@@ -161,7 +161,7 @@
                             ${c.description}
                         </p>
 
-                        <a href="#"
+                        <a href="${pageContext.request.contextPath}/company-detail?id=${c.companyId}"
                            class="btn btn-outline-primary w-100">
 
                             Xem công ty

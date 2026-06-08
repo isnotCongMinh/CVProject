@@ -1,5 +1,91 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 
+<c:set var="contextPath" value="${pageContext.request.contextPath}" />
+<c:set var="sidebarUser" value="${adminUser}" />
+<c:if test="${empty sidebarUser}">
+    <c:set var="sidebarUser" value="${profileUser}" />
+</c:if>
+<c:if test="${empty sidebarUser}">
+    <c:set var="sidebarUser" value="${user}" />
+</c:if>
+<c:if test="${empty sidebarUser}">
+    <c:set var="sidebarUser" value="${sessionScope.user}" />
+</c:if>
+
+<c:set var="sidebarName" value="${sidebarUser.fullName}" />
+<c:if test="${empty sidebarName}">
+    <c:set var="sidebarName" value="${sidebarUser.username}" />
+</c:if>
+<c:if test="${empty sidebarName}">
+    <c:set var="sidebarName" value="Admin User" />
+</c:if>
+
+<c:set var="sidebarEmail" value="${sidebarUser.email}" />
+<c:if test="${empty sidebarEmail}">
+    <c:set var="sidebarEmail" value="Chưa cập nhật" />
+</c:if>
+
+<c:set var="sidebarInitialSource" value="${sidebarUser.fullName}" />
+<c:if test="${empty sidebarInitialSource}">
+    <c:set var="sidebarInitialSource" value="${sidebarUser.username}" />
+</c:if>
+<c:if test="${empty sidebarInitialSource}">
+    <c:set var="sidebarInitialSource" value="A" />
+</c:if>
+
+<c:if test="${not empty sidebarUser.avatarUrl}">
+    <c:choose>
+        <c:when test="${fn:startsWith(sidebarUser.avatarUrl, 'http://') or fn:startsWith(sidebarUser.avatarUrl, 'https://')}">
+            <c:set var="sidebarAvatarSrc" value="${sidebarUser.avatarUrl}" />
+        </c:when>
+        <c:when test="${fn:startsWith(sidebarUser.avatarUrl, '/')}">
+            <c:set var="sidebarAvatarSrc" value="${contextPath}${sidebarUser.avatarUrl}" />
+        </c:when>
+        <c:otherwise>
+            <c:set var="sidebarAvatarSrc" value="${contextPath}/${sidebarUser.avatarUrl}" />
+        </c:otherwise>
+    </c:choose>
+</c:if>
+<style>
+    .account-trigger {
+    min-width: 0;
+}
+
+.account-user-info {
+    min-width: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.account-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: #0f172a;
+
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.account-email {
+    font-size: 12px;
+    color: #64748b;
+
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    display: block;
+    max-width: 100%;
+}
+
+.account-caret {
+    flex-shrink: 0;
+}
+</style>
 <aside id="sidebar" class="sidebar">
 
     <!-- HEADER -->
@@ -99,59 +185,61 @@
     <!-- FOOTER -->
     <div class="sidebar-footer border-top p-3">
 
-        <div class="dropdown dropup w-100">
+        <div class="dropdown dropup account-dropdown w-100">
 
             <!-- Trigger -->
-            <div class="d-flex align-items-center gap-3 p-2 rounded-3"
-                 role="button"
-                 data-bs-toggle="dropdown"
-                 aria-expanded="false"
-                 style="cursor: pointer;">
+            <button class="account-trigger d-flex align-items-center gap-3 p-2 rounded-3 bg-transparent border-0 w-100 text-start"
+                    type="button"
+                    data-bs-toggle="dropdown"
+                    aria-expanded="false">
 
                 <!-- Avatar -->
-                <div class="avatar-admin">
-                    A
-                </div>
+                <span class="account-avatar-wrap">
+                    <c:choose>
+                        <c:when test="${not empty sidebarAvatarSrc}">
+                            <img class="account-avatar avatar-admin"
+                                 src="${fn:escapeXml(sidebarAvatarSrc)}"
+                                 alt="Admin avatar"
+                                 width="44"
+                                 height="44"
+                                 onerror="this.classList.add('d-none'); this.nextElementSibling.classList.remove('d-none');">
+                            <span class="account-avatar-fallback avatar-admin d-none">
+                                <c:out value="${fn:toUpperCase(fn:substring(sidebarInitialSource, 0, 1))}" />
+                            </span>
+                        </c:when>
+                        <c:otherwise>
+                            <span class="account-avatar-fallback avatar-admin">
+                                <c:out value="${fn:toUpperCase(fn:substring(sidebarInitialSource, 0, 1))}" />
+                            </span>
+                        </c:otherwise>
+                    </c:choose>
+                </span>
 
-                <!-- User Info -->
-                <div class="user-info flex-grow-1">
+               <!-- User Info -->
+                <span class="account-user-info user-info flex-grow-1">
+                    <span class="account-name">
+                        <c:out value="${sidebarName}" />
+                    </span>
 
-                    <div class="fw-semibold small">
-                        Admin User
-                    </div>
-
-                    <small class="text-muted">
-                        admin@system.vn
-                    </small>
-
-                </div>
+                    <span class="account-email"
+                          title="${sidebarEmail}">
+                        <c:out value="${sidebarEmail}" />
+                    </span>
+                </span>
 
                 <!-- Arrow -->
-                <i class="bi bi-chevron-up text-muted"></i>
+                <i class="bi bi-chevron-up account-caret menu-text"></i>
 
-            </div>
+            </button>
 
             <!-- Dropdown -->
-            <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-4 w-100 p-2">
-
-                <!-- Account Info -->
-                <li class="px-3 py-2 border-bottom">
-
-                    <div class="fw-semibold">
-                        Admin User
-                    </div>
-
-                    <small class="text-muted">
-                        admin@system.vn
-                    </small>
-
-                </li>
+            <ul class="dropdown-menu dropdown-menu-end admin-account-menu account-menu shadow border-0 rounded-4 p-2">
 
                 <!-- Profile -->
                 <li>
 
                     <a class="dropdown-item rounded-3 py-2"
-                       href="profile">
+                       href="${contextPath}/admin/profile">
 
                         <i class="bi bi-person-circle me-2"></i>
                         Thông tin cá nhân

@@ -1,0 +1,286 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/JSP_Servlet/Servlet.java to edit this template
+ */
+
+package controllers.job;
+
+import dal.job.JobDAO;
+import enums.JobExperience;
+import enums.JobLevel;
+import enums.JobSalary;
+import enums.JobStatus;
+import java.io.IOException;
+import java.io.PrintWriter;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import java.time.LocalDate;
+import model.Job;
+
+/**
+ *
+ * @author THIS PC
+ */
+@WebServlet(name="EditJobController", urlPatterns={"/edit-job"})
+public class EditJobController extends HttpServlet {
+   
+    /** 
+     * Processes requests for both HTTP <code>GET</code> and <code>POST</code> methods.
+     * @param request servlet request
+     * @param response servlet response
+     * @throws ServletException if a servlet-specific error occurs
+     * @throws IOException if an I/O error occurs
+     */
+    protected void processRequest(HttpServletRequest request, HttpServletResponse response)
+    throws ServletException, IOException {
+        response.setContentType("text/html;charset=UTF-8");
+        try (PrintWriter out = response.getWriter()) {
+            /* TODO output your page here. You may use following sample code. */
+            out.println("<!DOCTYPE html>");
+            out.println("<html>");
+            out.println("<head>");
+            out.println("<title>Servlet EditJobController</title>");  
+            out.println("</head>");
+            out.println("<body>");
+            out.println("<h1>Servlet EditJobController at " + request.getContextPath () + "</h1>");
+            out.println("</body>");
+            out.println("</html>");
+        }
+    } 
+
+    // <editor-fold defaultstate="collapsed" desc="HttpServlet methods. Click on the + sign on the left to edit the code.">
+    /** 
+     * Handles the HTTP <code>GET</code> method.
+     * @param request servlet request
+     * @param response servlet response
+     * @throws ServletException if a servlet-specific error occurs
+     * @throws IOException if an I/O error occurs
+     */
+    @Override
+    protected void doGet(HttpServletRequest request, HttpServletResponse response)
+    throws ServletException, IOException {
+        //processRequest(request, response);
+       String jobId =
+                request.getParameter("id");
+
+        JobDAO dao =
+                new JobDAO();
+
+        Job job =
+                dao.getJobById(jobId);
+
+        request.setAttribute(
+                "job",
+                job
+        );
+
+        request.getRequestDispatcher(
+                "/view/recruiter/edit-job.jsp"
+        ).forward(
+                request,
+                response
+        );
+    } 
+
+    /** 
+     * Handles the HTTP <code>POST</code> method.
+     * @param request servlet request
+     * @param response servlet response
+     * @throws ServletException if a servlet-specific error occurs
+     * @throws IOException if an I/O error occurs
+     */
+    @Override
+    protected void doPost(HttpServletRequest request, HttpServletResponse response)
+    throws ServletException, IOException {
+        //processRequest(request, response);
+           try {
+
+            JobDAO dao =
+                    new JobDAO();
+
+            String jobId =
+                    request.getParameter("jobId");
+
+            Job oldJob =
+                    dao.getJobById(jobId);
+
+            if (oldJob == null) {
+
+                response.sendRedirect(
+                        request.getContextPath()
+                        + "/recruiter/job-list"
+                );
+
+                return;
+            }
+
+            Job job = new Job();
+
+            job.setJobId(jobId);
+
+            job.setTitle(
+                    request.getParameter("job_title")
+            );
+
+            job.setSalary(
+                    JobSalary.valueOf(
+                            request.getParameter("salary")
+                    )
+            );
+
+            job.setLocation(
+                    request.getParameter("location")
+            );
+
+            job.setExperience(
+                    JobExperience.valueOf(
+                            request.getParameter("experience")
+                    )
+            );
+
+            job.setLevel(
+                    JobLevel.valueOf(
+                            request.getParameter("level")
+                    )
+            );
+
+            job.setQuantity(
+                    Integer.parseInt(
+                            request.getParameter("quantity")
+                    )
+            );
+
+            job.setExpiredAt(
+                    LocalDate.parse(
+                            request.getParameter("expired_at")
+                    ).atStartOfDay()
+            );
+
+            job.setDescription(
+                    request.getParameter("description")
+            );
+
+            job.setRequirements(
+                    request.getParameter("requirements")
+            );
+
+            job.setBenefits(
+                    request.getParameter("benefits")
+            );
+
+            // =========================
+            // STATUS BUSINESS LOGIC
+            // =========================
+
+            switch (oldJob.getStatus()) {
+
+                case DRAFT:
+
+                    job.setStatus(
+                            JobStatus.DRAFT
+                    );
+
+                    break;
+
+                case PENDING:
+
+                    job.setStatus(
+                            JobStatus.PENDING
+                    );
+
+                    break;
+
+                case APPROVE:
+                case REJECT:
+
+                    job.setStatus(
+                            JobStatus.PENDING
+                    );
+
+                    break;
+
+                case EXPIRED:
+
+                    job.setStatus(
+                            JobStatus.EXPIRED
+                    );
+
+                    break;
+
+                case DELETED:
+
+                    job.setStatus(
+                            JobStatus.DELETED
+                    );
+
+                    break;
+
+                default:
+
+                    job.setStatus(
+                            oldJob.getStatus()
+                    );
+            }
+
+            boolean success =
+                    dao.updateJob(job);
+
+            if (success) {
+
+                response.sendRedirect(
+                        request.getContextPath()
+                        + "/recruiter/job-list"
+                );
+
+            } else {
+
+                request.setAttribute(
+                        "error",
+                        "Update Job Failed"
+                );
+
+                request.setAttribute(
+                        "job",
+                        oldJob
+                );
+
+                request.getRequestDispatcher(
+                        "/view/recruiter/edit-job.jsp"
+                ).forward(
+                        request,
+                        response
+                );
+            }
+
+        } catch (Exception e) {
+
+            e.printStackTrace();
+
+            request.setAttribute(
+                    "error",
+                    e.getMessage()
+            );
+
+            request.getRequestDispatcher(
+                    "/view/recruiter/edit-job.jsp"
+            ).forward(
+                    request,
+                    response
+            );
+        }
+    
+    }
+
+    /** 
+     * Returns a short description of the servlet.
+     * @return a String containing servlet description
+     */
+    @Override
+    public String getServletInfo() {
+        return "Short description";
+    }// </editor-fold>
+
+}

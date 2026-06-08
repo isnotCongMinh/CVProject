@@ -206,7 +206,7 @@
 
                                                 <div class="d-grid gap-2">
 
-                                                    <a href="cv-detail?id=${cv.cvId}" class="btn rounded-3" style="background:#eff6ff;
+                                                    <a href="detail-cv?id=${cv.cvId}" class="btn rounded-3" style="background:#eff6ff;
                                                color:#2563eb;">
 
                                                         <i class="bi bi-eye me-1"></i>

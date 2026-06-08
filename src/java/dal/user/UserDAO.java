@@ -1,5 +1,6 @@
 package dal.user;
 
+import java.time.format.DateTimeFormatter;
 import dal.DBContext;
 import model.User;
 import enums.Role;
@@ -42,7 +43,12 @@ public class UserDAO extends DBContext {
                 u.setCreatedAt(
                         rs.getTimestamp("created_at").toLocalDateTime()
                 );
+                DateTimeFormatter formatter
+                        = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
+                u.setCreatedAtDisplay(
+                        u.getCreatedAt().format(formatter)
+                );
                 list.add(u);
 
             }
@@ -57,7 +63,8 @@ public class UserDAO extends DBContext {
 
     public List<User> searchUsers(String search,
             String role,
-            String sort) {
+            String sort, int page,
+            int pageSize) {
 
         List<User> list = new ArrayList<>();
 
@@ -77,18 +84,15 @@ public class UserDAO extends DBContext {
         }
 
         // SORT
-        if (sort != null) {
+        if ("oldest".equals(sort)) {
 
-            if (sort.equals("newest")) {
+            sql += " ORDER BY created_at ASC ";
 
-                sql += " ORDER BY created_at DESC ";
+        } else {
 
-            } else if (sort.equals("oldest")) {
-
-                sql += " ORDER BY created_at ASC ";
-            }
+            sql += " ORDER BY created_at DESC ";
         }
-
+        sql += " OFFSET ? ROWS FETCH NEXT ? ROWS ONLY ";
         try {
 
             PreparedStatement st = connection.prepareStatement(sql);
@@ -107,7 +111,12 @@ public class UserDAO extends DBContext {
 
                 st.setString(index++, role);
             }
+            int offset
+                    = (page - 1) * pageSize;
 
+            st.setInt(index++, offset);
+
+            st.setInt(index++, pageSize);
             ResultSet rs = st.executeQuery();
 
             while (rs.next()) {
@@ -129,7 +138,12 @@ public class UserDAO extends DBContext {
                 u.setCreatedAt(
                         rs.getTimestamp("created_at").toLocalDateTime()
                 );
+                DateTimeFormatter formatter
+                        = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
+                u.setCreatedAtDisplay(
+                        u.getCreatedAt().format(formatter)
+                );
                 list.add(u);
 
             }
@@ -141,102 +155,187 @@ public class UserDAO extends DBContext {
         return list;
 
     }
-    
-    public User getUserById(String userId) {
 
-    String sql = "SELECT * FROM tb_users WHERE user_id = ?";
+        public User getUserById(String userId) {
 
-    try {
+        String sql = "SELECT * FROM tb_users WHERE user_id = ?";
+
+
+        try {
 
         PreparedStatement st = connection.prepareStatement(sql);
+        st.setQueryTimeout(10);
 
-        st.setString(1, userId);
 
-        ResultSet rs = st.executeQuery();
+            
 
-        if (rs.next()) {
+            st.setString(1, userId);
 
-            User u = new User();
+            ResultSet rs = st.executeQuery();
 
-            u.setUserId(rs.getString("user_id"));
-            u.setUsername(rs.getString("username"));
-            u.setEmail(rs.getString("email"));
-            u.setPhoneNumber(rs.getString("phone_number"));
-            u.setFullName(rs.getString("full_name"));
-            u.setAvatarUrl(rs.getString("avatar_url"));
+            if (rs.next()) {
 
-            if (rs.getDate("date_of_birth") != null) {
-                u.setDateOfBirth(
-                        rs.getDate("date_of_birth").toLocalDate()
+                User u = new User();
+
+                u.setUserId(rs.getString("user_id"));
+                u.setUsername(rs.getString("username"));
+                u.setEmail(rs.getString("email"));
+                u.setPhoneNumber(rs.getString("phone_number"));
+                u.setFullName(rs.getString("full_name"));
+                u.setAvatarUrl(rs.getString("avatar_url"));
+
+                if (rs.getDate("date_of_birth") != null) {
+                    u.setDateOfBirth(
+                            rs.getDate("date_of_birth").toLocalDate()
+                    );
+                }
+
+                u.setGender(rs.getString("gender"));
+
+                u.setRole(
+                        Role.valueOf(
+                                rs.getString("role").toUpperCase()
+                        )
                 );
+
+                u.setStatus(
+                        UserStatus.valueOf(
+                                rs.getString("status")
+                        )
+                );
+
+                if (rs.getTimestamp("created_at") != null) {
+                    u.setCreatedAt(
+                            rs.getTimestamp("created_at")
+                                    .toLocalDateTime()
+                    );
+                    DateTimeFormatter formatter
+                        = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+
+                u.setCreatedAtDisplay(
+                        u.getCreatedAt().format(formatter)
+                );
+                }
+
+                if (rs.getTimestamp("updated_at") != null) {
+                    u.setUpdatedAt(
+                            rs.getTimestamp("updated_at")
+                                    .toLocalDateTime()
+                    );
+                }
+
+                if (rs.getTimestamp("last_login_at") != null) {
+                    u.setLastLoginAt(
+                            rs.getTimestamp("last_login_at")
+                                    .toLocalDateTime()
+                    );
+                    DateTimeFormatter formatter
+                        = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+
+                u.setLastLoginAtDisplay(
+                        u.getLastLoginAt().format(formatter)
+                );
+                }
+                
+                return u;
             }
 
-            u.setGender(rs.getString("gender"));
-
-            u.setRole(
-                    Role.valueOf(
-                            rs.getString("role").toUpperCase()
-                    )
-            );
-
-            u.setStatus(
-                    UserStatus.valueOf(
-                            rs.getString("status")
-                    )
-            );
-
-            if (rs.getTimestamp("created_at") != null) {
-                u.setCreatedAt(
-                        rs.getTimestamp("created_at")
-                                .toLocalDateTime()
-                );
-            }
-
-            if (rs.getTimestamp("updated_at") != null) {
-                u.setUpdatedAt(
-                        rs.getTimestamp("updated_at")
-                                .toLocalDateTime()
-                );
-            }
-
-            if (rs.getTimestamp("last_login_at") != null) {
-                u.setLastLoginAt(
-                        rs.getTimestamp("last_login_at")
-                                .toLocalDateTime()
-                );
-            }
-
-            return u;
+        } catch (Exception e) {
+            e.printStackTrace();
         }
 
-    } catch (Exception e) {
-        e.printStackTrace();
+        return null;
     }
 
-    return null;
-}
     public boolean updateUserStatus(String userId,
-                                UserStatus status) {
+            UserStatus status) {
 
-    String sql =
-        "UPDATE tb_users "
-      + "SET status = ? "
-      + "WHERE user_id = ?";
+        String sql
+                = "UPDATE tb_users "
+                + "SET status = ? "
+                + "WHERE user_id = ?";
 
-    try {
+        try {
 
-        PreparedStatement st =
-            connection.prepareStatement(sql);
+            PreparedStatement st
+                    = connection.prepareStatement(sql);
 
-        st.setString(1, status.name());
-        st.setString(2, userId);
+            st.setString(1, status.name());
+            st.setString(2, userId);
 
-        return st.executeUpdate() > 0;
+            return st.executeUpdate() > 0;
 
-    } catch (Exception e) {
-        e.printStackTrace();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return false;
     }
 
-    return false;
-}
+    public int countUsers(
+            String search,
+            String role) {
+
+        String sql
+                = "SELECT COUNT(*) "
+                + "FROM tb_users "
+                + "WHERE 1=1 ";
+
+        if (search != null
+                && !search.trim().isEmpty()) {
+
+            sql
+                    += " AND (full_name LIKE ? "
+                    + "OR email LIKE ?) ";
+        }
+
+        if (role != null
+                && !role.isEmpty()) {
+
+            sql
+                    += " AND role = ? ";
+        }
+
+        try {
+
+            PreparedStatement st
+                    = connection.prepareStatement(sql);
+
+            int index = 1;
+
+            if (search != null
+                    && !search.trim().isEmpty()) {
+
+                st.setString(
+                        index++,
+                        "%" + search + "%");
+
+                st.setString(
+                        index++,
+                        "%" + search + "%");
+            }
+
+            if (role != null
+                    && !role.isEmpty()) {
+
+                st.setString(
+                        index++,
+                        role);
+            }
+
+            ResultSet rs
+                    = st.executeQuery();
+
+            if (rs.next()) {
+
+                return rs.getInt(1);
+            }
+
+        } catch (Exception e) {
+
+            e.printStackTrace();
+        }
+
+        return 0;
+    }
 }

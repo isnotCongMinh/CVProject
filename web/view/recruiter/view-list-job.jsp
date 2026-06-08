@@ -362,11 +362,11 @@
                                                            class="btn btn-outline-primary btn-sm">
                                                             Xem chi tiết
                                                         </a>
-                                                        <a href="edit-job?id=${job.jobId}"
+                                                        <a href="${pageContext.request.contextPath}/edit-job?id=${job.jobId}"
                                                            class="btn btn-outline-warning btn-sm">
                                                             <i class="fa-solid fa-pen-to-square"></i>
                                                         </a>  
-                                                        <a href="delete-job?id=${job.jobId}"
+                                                        <a href="${pageContext.request.contextPath}/delete-job?id=${job.jobId}"
                                                            class="btn btn-outline-danger btn-sm"
                                                            onclick="return confirm('Bạn có chắc muốn xóa công việc này không?')">
                                                             <i class="fa-solid fa-trash"></i>

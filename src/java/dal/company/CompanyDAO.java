@@ -8,7 +8,7 @@ import model.Company;
 public class CompanyDAO extends DAO {
 
     public Company getDetailCompany(String companyId) {
-        Company company = new Company();
+        Company company = null;
         try {
             String sql = """
                     SELECT *
@@ -18,10 +18,12 @@ public class CompanyDAO extends DAO {
 
             int index = 1;
             PreparedStatement ps = this.connection.prepareStatement(sql);
+            ps.setQueryTimeout(10);
             ps.setString(index++, companyId);
             ResultSet rs = ps.executeQuery();
 
             if (rs.next()) {
+                company = new Company();
                 company.setCompanyId(rs.getString("company_id"));
                 company.setUserCreated(rs.getString("user_created"));
                 company.setCompanyName(rs.getString("company_name"));
@@ -33,7 +35,6 @@ public class CompanyDAO extends DAO {
                 company.setDescription(rs.getString("description"));
                 company.setLogoUrl(rs.getString("logo_url"));
                 company.setWebsiteUrl(rs.getString("website_url"));
-                company.setRegistrationCertificateUrl(rs.getString("registration_certificate_url"));
 
                 String status = rs.getString("status");
                 if (status != null) {
@@ -96,7 +97,6 @@ public class CompanyDAO extends DAO {
                 company.setDescription(rs.getString("description"));
                 company.setLogoUrl(rs.getString("logo_url"));
                 company.setWebsiteUrl(rs.getString("website_url"));
-                company.setRegistrationCertificateUrl(rs.getString("registration_certificate_url"));
 
                 String status = rs.getString("status");
                 if (status != null) {

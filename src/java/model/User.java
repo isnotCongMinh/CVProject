@@ -1,43 +1,43 @@
-    package model;
+package model;
 
-    import java.time.LocalDate;
-    import java.time.LocalDateTime;
-    import enums.Role;
-    import enums.UserStatus;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import enums.Role;
+import enums.UserStatus;
 
+public class User {
 
-    public class User {
+    private String userId;
 
-        private String userId;
+    private String username;
 
-        private String username;
+    private String email;
 
-        private String email;
+    private String phoneNumber;
 
-        private String phoneNumber;
+    private String password;
 
-        private String password;
+    private String fullName;
 
-        private String fullName;
+    private String avatarUrl;
 
-        private String avatarUrl;
+    private LocalDate dateOfBirth;
 
-        private LocalDate dateOfBirth;
+    private String gender;
 
-        private String gender;
+    private UserStatus status;
 
-        private UserStatus status;
+    private Role role;
 
-        private Role role;
+    private String emailVerifiedAt;
 
-        private String emailVerifiedAt;
+    private LocalDateTime createdAt;
 
-        private LocalDateTime createdAt;
+    private LocalDateTime updatedAt;
 
-        private LocalDateTime updatedAt;
-
-        private LocalDateTime lastLoginAt;
-
+    private LocalDateTime lastLoginAt;
+    private String createdAtDisplay;
+    private String lastLoginAtDisplay;
     public User() {
     }
 
@@ -178,7 +178,21 @@
     public void setLastLoginAt(LocalDateTime lastLoginAt) {
         this.lastLoginAt = lastLoginAt;
     }
-        
-        
 
+    public String getCreatedAtDisplay() {
+        return createdAtDisplay;
     }
+
+    public void setCreatedAtDisplay(String createdAtDisplay) {
+        this.createdAtDisplay = createdAtDisplay;
+    }
+
+    public String getLastLoginAtDisplay() {
+        return lastLoginAtDisplay;
+    }
+
+    public void setLastLoginAtDisplay(String lastLoginAtDisplay) {
+        this.lastLoginAtDisplay = lastLoginAtDisplay;
+    }
+    
+}

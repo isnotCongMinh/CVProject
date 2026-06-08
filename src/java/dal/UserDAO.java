@@ -35,6 +35,60 @@ public class UserDAO extends DBContext {
         return false;
     }
 
+    public boolean isEmailUsedByOtherUser(String email, String userId) {
+
+        String sql = """
+                     SELECT 1
+                     FROM tb_users
+                     WHERE email = ?
+                       AND user_id <> ?
+                     """;
+
+        try {
+
+            PreparedStatement ps = connection.prepareStatement(sql);
+
+            ps.setString(1, email);
+            ps.setString(2, userId);
+
+            ResultSet rs = ps.executeQuery();
+
+            return rs.next();
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return false;
+    }
+
+    public boolean isUsernameUsedByOtherUser(String username, String userId) {
+
+        String sql = """
+                     SELECT 1
+                     FROM tb_users
+                     WHERE username = ?
+                       AND user_id <> ?
+                     """;
+
+        try {
+
+            PreparedStatement ps = connection.prepareStatement(sql);
+
+            ps.setString(1, username);
+            ps.setString(2, userId);
+
+            ResultSet rs = ps.executeQuery();
+
+            return rs.next();
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return false;
+    }
+
     // REGISTER USER
     public boolean register(String username, String fullName, String email, String password, String role) {
         String userId = UUID.randomUUID().toString();
@@ -294,6 +348,41 @@ public class UserDAO extends DBContext {
 
         } catch (SQLException e) {
 
+            e.printStackTrace();
+        }
+
+        return false;
+    }
+
+    public boolean updateAdminProfile(String userId, String avatarUrl, String fullName,
+            String username, String email, String phoneNumber) {
+
+        String sql = """
+                     UPDATE tb_users
+                     SET avatar_url = ?,
+                         full_name = ?,
+                         username = ?,
+                         email = ?,
+                         phone_number = ?,
+                         updated_at = ?
+                     WHERE user_id = ?
+                     """;
+
+        try {
+
+            PreparedStatement ps = connection.prepareStatement(sql);
+
+            ps.setString(1, avatarUrl);
+            ps.setString(2, fullName);
+            ps.setString(3, username);
+            ps.setString(4, email);
+            ps.setString(5, phoneNumber);
+            ps.setTimestamp(6, Timestamp.valueOf(LocalDateTime.now()));
+            ps.setString(7, userId);
+
+            return ps.executeUpdate() > 0;
+
+        } catch (SQLException e) {
             e.printStackTrace();
         }
 

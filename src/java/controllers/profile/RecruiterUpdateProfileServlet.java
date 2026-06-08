@@ -185,8 +185,7 @@ public class RecruiterUpdateProfileServlet extends HttpServlet {
                     normalize(formValues.get("companyPhoneNumber")),
                     normalize(formValues.get("description")),
                     logoUrl,
-                    normalize(formValues.get("websiteUrl")),
-                    normalize(formValues.get("registrationCertificateUrl"))
+                    normalize(formValues.get("websiteUrl"))
             );
         }
 
@@ -273,9 +272,7 @@ public class RecruiterUpdateProfileServlet extends HttpServlet {
                 || !isSameText(company.getPhoneNumber(), normalize(formValues.get("companyPhoneNumber")))
                 || !isSameText(company.getDescription(), normalize(formValues.get("description")))
                 || !isSameText(company.getLogoUrl(), logoUrl)
-                || !isSameText(company.getWebsiteUrl(), normalize(formValues.get("websiteUrl")))
-                || !isSameText(company.getRegistrationCertificateUrl(),
-                        normalize(formValues.get("registrationCertificateUrl")));
+                || !isSameText(company.getWebsiteUrl(), normalize(formValues.get("websiteUrl")));
     }
 
     private boolean isSameText(String currentValue, String submittedValue) {
@@ -299,7 +296,6 @@ public class RecruiterUpdateProfileServlet extends HttpServlet {
         formValues.put("companyPhoneNumber", valueOrEmpty(company.getPhoneNumber()));
         formValues.put("description", valueOrEmpty(company.getDescription()));
         formValues.put("websiteUrl", valueOrEmpty(company.getWebsiteUrl()));
-        formValues.put("registrationCertificateUrl", valueOrEmpty(company.getRegistrationCertificateUrl()));
 
         return formValues;
     }
@@ -319,8 +315,6 @@ public class RecruiterUpdateProfileServlet extends HttpServlet {
         formValues.put("companyPhoneNumber", valueOrEmpty(request.getParameter("companyPhoneNumber")).trim());
         formValues.put("description", valueOrEmpty(request.getParameter("description")).trim());
         formValues.put("websiteUrl", valueOrEmpty(request.getParameter("websiteUrl")).trim());
-        formValues.put("registrationCertificateUrl",
-                valueOrEmpty(request.getParameter("registrationCertificateUrl")).trim());
 
         return formValues;
     }
@@ -337,8 +331,6 @@ public class RecruiterUpdateProfileServlet extends HttpServlet {
         validateTaxCode(formValues.get("taxCode"), persistedCompany, fieldErrors);
         validateCompanySize(formValues.get("companySize"), fieldErrors);
         validateUrl("websiteUrl", formValues.get("websiteUrl"), "Website công ty không hợp lệ.", fieldErrors);
-        validateUrl("registrationCertificateUrl", formValues.get("registrationCertificateUrl"),
-                "URL giấy phép đăng ký không hợp lệ.", fieldErrors);
         validateImage("avatarFile", avatarPart, "Ảnh đại diện chỉ hỗ trợ JPG, JPEG, PNG hoặc WEBP.",
                 "Ảnh đại diện tối đa 10MB.", fieldErrors);
         validateImage("logoFile", logoPart, "Logo công ty chỉ hỗ trợ JPG, JPEG, PNG hoặc WEBP.",
@@ -508,7 +500,6 @@ public class RecruiterUpdateProfileServlet extends HttpServlet {
                 || normalize(formValues.get("companyPhoneNumber")) != null
                 || normalize(formValues.get("description")) != null
                 || normalize(formValues.get("websiteUrl")) != null
-                || normalize(formValues.get("registrationCertificateUrl")) != null
                 || (logoPart != null && logoPart.getSize() > 0);
     }
 
