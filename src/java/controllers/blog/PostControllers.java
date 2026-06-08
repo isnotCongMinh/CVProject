@@ -222,7 +222,7 @@ public class PostControllers extends HttpServlet {
         }
         // Xóa hết comment trước rồi mới xóa post
         commentDAO.deleteAllByPostId(postId);
-        boolean ok = postDAO.deletePost(postId, userId);
+        boolean ok = postDAO.deletePost(postId);
         resp.sendRedirect(req.getContextPath() + "/blog" + (ok ? "" : "?error=unauthorized"));
     }
 

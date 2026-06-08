@@ -148,11 +148,20 @@ function renderUrls() {
         hidden.value = url;
         document.getElementById('postForm').appendChild(hidden);
     });
-    // ── Xoá ảnh cũ khi edit ──
+}
+
+// ── Xoá ảnh cũ khi edit ──
 function removeExisting(attachmentId) {
     const wrapper = document.getElementById('existing-' + attachmentId);
     const hidden  = document.getElementById('keep-' + attachmentId);
-    if (wrapper) wrapper.style.display = 'none';
-    if (hidden)  hidden.disabled = true;
-}
+    if (!wrapper) return;
+
+    const isMarked = wrapper.classList.contains('marked-delete');
+    if (isMarked) {
+        wrapper.classList.remove('marked-delete');
+        if (hidden) hidden.disabled = false;
+    } else {
+        wrapper.classList.add('marked-delete');
+        if (hidden) hidden.disabled = true;
+    }
 }

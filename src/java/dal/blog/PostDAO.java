@@ -1,6 +1,7 @@
 package dal.blog;
 
 import dal.DAO;
+import dal.DBContext;
 import enums.PostStatus;
 import model.Post;
 import java.sql.*;
@@ -115,22 +116,39 @@ public class PostDAO extends DAO {
         return false;
     }
 
-    public boolean deletePost(String postId, String requestingUserId) {
-        Post existing = getPostById(postId);
-        if (existing == null
-                || existing.getUserCreated() == null
-                || !existing.getUserCreated().getUserId().equals(requestingUserId)) {
-            return false;
-        }
-        String sql = "DELETE FROM tb_posts WHERE post_id = ?";
-        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+   public boolean deletePost(String postId) {
+    String deleteAttachments = "DELETE FROM tb_post_attachments WHERE post_id = ?";
+    String deleteComments    = "DELETE FROM tb_comments WHERE post_id = ?";
+    String deletePost        = "DELETE FROM tb_posts WHERE post_id = ?";
+
+    try {
+        connection.setAutoCommit(false);
+
+        try (PreparedStatement ps = connection.prepareStatement(deleteAttachments)) {
             ps.setString(1, postId);
-            return ps.executeUpdate() > 0;
-        } catch (SQLException e) {
-            e.printStackTrace();
+            ps.executeUpdate();
         }
+
+        try (PreparedStatement ps = connection.prepareStatement(deleteComments)) {
+            ps.setString(1, postId);
+            ps.executeUpdate();
+        }
+
+        try (PreparedStatement ps = connection.prepareStatement(deletePost)) {
+            ps.setString(1, postId);
+            int rows = ps.executeUpdate();
+            connection.commit();
+            return rows > 0;
+        }
+
+    } catch (SQLException e) {
+        try { connection.rollback(); } catch (SQLException ex) { ex.printStackTrace(); }
+        e.printStackTrace();
         return false;
+    } finally {
+        try { connection.setAutoCommit(true); } catch (SQLException ex) { ex.printStackTrace(); }
     }
+}
 
     public boolean approvePost(String postId) {
         String sql = """

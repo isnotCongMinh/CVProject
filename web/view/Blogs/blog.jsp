@@ -4,7 +4,7 @@
 <!DOCTYPE html>
 <html lang="vi">
     <head>
-                <base href="${pageContext.request.contextPath}/">
+        <base href="${pageContext.request.contextPath}/">
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Bài đăng – CV Project</title>
@@ -31,7 +31,7 @@
                     </form>
 
                     <div class="ms-auto">
-                        <a href="${pageContext.request.contextPath}/view/Blogs/post-form.jsp" class="btn-create">
+                        <a href="${pageContext.request.contextPath}/blog/create" class="btn-create d-inline-flex mt-3">
                             <i class="bi bi-plus-lg"></i> Tạo bài đăng
                         </a>
                     </div>
@@ -71,7 +71,7 @@
                         <i class="bi bi-chat-square-text"></i>
                         <p class="fw-semibold mb-1" style="font-size:16px;color:#475569">Chưa có bài đăng nào</p>
                         <p style="font-size:13px">Hãy là người đầu tiên chia sẻ với cộng đồng!</p>
-                        <a href="${pageContext.request.contextPath}/view/Blogs/post-form.jsp" class="btn-create d-inline-flex mt-3">
+                        <a href="${pageContext.request.contextPath}/blog/create" class="btn-create">
                             <i class="bi bi-plus-lg"></i> Đăng bài ngay
                         </a>
                     </div>
@@ -116,7 +116,7 @@
                                             <div class="post-avatar">
                                                 <c:choose>
                                                     <c:when test="${post.userCreated != null and not empty post.userCreated.avatarUrl}">
-                                                        <img src="${pageContext.request.contextPath}${post.userCreated.avatarUrl}"
+                                                        <img src="${pageContext.request.contextPath}/${post.userCreated.avatarUrl}"
                                                              alt="avatar"
                                                              style="width:100%;height:100%;object-fit:cover;border-radius:50%;">
                                                     </c:when>
@@ -151,112 +151,112 @@
 
                                         </div>
 
-                                    <div class="post-excerpt">
-                                        ${fn:escapeXml(post.content)}
+                                        <div class="post-excerpt">
+                                            ${fn:escapeXml(post.content)}
+                                        </div>
                                     </div>
-                                </div>
 
-                                <%-- Footer --%>
-                                <div class="post-card-footer" onclick="event.stopPropagation()">
+                                    <%-- Footer --%>
+                                    <div class="post-card-footer" onclick="event.stopPropagation()">
 
-                                    <a href="${pageContext.request.contextPath}/blog/detail?postId=${post.postId}"
-                                       class="cmt-link">
-                                        <i class="bi bi-chat-dots"></i>
-                                        Bình luận
-                                    </a>
+                                        <a href="${pageContext.request.contextPath}/blog/detail?postId=${post.postId}"
+                                           class="cmt-link">
+                                            <i class="bi bi-chat-dots"></i>
+                                            Bình luận
+                                        </a>
 
-                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="d-flex align-items-center gap-2">
 
-                                        <%-- Badge trạng thái --%>
-                                        <c:choose>
-                                            <c:when test="${post.status.name() eq 'APPROVE'}">
-                                                <span class="badge-approve">Đã duyệt</span>
-                                            </c:when>
-                                            <c:when test="${post.status.name() eq 'PENDING'}">
-                                                <span class="badge-pending">Chờ duyệt</span>
-                                            </c:when>
-                                            <c:when test="${post.status.name() eq 'REJECT'}">
-                                                <span class="badge-reject">Từ chối</span>
-                                            </c:when>
-                                        </c:choose>
+                                            <%-- Badge trạng thái --%>
+                                            <c:choose>
+                                                <c:when test="${post.status.name() eq 'APPROVE'}">
+                                                    <span class="badge-approve">Đã duyệt</span>
+                                                </c:when>
+                                                <c:when test="${post.status.name() eq 'PENDING'}">
+                                                    <span class="badge-pending">Chờ duyệt</span>
+                                                </c:when>
+                                                <c:when test="${post.status.name() eq 'REJECT'}">
+                                                    <span class="badge-reject">Từ chối</span>
+                                                </c:when>
+                                            </c:choose>
 
-                                        <%-- Sửa / Xoá chỉ hiện với chủ bài hoặc admin --%>
-                                        <c:if test="${sessionScope.user.userId eq post.userCreated.userId
-                                                      or sessionScope.user.role eq 'SYSTEM_ADMIN'}">
-                                              <a href="${pageContext.request.contextPath}/view/Blogs/post-form.jsp?postId=${post.postId}"
-                                                 class="btn-icon btn-icon-edit"
-                                                 title="Sửa bài"
-                                                 onclick="event.stopPropagation()">
-                                                  <i class="bi bi-pencil"></i>
-                                              </a>
-                                              <button class="btn-icon btn-icon-del"
-                                                      title="Xoá bài"
-                                                      onclick="event.stopPropagation(); confirmDelete('${post.postId}')">
-                                                  <i class="bi bi-trash"></i>
-                                              </button>
-                                        </c:if>
+                                            <%-- Sửa / Xoá chỉ hiện với chủ bài hoặc admin --%>
+                                            <c:if test="${sessionScope.user.userId eq post.userCreated.userId
+                                                          or sessionScope.user.role eq 'SYSTEM_ADMIN'}">
+                                                  <a href="${pageContext.request.contextPath}/blog/edit?postId=${post.postId}"
+                                                     class="btn-icon btn-icon-edit"
+                                                     title="Sửa bài"
+                                                     onclick="event.stopPropagation()">
+                                                      <i class="bi bi-pencil"></i>
+                                                  </a>
+                                                  <button class="btn-icon btn-icon-del"
+                                                          title="Xoá bài"
+                                                          onclick="event.stopPropagation(); confirmDelete('${post.postId}')">
+                                                      <i class="bi bi-trash"></i>
+                                                  </button>
+                                            </c:if>
+                                        </div>
                                     </div>
-                                </div>
 
+                                </div>
                             </div>
-                        </div>
-                    </c:forEach>
-                </div>
+                        </c:forEach>
+                    </div>
 
-                <%-- Pagination --%>
-                <c:if test="${totalPages > 1}">
-                    <nav class="mt-5 d-flex justify-content-center">
-                        <ul class="pagination">
-                            <li class="page-item ${currentPage <= 1 ? 'disabled' : ''}">
-                                <a class="page-link"
-                                   href="${pageContext.request.contextPath}/blog?page=${currentPage - 1}&keyword=${fn:escapeXml(param.keyword)}">
-                                    <i class="bi bi-chevron-left"></i>
-                                </a>
-                            </li>
-                            <c:forEach begin="1" end="${totalPages}" var="p">
-                                <li class="page-item ${p eq currentPage ? 'active' : ''}">
+                    <%-- Pagination --%>
+                    <c:if test="${totalPages > 1}">
+                        <nav class="mt-5 d-flex justify-content-center">
+                            <ul class="pagination">
+                                <li class="page-item ${currentPage <= 1 ? 'disabled' : ''}">
                                     <a class="page-link"
-                                       href="${pageContext.request.contextPath}/blog?page=${p}&keyword=${fn:escapeXml(param.keyword)}">${p}</a>
+                                       href="${pageContext.request.contextPath}/blog?page=${currentPage - 1}&keyword=${fn:escapeXml(param.keyword)}">
+                                        <i class="bi bi-chevron-left"></i>
+                                    </a>
                                 </li>
-                            </c:forEach>
-                            <li class="page-item ${currentPage >= totalPages ? 'disabled' : ''}">
-                                <a class="page-link"
-                                   href="${pageContext.request.contextPath}/blog?page=${currentPage + 1}&keyword=${fn:escapeXml(param.keyword)}">
-                                    <i class="bi bi-chevron-right"></i>
-                                </a>
-                            </li>
-                        </ul>
-                    </nav>
-                </c:if>
-            </c:otherwise>
-        </c:choose>
-    </div>
+                                <c:forEach begin="1" end="${totalPages}" var="p">
+                                    <li class="page-item ${p eq currentPage ? 'active' : ''}">
+                                        <a class="page-link"
+                                           href="${pageContext.request.contextPath}/blog?page=${p}&keyword=${fn:escapeXml(param.keyword)}">${p}</a>
+                                    </li>
+                                </c:forEach>
+                                <li class="page-item ${currentPage >= totalPages ? 'disabled' : ''}">
+                                    <a class="page-link"
+                                       href="${pageContext.request.contextPath}/blog?page=${currentPage + 1}&keyword=${fn:escapeXml(param.keyword)}">
+                                        <i class="bi bi-chevron-right"></i>
+                                    </a>
+                                </li>
+                            </ul>
+                        </nav>
+                    </c:if>
+                </c:otherwise>
+            </c:choose>
+        </div>
 
-    <%-- Form ẩn để submit DELETE --%>
-    <form id="deleteForm" action="${pageContext.request.contextPath}/blog/delete" method="post" style="display:none">
-        <input type="hidden" name="postId" id="deletePostId">
-    </form>
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script>
-    <script>
-                                                          function confirmDelete(postId) {
-                                                              Swal.fire({
-                                                                  icon: 'warning',
-                                                                  title: 'Xoá bài đăng?',
-                                                                  text: 'Hành động này không thể hoàn tác.',
-                                                                  showCancelButton: true,
-                                                                  confirmButtonColor: '#ef4444',
-                                                                  cancelButtonColor: '#64748b',
-                                                                  confirmButtonText: 'Xoá',
-                                                                  cancelButtonText: 'Huỷ'
-                                                              }).then(result => {
-                                                                  if (result.isConfirmed) {
-                                                                      document.getElementById('deletePostId').value = postId;
-                                                                      document.getElementById('deleteForm').submit();
-                                                                  }
-                                                              });
-                                                          }
-    </script>
+        <%-- Form ẩn để submit DELETE --%>
+        <form id="deleteForm" action="${pageContext.request.contextPath}/blog/delete" method="post" style="display:none">
+            <input type="hidden" name="postId" id="deletePostId">
+        </form>
+        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script>
+        <script>
+                                                              function confirmDelete(postId) {
+                                                                  Swal.fire({
+                                                                      icon: 'warning',
+                                                                      title: 'Xoá bài đăng?',
+                                                                      text: 'Hành động này không thể hoàn tác.',
+                                                                      showCancelButton: true,
+                                                                      confirmButtonColor: '#ef4444',
+                                                                      cancelButtonColor: '#64748b',
+                                                                      confirmButtonText: 'Xoá',
+                                                                      cancelButtonText: 'Huỷ'
+                                                                  }).then(result => {
+                                                                      if (result.isConfirmed) {
+                                                                          document.getElementById('deletePostId').value = postId;
+                                                                          document.getElementById('deleteForm').submit();
+                                                                      }
+                                                                  });
+                                                              }
+        </script>
 
-    <%@ include file="./../public/notify.jsp" %>
-</body>
+        <%@ include file="./../public/notify.jsp" %>
+    </body>
 </html>
