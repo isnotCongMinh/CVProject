@@ -91,6 +91,9 @@
                             <span class="info-label"><i class="bi bi-telephone"></i></span> ${cv.phoneNumber}
                         </div>
                         <div class="mb-2">
+                            <span class="info-label"><i class="bi bi-telephone"></i></span> ${cv.dateOfBirth.format(formatter)}
+                        </div>
+                        <div class="mb-2">
                             <span class="info-label"><i class="bi bi-geo-alt"></i></span> ${cv.address}
                         </div>
                         <div class="mb-2">
@@ -193,7 +196,6 @@
                     </c:forEach>
                 </div>
 
-                <c:if test="${not empty referenceList}">
                 <div class="card cv-card shadow-sm p-4">
                     <div class="section-title">
                         <i class="bi bi-people text-blue"></i> Người giới thiệu
@@ -208,7 +210,6 @@
                         </c:forEach>
                     </div>
                 </div>
-                </c:if>
             </div>
         </div>
             </c:otherwise>
