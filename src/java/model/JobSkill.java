@@ -2,27 +2,25 @@ package model;
 
 public class JobSkill {
 
-    private String candidateSkillId;
+    private String jobSkillId;
     private String skillId;
     private String jobId;
-    private String level;
 
     public JobSkill() {
     }
 
-    public JobSkill(String candidateSkillId, String skillId, String jobId, String level) {
-        this.candidateSkillId = candidateSkillId;
+    public JobSkill(String jobSkillId, String skillId, String jobId) {
+        this.jobSkillId = jobSkillId;
         this.skillId = skillId;
         this.jobId = jobId;
-        this.level = level;
     }
 
     public String getCandidateSkillId() {
-        return candidateSkillId;
+        return jobSkillId;
     }
 
-    public void setCandidateSkillId(String candidateSkillId) {
-        this.candidateSkillId = candidateSkillId;
+    public void setCandidateSkillId(String jobSkillId) {
+        this.jobSkillId = jobSkillId;
     }
 
     public String getSkillId() {
@@ -39,13 +37,5 @@ public class JobSkill {
 
     public void setJobId(String jobId) {
         this.jobId = jobId;
-    }
-
-    public String getLevel() {
-        return level;
-    }
-
-    public void setLevel(String level) {
-        this.level = level;
     }
 }
