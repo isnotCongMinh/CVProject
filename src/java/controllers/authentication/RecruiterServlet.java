@@ -19,7 +19,7 @@ import dal.CompanyDAO;
  *
  * @author ADMIN
  */
-@WebServlet(name = "RecruiterServlet", urlPatterns = {"/recruiterregister"})
+@WebServlet(name = "RecruiterServlet", urlPatterns = {"/recruiterRegister"})
 public class RecruiterServlet extends HttpServlet {
 
     @Override

@@ -2,50 +2,179 @@ package utils;
 
 public class EmailTemplateUtil {
 
+    private static String wrapper(String title, String content) {
+        return """
+        <div style="
+            background:#f4f6f9;
+            padding:40px 0;
+            font-family:Arial,sans-serif;">
+
+            <table align="center"
+                   width="600"
+                   cellpadding="0"
+                   cellspacing="0"
+                   style="
+                       background:#ffffff;
+                       border-radius:12px;
+                       overflow:hidden;
+                       box-shadow:0 4px 12px rgba(0,0,0,0.08);">
+
+                <tr>
+                    <td style="
+                        background:#2563eb;
+                        padding:25px;
+                        text-align:center;
+                        color:white;">
+                        <h1 style="margin:0;">
+                            Hệ thống tuyển dụng & tìm kiếm việc làm
+                        </h1>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td style="padding:35px;">
+        """
+                + content
+                + """
+                    </td>
+                </tr>
+
+                <tr>
+                    <td style="
+                        background:#f8fafc;
+                        text-align:center;
+                        padding:20px;
+                        color:#64748b;
+                        font-size:13px;">
+                        © 2026 CV Recruitment System<br>
+                        Đây là email tự động, vui lòng không trả lời email này.
+                    </td>
+                </tr>
+
+            </table>
+        </div>
+        """;
+    }
+
     public static String companyApproved() {
 
-        return """
-            <h2>Chúc mừng!</h2>
-            <p>Công ty của bạn đã được xác nhận!</p>
+        String content = """
+            <h2 style="color:#16a34a;">
+                🎉 Công ty đã được phê duyệt
+            </h2>
+
+            <p>
+                Chúc mừng! Thông tin công ty của bạn đã được quản trị viên xác nhận.
+            </p>
+
+            <p>
+                Bạn hiện có thể đăng tin tuyển dụng và sử dụng đầy đủ các chức năng dành cho nhà tuyển dụng.
+            </p>
+
+            <div style="margin-top:30px;text-align:center;">
+                <a href="#"
+                   style="
+                       background:#2563eb;
+                       color:white;
+                       text-decoration:none;
+                       padding:12px 24px;
+                       border-radius:8px;
+                       display:inline-block;">
+                    Đăng nhập ngay
+                </a>
+            </div>
             """;
+
+        return wrapper("Company Approved", content);
     }
 
     public static String companyRejected(String reason) {
 
-        return """
-            <h2>Đăng kí công ty bị từ chối!</h2>
-
-            <p>Lí do:</p>
+        String content = """
+            <h2 style="color:#dc2626;">
+                ❌ Đăng ký công ty bị từ chối
+            </h2>
 
             <p>
-            """ + reason + """
+                Rất tiếc, thông tin công ty của bạn chưa được phê duyệt.
             </p>
-                           
-            
+
+            <div style="
+                background:#fef2f2;
+                border-left:4px solid #dc2626;
+                padding:15px;
+                margin:20px 0;">
+
+                <strong>Lý do từ chối:</strong><br><br>
+        """
+                + reason
+                + """
+            </div>
+
+            <p>
+                Vui lòng cập nhật lại thông tin bằng cách đăng nhập lại và gửi yêu cầu xét duyệt mới.
+            </p>
+                  <div style="margin-top:30px;text-align:center;">
+                              <a href="http://localhost:8080/CVProject/login"
+                                 style="
+                                     background:#dc2626;
+                                     color:white;
+                                     text-decoration:none;
+                                     padding:12px 24px;
+                                     border-radius:8px;
+                                     display:inline-block;">
+                                  Cập nhật thông tin công ty
+                              </a>
+                          </div>
             """;
+
+        return wrapper("Company Rejected", content);
     }
 
     public static String forgotPasswordOtp(String otp) {
 
-        return """
-        <div style="font-family: Arial, sans-serif;">
-            <h2>Yêu cầu đặt lại mật khẩu</h2>
+        String content = """
+            <h2 style="color:#2563eb;">
+                🔐 Đặt lại mật khẩu
+            </h2>
 
-            <p>Bạn vừa yêu cầu đặt lại mật khẩu tài khoản.</p>
+            <p>
+                Chúng tôi đã nhận được yêu cầu đặt lại mật khẩu cho tài khoản của bạn.
+            </p>
 
-            <p>Mã xác thực của bạn là:</p>
+            <p>
+                Sử dụng mã OTP bên dưới để xác thực:
+            </p>
 
-            <h1 style="
-                color: #2563eb;
-                letter-spacing: 5px;
-                text-align: center;">
-        """ + otp + """
-            </h1>
+            <div style="
+                background:#eff6ff;
+                border:2px dashed #2563eb;
+                border-radius:10px;
+                padding:20px;
+                margin:25px 0;
+                text-align:center;">
 
-            <p>Mã này có hiệu lực trong 5 phút.</p>
+                <span style="
+                    font-size:36px;
+                    font-weight:bold;
+                    letter-spacing:8px;
+                    color:#2563eb;">
+        """
+                + otp
+                + """
+                </span>
 
-            <p>Nếu bạn không thực hiện yêu cầu này, vui lòng bỏ qua email.</p>
-        </div>
-        """;
+            </div>
+
+            <p>
+                Mã OTP có hiệu lực trong <strong>5 phút</strong>.
+            </p>
+
+            <p>
+                Nếu bạn không yêu cầu đặt lại mật khẩu, hãy bỏ qua email này.
+            </p>
+            """;
+
+        return wrapper("Forgot Password OTP", content);
     }
 }

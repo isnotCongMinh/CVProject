@@ -146,7 +146,7 @@
         <div class="role-container">
 
             <!-- Candidate -->
-            <a href="${pageContext.request.contextPath}/view/authentication/candidate-register.jsp"
+            <a href="${pageContext.request.contextPath}/register"
                class="role-card">
 
                 <div class="icon-circle candidate-icon">
@@ -166,7 +166,7 @@
             </a>
 
             <!-- Recruiter -->
-            <a href="${pageContext.request.contextPath}/view/authentication/recruiter-register.jsp"
+            <a href="${pageContext.request.contextPath}/recruiterRegister"
                class="role-card">
 
                 <div class="icon-circle recruiter-icon">
