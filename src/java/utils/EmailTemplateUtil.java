@@ -72,7 +72,7 @@ public class EmailTemplateUtil {
             </p>
 
             <div style="margin-top:30px;text-align:center;">
-                <a href="#"
+                <a href="http://localhost:8080/CVProject/login"
                    style="
                        background:#2563eb;
                        color:white;
