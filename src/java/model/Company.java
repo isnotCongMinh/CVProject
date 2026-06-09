@@ -22,6 +22,7 @@ public class Company {
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
     private String rejectReason;
+    private String banReason;
 
     public Company() {
     }
@@ -52,8 +53,6 @@ public class Company {
     public void setRejectReason(String rejectReason) {
         this.rejectReason = rejectReason;
     }
-
-    
 
     public String getCompanyId() {
         return companyId;
@@ -173,5 +172,13 @@ public class Company {
 
     public void setUpdatedAt(LocalDateTime updatedAt) {
         this.updatedAt = updatedAt;
+    }
+
+    public String getBanReason() {
+        return banReason;
+    }
+
+    public void setBanReason(String banReason) {
+        this.banReason = banReason;
     }
 }

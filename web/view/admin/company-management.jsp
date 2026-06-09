@@ -238,7 +238,36 @@
                                                         </button>
 
                                                     </c:if>
+<c:if test="${c.status == 'APPROVED'}">
 
+    <button type="button"
+            class="btn btn-warning btn-sm"
+            onclick="banCompany('${c.companyId}')">
+
+        Ban
+
+    </button>
+
+</c:if>
+                                                       <c:if test="${c.status == 'LOCKED'}">
+
+    <form action="${pageContext.request.contextPath}/admin/unban-company"
+          method="post">
+
+        <input type="hidden"
+               name="companyId"
+               value="${c.companyId}">
+
+        <button type="submit"
+                class="btn btn-success btn-sm">
+
+            Unban
+
+        </button>
+
+    </form>
+
+</c:if>
                                                 </div>
 
                                             </td>
@@ -283,7 +312,21 @@
                    id="rejectReason">
 
         </form>
+ <!-- Ban Form-->
+ <form id="banForm"
+      action="${pageContext.request.contextPath}/admin/ban-company"
+      method="post"
+      style="display:none;">
 
+    <input type="hidden"
+           name="companyId"
+           id="banCompanyId">
+
+    <input type="hidden"
+           name="reason"
+           id="banReason">
+
+</form>
         <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
         <script>
@@ -335,7 +378,53 @@
                                                                         });
 
                                                                     }
+function banCompany(companyId) {
 
+    Swal.fire({
+
+        title: 'Lock Company',
+
+        input: 'textarea',
+
+        inputLabel: 'Reason',
+
+        inputPlaceholder:
+                'Enter lock reason...',
+
+        showCancelButton: true,
+
+        confirmButtonText: 'Lock',
+
+        cancelButtonText: 'Cancel',
+
+        inputValidator: (value) => {
+
+            if (!value) {
+                return 'Please enter reason!';
+            }
+
+        }
+
+    }).then((result) => {
+
+        if (result.isConfirmed) {
+
+            document.getElementById(
+                    'banCompanyId'
+                    ).value = companyId;
+
+            document.getElementById(
+                    'banReason'
+                    ).value = result.value;
+
+            document.getElementById(
+                    'banForm'
+                    ).submit();
+        }
+
+    });
+
+}
         </script>
 
         <%@ include file="./../public/notify.jsp" %>

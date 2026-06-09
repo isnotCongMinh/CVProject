@@ -111,7 +111,8 @@ public class CompanyDAO extends DBContext {
 
         company.setRejectReason(
                 rs.getString("rejection_reason"));
-
+company.setBanReason(
+        rs.getString("ban_reason"));
         return company;
     }
 
@@ -624,5 +625,73 @@ public class CompanyDAO extends DBContext {
 
         return list;
     }
+public boolean banCompany(
+        String companyId,
+        String reason) {
 
+    String sql = """
+        UPDATE tb_companies
+        SET status = ?,
+            ban_reason = ?
+        WHERE company_id = ?
+        """;
+
+    try {
+
+        PreparedStatement st =
+                connection.prepareStatement(sql);
+
+        st.setString(
+                1,
+                CompanyStatus.LOCKED.name());
+
+        st.setString(
+                2,
+                reason);
+
+        st.setString(
+                3,
+                companyId);
+
+        return st.executeUpdate() > 0;
+
+    } catch (Exception e) {
+
+        e.printStackTrace();
+    }
+
+    return false;
+}
+public boolean unbanCompany(
+        String companyId) {
+
+    String sql = """
+        UPDATE tb_companies
+        SET status = ?,
+            ban_reason = NULL
+        WHERE company_id = ?
+        """;
+
+    try {
+
+        PreparedStatement st =
+                connection.prepareStatement(sql);
+
+        st.setString(
+                1,
+                CompanyStatus.APPROVED.name());
+
+        st.setString(
+                2,
+                companyId);
+
+        return st.executeUpdate() > 0;
+
+    } catch (Exception e) {
+
+        e.printStackTrace();
+    }
+
+    return false;
+}
 }
