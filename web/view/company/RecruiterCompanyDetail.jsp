@@ -1,6 +1,24 @@
 
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
+
+<c:set var="contextPath" value="${pageContext.request.contextPath}" />
+<c:set var="companyLogoSrc" value="" />
+
+<c:if test="${not empty company.logoUrl}">
+    <c:choose>
+        <c:when test="${fn:startsWith(company.logoUrl, 'http://') or fn:startsWith(company.logoUrl, 'https://')}">
+            <c:set var="companyLogoSrc" value="${company.logoUrl}" />
+        </c:when>
+        <c:when test="${fn:startsWith(company.logoUrl, '/')}">
+            <c:set var="companyLogoSrc" value="${contextPath}${company.logoUrl}" />
+        </c:when>
+        <c:otherwise>
+            <c:set var="companyLogoSrc" value="${contextPath}/${company.logoUrl}" />
+        </c:otherwise>
+    </c:choose>
+</c:if>
 
 <!DOCTYPE html>
 <html lang="vi">
@@ -53,6 +71,44 @@
             background: #fff;
             border: 1px solid #e5e7eb;
             padding: 10px;
+        }
+
+        .company-logo-box {
+            width: 70px;
+            height: 70px;
+            border-radius: 16px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            flex: 0 0 70px;
+        }
+
+        .company-logo-img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            padding: 8px;
+            background: #ffffff;
+        }
+
+        .company-logo-fallback {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0f766e, #2563eb);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+
+        .company-logo-fallback-hidden {
+            display: none;
         }
 
         /* Card */
@@ -331,7 +387,9 @@
                 <c:otherwise>
 
                     <!-- HEADER -->
-                    <div class="mb-4">
+                    <div class="mb-4 d-flex justify-content-between align-items-start gap-3 flex-wrap">
+
+                        <div>
 
                         <h2 class="fw-bold mb-1">
                             Thông tin công ty
@@ -340,6 +398,14 @@
                         <p class="header-subtitle mb-0">
                             Thông tin chi tiết doanh nghiệp
                         </p>
+
+                        </div>
+
+                        <a href="${contextPath}/recruiter/update-company"
+                           class="btn btn-primary d-inline-flex align-items-center gap-2">
+                            <i class="bi bi-pencil-square"></i>
+                            Chỉnh sửa thông tin
+                        </a>
 
                     </div>
 
@@ -353,10 +419,34 @@
                                 <!-- LOGO -->
                                 <div class="col-auto">
 
-                                    <img src="${company.logoUrl}"
-                                         alt="${company.companyName}"
-                                         class="company-logo"
-                                         onerror="this.src='https://via.placeholder.com/120x120?text=Logo';">
+                                    <div class="company-logo-box">
+                                        <c:choose>
+                                            <c:when test="${not empty companyLogoSrc}">
+                                                <img src="${fn:escapeXml(companyLogoSrc)}"
+                                                     alt=""
+                                                     class="company-logo-img"
+                                                     onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                                <div class="company-logo-fallback company-logo-fallback-hidden">
+                                                    <c:choose>
+                                                        <c:when test="${not empty company.companyName}">
+                                                            <c:out value="${fn:toUpperCase(fn:substring(company.companyName, 0, 1))}" />
+                                                        </c:when>
+                                                        <c:otherwise>C</c:otherwise>
+                                                    </c:choose>
+                                                </div>
+                                            </c:when>
+                                            <c:otherwise>
+                                                <div class="company-logo-fallback">
+                                                    <c:choose>
+                                                        <c:when test="${not empty company.companyName}">
+                                                            <c:out value="${fn:toUpperCase(fn:substring(company.companyName, 0, 1))}" />
+                                                        </c:when>
+                                                        <c:otherwise>C</c:otherwise>
+                                                    </c:choose>
+                                                </div>
+                                            </c:otherwise>
+                                        </c:choose>
+                                    </div>
 
                                 </div>
 
