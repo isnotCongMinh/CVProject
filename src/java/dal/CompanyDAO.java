@@ -227,6 +227,7 @@ company.setBanReason(
             String taxCode,
             String companySize,
             String address,
+            String email,
             String phoneNumber,
             String description,
             String logoUrl,
@@ -239,6 +240,7 @@ company.setBanReason(
                      tax_code = ?,
                      company_size = ?,
                      address = ?,
+                     email = ?,
                      phone_number = ?,
                      description = ?,
                      logo_url = ?,
@@ -256,11 +258,12 @@ company.setBanReason(
             ps.setString(2, taxCode);
             ps.setString(3, companySize);
             ps.setString(4, address);
-            ps.setString(5, phoneNumber);
-            ps.setString(6, description);
-            ps.setString(7, logoUrl);
-            ps.setString(8, websiteUrl);
-            ps.setString(9, companyId);
+            ps.setString(5, email);
+            ps.setString(6, phoneNumber);
+            ps.setString(7, description);
+            ps.setString(8, logoUrl);
+            ps.setString(9, websiteUrl);
+            ps.setString(10, companyId);
 
             return ps.executeUpdate() > 0;
 
