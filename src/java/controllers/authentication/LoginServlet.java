@@ -186,16 +186,19 @@ public class LoginServlet extends HttpServlet {
                 }
 
                 // Công ty bị khóa
-                if (company.getStatus() == CompanyStatus.LOCKED) {
+                if (company != null
+                        && company.getStatus()
+                        == CompanyStatus.LOCKED) {
 
                     request.setAttribute(
-                            "error",
-                            "Công ty của bạn hiện đang bị khóa."
-                    );
+                            "company",
+                            company);
 
                     request.getRequestDispatcher(
-                            "/view/authentication/login.jsp"
-                    ).forward(request, response);
+                            "/view/admin/company-banned.jsp")
+                            .forward(
+                                    request,
+                                    response);
 
                     return;
                 }

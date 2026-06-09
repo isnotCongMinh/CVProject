@@ -1,6 +1,5 @@
 package controllers.profile;
 
-import dal.CompanyDAO;
 import dal.UserDAO;
 import enums.Role;
 import jakarta.servlet.ServletException;
@@ -12,8 +11,6 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import jakarta.servlet.http.Part;
 import java.io.IOException;
-import java.net.URI;
-import java.net.URISyntaxException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -25,17 +22,15 @@ import java.time.format.ResolverStyle;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
-import model.Company;
 import model.User;
 
 @MultipartConfig(
         fileSizeThreshold = 1024 * 1024,
         maxFileSize = 10 * 1024 * 1024,
-        maxRequestSize = 24 * 1024 * 1024
+        maxRequestSize = 12 * 1024 * 1024
 )
 @WebServlet(name = "RecruiterUpdateProfileServlet", urlPatterns = {"/recruiter/update-profile"})
 public class RecruiterUpdateProfileServlet extends HttpServlet {
@@ -45,11 +40,7 @@ public class RecruiterUpdateProfileServlet extends HttpServlet {
     private static final String PROFILE_URL = "/recruiter/profile";
     private static final String UPDATE_PROFILE_URL = "/view/recruiter/updateRecruiterProfile.jsp";
     private static final String AVATAR_UPLOAD_PATH = "/uploads/avatars";
-    private static final String LOGO_UPLOAD_PATH = "/uploads/company-logos";
     private static final long MAX_IMAGE_SIZE = 10L * 1024L * 1024L;
-    private static final String TAX_CODE_DIGITS_REGEX = "^\\d{13}$";
-    private static final String TAX_CODE_FORMAT_MESSAGE =
-            "Mã số thuế phải gồm 13 chữ số. Ví dụ: 0100111111230.";
     private static final DateTimeFormatter DATE_OF_BIRTH_FORMATTER =
             DateTimeFormatter.ofPattern("dd/MM/uuuu").withResolverStyle(ResolverStyle.STRICT);
     private static final Set<String> ALLOWED_IMAGE_EXTENSIONS = new HashSet<>(
@@ -69,10 +60,7 @@ public class RecruiterUpdateProfileServlet extends HttpServlet {
         }
 
         UserDAO userDAO = new UserDAO();
-        CompanyDAO companyDAO = new CompanyDAO();
-
         User profileUser = userDAO.getUserById(sessionUser.getUserId());
-        Company company = getCompanyOrEmpty(companyDAO, sessionUser.getUserId());
 
         if (profileUser == null) {
             request.getSession().invalidate();
@@ -80,8 +68,8 @@ public class RecruiterUpdateProfileServlet extends HttpServlet {
             return;
         }
 
-        forwardToForm(request, response, profileUser, company,
-                buildFormValues(profileUser, company), new LinkedHashMap<>(), null);
+        forwardToForm(request, response, profileUser,
+                buildFormValues(profileUser), new LinkedHashMap<>(), null);
     }
 
     @Override
@@ -96,11 +84,7 @@ public class RecruiterUpdateProfileServlet extends HttpServlet {
         }
 
         UserDAO userDAO = new UserDAO();
-        CompanyDAO companyDAO = new CompanyDAO();
-
         User profileUser = userDAO.getUserById(sessionUser.getUserId());
-        Company persistedCompany = companyDAO.getCompanyByUserCreated(sessionUser.getUserId());
-        Company companyForForm = persistedCompany == null ? new Company() : persistedCompany;
 
         if (profileUser == null) {
             request.getSession().invalidate();
@@ -111,24 +95,22 @@ public class RecruiterUpdateProfileServlet extends HttpServlet {
         Map<String, String> formValues;
         Map<String, String> fieldErrors = new LinkedHashMap<>();
         Part avatarPart = null;
-        Part logoPart = null;
 
         try {
             formValues = readFormValues(request);
             avatarPart = request.getPart("avatarFile");
-            logoPart = request.getPart("logoFile");
         } catch (IllegalStateException e) {
-            formValues = buildFormValues(profileUser, companyForForm);
-            fieldErrors.put("avatarFile", "Ảnh tải lên tối đa 10MB mỗi file.");
-            forwardToForm(request, response, profileUser, companyForForm, formValues, fieldErrors,
+            formValues = buildFormValues(profileUser);
+            fieldErrors.put("avatarFile", "Ảnh tải lên tối đa 10MB.");
+            forwardToForm(request, response, profileUser, formValues, fieldErrors,
                     "Vui lòng kiểm tra lại thông tin.");
             return;
         }
 
-        validateFormValues(formValues, avatarPart, logoPart, persistedCompany, fieldErrors);
+        validateFormValues(formValues, avatarPart, fieldErrors);
 
         if (!fieldErrors.isEmpty()) {
-            forwardToForm(request, response, profileUser, companyForForm, formValues, fieldErrors,
+            forwardToForm(request, response, profileUser, formValues, fieldErrors,
                     "Vui lòng kiểm tra lại thông tin.");
             return;
         }
@@ -139,32 +121,17 @@ public class RecruiterUpdateProfileServlet extends HttpServlet {
                     "avatar", "avatarFile", "Không thể lưu ảnh đại diện.", fieldErrors);
 
             if (!fieldErrors.isEmpty()) {
-                forwardToForm(request, response, profileUser, companyForForm, formValues, fieldErrors,
+                forwardToForm(request, response, profileUser, formValues, fieldErrors,
                         "Không thể tải ảnh đại diện.");
-                return;
-            }
-        }
-
-        String logoUrl = persistedCompany == null ? null : persistedCompany.getLogoUrl();
-        if (logoPart != null && logoPart.getSize() > 0) {
-            logoUrl = saveImage(request, sessionUser.getUserId(), logoPart, LOGO_UPLOAD_PATH,
-                    "company_logo", "logoFile", "Không thể lưu logo công ty.", fieldErrors);
-
-            if (!fieldErrors.isEmpty()) {
-                forwardToForm(request, response, profileUser, companyForForm, formValues, fieldErrors,
-                        "Không thể tải logo công ty.");
                 return;
             }
         }
 
         LocalDate dateOfBirth = parseDateOrNull(formValues.get("dateOfBirth"));
         boolean userChanged = isUserProfileChanged(profileUser, avatarUrl, formValues, dateOfBirth);
-        boolean companyChanged = persistedCompany != null
-                && isCompanyProfileChanged(persistedCompany, logoUrl, formValues);
 
-        boolean userUpdated = true;
         if (userChanged) {
-            userUpdated = userDAO.updateRecruiterUserProfile(
+            boolean userUpdated = userDAO.updateRecruiterUserProfile(
                     sessionUser.getUserId(),
                     avatarUrl,
                     normalize(formValues.get("fullName")),
@@ -172,30 +139,13 @@ public class RecruiterUpdateProfileServlet extends HttpServlet {
                     dateOfBirth,
                     normalize(formValues.get("gender"))
             );
-        }
 
-        boolean companyUpdated = true;
-        if (companyChanged) {
-            companyUpdated = companyDAO.updateRecruiterCompanyProfile(
-                    persistedCompany.getCompanyId(),
-                    normalize(formValues.get("companyName")),
-                    formatTaxCodeForStorage(formValues.get("taxCode")),
-                    normalize(formValues.get("companySize")),
-                    normalize(formValues.get("address")),
-                    normalize(formValues.get("companyPhoneNumber")),
-                    normalize(formValues.get("description")),
-                    logoUrl,
-                    normalize(formValues.get("websiteUrl"))
-            );
-        }
+            if (!userUpdated) {
+                forwardToForm(request, response, profileUser, formValues, fieldErrors,
+                        "Không thể cập nhật hồ sơ. Vui lòng thử lại.");
+                return;
+            }
 
-        if (!userUpdated || !companyUpdated) {
-            forwardToForm(request, response, profileUser, companyForForm, formValues, fieldErrors,
-                    "Không thể cập nhật hồ sơ. Vui lòng thử lại.");
-            return;
-        }
-
-        if (userChanged) {
             User refreshedUser = userDAO.getUserById(sessionUser.getUserId());
             if (refreshedUser != null) {
                 request.getSession().setAttribute("user", refreshedUser);
@@ -238,18 +188,6 @@ public class RecruiterUpdateProfileServlet extends HttpServlet {
         return sessionUser;
     }
 
-    private Company getCompanyOrEmpty(CompanyDAO companyDAO, String userId) {
-
-        Company company = companyDAO.getCompanyByUserCreated(userId);
-
-        if (company == null) {
-            company = new Company();
-            company.setUserCreated(userId);
-        }
-
-        return company;
-    }
-
     private boolean isUserProfileChanged(User profileUser, String avatarUrl,
             Map<String, String> formValues, LocalDate dateOfBirth) {
 
@@ -260,27 +198,12 @@ public class RecruiterUpdateProfileServlet extends HttpServlet {
                 || !isSameText(profileUser.getGender(), normalize(formValues.get("gender")));
     }
 
-    private boolean isCompanyProfileChanged(Company company, String logoUrl,
-            Map<String, String> formValues) {
-
-        return !isSameText(company.getCompanyName(), normalize(formValues.get("companyName")))
-                || !isSameText(formatTaxCodeForStorage(company.getTaxCode()),
-                        formatTaxCodeForStorage(formValues.get("taxCode")))
-                || !isSameText(normalizeCompanySizeForForm(company.getCompanySize()),
-                        normalizeCompanySizeForForm(formValues.get("companySize")))
-                || !isSameText(company.getAddress(), normalize(formValues.get("address")))
-                || !isSameText(company.getPhoneNumber(), normalize(formValues.get("companyPhoneNumber")))
-                || !isSameText(company.getDescription(), normalize(formValues.get("description")))
-                || !isSameText(company.getLogoUrl(), logoUrl)
-                || !isSameText(company.getWebsiteUrl(), normalize(formValues.get("websiteUrl")));
-    }
-
     private boolean isSameText(String currentValue, String submittedValue) {
 
         return Objects.equals(normalize(currentValue), normalize(submittedValue));
     }
 
-    private Map<String, String> buildFormValues(User profileUser, Company company) {
+    private Map<String, String> buildFormValues(User profileUser) {
 
         Map<String, String> formValues = new HashMap<>();
 
@@ -289,13 +212,6 @@ public class RecruiterUpdateProfileServlet extends HttpServlet {
         formValues.put("dateOfBirth", profileUser.getDateOfBirth() == null
                 ? "" : profileUser.getDateOfBirth().format(DATE_OF_BIRTH_FORMATTER));
         formValues.put("gender", valueOrEmpty(profileUser.getGender()));
-        formValues.put("companyName", valueOrEmpty(company.getCompanyName()));
-        formValues.put("taxCode", formatTaxCodeForForm(company.getTaxCode()));
-        formValues.put("companySize", normalizeCompanySizeForForm(company.getCompanySize()));
-        formValues.put("address", valueOrEmpty(company.getAddress()));
-        formValues.put("companyPhoneNumber", valueOrEmpty(company.getPhoneNumber()));
-        formValues.put("description", valueOrEmpty(company.getDescription()));
-        formValues.put("websiteUrl", valueOrEmpty(company.getWebsiteUrl()));
 
         return formValues;
     }
@@ -308,37 +224,19 @@ public class RecruiterUpdateProfileServlet extends HttpServlet {
         formValues.put("phoneNumber", valueOrEmpty(request.getParameter("phoneNumber")).trim());
         formValues.put("dateOfBirth", valueOrEmpty(request.getParameter("dateOfBirth")).trim());
         formValues.put("gender", valueOrEmpty(request.getParameter("gender")).trim());
-        formValues.put("companyName", valueOrEmpty(request.getParameter("companyName")).trim());
-        formValues.put("taxCode", valueOrEmpty(request.getParameter("taxCode")).trim());
-        formValues.put("companySize", valueOrEmpty(request.getParameter("companySize")).trim());
-        formValues.put("address", valueOrEmpty(request.getParameter("address")).trim());
-        formValues.put("companyPhoneNumber", valueOrEmpty(request.getParameter("companyPhoneNumber")).trim());
-        formValues.put("description", valueOrEmpty(request.getParameter("description")).trim());
-        formValues.put("websiteUrl", valueOrEmpty(request.getParameter("websiteUrl")).trim());
 
         return formValues;
     }
 
-    private void validateFormValues(Map<String, String> formValues, Part avatarPart, Part logoPart,
-            Company persistedCompany, Map<String, String> fieldErrors) {
+    private void validateFormValues(Map<String, String> formValues, Part avatarPart,
+            Map<String, String> fieldErrors) {
 
         validatePhone("phoneNumber", formValues.get("phoneNumber"),
                 "^0\\d{9}$", "Số điện thoại cá nhân phải gồm 10 chữ số và bắt đầu bằng 0.", fieldErrors);
-        validatePhone("companyPhoneNumber", formValues.get("companyPhoneNumber"),
-                "^\\+84\\d{9}$", "Số điện thoại công ty phải có định dạng +84xxxxxxxxx.", fieldErrors);
         validateDateOfBirth(formValues.get("dateOfBirth"), fieldErrors);
         validateGender(formValues.get("gender"), fieldErrors);
-        validateTaxCode(formValues.get("taxCode"), persistedCompany, fieldErrors);
-        validateCompanySize(formValues.get("companySize"), fieldErrors);
-        validateUrl("websiteUrl", formValues.get("websiteUrl"), "Website công ty không hợp lệ.", fieldErrors);
         validateImage("avatarFile", avatarPart, "Ảnh đại diện chỉ hỗ trợ JPG, JPEG, PNG hoặc WEBP.",
                 "Ảnh đại diện tối đa 10MB.", fieldErrors);
-        validateImage("logoFile", logoPart, "Logo công ty chỉ hỗ trợ JPG, JPEG, PNG hoặc WEBP.",
-                "Logo công ty tối đa 10MB.", fieldErrors);
-
-        if (persistedCompany == null && hasCompanyInput(formValues, logoPart)) {
-            fieldErrors.put("companyName", "Chưa có hồ sơ công ty để cập nhật.");
-        }
     }
 
     private void validatePhone(String fieldName, String phoneNumber, String regex, String message,
@@ -381,97 +279,6 @@ public class RecruiterUpdateProfileServlet extends HttpServlet {
         }
     }
 
-    private void validateCompanySize(String companySize, Map<String, String> fieldErrors) {
-
-        String normalizedCompanySize = normalize(companySize);
-
-        if (normalizedCompanySize == null) {
-            return;
-        }
-
-        if (normalizedCompanySize.length() > 100) {
-            fieldErrors.put("companySize", "Quy mô công ty tối đa 100 ký tự.");
-            return;
-        }
-
-        if (!normalizedCompanySize.matches("^[1-9]\\d*$")) {
-            fieldErrors.put("companySize", "Quy mô công ty phải là số nguyên dương.");
-        }
-    }
-
-    private void validateTaxCode(String taxCode, Company persistedCompany, Map<String, String> fieldErrors) {
-
-        String normalizedTaxCode = normalize(taxCode);
-        boolean required = persistedCompany != null && normalize(persistedCompany.getTaxCode()) != null;
-
-        if (normalizedTaxCode == null) {
-            if (required) {
-                fieldErrors.put("taxCode", "Mã số thuế không được để trống.");
-            }
-            return;
-        }
-
-        String digitsOnly = normalizedTaxCode.replace("-", "");
-
-        if (!digitsOnly.matches(TAX_CODE_DIGITS_REGEX)) {
-            fieldErrors.put("taxCode", TAX_CODE_FORMAT_MESSAGE);
-        }
-    }
-
-    private String formatTaxCodeForStorage(String taxCode) {
-
-        String normalizedTaxCode = normalize(taxCode);
-
-        if (normalizedTaxCode == null) {
-            return null;
-        }
-
-        String digitsOnly = normalizedTaxCode.replace("-", "");
-
-        if (!digitsOnly.matches(TAX_CODE_DIGITS_REGEX)) {
-            return normalizedTaxCode;
-        }
-
-        return digitsOnly.substring(0, 10) + "-" + digitsOnly.substring(10);
-    }
-
-    private String formatTaxCodeForForm(String taxCode) {
-
-        String normalizedTaxCode = normalize(taxCode);
-
-        if (normalizedTaxCode == null) {
-            return "";
-        }
-
-        String digitsOnly = normalizedTaxCode.replace("-", "");
-
-        if (digitsOnly.matches(TAX_CODE_DIGITS_REGEX)) {
-            return digitsOnly;
-        }
-
-        return normalizedTaxCode;
-    }
-
-    private void validateUrl(String fieldName, String value, String message,
-            Map<String, String> fieldErrors) {
-
-        if (normalize(value) == null) {
-            return;
-        }
-
-        try {
-            URI uri = new URI(value);
-            String scheme = uri.getScheme();
-
-            if (scheme == null || uri.getHost() == null
-                    || (!scheme.equalsIgnoreCase("http") && !scheme.equalsIgnoreCase("https"))) {
-                fieldErrors.put(fieldName, message);
-            }
-        } catch (URISyntaxException e) {
-            fieldErrors.put(fieldName, message);
-        }
-    }
-
     private void validateImage(String fieldName, Part imagePart, String extensionMessage,
             String sizeMessage, Map<String, String> fieldErrors) {
 
@@ -489,18 +296,6 @@ public class RecruiterUpdateProfileServlet extends HttpServlet {
         if (!ALLOWED_IMAGE_EXTENSIONS.contains(extension)) {
             fieldErrors.put(fieldName, extensionMessage);
         }
-    }
-
-    private boolean hasCompanyInput(Map<String, String> formValues, Part logoPart) {
-
-        return normalize(formValues.get("companyName")) != null
-                || normalize(formValues.get("taxCode")) != null
-                || normalize(formValues.get("companySize")) != null
-                || normalize(formValues.get("address")) != null
-                || normalize(formValues.get("companyPhoneNumber")) != null
-                || normalize(formValues.get("description")) != null
-                || normalize(formValues.get("websiteUrl")) != null
-                || (logoPart != null && logoPart.getSize() > 0);
     }
 
     private String saveImage(HttpServletRequest request, String userId, Part imagePart, String uploadPath,
@@ -576,34 +371,12 @@ public class RecruiterUpdateProfileServlet extends HttpServlet {
         return value;
     }
 
-    private String normalizeCompanySizeForForm(String companySize) {
-
-        String normalizedCompanySize = valueOrEmpty(companySize).trim();
-
-        if (normalizedCompanySize.isEmpty()) {
-            return "";
-        }
-
-        String lowerCompanySize = normalizedCompanySize.toLowerCase(Locale.ROOT);
-
-        if (lowerCompanySize.endsWith("người")) {
-            String numericPart = normalizedCompanySize.substring(0, lowerCompanySize.lastIndexOf("người")).trim();
-
-            if (numericPart.matches("\\d+")) {
-                return numericPart;
-            }
-        }
-
-        return normalizedCompanySize;
-    }
-
     private void forwardToForm(HttpServletRequest request, HttpServletResponse response,
-            User profileUser, Company company, Map<String, String> formValues,
+            User profileUser, Map<String, String> formValues,
             Map<String, String> fieldErrors, String errorMessage)
             throws ServletException, IOException {
 
         request.setAttribute("profileUser", profileUser);
-        request.setAttribute("company", company);
         request.setAttribute("formValues", formValues);
         request.setAttribute("fieldErrors", fieldErrors);
 

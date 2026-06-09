@@ -27,7 +27,7 @@
                 <div class="update-page-head">
                     <div>
                         <h1 class="page-title">Chỉnh sửa hồ sơ</h1>
-                        <p class="page-subtitle">Cập nhật thông tin cá nhân và hồ sơ công ty.</p>
+                        <p class="page-subtitle">Cập nhật thông tin cá nhân của nhà tuyển dụng.</p>
                     </div>
                 </div>
 
@@ -111,66 +111,6 @@
                         </div>
                     </section>
 
-                    <section class="update-card avatar-card">
-                        <div class="card-heading">
-                            <div class="card-icon">
-                                <i class="bi bi-building"></i>
-                            </div>
-                            <div>
-                                <h2>Logo công ty</h2>
-                                <p>Logo này hiển thị trên hồ sơ nhà tuyển dụng và thông tin công ty.</p>
-                            </div>
-                        </div>
-
-                        <div class="avatar-editor">
-                            <div class="avatar-preview-frame">
-                                <c:choose>
-                                    <c:when test="${not empty company.logoUrl}">
-                                        <img id="logoPreview" src="${company.logoUrl}" alt="Company logo preview" class="update-avatar-img">
-                                        <div id="logoFallback" class="update-avatar-fallback d-none">
-                                            <c:choose>
-                                                <c:when test="${not empty company.companyName}">
-                                                    <c:out value="${fn:toUpperCase(fn:substring(company.companyName, 0, 1))}"/>
-                                                </c:when>
-                                                <c:otherwise>C</c:otherwise>
-                                            </c:choose>
-                                        </div>
-                                    </c:when>
-                                    <c:otherwise>
-                                        <img id="logoPreview" src="" alt="Company logo preview" class="update-avatar-img d-none">
-                                        <div id="logoFallback" class="update-avatar-fallback">
-                                            <c:choose>
-                                                <c:when test="${not empty company.companyName}">
-                                                    <c:out value="${fn:toUpperCase(fn:substring(company.companyName, 0, 1))}"/>
-                                                </c:when>
-                                                <c:otherwise>C</c:otherwise>
-                                            </c:choose>
-                                        </div>
-                                    </c:otherwise>
-                                </c:choose>
-                            </div>
-
-                            <div class="avatar-input-area">
-                                <input type="file"
-                                       id="logoFile"
-                                       name="logoFile"
-                                       class="avatar-file-input ${not empty fieldErrors.logoFile ? 'is-invalid' : ''}"
-                                       accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
-                                       data-track="true">
-                                <label for="logoFile" class="avatar-upload-btn">
-                                    <i class="bi bi-image"></i>
-                                    Chọn logo mới
-                                </label>
-                                <div id="logoFileName" class="avatar-file-name">Chưa chọn logo mới</div>
-                                <div class="form-hint">JPG, PNG, WEBP. Tối đa 10MB. Nếu không chọn logo mới, hệ thống giữ logo hiện tại.</div>
-                                <div id="logoFileClientError" class="invalid-feedback"></div>
-                                <c:if test="${not empty fieldErrors.logoFile}">
-                                    <div class="invalid-feedback d-block"><c:out value="${fieldErrors.logoFile}"/></div>
-                                </c:if>
-                            </div>
-                        </div>
-                    </section>
-
                     <section class="update-card">
                         <div class="card-heading">
                             <div class="card-icon">
@@ -248,122 +188,6 @@
                         </div>
                     </section>
 
-                    <section class="update-card">
-                        <div class="card-heading">
-                            <div class="card-icon">
-                                <i class="bi bi-building-gear"></i>
-                            </div>
-                            <div>
-                                <h2>Thông tin công ty</h2>
-                                <p>Các thông tin tổng quan này hiển thị trên hồ sơ công ty của nhà tuyển dụng.</p>
-                            </div>
-                        </div>
-
-                        <div class="form-grid two-columns">
-                            <div>
-                                <label for="companyName" class="form-label update-label">Tên công ty</label>
-                                <input type="text"
-                                       id="companyName"
-                                       name="companyName"
-                                       class="form-control update-input ${not empty fieldErrors.companyName ? 'is-invalid' : ''}"
-                                       value="<c:out value='${formValues.companyName}'/>"
-                                       data-track="true">
-                                <c:if test="${not empty fieldErrors.companyName}">
-                                    <div class="invalid-feedback d-block"><c:out value="${fieldErrors.companyName}"/></div>
-                                </c:if>
-                            </div>
-
-                            <div>
-                                <label for="taxCode" class="form-label update-label">Mã số thuế</label>
-                                <input type="text"
-                                       id="taxCode"
-                                       name="taxCode"
-                                       class="form-control update-input ${not empty fieldErrors.taxCode ? 'is-invalid' : ''}"
-                                       value="<c:out value='${formValues.taxCode}'/>"
-                                       placeholder="0100111111230"
-                                       data-track="true"
-                                       data-required="${not empty company.taxCode ? 'true' : 'false'}">
-                                <div class="form-hint">Nhập 13 chữ số. Ví dụ: 0100111111230. Hệ thống sẽ tự hiển thị thành 0100111111-230.</div>
-                                <div id="taxCodeClientError" class="invalid-feedback"></div>
-                                <c:if test="${not empty fieldErrors.taxCode}">
-                                    <div class="invalid-feedback d-block"><c:out value="${fieldErrors.taxCode}"/></div>
-                                </c:if>
-                            </div>
-
-                            <div>
-                                <label for="companySize" class="form-label update-label">Quy mô công ty</label>
-                                <input type="text"
-                                       id="companySize"
-                                       name="companySize"
-                                       class="form-control update-input ${not empty fieldErrors.companySize ? 'is-invalid' : ''}"
-                                       value="<c:out value='${formValues.companySize}'/>"
-                                       placeholder="Ví dụ: 50000"
-                                       inputmode="numeric"
-                                       data-track="true">
-                                <div class="form-hint">Nhập số nguyên, ví dụ: 50000. Hồ sơ sẽ hiển thị thành 50.000.</div>
-                                <div id="companySizeClientError" class="invalid-feedback"></div>
-                                <c:if test="${not empty fieldErrors.companySize}">
-                                    <div class="invalid-feedback d-block"><c:out value="${fieldErrors.companySize}"/></div>
-                                </c:if>
-                            </div>
-
-                            <div>
-                                <label for="companyPhoneNumber" class="form-label update-label">Số điện thoại công ty</label>
-                                <input type="tel"
-                                       id="companyPhoneNumber"
-                                       name="companyPhoneNumber"
-                                       class="form-control update-input ${not empty fieldErrors.companyPhoneNumber ? 'is-invalid' : ''}"
-                                       value="<c:out value='${formValues.companyPhoneNumber}'/>"
-                                       placeholder="+84901234567"
-                                       data-track="true">
-                                <div id="companyPhoneNumberClientError" class="invalid-feedback"></div>
-                                <c:if test="${not empty fieldErrors.companyPhoneNumber}">
-                                    <div class="invalid-feedback d-block"><c:out value="${fieldErrors.companyPhoneNumber}"/></div>
-                                </c:if>
-                            </div>
-
-                            <div>
-                                <label for="websiteUrl" class="form-label update-label">Website công ty</label>
-                                <input type="url"
-                                       id="websiteUrl"
-                                       name="websiteUrl"
-                                       class="form-control update-input ${not empty fieldErrors.websiteUrl ? 'is-invalid' : ''}"
-                                       value="<c:out value='${formValues.websiteUrl}'/>"
-                                       placeholder="https://company.com"
-                                       data-track="true">
-                                <div id="websiteUrlClientError" class="invalid-feedback"></div>
-                                <c:if test="${not empty fieldErrors.websiteUrl}">
-                                    <div class="invalid-feedback d-block"><c:out value="${fieldErrors.websiteUrl}"/></div>
-                                </c:if>
-                            </div>
-
-                            <div class="two-columns">
-                                <label for="address" class="form-label update-label">Địa chỉ</label>
-                                <input type="text"
-                                       id="address"
-                                       name="address"
-                                       class="form-control update-input ${not empty fieldErrors.address ? 'is-invalid' : ''}"
-                                       value="<c:out value='${formValues.address}'/>"
-                                       data-track="true">
-                                <c:if test="${not empty fieldErrors.address}">
-                                    <div class="invalid-feedback d-block"><c:out value="${fieldErrors.address}"/></div>
-                                </c:if>
-                            </div>
-
-                            <div class="form-grid-full">
-                                <label for="description" class="form-label update-label">Giới thiệu công ty</label>
-                                <textarea id="description"
-                                          name="description"
-                                          class="form-control update-input update-textarea ${not empty fieldErrors.description ? 'is-invalid' : ''}"
-                                          rows="6"
-                                          data-track="true"><c:out value="${formValues.description}"/></textarea>
-                                <c:if test="${not empty fieldErrors.description}">
-                                    <div class="invalid-feedback d-block"><c:out value="${fieldErrors.description}"/></div>
-                                </c:if>
-                            </div>
-                        </div>
-                    </section>
-
                     <div class="form-actions">
                         <button type="submit" id="saveButton" class="save-btn" disabled>
                             <i class="bi bi-check-circle"></i>
@@ -424,19 +248,6 @@
                     return true;
                 };
 
-                const isValidUrl = (value) => {
-                    if (!value) {
-                        return true;
-                    }
-
-                    try {
-                        const url = new URL(value);
-                        return url.protocol === 'http:' || url.protocol === 'https:';
-                    } catch (error) {
-                        return false;
-                    }
-                };
-
                 const parseDateOfBirth = (value) => {
                     const match = value.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
 
@@ -467,12 +278,6 @@
                             : '');
                     }
 
-                    if (field.name === 'companyPhoneNumber') {
-                        return setFieldError(field, value && !/^\+84\d{9}$/.test(value)
-                            ? 'Số điện thoại công ty phải có định dạng +84xxxxxxxxx.'
-                            : '');
-                    }
-
                     if (field.name === 'dateOfBirth') {
                         const today = new Date();
                         today.setHours(0, 0, 0, 0);
@@ -494,34 +299,6 @@
 
                     if (field.name === 'gender') {
                         return setFieldError(field, !allowedGenders.includes(value) ? 'Giới tính không hợp lệ.' : '');
-                    }
-
-                    if (field.name === 'companySize') {
-                        if (value.length > 100) {
-                            return setFieldError(field, 'Quy mô công ty tối đa 100 ký tự.');
-                        }
-
-                        if (value && !/^[1-9]\d*$/.test(value)) {
-                            return setFieldError(field, 'Quy mô công ty phải là số nguyên dương.');
-                        }
-                    }
-
-                    if (field.name === 'taxCode') {
-                        const digitsOnly = value.replace(/-/g, '');
-
-                        if (!value) {
-                            return setFieldError(field, field.dataset.required === 'true'
-                                ? 'Mã số thuế không được để trống.'
-                                : '');
-                        }
-
-                        return setFieldError(field, !/^\d{13}$/.test(digitsOnly)
-                            ? 'Mã số thuế phải gồm 13 chữ số. Ví dụ: 0100111111230.'
-                            : '');
-                    }
-
-                    if (field.name === 'websiteUrl') {
-                        return setFieldError(field, !isValidUrl(value) ? 'URL không hợp lệ.Xin vui lòng nhập URL đầy đủ' : '');
                     }
 
                     if (field.type === 'file' && field.files.length > 0) {
@@ -586,7 +363,6 @@
                 });
 
                 bindImagePreview('avatarFile', 'avatarPreview', 'avatarFallback', 'avatarFileName', 'Chưa chọn ảnh mới');
-                bindImagePreview('logoFile', 'logoPreview', 'logoFallback', 'logoFileName', 'Chưa chọn logo mới');
 
                 form.addEventListener('submit', (event) => {
                     if (!hasChanged()) {

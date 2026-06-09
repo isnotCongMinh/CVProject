@@ -628,6 +628,7 @@ public boolean updateJob(Job job) {
             description = ?,
             requirements = ?,
             benefits = ?,
+            status = ?,
             updated_at = GETDATE()
         WHERE job_id = ?
         """;
@@ -671,7 +672,11 @@ public boolean updateJob(Job job) {
         st.setString(10,
                 job.getBenefits());
 
+        // STATUS
         st.setString(11,
+                job.getStatus().name());
+
+        st.setString(12,
                 job.getJobId());
 
         return st.executeUpdate() > 0;
@@ -679,7 +684,58 @@ public boolean updateJob(Job job) {
     } catch (Exception e) {
 
         e.printStackTrace();
+    }
 
+    return false;
+}
+public boolean approveJob(String jobId) {
+
+    String sql = """
+                 UPDATE tb_jobs
+                 SET status = ?,
+                     updated_at = GETDATE()
+                 WHERE job_id = ?
+                 """;
+
+    try {
+
+        PreparedStatement st =
+                connection.prepareStatement(sql);
+
+        st.setString(1, "APPROVE");
+        st.setString(2, jobId);
+
+        return st.executeUpdate() > 0;
+
+    } catch (Exception e) {
+
+        e.printStackTrace();
+    }
+
+    return false;
+}
+public boolean rejectJob(String jobId) {
+
+    String sql = """
+                 UPDATE tb_jobs
+                 SET status = ?,
+                     updated_at = GETDATE()
+                 WHERE job_id = ?
+                 """;
+
+    try {
+
+        PreparedStatement st =
+                connection.prepareStatement(sql);
+
+        st.setString(1, "REJECT");
+        st.setString(2, jobId);
+
+        return st.executeUpdate() > 0;
+
+    } catch (Exception e) {
+
+        e.printStackTrace();
     }
 
     return false;

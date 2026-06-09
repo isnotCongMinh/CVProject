@@ -402,23 +402,22 @@
                                                             </a>
 
                                                             <!-- Phê duyệt -->
-                                                            <a href="approve-job?id=${job.jobId}"
-                                                               class="btn btn-success btn-sm"
-                                                               onclick="return confirm('Bạn có chắc muốn phê duyệt tin tuyển dụng này?')">
+                                                            <c:if test="${job.status.value eq 'pending'}">
 
-                                                                Phê duyệt
+                                                                <a href="${pageContext.request.contextPath}/admin/approve-job?id=${job.jobId}"
+                                                                   class="btn btn-success btn-sm"
+                                                                   onclick="return confirm('Bạn có chắc muốn phê duyệt?')">
 
-                                                            </a>
+                                                                    Phê duyệt
 
-                                                            <!-- Từ chối -->
-                                                            <a href="reject-job?id=${job.jobId}"
-                                                               class="btn btn-danger btn-sm"
-                                                               onclick="return confirm('Bạn có chắc muốn từ chối tin tuyển dụng này?')">
-
-                                                                Từ chối
-
-                                                            </a>
-
+                                                                </a>
+                                                                <a href="${pageContext.request.contextPath}/admin/reject-job?id=${job.jobId}"
+                                                                   class="btn btn-danger btn-sm"
+                                                                   onclick="return confirm('Bạn có chắc muốn từ chối tin tuyển dụng này?')">
+                                                                    
+                                                                    Từ chối
+                                                                </a>
+                                                            </c:if>
                                                         </div>
                                                     </td>
 
