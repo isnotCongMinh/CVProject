@@ -16,6 +16,7 @@ import java.sql.Time;
 import java.util.ArrayList;
 import java.util.List;
 import model.User;
+import utils.ValidationUtils;
 
 public class CompanyDAO extends DBContext {
 
@@ -694,6 +695,42 @@ public class CompanyDAO extends DBContext {
 
         } catch (Exception e) {
 
+            e.printStackTrace();
+        }
+
+        return false;
+    }
+
+    public boolean checkExistNameCompany(String companyName) {
+
+        String sql = """
+                 SELECT company_name
+                 FROM tb_companies
+                 """;
+
+        try {
+
+            PreparedStatement ps
+                    = connection.prepareStatement(sql);
+
+            ResultSet rs = ps.executeQuery();
+
+            String inputName
+                    = ValidationUtils.normalizeCompanyName(
+                            companyName);
+
+            while (rs.next()) {
+
+                String dbName
+                        = ValidationUtils.normalizeCompanyName(
+                                rs.getString("company_name"));
+
+                if (dbName.equals(inputName)) {
+                    return true;
+                }
+            }
+
+        } catch (SQLException e) {
             e.printStackTrace();
         }
 

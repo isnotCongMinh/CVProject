@@ -157,7 +157,7 @@
                                         <input type="password"
                                                name="password"
                                                class="password-input"
-                                               
+                                               value="${param.password}"
                                                placeholder="Ít nhất 8 ký tự"
                                                required>
 
