@@ -2,6 +2,7 @@ package controllers.job;
 
 import dal.company.CompanyDAO;
 import dal.job.JobDAO;
+import dal.skill.SkillDAO;
 import java.io.IOException;
 
 import jakarta.servlet.ServletException;
@@ -10,8 +11,11 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.time.format.DateTimeFormatter;
+import java.util.List;
+import java.util.stream.Collectors;
 import model.Company;
 import model.Job;
+import model.Skill;
 
 @WebServlet(urlPatterns = {"/admin/jobs-detail"})
 public class AdminJobDetailController extends HttpServlet {
@@ -36,7 +40,16 @@ public class AdminJobDetailController extends HttpServlet {
             
             CompanyDAO companyDAO = new CompanyDAO();
             Company company = companyDAO.getDetailCompany(job.getCompanyId());
+            
+            
+            SkillDAO skillDAO = new SkillDAO();
+            List<Skill> skillList = skillDAO.getListSkillByJobId(job.getJobId());
+            
+            String skills = skillList.stream()
+                .map(Skill::getName)
+                .collect(Collectors.joining(", "));
 
+            request.setAttribute("skills", skills);
             request.setAttribute("company", company);
 
             request.setAttribute("expiredAtFormatted", job.getExpiredAt().format(formatter));

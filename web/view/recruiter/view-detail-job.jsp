@@ -281,7 +281,21 @@
                         <!-- LEFT -->
                         <div class="col-lg-8">
 
-                            
+                            <div class="card mb-4">
+
+                                <div class="card-body">
+
+                                    <h5 class="fw-bold mb-3">
+                                        Kỹ năng
+                                    </h5>
+
+                                    <div class="job-content">
+                                        ${skills}
+                                    </div>
+
+                                </div>
+
+                            </div>
 
                             <!-- DESCRIPTION -->
                             <div class="card mb-4">
