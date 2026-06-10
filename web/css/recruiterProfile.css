@@ -753,12 +753,6 @@ body {
     color: #b45309;
 }
 
-.company-status-pill {
-    border-color: #bfdbfe;
-    background: #eff6ff;
-    color: var(--recruiter-primary);
-}
-
 .empty-value {
     display: inline-flex;
     align-items: center;

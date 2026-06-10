@@ -97,10 +97,6 @@
                                                 <span class="status-pill account-status-pill ${profileUser.status.value == 'active' ? 'is-active' : (profileUser.status.value == 'inactive' ? 'is-inactive' : 'is-pending')}">
                                                     <c:out value="${accountStatusText}"/>
                                                 </span>
-
-                                                <span class="status-pill company-status-pill">
-                                                    <c:out value="${companyStatusText}"/>
-                                                </span>
                                             </div>
                                         </div>
 

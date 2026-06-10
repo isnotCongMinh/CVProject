@@ -2,7 +2,6 @@ package controllers.profile;
 
 import dal.CompanyDAO;
 import dal.UserDAO;
-import enums.CompanyStatus;
 import enums.Role;
 import enums.UserStatus;
 import jakarta.servlet.ServletException;
@@ -81,7 +80,6 @@ public class RecruiterProfileServlet extends HttpServlet {
         request.setAttribute("accountStatusText", formatUserStatus(profileUser.getStatus()));
         request.setAttribute("accountCreatedText", formatDate(profileUser.getCreatedAt()));
         request.setAttribute("accountUpdatedText", formatDate(profileUser.getUpdatedAt()));
-        request.setAttribute("companyStatusText", company == null ? "--" : formatCompanyStatus(company.getStatus()));
         String formattedCompanySize = company == null ? "Chưa cập nhật" : formatCompanySize(company.getCompanySize());
         request.setAttribute("formattedCompanySize", formattedCompanySize);
         request.setAttribute("companySizeText", formattedCompanySize);
@@ -115,26 +113,6 @@ public class RecruiterProfileServlet extends HttpServlet {
                 return "Không hoạt động";
             case PENDING:
                 return "Chờ kích hoạt";
-            default:
-                return status.name();
-        }
-    }
-
-    private String formatCompanyStatus(CompanyStatus status) {
-
-        if (status == null) {
-            return "--";
-        }
-
-        switch (status) {
-            case APPROVED:
-                return "Đã duyệt";
-            case PENDING:
-                return "Chờ duyệt";
-            case REJECTED:
-                return "Từ chối";
-            case LOCKED:
-                return "Bị khóa";
             default:
                 return status.name();
         }
