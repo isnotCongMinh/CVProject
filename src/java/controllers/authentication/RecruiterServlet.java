@@ -72,6 +72,48 @@ public class RecruiterServlet extends HttpServlet {
 
             return;
         }
+        
+        if (companyDAO.checkExistEmailCompany(companyEmail)) {
+            keepFormData(request, fullName, username, email, password, companyName, taxCode, companySize, address, companyEmail, phoneNumber, websiteUrl, description);
+
+            request.setAttribute(
+                    "error",
+                    "Email công ty đã tồn tại");
+
+            request.getRequestDispatcher(
+                    "/view/authentication/recruiter-register.jsp")
+                    .forward(request, response);
+
+            return;
+        }
+        
+        if (companyDAO.checkExistTaxCodeCompany(taxCode)) {
+            keepFormData(request, fullName, username, email, password, companyName, taxCode, companySize, address, companyEmail, phoneNumber, websiteUrl, description);
+
+            request.setAttribute(
+                    "error",
+                    "Mã số thuế đã tồn tại");
+
+            request.getRequestDispatcher(
+                    "/view/authentication/recruiter-register.jsp")
+                    .forward(request, response);
+
+            return;
+        }
+        
+        if (companyDAO.checkExistPhoneNumberCompany(phoneNumber)) {
+            keepFormData(request, fullName, username, email, password, companyName, taxCode, companySize, address, companyEmail, phoneNumber, websiteUrl, description);
+
+            request.setAttribute(
+                    "error",
+                    "Số điện thoại công ty đã tồn tại");
+
+            request.getRequestDispatcher(
+                    "/view/authentication/recruiter-register.jsp")
+                    .forward(request, response);
+
+            return;
+        }
 
         if (!ValidationUtils.isValidFullName(fullName)) {
             keepFormData(request, fullName, username, email, password, companyName, taxCode, companySize, address, companyEmail, phoneNumber, websiteUrl, description);

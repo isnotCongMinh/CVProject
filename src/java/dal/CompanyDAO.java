@@ -498,7 +498,7 @@ public class CompanyDAO extends DBContext {
             return ps.executeUpdate() > 0;
 
         } catch (SQLException e) {
-            
+
             e.printStackTrace();
         }
 
@@ -737,4 +737,74 @@ public class CompanyDAO extends DBContext {
 
         return false;
     }
+    
+    //check email tồn tại
+    public boolean checkExistEmailCompany(String email) {
+
+        String sql = """
+        SELECT 1
+        FROM tb_companies
+        WHERE email = ?
+        """;
+
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+
+            ps.setString(1, email);
+
+            ResultSet rs = ps.executeQuery();
+            return rs.next();
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return false;
+    }
+    
+    //Check tax code tồn tại
+    public boolean checkExistTaxCodeCompany(String taxCode) {
+
+        String sql = """
+        SELECT 1
+        FROM tb_companies
+        WHERE tax_code = ?
+        """;
+
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+
+            ps.setString(1, taxCode);
+
+            ResultSet rs = ps.executeQuery();
+            return rs.next();
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return false;
+    }
+
+    //Check phone number tồn tại
+    public boolean checkExistPhoneNumberCompany(String phoneNumber) {
+
+        String sql = """
+        SELECT 1
+        FROM tb_companies
+        WHERE phone_number = ?
+        """;
+
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+
+            ps.setString(1, phoneNumber);
+
+            ResultSet rs = ps.executeQuery();
+            return rs.next();
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return false;
+    }
+
 }
