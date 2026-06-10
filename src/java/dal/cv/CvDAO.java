@@ -13,7 +13,6 @@ import model.cv.Cv;
 
 public class CvDAO extends DAO {
 
-
     public int countCv(String keyword, String statusFilter, String candidateId) {
         int total = 0;
         try {
@@ -238,7 +237,7 @@ public class CvDAO extends DAO {
                 }
 
                 cv.setExpectedJobTitle(rs.getString("expected_job_title"));
-                
+
             }
 
             rs.close();
@@ -251,8 +250,24 @@ public class CvDAO extends DAO {
         }
         return cv;
     }
-    
-    
+
+    public void deleteByCvId(String id) {
+        try {
+            String sql = """
+                    delete from tb_cv where cv_id = ?
+                    """;
+            int index = 1;
+            PreparedStatement ps = this.connection.prepareStatement(sql);
+            ps.setString(index++, id);
+            ps.execute();
+            ps.close();
+
+        } catch (Exception e) {
+            this.status = e.getMessage();
+            e.printStackTrace();
+            throw new IllegalArgumentException("Hệ thống lỗi vui lòng thực hiện sau.");
+        }
+    }
     
 
 }

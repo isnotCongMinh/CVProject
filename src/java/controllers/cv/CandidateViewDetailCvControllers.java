@@ -9,6 +9,7 @@ import dal.cv.EducationDAO;
 import dal.cv.ProjectDAO;
 import dal.cv.ReferenceDAO;
 import dal.cv.WorkExperienceDAO;
+import dal.skill.SkillDAO;
 import java.io.IOException;
 
 import jakarta.servlet.ServletException;
@@ -19,6 +20,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import model.Candidate;
+import model.Skill;
 import model.User;
 import model.cv.Activity;
 import model.cv.Award;
@@ -73,6 +75,9 @@ public class CandidateViewDetailCvControllers extends HttpServlet {
             ProjectDAO projectDAO = new ProjectDAO();
             ReferenceDAO referenceDAO = new ReferenceDAO();
             WorkExperienceDAO workExperienceDAO = new WorkExperienceDAO();
+            SkillDAO skillDAO = new SkillDAO();
+            
+            
             
             List<Activity> activityList = activityDAO.getListActivityByCvId(id.trim());
             List<Award> awardList = awardDAO.getListAwardByCvId(id.trim());
@@ -81,6 +86,8 @@ public class CandidateViewDetailCvControllers extends HttpServlet {
             List<Project> projectList = projectDAO.getListProjectByCvId(id.trim());
             List<Reference> referenceList = referenceDAO.getListReferenceByCvId(id.trim());
             List<WorkExperience> workExperienceList = workExperienceDAO.getListWorkExperienceByCvId(id.trim());
+            List<Skill> skillList = skillDAO.getListSkillByCvId(cv.getCvId());
+            
             
             request.setAttribute("cv", cv);
             request.setAttribute("activityList", activityList);
@@ -90,7 +97,9 @@ public class CandidateViewDetailCvControllers extends HttpServlet {
             request.setAttribute("projectList", projectList);
             request.setAttribute("referenceList", referenceList);
             request.setAttribute("workExperienceList", workExperienceList);
+            request.setAttribute("skillList", skillList);
             request.setAttribute("formatter", DateTimeFormatter.ofPattern("dd/MM/yyyy"));
+            
             
         } catch (Exception e) {
             System.err.println("Error: " + e.getMessage());
