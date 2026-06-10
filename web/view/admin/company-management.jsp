@@ -244,7 +244,7 @@
             class="btn btn-warning btn-sm"
             onclick="banCompany('${c.companyId}')">
 
-        Ban
+        Cấm công ty
 
     </button>
 
@@ -261,7 +261,7 @@
         <button type="submit"
                 class="btn btn-success btn-sm">
 
-            Unban
+            Bỏ cấm công ty
 
         </button>
 
@@ -382,25 +382,25 @@ function banCompany(companyId) {
 
     Swal.fire({
 
-        title: 'Lock Company',
+        title: 'Cấm công ty',
 
         input: 'textarea',
 
-        inputLabel: 'Reason',
+        inputLabel: 'Lí do cấm',
 
         inputPlaceholder:
-                'Enter lock reason...',
+                'Hãy nhập lí do cấm công ty...',
 
         showCancelButton: true,
 
-        confirmButtonText: 'Lock',
+        confirmButtonText: 'Cấm',
 
-        cancelButtonText: 'Cancel',
+        cancelButtonText: 'Huỷ',
 
         inputValidator: (value) => {
 
             if (!value) {
-                return 'Please enter reason!';
+                return 'Hãy nhập lí do cấm!';
             }
 
         }

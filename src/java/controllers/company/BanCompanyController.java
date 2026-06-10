@@ -6,6 +6,7 @@
 package controllers.company;
 
 import dal.CompanyDAO;
+import dal.UserDAO;
 import java.io.IOException;
 import java.io.PrintWriter;
 import jakarta.servlet.ServletException;
@@ -13,6 +14,10 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import model.Company;
+import model.User;
+import utils.EmailTemplateUtil;
+import utils.MailUtil;
 
 /**
  *
@@ -80,10 +85,26 @@ public class BanCompanyController extends HttpServlet {
 
         CompanyDAO dao =
                 new CompanyDAO();
+        
+        Company company
+                    = dao.getCompanyById(companyId);
+
+        UserDAO userDAO
+                    = new UserDAO();
+        
+        User user = userDAO.getUserById(
+                    company.getUserCreated()
+            );
 
         dao.banCompany(
                 companyId,
                 reason);
+        
+        MailUtil.sendEmail(
+                    user.getEmail(),
+                    "Công ty của bạn đã bị cấm!",
+                    EmailTemplateUtil.companyBanned(reason)
+            );
 
         response.sendRedirect(
                 "company-management");

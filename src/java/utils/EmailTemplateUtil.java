@@ -177,4 +177,52 @@ public class EmailTemplateUtil {
 
         return wrapper("Forgot Password OTP", content);
     }
+
+    public static String companyBanned(String reason) {
+
+        String content = """
+        <h2 style="color:#dc2626;">
+            🚫 Tài khoản công ty đã bị vô hiệu hóa
+        </h2>
+
+        <p>
+            Chúng tôi rất tiếc phải thông báo rằng tài khoản công ty của bạn
+            đã bị vô hiệu hóa trên hệ thống tuyển dụng.
+        </p>
+
+        <div style="
+            background:#fef2f2;
+            border-left:4px solid #dc2626;
+            padding:15px;
+            margin:20px 0;">
+
+            <strong>Lý do vô hiệu hóa:</strong><br><br>
+    """
+                + reason
+                + """
+        </div>
+
+        <p>
+            Tài khoản của bạn hiện không thể đăng tin tuyển dụng hoặc sử dụng các chức năng dành cho nhà tuyển dụng.
+        </p>
+
+        <p>
+            Nếu bạn cho rằng đây là quyết định nhầm lẫn, vui lòng liên hệ bộ phận hỗ trợ để được xem xét lại.
+        </p>
+
+        <div style="
+            margin-top:30px;
+            padding:15px;
+            background:#f9fafb;
+            border-radius:10px;
+            text-align:center;
+            color:#374151;">
+
+            📩 Email hỗ trợ: support@cvproject.com<br>
+            ⏱ Thời gian phản hồi: 24 - 48 giờ
+        </div>
+        """;
+
+        return wrapper("Company Account Disabled", content);
+    }
 }
