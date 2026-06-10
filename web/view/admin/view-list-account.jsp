@@ -45,7 +45,7 @@
 
                     <!-- FILTER -->
 
-                    <form action="account" method="get">
+                    <form action="account" method="post">
 
                         <div class="filter">
 

@@ -37,7 +37,9 @@
                 z-index: 1000;
             }
 
-            .sidebar.collapsed { width: 90px; }
+            .sidebar.collapsed {
+                width: 90px;
+            }
 
             .sidebar-header {
                 height: 72px;
@@ -111,10 +113,17 @@
             /* COLLAPSE */
             .sidebar.collapsed .menu-text,
             .sidebar.collapsed .brand-text,
-            .sidebar.collapsed .user-info { display: none; }
+            .sidebar.collapsed .user-info {
+                display: none;
+            }
 
-            .sidebar.collapsed .nav-link { justify-content: center; }
-            .sidebar.collapsed .sidebar-footer { display: flex; justify-content: center; }
+            .sidebar.collapsed .nav-link {
+                justify-content: center;
+            }
+            .sidebar.collapsed .sidebar-footer {
+                display: flex;
+                justify-content: center;
+            }
 
             /* MAIN CONTENT */
             .main-content {
@@ -134,8 +143,12 @@
                 border-radius: 18px;
             }
 
-            .stat-card:hover { transform: translateY(-3px); }
-            .stat-card.active { border-color: #0d6efd; }
+            .stat-card:hover {
+                transform: translateY(-3px);
+            }
+            .stat-card.active {
+                border-color: #0d6efd;
+            }
 
             /* TABLE */
             .company-logo {
@@ -145,8 +158,12 @@
                 border-radius: 10px;
             }
 
-            .table td { vertical-align: middle; }
-            .table th { white-space: nowrap; }
+            .table td {
+                vertical-align: middle;
+            }
+            .table th {
+                white-space: nowrap;
+            }
 
             /* MOBILE */
             @media(max-width: 991px) {
@@ -154,8 +171,12 @@
                     position: fixed;
                     left: -100%;
                 }
-                .sidebar.show { left: 0; }
-                .main-content { width: 100%; }
+                .sidebar.show {
+                    left: 0;
+                }
+                .main-content {
+                    width: 100%;
+                }
             }
 
             /* Custom form styling */
@@ -167,7 +188,7 @@
                 padding-bottom: 0.5rem;
                 border-bottom: 1px solid #e2e8f0;
             }
-            
+
             .radio-grid {
                 display: grid;
                 grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
@@ -201,15 +222,20 @@
 
                         <div class="card shadow-sm border-0 rounded-4">
                             <div class="card-body p-4 p-lg-5">
+                                <c:if test="${not empty error}">
+                                    <div class="alert alert-danger">
+                                        ${error}
+                                    </div>
+                                </c:if>
                                 <form id="createForm" action="${pageContext.request.contextPath}/createjob" method="post">
-                                    
+
                                     <div class="form-section-title mt-0"><i class="bi bi-info-circle me-2"></i>Thông tin chung</div>
                                     <div class="row g-4 mb-4">
                                         <div class="col-md-6">
                                             <label class="form-label fw-medium text-dark">Tiêu đề công việc <span class="text-danger">*</span></label>
                                             <input type="text" class="form-control form-control-lg fs-6" name="job_title" placeholder="VD: Frontend Developer" required>
                                         </div>
-                                        
+
                                         <div class="col-md-6">
                                             <label class="form-label fw-medium text-dark">Cấp bậc công việc</label>
                                             <select class="form-select form-select-lg fs-6" name="level">
@@ -245,7 +271,7 @@
 
                                     <div class="form-section-title mt-5"><i class="bi bi-wallet2 me-2"></i>Lương & Kinh nghiệm</div>
                                     <div class="row g-4 mb-4">
-                                        
+
                                         <div class="col-xl-6">
                                             <div class="p-4 bg-light rounded-3 border h-100">
                                                 <label class="form-label fw-bold text-primary mb-3">Mức lương đề nghị</label>
@@ -368,7 +394,7 @@
                                             <i class="bi bi-send-fill me-1"></i> Gửi duyệt ngay
                                         </button>
                                     </div>
-                                    
+
                                 </form>
                             </div>
                         </div>
@@ -377,9 +403,9 @@
                 </main>
             </div>
         </div>
-        
+
         <%@ include file="./../public/notify.jsp" %>                                          
-        
+
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"></script>
         <script>
             function toggleSidebar() {

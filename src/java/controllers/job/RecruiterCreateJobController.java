@@ -158,15 +158,29 @@ protected void doPost(HttpServletRequest request,
                         request.getParameter("quantity")
                 )
         );
+String expiredDateStr =
+        request.getParameter("expired_at");
 
-        String expiredDate =
-                request.getParameter("expired_at");
+LocalDate expiredDate =
+        LocalDate.parse(expiredDateStr);
 
-        job.setExpiredAt(
-                LocalDate.parse(expiredDate)
-                        .atStartOfDay()
-        );
+job.setExpiredAt(
+        expiredDate.atStartOfDay()
+);
 
+if (expiredDate.isBefore(LocalDate.now())) {
+
+    request.setAttribute(
+            "error",
+            "Hạn nộp hồ sơ phải lớn hơn hoặc bằng ngày hiện tại"
+    );
+
+    request.getRequestDispatcher(
+            "/view/recruiter/createjob.jsp"
+    ).forward(request, response);
+
+    return;
+}
         job.setDescription(
                 request.getParameter("description")
         );
