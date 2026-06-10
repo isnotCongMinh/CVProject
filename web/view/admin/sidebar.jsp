@@ -150,13 +150,13 @@
            
         
        
-        <a href="${pageContext.request.contextPath}/"
-            class="nav-link ${pageContext.request.requestURI.contains('1') ? 'active' : ''}">
-             <i class="bi bi-people"></i>
-             <span class="menu-text">
-                 Quản lý cộng đồng
-             </span>
-         </a>
+        <a href="${pageContext.request.contextPath}/recruiter/blog"
+    class="nav-link ${pageContext.request.requestURI.contains('/admin/blog') ? 'active' : ''}">
+     <i class="bi bi-people"></i>
+     <span class="menu-text">
+         Quản lý cộng đồng
+     </span>
+ </a>
          <a href="${pageContext.request.contextPath}/"
             class="nav-link ${pageContext.request.requestURI.contains('1') ? 'active' : ''}">
              <i class="bi bi-box-seam"></i>

@@ -280,4 +280,133 @@ public int getTotalPublicPostCount(String keyword) {
     }
     return 0;
 }
+public boolean rejectPost(String postId) {
+    String sql = "UPDATE tb_posts SET status = 'reject' WHERE post_id = ?";
+    try (PreparedStatement ps = connection.prepareStatement(sql)) {
+        ps.setString(1, postId);
+        return ps.executeUpdate() > 0;
+    } catch (SQLException e) {
+        e.printStackTrace();
+    }
+    return false;
+}
+
+public List<Post> getPostsByUserId(String userId, String keyword, String sort) {
+    List<Post> list = new ArrayList<>();
+    String order = "oldest".equals(sort) ? "ASC" : "DESC";
+    String sql = """
+        SELECT p.*, u.user_id, u.full_name, u.avatar_url
+        FROM tb_posts p
+        LEFT JOIN tb_users u ON p.user_created = u.user_id
+        WHERE p.user_created = ?
+        AND (? IS NULL OR p.title LIKE ? OR p.content LIKE ?)
+        ORDER BY p.created_at 
+        """ + order;
+    try (PreparedStatement ps = connection.prepareStatement(sql)) {
+        String kw = (keyword != null && !keyword.isBlank()) ? "%" + keyword + "%" : null;
+        ps.setString(1, userId);
+        ps.setString(2, kw);
+        ps.setString(3, kw);
+        ps.setString(4, kw);
+        try (ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                Post post = mapRow(rs);
+                post.setAttachments(attachmentDAO.getByPostId(post.getPostId()));
+                list.add(post);
+            }
+        }
+    } catch (SQLException e) {
+        e.printStackTrace();
+    }
+    return list;
+}
+
+public List<Post> getAllPostsWithFilter(String statusFilter, String keyword, String sort) {
+    List<Post> list = new ArrayList<>();
+    String order = "oldest".equals(sort) ? "ASC" : "DESC";
+    boolean hasStatus = statusFilter != null && !statusFilter.isBlank();
+    boolean hasKeyword = keyword != null && !keyword.isBlank();
+    String sql = """
+        SELECT p.*, u.user_id, u.full_name, u.avatar_url
+        FROM tb_posts p
+        LEFT JOIN tb_users u ON p.user_created = u.user_id
+        WHERE 1=1
+        """ 
+        + (hasStatus  ? " AND p.status = ?"                             : "")
+        + (hasKeyword ? " AND (p.title LIKE ? OR p.content LIKE ?)"     : "")
+        + " ORDER BY p.created_at " + order;
+    try (PreparedStatement ps = connection.prepareStatement(sql)) {
+        int idx = 1;
+        if (hasStatus)  ps.setString(idx++, statusFilter);
+        if (hasKeyword) { 
+            String kw = "%" + keyword + "%";
+            ps.setString(idx++, kw);
+            ps.setString(idx++, kw);
+        }
+        try (ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                Post post = mapRow(rs);
+                post.setAttachments(attachmentDAO.getByPostId(post.getPostId()));
+                list.add(post);
+            }
+        }
+    } catch (SQLException e) {
+        e.printStackTrace();
+    }
+    return list;
+}
+// Dùng chung cho cả recruiter list — nếu userId null thì lấy tất cả approve,
+// nếu có userId thì lấy tất cả status của user đó
+public List<Post> getPostsForRecruiter(String userId, String keyword, String sort, int pageNo, int pageSize) {
+    List<Post> list = new ArrayList<>();
+    String order = "oldest".equals(sort) ? "ASC" : "DESC";
+    boolean filterByUser = (userId != null && !userId.isBlank());
+    String sql = """
+        SELECT p.*, u.user_id, u.full_name, u.avatar_url
+        FROM tb_posts p
+        LEFT JOIN tb_users u ON p.user_created = u.user_id
+        WHERE (? IS NULL OR p.title LIKE ? OR p.content LIKE ?)
+        """
+        + (filterByUser ? " AND p.user_created = ?" : " AND p.status = 'approve'")
+        + " ORDER BY p.created_at " + order
+        + " OFFSET ? ROWS FETCH NEXT ? ROWS ONLY";
+    try (PreparedStatement ps = connection.prepareStatement(sql)) {
+        String kw = (keyword == null || keyword.isBlank()) ? null : "%" + keyword.trim() + "%";
+        ps.setString(1, kw);
+        ps.setString(2, kw);
+        ps.setString(3, kw);
+        int idx = 4;
+        if (filterByUser) ps.setString(idx++, userId);
+        ps.setInt(idx++, (pageNo - 1) * pageSize);
+        ps.setInt(idx, pageSize);
+        try (ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                Post post = mapRow(rs);
+                post.setAttachments(attachmentDAO.getByPostId(post.getPostId()));
+                list.add(post);
+            }
+        }
+    } catch (SQLException e) { e.printStackTrace(); }
+    return list;
+}
+
+public int countPostsForRecruiter(String userId, String keyword) {
+    boolean filterByUser = (userId != null && !userId.isBlank());
+    String sql = """
+        SELECT COUNT(*) FROM tb_posts p
+        WHERE (? IS NULL OR p.title LIKE ? OR p.content LIKE ?)
+        """
+        + (filterByUser ? " AND p.user_created = ?" : " AND p.status = 'approve'");
+    try (PreparedStatement ps = connection.prepareStatement(sql)) {
+        String kw = (keyword == null || keyword.isBlank()) ? null : "%" + keyword.trim() + "%";
+        ps.setString(1, kw);
+        ps.setString(2, kw);
+        ps.setString(3, kw);
+        if (filterByUser) ps.setString(4, userId);
+        try (ResultSet rs = ps.executeQuery()) {
+            if (rs.next()) return rs.getInt(1);
+        }
+    } catch (SQLException e) { e.printStackTrace(); }
+    return 0;
+}
 }

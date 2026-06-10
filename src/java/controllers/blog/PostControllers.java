@@ -31,7 +31,7 @@ import model.PostAttachment;
     "/blog/update",
     "/blog/delete",
     "/blog/comment/create",
-    "/blog/comment/delete"
+    "/blog/comment/delete",
 })
 public class PostControllers extends HttpServlet {
 
@@ -45,7 +45,7 @@ public class PostControllers extends HttpServlet {
             throws ServletException, IOException {
         String uri = req.getRequestURI();
 
-        if (uri.endsWith("/blog")) {
+if (uri.endsWith("/blog")) {
     req.setAttribute("currentURI", "/blog");
     int page = parseIntParam(req.getParameter("page"), 1);
     int pageSize = 10;
@@ -113,7 +113,7 @@ public class PostControllers extends HttpServlet {
     req.getRequestDispatcher("/view/Blogs/post-form.jsp").forward(req, resp);
        } else if (uri.endsWith("/blog/new")) {
             req.getRequestDispatcher("/view/Blogs/post-form.jsp").forward(req, resp);
-        }
+        } 
 
     }
 
@@ -139,9 +139,12 @@ public class PostControllers extends HttpServlet {
             handleCreateComment(req, resp, userId);
         } else if (uri.endsWith("/blog/comment/delete")) {
             handleDeleteComment(req, resp, userId);
-        }
+        } else if (uri.endsWith("/blog/approve")) {
+    handleApprovePost(req, resp, userId);
+} else if (uri.endsWith("/blog/reject")) {
+    handleRejectPost(req, resp, userId);
     }
-
+    }
     // ===== POST HANDLERS =====
     private void handleCreatePost(HttpServletRequest req, HttpServletResponse resp, String userId)
             throws IOException, ServletException {
@@ -355,4 +358,27 @@ public class PostControllers extends HttpServlet {
             }
         }
     }
+    private void handleApprovePost(HttpServletRequest req, HttpServletResponse resp, String userId)
+        throws IOException {
+    User sessionUser = (User) req.getSession(false).getAttribute("user");
+    if (sessionUser == null || !sessionUser.getRole().name().equals("SYSTEM_ADMIN")) {
+        resp.sendRedirect(req.getContextPath() + "/blog"); return;
+    }
+    String postId = req.getParameter("postId");
+    String back   = req.getParameter("back");
+    postDAO.approvePost(postId);
+    resp.sendRedirect(req.getContextPath() + (back != null ? back : "/admin/blog"));
+}
+
+private void handleRejectPost(HttpServletRequest req, HttpServletResponse resp, String userId)
+        throws IOException {
+    User sessionUser = (User) req.getSession(false).getAttribute("user");
+    if (sessionUser == null || !sessionUser.getRole().name().equals("SYSTEM_ADMIN")) {
+        resp.sendRedirect(req.getContextPath() + "/blog"); return;
+    }
+    String postId = req.getParameter("postId");
+    String back   = req.getParameter("back");
+    postDAO.rejectPost(postId);
+    resp.sendRedirect(req.getContextPath() + (back != null ? back : "/admin/blog"));
+}
 }

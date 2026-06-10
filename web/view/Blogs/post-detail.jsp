@@ -187,7 +187,7 @@
                         <hr class="form-divider mx-4">
 
                         <!-- Comment list -->
-<%--                        <div class="cmt-list">
+<!--                        <div class="cmt-list">
                             <c:choose>
                                 <c:when test="${empty comments}">
                                     <div class="empty-wrap" style="padding:40px 20px">
@@ -230,7 +230,7 @@
                                     </c:forEach>
                                 </c:otherwise>
                             </c:choose>
-                        </div> --%>
+                        </div> --!>
 
                     </div>
 
