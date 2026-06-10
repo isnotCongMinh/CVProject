@@ -489,6 +489,17 @@ public class UserDAO extends DBContext {
         user.setUpdatedAt(toLocalDateTime(rs.getTimestamp("updated_at")));
         user.setLastLoginAt(toLocalDateTime(rs.getTimestamp("last_login_at")));
 
+        user.setMembershipLevel(rs.getString("membership_level"));
+
+        Timestamp expiredAt = rs.getTimestamp("membership_expired_at");
+        if (expiredAt != null) {
+            user.setMembershipExpiredAt(expiredAt.toLocalDateTime());
+        }
+
+        Timestamp updatedAt = rs.getTimestamp("membership_updated_at");
+        if (updatedAt != null) {
+            user.setMembershipUpdatedAt(updatedAt.toLocalDateTime());
+        }
         return user;
     }
 

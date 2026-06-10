@@ -34,7 +34,9 @@ public class CompanyRegisterServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-
+        request.getRequestDispatcher(
+                "/view/info/company-info.jsp"
+        ).forward(request, response);
     }
 
     /**

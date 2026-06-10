@@ -142,13 +142,20 @@ public class LoginServlet extends HttpServlet {
 
                 if (company == null) {
 
+                    request.setAttribute("type", "error");
+
                     request.setAttribute(
-                            "error",
-                            "Không tìm thấy thông tin công ty."
+                            "mess",
+                            "Bạn chưa đăng ký thông tin công ty. Vui lòng hoàn tất hồ sơ doanh nghiệp."
+                    );
+
+                    request.setAttribute(
+                            "href",
+                            request.getContextPath() + "/company-register"
                     );
 
                     request.getRequestDispatcher(
-                            "/view/authentication/login.jsp"
+                            "/view/public/notify.jsp"
                     ).forward(request, response);
 
                     return;

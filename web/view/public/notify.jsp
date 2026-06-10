@@ -24,7 +24,8 @@
                         allowOutsideClick: false
                     }).then(() => {
                         if (href) {
-                            window.location.href = href;
+//                            window.location.href = href;
+                            window.location.replace(href);
                         }
                     });
                 }
@@ -52,7 +53,8 @@
                         allowOutsideClick: false
                     }).then(() => {
                         if (href) {
-                            window.location.href = href;
+//                            window.location.href = href;
+                            window.location.replace(href);
                         }
                     });
                 }
@@ -70,7 +72,8 @@
 
             }
             else if (href) {
-                window.location.href = href;
+//                window.location.href = href;
+                window.location.replace(href);
             }
         });
     </script>

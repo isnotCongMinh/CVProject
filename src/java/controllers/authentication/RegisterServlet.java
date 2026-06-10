@@ -44,7 +44,7 @@ public class RegisterServlet extends HttpServlet {
 
             request.setAttribute(
                     "error",
-                    "Tên người dùng phải có chữ, có thể có số và _"
+                    "Tên người dùng phải không dấu, có thể có số và _"
             );
 
             forwardToRegisterPage(role, request, response);
@@ -97,8 +97,16 @@ public class RegisterServlet extends HttpServlet {
 
         if (success) {
 
-            response.sendRedirect(request.getContextPath() + "/view/authentication/login.jsp");
+            request.getSession().setAttribute(
+                    "success",
+                    "Tạo tài khoản thành công! Hãy đăng nhập"
+            );
 
+
+            //response.sendRedirect(request.getContextPath() + "/view/authentication/login.jsp");
+            response.sendRedirect(
+                request.getContextPath() + "/login"
+        );
         } else {
 
             request.setAttribute("error", "Register failed!");

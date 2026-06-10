@@ -77,6 +77,7 @@
                                 <label>Họ và tên</label>
                                 <input type="text"
                                        name="fullName"
+                                       value="${param.fullName}"
                                        placeholder="Nhập họ tên"
                                        required>
                             </div>
@@ -85,6 +86,7 @@
                                 <label>Tên người dùng</label>
                                 <input type="text"
                                        name="username"
+                                       value="${param.username}"
                                        placeholder="Nhập tên người dùng"
                                        required>
                             </div>
@@ -93,6 +95,7 @@
                                 <label>Email</label>
                                 <input type="email"
                                        name="email"
+                                       value="${param.email}"
                                        placeholder="Nhập email"
                                        required>
                             </div>
@@ -102,6 +105,7 @@
                                 <div class="input-shell">
                                     <input type="password"
                                            name="password"
+                                           value="${param.password}"
                                            class="password-input"
                                            placeholder="Tạo mật khẩu"
                                            minlength="8"

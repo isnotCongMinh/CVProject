@@ -46,8 +46,18 @@ public class RecruiterServlet extends HttpServlet {
         String websiteUrl = request.getParameter("websiteUrl");
         String address = request.getParameter("address");
         String description = request.getParameter("description");
+
         UserDAO userDAO = new UserDAO();
         CompanyDAO companyDAO = new CompanyDAO();
+
+        if (userDAO.isEmailExist(email)) {
+            keepFormData(request, fullName, username, email, password, companyName, taxCode, companySize, address, companyEmail, phoneNumber, websiteUrl, description);
+
+            request.setAttribute("error", "Email đã tồn tại!Hãy đăng nhập");
+            request.getRequestDispatcher("/view/authentication/recruiter-register.jsp")
+                    .forward(request, response);
+            return;
+        }
 
         if (companyDAO.checkExistNameCompany(companyName)) {
             keepFormData(request, fullName, username, email, password, companyName, taxCode, companySize, address, companyEmail, phoneNumber, websiteUrl, description);
@@ -133,7 +143,7 @@ public class RecruiterServlet extends HttpServlet {
             return;
         }
 
-        if (!ValidationUtils.isValidEmail(email)) {
+        if (!ValidationUtils.isValidEmail(companyEmail)) {
             keepFormData(request, fullName, username, email, password, companyName, taxCode, companySize, address, companyEmail, phoneNumber, websiteUrl, description);
             request.setAttribute("error",
                     "Sai định dạng email!");

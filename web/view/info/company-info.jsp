@@ -11,17 +11,43 @@
     </head>
     <body>
 
+        <a href="${pageContext.request.contextPath}/login"
+   style="
+   position:fixed;
+   top:20px;
+   left:20px;
+
+   padding:12px 20px;
+
+   background:white;
+   color:#1e293b;
+
+   text-decoration:none;
+   font-weight:600;
+
+   border:1px solid #dbeafe;
+   border-radius:16px;
+
+   box-shadow:0 4px 12px rgba(0,0,0,0.08);
+
+   z-index:999;">
+    ← Trở lại trang đăng nhập
+</a>
+
         <div class="page-wrapper">
 
             <div class="company-container">
 
+
+
                 <div class="banner">
-                    <h1>Register Your Company</h1>
+                    <h1>Đăng kí công ty của bạn</h1>
                     <p>
-                        Create a recruiter profile and start hiring qualified
-                        candidates on our recruitment platform.
+                        Tạo tài khoản nhà tuyển dụng và kết nối với các ứng viên chất lượng ngay hôm nay.
                     </p>
                 </div>
+
+
 
                 <%
                 String rejectedMessage =
@@ -51,16 +77,16 @@
                     <div class="step">1</div>
                     <div class="step-line"></div>
                     <div class="step-label">
-                        Company Information
+                        Thông tin công ty
                     </div>
                 </div>
 
                 <div class="form-card">
 
                     <div class="section-title">
-                        <h2>Company Details</h2>
+                        <h2>Chi tiết công ty</h2>
                         <p>
-                            Please provide accurate information about your company.
+                            Vui lòng cung cấp thông tin chính xác về công ty của bạn.
                         </p>
                     </div>
 
@@ -86,60 +112,55 @@
                         <div class="form-grid">
 
                             <div class="form-group">
-                                <label>Company Name *</label>
+                                <label>Tên công ty *</label>
                                 <input type="text"
                                        name="companyName"
                                        required>
                             </div>
 
                             <div class="form-group">
-                                <label>Tax Code *</label>
+                                <label>Mã số thuế *</label>
                                 <input type="text"
                                        name="taxCode"
                                        required>
                             </div>
 
                             <div class="form-group">
-                                <label>Company Size</label>
+                                <label>Quy mô công ty *</label> 
 
-                                <select name="companySize">
-                                    <option value="">Select company size</option>
-                                    <option>1 - 10 Employees</option>
-                                    <option>11 - 50 Employees</option>
-                                    <option>51 - 200 Employees</option>
-                                    <option>201 - 500 Employees</option>
-                                    <option>500+ Employees</option>
-                                </select>
+                                <input type="text"
+                                       name="companySize"
+                                       required>
                             </div>
 
                             <div class="form-group">
-                                <label>Company Email *</label>
+                                <label>Email công ty *</label>
                                 <input type="email"
                                        name="email"
                                        required>
                             </div>
 
                             <div class="form-group full">
-                                <label>Address *</label>
+                                <label>Địa chỉ công ty*</label>
                                 <input type="text"
                                        name="address"
                                        required>
                             </div>
 
                             <div class="form-group">
-                                <label>Phone Number</label>
+                                <label>Số điện thoại</label>
                                 <input type="text"
                                        name="phoneNumber">
                             </div>
 
                             <div class="form-group">
-                                <label>Website URL</label>
+                                <label>Website</label>
                                 <input type="text"
                                        name="websiteUrl">
                             </div>
 
                             <div class="form-group full">
-                                <label>Company Logo</label>
+                                <label>Logo công ty</label>
 
                                 <div class="logo-upload">
                                     <input type="file"
@@ -149,16 +170,16 @@
                             </div>
 
                             <div class="form-group full">
-                                <label>Company Description</label>
+                                <label>Mô tả công ty</label>
 
                                 <textarea name="description"
-                                          placeholder="Tell candidates about your company, culture and mission..."></textarea>
+                                          placeholder="Giới thiệu về doanh nghiệp của bạn..."></textarea>
                             </div>
 
                         </div>
 
                         <button class="submit-btn" type="submit">
-                            Continue Registration
+                            Gửi đăng kí
                         </button>
 
                     </form>

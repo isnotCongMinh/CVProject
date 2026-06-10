@@ -38,10 +38,14 @@ public class User {
     private LocalDateTime lastLoginAt;
     private String createdAtDisplay;
     private String lastLoginAtDisplay;
+    private String membershipLevel;
+    private LocalDateTime membershipExpiredAt;
+    private LocalDateTime membershipUpdatedAt;
+
     public User() {
     }
 
-    public User(String userId, String username, String email, String phoneNumber, String password, String fullName, String avatarUrl, LocalDate dateOfBirth, String gender, UserStatus status, Role role, String emailVerifiedAt, LocalDateTime createdAt, LocalDateTime updatedAt, LocalDateTime lastLoginAt) {
+    public User(String userId, String username, String email, String phoneNumber, String password, String fullName, String avatarUrl, LocalDate dateOfBirth, String gender, UserStatus status, Role role, String emailVerifiedAt, LocalDateTime createdAt, LocalDateTime updatedAt, LocalDateTime lastLoginAt, String createdAtDisplay, String lastLoginAtDisplay, String membershipLevel, LocalDateTime membershipExpiredAt, LocalDateTime membershipUpdatedAt) {
         this.userId = userId;
         this.username = username;
         this.email = email;
@@ -57,8 +61,39 @@ public class User {
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
         this.lastLoginAt = lastLoginAt;
+        this.createdAtDisplay = createdAtDisplay;
+        this.lastLoginAtDisplay = lastLoginAtDisplay;
+        this.membershipLevel = membershipLevel;
+        this.membershipExpiredAt = membershipExpiredAt;
+        this.membershipUpdatedAt = membershipUpdatedAt;
     }
 
+    public String getMembershipLevel() {
+        return membershipLevel;
+    }
+
+    public void setMembershipLevel(String membershipLevel) {
+        this.membershipLevel = membershipLevel;
+    }
+
+    public LocalDateTime getMembershipExpiredAt() {
+        return membershipExpiredAt;
+    }
+
+    public void setMembershipExpiredAt(LocalDateTime membershipExpiredAt) {
+        this.membershipExpiredAt = membershipExpiredAt;
+    }
+
+    public LocalDateTime getMembershipUpdatedAt() {
+        return membershipUpdatedAt;
+    }
+
+    public void setMembershipUpdatedAt(LocalDateTime membershipUpdatedAt) {
+        this.membershipUpdatedAt = membershipUpdatedAt;
+    }
+    
+    
+    
     public String getUserId() {
         return userId;
     }
@@ -194,5 +229,5 @@ public class User {
     public void setLastLoginAtDisplay(String lastLoginAtDisplay) {
         this.lastLoginAtDisplay = lastLoginAtDisplay;
     }
-    
+
 }
