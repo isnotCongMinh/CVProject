@@ -228,5 +228,56 @@ if (rs.getString("user_id") != null) {
 }
         return p;
     }
+public List<Post> getPublicPostsWithPage(int pageNo, int pageSize, String keyword, String sort) {
+    List<Post> list = new ArrayList<>();
+    String order = "oldest".equals(sort) ? "ASC" : "DESC";
+    String sql = """
+        SELECT p.*, u.user_id, u.full_name, u.avatar_url
+        FROM tb_posts p
+        LEFT JOIN tb_users u ON p.user_created = u.user_id
+        WHERE p.status = 'approve'
+        AND (? IS NULL OR p.title LIKE ? OR p.content LIKE ?)
+        ORDER BY p.created_at
+        """ + order + """
+        
+        OFFSET ? ROWS FETCH NEXT ? ROWS ONLY
+        """;
+    try (PreparedStatement ps = connection.prepareStatement(sql)) {
+        String kw = (keyword == null || keyword.trim().isEmpty()) ? null : "%" + keyword.trim() + "%";
+        ps.setString(1, kw);
+        ps.setString(2, kw);
+        ps.setString(3, kw);
+        ps.setInt(4, (pageNo - 1) * pageSize);
+        ps.setInt(5, pageSize);
+        try (ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                Post post = mapRow(rs);
+                list.add(post);
+            }
+        }
+    } catch (SQLException e) {
+        e.printStackTrace();
+    }
+    return list;
+}
 
+public int getTotalPublicPostCount(String keyword) {
+    String sql = """
+        SELECT COUNT(*) FROM tb_posts
+        WHERE status = 'approve'
+        AND (? IS NULL OR title LIKE ? OR content LIKE ?)
+        """;
+    try (PreparedStatement ps = connection.prepareStatement(sql)) {
+        String kw = (keyword == null || keyword.trim().isEmpty()) ? null : "%" + keyword.trim() + "%";
+        ps.setString(1, kw);
+        ps.setString(2, kw);
+        ps.setString(3, kw);
+        try (ResultSet rs = ps.executeQuery()) {
+            if (rs.next()) return rs.getInt(1);
+        }
+    } catch (SQLException e) {
+        e.printStackTrace();
+    }
+    return 0;
+}
 }

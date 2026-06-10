@@ -46,17 +46,21 @@ public class PostControllers extends HttpServlet {
         String uri = req.getRequestURI();
 
         if (uri.endsWith("/blog")) {
-            int page = parseIntParam(req.getParameter("page"), 1);
-            int pageSize = 10;
-            List<Post> posts = postDAO.getPublicPostsWithPage(page, pageSize);
-            int total = postDAO.getTotalPublicPostCount();
-            int totalPages = (int) Math.ceil((double) total / pageSize);
+    req.setAttribute("currentURI", "/blog");
+    int page = parseIntParam(req.getParameter("page"), 1);
+    int pageSize = 10;
+    String keyword = req.getParameter("keyword");
+    String sort = req.getParameter("sort");
 
-            req.setAttribute("posts", posts);
-            req.setAttribute("currentPage", page);
-            req.setAttribute("totalPages", totalPages);
-            req.getRequestDispatcher("/view/Blogs/blog.jsp").forward(req, resp);
-            } else if (uri.endsWith("/blog/create")) {
+    List<Post> posts = postDAO.getPublicPostsWithPage(page, pageSize, keyword, sort);
+    int total = postDAO.getTotalPublicPostCount(keyword);
+    int totalPages = (int) Math.ceil((double) total / pageSize);
+
+    req.setAttribute("posts", posts);
+    req.setAttribute("currentPage", page);
+    req.setAttribute("totalPages", totalPages);
+    req.getRequestDispatcher("/view/Blogs/blog.jsp").forward(req, resp);
+} else if (uri.endsWith("/blog/create")) {
     req.getRequestDispatcher("/view/Blogs/post-form.jsp").forward(req, resp);
 
         } else if (uri.endsWith("/blog/detail")) {
