@@ -107,15 +107,15 @@
 
                             <tr>
 
-                                <th>Company Name</th>
+                                <th>Tên công ty</th>
 
                                 <th>Email</th>
 
-                                <th>Phone</th>
+                                <th>Số điện thoại</th>
 
-                                <th>Status</th>
+                                <th>Trạng thái</th>
 
-                                <th>Action</th>
+                                <th>Hành động</th>
 
                             </tr>
 
@@ -335,25 +335,25 @@
 
                                                                         Swal.fire({
 
-                                                                            title: 'Reject Company',
+                                                                            title: 'Từ chối công ty',
 
                                                                             input: 'textarea',
 
-                                                                            inputLabel: 'Reason',
+                                                                            inputLabel: 'Lí do',
 
                                                                             inputPlaceholder:
-                                                                                    'Enter reject reason...',
+                                                                                    'Nhập lí do từ chối...',
 
                                                                             showCancelButton: true,
 
-                                                                            confirmButtonText: 'Reject',
+                                                                            confirmButtonText: 'Từ chối',
 
-                                                                            cancelButtonText: 'Cancel',
+                                                                            cancelButtonText: 'Huỷ',
 
                                                                             inputValidator: (value) => {
 
                                                                                 if (!value) {
-                                                                                    return 'Please enter reason!';
+                                                                                    return 'Hãy nhập lí do từ chối!';
                                                                                 }
 
                                                                             }

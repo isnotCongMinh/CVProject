@@ -87,4 +87,53 @@ public class ValidationUtils {
         return companyName.trim().matches(regex);
     }
 
+    public static String normalizeCompanyName(String name) {
+
+        if (name == null) {
+            return "";
+        }
+
+        name = name.toLowerCase().trim();
+
+        // chuẩn hóa khoảng trắng
+        name = name.replaceAll("\\s+", " ");
+
+        String[] prefixes = {
+            "công ty trách nhiệm hữu hạn",
+            "công ty tnhh",
+            "cty tnhh",
+            "công ty cổ phần",
+            "công ty cp",
+            "ctcp",
+            "công ty hợp danh",
+            "công ty tư nhân",
+            "doanh nghiệp tư nhân",
+            "dntn",
+            "công ty một thành viên",
+            "công ty mtv",
+            "cty mtv",
+            "công ty",
+            "cty"
+        };
+
+        boolean found;
+
+        do {
+            found = false;
+
+            for (String prefix : prefixes) {
+
+                if (name.startsWith(prefix + " ")) {
+
+                    name = name.substring(prefix.length()).trim();
+                    found = true;
+                    break;
+                }
+            }
+
+        } while (found);
+
+        return name;
+    }
+
 }

@@ -1,6 +1,7 @@
 package controllers.job;
 
 import dal.job.JobDAO;
+import dal.skill.SkillDAO;
 import java.io.IOException;
 
 import jakarta.servlet.ServletException;
@@ -9,7 +10,10 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.time.format.DateTimeFormatter;
+import java.util.List;
+import java.util.stream.Collectors;
 import model.Job;
+import model.Skill;
 
 @WebServlet(urlPatterns = {"/recruiter/detail-job"})
 public class RecruiterJobDetailController extends HttpServlet {
@@ -28,12 +32,21 @@ public class RecruiterJobDetailController extends HttpServlet {
             }
             JobDAO jobDao = new JobDAO();
             Job job = jobDao.getJobDetail(id);
+            
+            SkillDAO skillDAO = new SkillDAO();
+            List<Skill> skillList = skillDAO.getListSkillByJobId(job.getJobId());
+            
+            String skills = skillList.stream()
+                .map(Skill::getName)
+                .collect(Collectors.joining(", "));
+            
             DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
             request.setAttribute("expiredAtFormatted", job.getExpiredAt().format(formatter));
             request.setAttribute("createdAtAtFormatted", job.getCreatedAt().format(formatter));
             request.setAttribute("updatedAtFormatted", job.getUpdatedAt().format(formatter));
             request.setAttribute("job", job);
+            request.setAttribute("skills", skills);
         } catch (Exception e) {
             System.err.println("Error: " + e.getMessage());
             request.setAttribute("type", "error" );

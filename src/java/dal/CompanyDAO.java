@@ -16,6 +16,7 @@ import java.sql.Time;
 import java.util.ArrayList;
 import java.util.List;
 import model.User;
+import utils.ValidationUtils;
 
 public class CompanyDAO extends DBContext {
 
@@ -111,8 +112,8 @@ public class CompanyDAO extends DBContext {
 
         company.setRejectReason(
                 rs.getString("rejection_reason"));
-company.setBanReason(
-        rs.getString("ban_reason"));
+        company.setBanReason(
+                rs.getString("ban_reason"));
         return company;
     }
 
@@ -628,73 +629,111 @@ company.setBanReason(
 
         return list;
     }
-public boolean banCompany(
-        String companyId,
-        String reason) {
 
-    String sql = """
+    public boolean banCompany(
+            String companyId,
+            String reason) {
+
+        String sql = """
         UPDATE tb_companies
         SET status = ?,
             ban_reason = ?
         WHERE company_id = ?
         """;
 
-    try {
+        try {
 
-        PreparedStatement st =
-                connection.prepareStatement(sql);
+            PreparedStatement st
+                    = connection.prepareStatement(sql);
 
-        st.setString(
-                1,
-                CompanyStatus.LOCKED.name());
+            st.setString(
+                    1,
+                    CompanyStatus.LOCKED.name());
 
-        st.setString(
-                2,
-                reason);
+            st.setString(
+                    2,
+                    reason);
 
-        st.setString(
-                3,
-                companyId);
+            st.setString(
+                    3,
+                    companyId);
 
-        return st.executeUpdate() > 0;
+            return st.executeUpdate() > 0;
 
-    } catch (Exception e) {
+        } catch (Exception e) {
 
-        e.printStackTrace();
+            e.printStackTrace();
+        }
+
+        return false;
     }
 
-    return false;
-}
-public boolean unbanCompany(
-        String companyId) {
+    public boolean unbanCompany(
+            String companyId) {
 
-    String sql = """
+        String sql = """
         UPDATE tb_companies
         SET status = ?,
             ban_reason = NULL
         WHERE company_id = ?
         """;
 
-    try {
+        try {
 
-        PreparedStatement st =
-                connection.prepareStatement(sql);
+            PreparedStatement st
+                    = connection.prepareStatement(sql);
 
-        st.setString(
-                1,
-                CompanyStatus.APPROVED.name());
+            st.setString(
+                    1,
+                    CompanyStatus.APPROVED.name());
 
-        st.setString(
-                2,
-                companyId);
+            st.setString(
+                    2,
+                    companyId);
 
-        return st.executeUpdate() > 0;
+            return st.executeUpdate() > 0;
 
-    } catch (Exception e) {
+        } catch (Exception e) {
 
-        e.printStackTrace();
+            e.printStackTrace();
+        }
+
+        return false;
     }
 
-    return false;
-}
+    public boolean checkExistNameCompany(String companyName) {
+
+        String sql = """
+                 SELECT company_name
+                 FROM tb_companies
+                 """;
+
+        try {
+
+            PreparedStatement ps
+                    = connection.prepareStatement(sql);
+
+            ResultSet rs = ps.executeQuery();
+
+            String inputName
+                    = ValidationUtils.normalizeCompanyName(
+                            companyName);
+
+            while (rs.next()) {
+
+                String dbName
+                        = ValidationUtils.normalizeCompanyName(
+                                rs.getString("company_name"));
+
+                if (dbName.equals(inputName)) {
+                    return true;
+                }
+            }
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return false;
+    }
 }

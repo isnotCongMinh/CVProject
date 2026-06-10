@@ -19,7 +19,7 @@ import dal.CompanyDAO;
  *
  * @author ADMIN
  */
-@WebServlet(name = "RecruiterServlet", urlPatterns = {"/recruiterregister"})
+@WebServlet(name = "RecruiterServlet", urlPatterns = {"/recruiterRegister"})
 public class RecruiterServlet extends HttpServlet {
 
     @Override
@@ -49,11 +49,25 @@ public class RecruiterServlet extends HttpServlet {
         UserDAO userDAO = new UserDAO();
         CompanyDAO companyDAO = new CompanyDAO();
 
+        if (companyDAO.checkExistNameCompany(companyName)) {
+            keepFormData(request, fullName, username, email, password, companyName, taxCode, companySize, address, companyEmail, phoneNumber, websiteUrl, description);
+
+            request.setAttribute(
+                    "error",
+                    "Tên công ty đã tồn tại");
+
+            request.getRequestDispatcher(
+                    "/view/authentication/recruiter-register.jsp")
+                    .forward(request, response);
+
+            return;
+        }
+
         if (!ValidationUtils.isValidFullName(fullName)) {
             keepFormData(request, fullName, username, email, password, companyName, taxCode, companySize, address, companyEmail, phoneNumber, websiteUrl, description);
             request.setAttribute(
                     "error",
-                    "Họ và tên không được chứa số và kí tự đặc biệt"
+                    "Tên người đại diện không được chứa số và kí tự đặc biệt"
             );
 
             request.getRequestDispatcher(

@@ -110,7 +110,7 @@
                             </div>
                         </c:if>
 
-                        <form action="${pageContext.request.contextPath}/recruiterregister"
+                        <form action="${pageContext.request.contextPath}/recruiterRegister"
                               method="post"
                               class="register-form">
 
@@ -138,7 +138,7 @@
                                     <input type="text"
                                            name="username"
                                            value="${param.username}"
-                                           placeholder="company_admin"
+                                           placeholder="congtyA"
                                            required>
                                 </div>
 
@@ -157,7 +157,7 @@
                                         <input type="password"
                                                name="password"
                                                class="password-input"
-                                               minlength="8"
+                                               value="${param.password}"
                                                placeholder="Ít nhất 8 ký tự"
                                                required>
 
@@ -222,6 +222,7 @@
 
                                     <input type="text"
                                            name="companySize"
+                                           value="${param.companySize}"
                                            placeholder="Ví dụ: 50 nhân viên hoặc 200+ nhân viên">
 
                                 </div>

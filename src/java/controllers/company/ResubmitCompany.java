@@ -45,8 +45,6 @@ public class ResubmitCompany extends HttpServlet {
             throws ServletException, IOException {
         HttpSession session = request.getSession(false);
 
-        
-
         if (session == null
                 || session.getAttribute("user") == null) {
 
@@ -56,7 +54,7 @@ public class ResubmitCompany extends HttpServlet {
 
             return;
         }
-        
+
         User user = (User) session.getAttribute("user");
 
         CompanyDAO companyDAO = new CompanyDAO();
@@ -77,73 +75,93 @@ public class ResubmitCompany extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        String companyId =
-            request.getParameter("companyId");
+        String companyId
+                = request.getParameter("companyId");
 
-    String companyName =
-            request.getParameter("companyName");
+        String companyName
+                = request.getParameter("companyName");
 
-    String taxCode =
-            request.getParameter("taxCode");
+        String taxCode
+                = request.getParameter("taxCode");
 
-    String companyEmail =
-            request.getParameter("companyEmail");
+        String companyEmail
+                = request.getParameter("companyEmail");
 
-    String phoneNumber =
-            request.getParameter("phoneNumber");
+        String phoneNumber
+                = request.getParameter("phoneNumber");
 
-    String companySize =
-            request.getParameter("companySize");
+        String companySize
+                = request.getParameter("companySize");
 
-    String websiteUrl =
-            request.getParameter("websiteUrl");
+        String websiteUrl
+                = request.getParameter("websiteUrl");
 
-    String address =
-            request.getParameter("address");
+        String address
+                = request.getParameter("address");
 
-    String description =
-            request.getParameter("description");
+        String description
+                = request.getParameter("description");
 
-    Company company = new Company();
+        Company company = new Company();
 
-    company.setCompanyId(companyId);
-    company.setCompanyName(companyName);
-    company.setTaxCode(taxCode);
-    company.setEmail(companyEmail);
-    company.setPhoneNumber(phoneNumber);
-    company.setCompanySize(companySize);
-    company.setWebsiteUrl(websiteUrl);
-    company.setAddress(address);
-    company.setDescription(description);
+        company.setCompanyId(companyId);
+        company.setCompanyName(companyName);
+        company.setTaxCode(taxCode);
+        company.setEmail(companyEmail);
+        company.setPhoneNumber(phoneNumber);
+        company.setCompanySize(companySize);
+        company.setWebsiteUrl(websiteUrl);
+        company.setAddress(address);
+        company.setDescription(description);
 
-    CompanyDAO companyDAO = new CompanyDAO();
+        CompanyDAO companyDAO = new CompanyDAO();
 
-    boolean success =
-            companyDAO.resubmitCompany(company);
+        boolean success
+                = companyDAO.resubmitCompany(company);
 
-    if (success) {
+        if (success) {
 
-        response.sendRedirect(
-                request.getContextPath()
-                + "/view/info/waiting-approval.jsp"
-        );
+            HttpSession session = request.getSession(false);
 
-    } else {
+            if (session != null) {
+                session.invalidate();
+            }
 
-        request.setAttribute(
-                "error",
-                "Gửi lại thông tin thất bại!"
-        );
+            request.setAttribute("type", "success");
 
-        request.setAttribute(
-                "company",
-                company
-        );
+            request.setAttribute(
+                    "mess",
+                    "Thông tin công ty đã được gửi lại thành công và đang chờ xét duyệt."
+            );
 
-        request.getRequestDispatcher(
-                "/view/info/resubmit-company-info.jsp"
-        ).forward(request, response);
-    
-}    }
+            request.setAttribute(
+                    "href",
+                    request.getContextPath() + "/login"
+            );
+
+            request.getRequestDispatcher(
+                    "/view/public/notify.jsp"
+            ).forward(request, response);
+
+            return;
+
+        } else {
+
+            request.setAttribute(
+                    "error",
+                    "Gửi lại thông tin thất bại!"
+            );
+
+            request.setAttribute(
+                    "company",
+                    company
+            );
+
+            request.getRequestDispatcher(
+                    "/view/info/resubmit-company-info.jsp"
+            ).forward(request, response);
+
+        }
+    }
 
 }

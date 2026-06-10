@@ -149,7 +149,7 @@
                         </button>
 
                         <button
-                            onclick="location.href='${pageContext.request.contextPath}/view/authentication/login.jsp'"
+                            onclick="location.href='${pageContext.request.contextPath}/login'"
                             class="btn btn-outline-secondary rounded-pill px-3 d-flex align-items-center gap-2">
 
                             <i class="bi bi-person"></i>
