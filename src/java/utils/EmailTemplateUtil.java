@@ -225,4 +225,50 @@ public class EmailTemplateUtil {
 
         return wrapper("Company Account Disabled", content);
     }
+
+    public static String companyUnbanned() {
+
+        String content = """
+        <h2 style="color:#16a34a;">
+            🎉 Tài khoản của bạn đã được khôi phục
+        </h2>
+
+        <p>
+            Sau khi xem xét, chúng tôi đã mở lại quyền truy cập tài khoản công ty của bạn trên hệ thống.
+        </p>
+
+        <p>
+            Bạn có thể tiếp tục đăng tin tuyển dụng và sử dụng đầy đủ các tính năng như bình thường.
+        </p>
+
+        <div style="
+            background:#f0fdf4;
+            border-left:4px solid #16a34a;
+            padding:15px;
+            margin:20px 0;
+            border-radius:6px;">
+
+            <strong>Trạng thái:</strong> Đã kích hoạt lại tài khoản
+        </div>
+
+        <p>
+            Vui lòng tuân thủ các quy định của hệ thống để đảm bảo trải nghiệm sử dụng ổn định.
+        </p>
+
+        <div style="margin-top:30px;text-align:center;">
+            <a href="http://localhost:8080/CVProject/login"
+               style="
+                   background:#16a34a;
+                   color:white;
+                   text-decoration:none;
+                   padding:12px 24px;
+                   border-radius:8px;
+                   display:inline-block;">
+                Đăng nhập ngay
+            </a>
+        </div>
+        """;
+
+        return wrapper("Company Unbanned", content);
+    }
 }
