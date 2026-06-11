@@ -271,4 +271,102 @@ public class EmailTemplateUtil {
 
         return wrapper("Company Unbanned", content);
     }
+    public static String jobApproved(String jobTitle) {
+
+    String content = """
+        <h2 style="color:#16a34a;">
+            🎉 Tin tuyển dụng đã được phê duyệt
+        </h2>
+
+        <p>
+            Tin tuyển dụng của bạn đã được quản trị viên xem xét và phê duyệt thành công.
+        </p>
+
+        <div style="
+            background:#f0fdf4;
+            border-left:4px solid #16a34a;
+            padding:15px;
+            margin:20px 0;">
+
+            <strong>Vị trí tuyển dụng:</strong><br><br>
+    """
+            + jobTitle
+            + """
+        </div>
+
+        <p>
+            Tin tuyển dụng hiện đã được hiển thị trên hệ thống và ứng viên có thể bắt đầu ứng tuyển.
+        </p>
+
+        <div style="margin-top:30px;text-align:center;">
+            <a href="http://localhost:8080/CVProject/recruiter/jobs"
+               style="
+                   background:#16a34a;
+                   color:white;
+                   text-decoration:none;
+                   padding:12px 24px;
+                   border-radius:8px;
+                   display:inline-block;">
+                Xem tin tuyển dụng
+            </a>
+        </div>
+        """;
+
+    return wrapper("Job Approved", content);
+}
+    public static String jobRejected(String jobTitle, String reason) {
+
+    String content = """
+        <h2 style="color:#dc2626;">
+            ❌ Tin tuyển dụng bị từ chối
+        </h2>
+
+        <p>
+            Rất tiếc, tin tuyển dụng của bạn chưa được quản trị viên phê duyệt.
+        </p>
+
+        <div style="
+            background:#f8fafc;
+            border-left:4px solid #2563eb;
+            padding:15px;
+            margin:20px 0;">
+
+            <strong>Vị trí tuyển dụng:</strong><br><br>
+    """
+            + jobTitle
+            + """
+        </div>
+
+        <div style="
+            background:#fef2f2;
+            border-left:4px solid #dc2626;
+            padding:15px;
+            margin:20px 0;">
+
+            <strong>Lý do từ chối:</strong><br><br>
+    """
+            + reason
+            + """
+        </div>
+
+        <p>
+            Vui lòng chỉnh sửa lại nội dung tuyển dụng theo hướng dẫn và gửi yêu cầu xét duyệt lại.
+        </p>
+
+        <div style="margin-top:30px;text-align:center;">
+            <a href="http://localhost:8080/CVProject/recruiter/jobs"
+               style="
+                   background:#dc2626;
+                   color:white;
+                   text-decoration:none;
+                   padding:12px 24px;
+                   border-radius:8px;
+                   display:inline-block;">
+                Chỉnh sửa tin tuyển dụng
+            </a>
+        </div>
+        """;
+
+    return wrapper("Job Rejected", content);
+}
 }

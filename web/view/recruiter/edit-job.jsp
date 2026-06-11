@@ -265,9 +265,21 @@
                                         </div>
 
                                         <div class="col-md-4">
-                                            <label class="form-label fw-medium text-dark">Số lượng tuyển <span class="text-danger">*</span></label>
-                                            <input type="text" class="form-control" name="quantity" inputmode="numeric" pattern="[0-9]+" value="${job.quantity}"required>
-                                        </div>
+    <label class="form-label fw-medium text-dark">
+        Số lượng tuyển <span class="text-danger">*</span>
+    </label>
+
+    <input type="number"
+           id="quantity"
+           class="form-control"
+           name="quantity"
+           min="1"
+           value="${job.quantity}"
+           required>
+
+    <small id="quantityError"
+           class="text-danger"></small>
+</div>
 
                                         <div class="col-md-4">
                                             <label class="form-label fw-medium text-dark">Hạn nộp hồ sơ <span class="text-danger">*</span></label>
@@ -488,6 +500,46 @@ document.addEventListener("DOMContentLoaded", function () {
     form.addEventListener("change", checkChanges);
 
     checkChanges();
+
+});
+</script>
+<script>
+const quantity =
+        document.getElementById("quantity");
+
+const quantityError =
+        document.getElementById("quantityError");
+
+quantity.addEventListener("input", function () {
+
+    const value =
+            this.value.trim();
+
+    if (value === "") {
+
+        quantityError.innerText =
+                "Vui lòng nhập số lượng tuyển";
+
+        return;
+    }
+
+    if (!Number.isInteger(Number(value))) {
+
+        quantityError.innerText =
+                "Chỉ được nhập số nguyên";
+
+        return;
+    }
+
+    if (Number(value) <= 0) {
+
+        quantityError.innerText =
+                "Số lượng phải lớn hơn 0";
+
+        return;
+    }
+
+    quantityError.innerText = "";
 
 });
 </script>

@@ -5,6 +5,7 @@
 
 package controllers.job;
 
+import dal.user.UserDAO;
 import dal.job.JobDAO;
 import java.io.IOException;
 import java.io.PrintWriter;
@@ -13,6 +14,10 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import model.Job;
+import model.User;
+import utils.EmailTemplateUtil;
+import utils.MailUtil;
 
 /**
  *
@@ -58,24 +63,37 @@ public class ApproveJobController extends HttpServlet {
     throws ServletException, IOException {
         //processRequest(request, response);
            String jobId = request.getParameter("id");
+JobDAO dao = new JobDAO();
 
-        JobDAO dao = new JobDAO();
+Job job = dao.getJobById(jobId);
 
-        boolean success =
-                dao.approveJob(jobId);
+boolean success = dao.approveJob(jobId);
+if (success) {
 
-        if (success) {
+    UserDAO userDAO = new UserDAO();
 
-            response.sendRedirect(
-                    request.getContextPath()
-                    + "/admin/list-job?type=success&mess=Approve success");
+    User recruiter =
+            userDAO.getUserById(job.getUserCreated());
 
-        } else {
+    MailUtil.sendEmail(
+            recruiter.getEmail(),
+            "Tin tuyển dụng đã được phê duyệt",
+            EmailTemplateUtil.jobApproved(
+                    job.getTitle()
+            )
+    );
 
-            response.sendRedirect(
-                    request.getContextPath()
-                    + "/admin/list-job?type=error&mess=Approve failed");
-        }
+    response.sendRedirect(
+            request.getContextPath()
+            + "/admin/list-job?type=success&mess=Approve success");
+
+} else {
+
+    response.sendRedirect(
+            request.getContextPath()
+            + "/admin/list-job?type=error&mess=Approve failed");
+}
+      
     } 
 
     /** 

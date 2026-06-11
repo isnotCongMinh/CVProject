@@ -362,10 +362,12 @@
                                                            class="btn btn-outline-primary btn-sm">
                                                             Xem chi tiết
                                                         </a>
+                                                           <c:if test="${!job.status.getValue().equalsIgnoreCase('approve')}">
                                                         <a href="${pageContext.request.contextPath}/edit-job?id=${job.jobId}"
                                                            class="btn btn-outline-warning btn-sm">
                                                             <i class="fa-solid fa-pen-to-square"></i>
                                                         </a>  
+                                                           </c:if>
                                                         <a href="${pageContext.request.contextPath}/delete-job?id=${job.jobId}"
                                                            class="btn btn-outline-danger btn-sm"
                                                            onclick="return confirm('Bạn có chắc muốn xóa công việc này không?')">

@@ -31,7 +31,7 @@
 </p>
 
 <a href="${pageContext.request.contextPath}/logout">
-    Đăng xuất
+    Quay trở lại
 </a>
     </body>
 </html>

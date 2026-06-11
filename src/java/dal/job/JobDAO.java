@@ -714,11 +714,12 @@ public boolean approveJob(String jobId) {
 
     return false;
 }
-public boolean rejectJob(String jobId) {
+public boolean rejectJob(String jobId, String reason) {
 
     String sql = """
                  UPDATE tb_jobs
-                 SET status = ?,
+                 SET status = 'reject',
+                     reject_reason = ?,
                      updated_at = GETDATE()
                  WHERE job_id = ?
                  """;
@@ -728,7 +729,7 @@ public boolean rejectJob(String jobId) {
         PreparedStatement st =
                 connection.prepareStatement(sql);
 
-        st.setString(1, "REJECT");
+        st.setString(1, reason);
         st.setString(2, jobId);
 
         return st.executeUpdate() > 0;

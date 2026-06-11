@@ -6,6 +6,7 @@
 package controllers.job;
 
 import dal.job.JobDAO;
+import dal.user.UserDAO;
 import java.io.IOException;
 import java.io.PrintWriter;
 import jakarta.servlet.ServletException;
@@ -13,6 +14,10 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import model.Job;
+import model.User;
+import utils.EmailTemplateUtil;
+import utils.MailUtil;
 
 /**
  *
@@ -57,24 +62,7 @@ public class RejectJobController extends HttpServlet {
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
     throws ServletException, IOException {
         //processRequest(request, response);
-         String jobId = request.getParameter("id");
-
-        JobDAO dao = new JobDAO();
-
-        boolean success = dao.rejectJob(jobId);
-
-        if (success) {
-
-            response.sendRedirect(
-                    request.getContextPath()
-                    + "/admin/list-job");
-
-        } else {
-
-            response.sendRedirect(
-                    request.getContextPath()
-                    + "/admin/list-job");
-        }
+         
     } 
 
     /** 
@@ -88,6 +76,44 @@ public class RejectJobController extends HttpServlet {
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
     throws ServletException, IOException {
         //processRequest(request, response);
+         String jobId = request.getParameter("jobId");
+    String reason = request.getParameter("reason");
+
+    JobDAO dao = new JobDAO();
+
+    // lấy job trước khi update
+    Job job = dao.getJobById(jobId);
+
+    boolean success = dao.rejectJob(jobId, reason);
+
+    if (success) {
+
+        UserDAO userDAO = new UserDAO();
+
+        User recruiter =
+                userDAO.getUserById(
+                        job.getUserCreated()
+                );
+
+        MailUtil.sendEmail(
+                recruiter.getEmail(),
+                "Tin tuyển dụng bị từ chối",
+                EmailTemplateUtil.jobRejected(
+                        job.getTitle(),
+                        reason
+                )
+        );
+
+        response.sendRedirect(
+                request.getContextPath()
+                + "/admin/list-job?type=success&mess=Reject success");
+
+    } else {
+
+        response.sendRedirect(
+                request.getContextPath()
+                + "/admin/list-job?type=error&mess=Reject failed");
+    }
     }
 
     /** 
