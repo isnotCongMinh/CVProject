@@ -209,19 +209,19 @@
                             <ul class="pagination">
                                 <li class="page-item ${currentPage <= 1 ? 'disabled' : ''}">
                                     <a class="page-link"
-                                       href="${pageContext.request.contextPath}/blog?page=${currentPage - 1}&keyword=${fn:escapeXml(param.keyword)}">
+                                      href="${pageContext.request.contextPath}/blog?page=${currentPage - 1}&keyword=${fn:escapeXml(param.keyword)}&sort=${param.sort}"
                                         <i class="bi bi-chevron-left"></i>
                                     </a>
                                 </li>
                                 <c:forEach begin="1" end="${totalPages}" var="p">
                                     <li class="page-item ${p eq currentPage ? 'active' : ''}">
                                         <a class="page-link"
-                                           href="${pageContext.request.contextPath}/blog?page=${p}&keyword=${fn:escapeXml(param.keyword)}">${p}</a>
+                                           href="${pageContext.request.contextPath}/blog?page=${p}&keyword=${fn:escapeXml(param.keyword)}&sort=${param.sort}"
                                     </li>
                                 </c:forEach>
                                 <li class="page-item ${currentPage >= totalPages ? 'disabled' : ''}">
                                     <a class="page-link"
-                                       href="${pageContext.request.contextPath}/blog?page=${currentPage + 1}&keyword=${fn:escapeXml(param.keyword)}">
+                                       href="${pageContext.request.contextPath}/blog?page=${currentPage + 1}&keyword=${fn:escapeXml(param.keyword)}&sort=${param.sort}"
                                         <i class="bi bi-chevron-right"></i>
                                     </a>
                                 </li>

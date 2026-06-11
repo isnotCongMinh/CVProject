@@ -8,6 +8,7 @@ import java.util.List;
 import model.Skill;
 
 public class SkillDAO extends DAO {
+
     public List<Skill> getListSkillByJobId(String jobId) {
         try {
             List<Skill> skillList = new ArrayList<>();
@@ -26,7 +27,7 @@ public class SkillDAO extends DAO {
             ResultSet rs = ps.executeQuery();
             while (rs.next()) {
                 Skill skill = new Skill();
-                
+
                 skill.setSkillId(rs.getString("skill_id"));
                 skill.setJobCategoryId(rs.getString("job_category_id"));
                 skill.setName(rs.getString("name"));
@@ -34,17 +35,76 @@ public class SkillDAO extends DAO {
                 skill.setIconUrl(rs.getString("icon_url"));
                 skill.setCreatedAt(rs.getTimestamp("created_at").toLocalDateTime());
                 skill.setUpdatedAt(rs.getTimestamp("updated_at").toLocalDateTime());
-                
+
                 skillList.add(skill);
             }
 
             rs.close();
             ps.close();
-            
+
             return skillList;
-        } catch(Exception e) {
+        } catch (Exception e) {
             this.status = e.getMessage();
             throw new IllegalArgumentException("Hệ thống lỗi. Vui lòng thử lại sau!");
+        }
+    }
+
+    public List<Skill> getListSkillByCvId(String cvId) {
+        try {
+            List<Skill> skillList = new ArrayList<>();
+            String sql = """
+                         SELECT * 
+                         FROM tb_skills
+                         WHERE skill_id IN (
+                            select [skill_id] 
+                            from [tb_cv_skill] 
+                            where [cv_id] = ?
+                         )
+                         """;
+            int index = 1;
+            PreparedStatement ps = this.connection.prepareStatement(sql);
+            ps.setString(index++, cvId);
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+                Skill skill = new Skill();
+
+                skill.setSkillId(rs.getString("skill_id"));
+                skill.setJobCategoryId(rs.getString("job_category_id"));
+                skill.setName(rs.getString("name"));
+                skill.setStatus(SkillStatus.valueOf(rs.getString("status")));
+                skill.setIconUrl(rs.getString("icon_url"));
+                skill.setCreatedAt(rs.getTimestamp("created_at").toLocalDateTime());
+                skill.setUpdatedAt(rs.getTimestamp("updated_at").toLocalDateTime());
+
+                skillList.add(skill);
+            }
+
+            rs.close();
+            ps.close();
+
+            return skillList;
+        } catch (Exception e) {
+            this.status = e.getMessage();
+            throw new IllegalArgumentException("Hệ thống lỗi. Vui lòng thử lại sau!");
+        }
+    }
+    
+    
+    public void deleteCvSkillByCvId(String id) {
+        try {
+            String sql = """
+                    delete from tb_cv_skill where cv_id = ?
+                    """;
+            int index = 1;
+            PreparedStatement ps = this.connection.prepareStatement(sql);
+            ps.setString(index++, id);
+            ps.execute();
+            ps.close();
+
+        } catch (Exception e) {
+            this.status = e.getMessage();
+            e.printStackTrace();
+            throw new IllegalArgumentException("Hệ thống lỗi vui lòng thực hiện sau.");
         }
     }
 }

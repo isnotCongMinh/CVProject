@@ -221,7 +221,7 @@
 
                                                     </a>
 
-                                                    <a href="delete-cv?id=${cv.cvId}"
+                                                    <a href="cv?id=${cv.cvId}&type=delete"
                                                         class="btn btn-outline-danger rounded-3"
                                                         onclick="return confirm('Bạn có chắc muốn xoá CV này?')">
 

@@ -1,6 +1,6 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
-
+<%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 <style>
 
     @import url("https://netdna.bootstrapcdn.com/font-awesome/4.0.3/css/font-awesome.css");
@@ -109,14 +109,11 @@
 
                 <li class="nav-item">
 
-                    <a class="nav-link
-                       ${pageContext.request.requestURI.contains('blog') ? 'active-nav' : ''}"
-                       href="blog">
-
+                    <a class="nav-link ${fn:contains(pageContext.request.requestURI, 'blog') or fn:contains(pageContext.request.requestURI, 'Blog') ? 'active-nav' : ''}"
+                       href="${pageContext.request.contextPath}/blog">
                         Cộng đồng
-
                     </a>
-                       
+
 
                 </li>
                 

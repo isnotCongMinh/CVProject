@@ -40,4 +40,22 @@ public class ReferenceDAO extends DAO {
             throw new IllegalArgumentException("Hệ thống lỗi. Vui lòng thử lại sau!");
         }
     }
+    
+    public void deleteByCvId(String id) {
+        try {
+            String sql = """
+                    delete from tb_references where cv_id = ?
+                    """;
+            int index = 1;
+            PreparedStatement ps = this.connection.prepareStatement(sql);
+            ps.setString(index++, id);
+            ps.execute();
+            ps.close();
+
+        } catch (Exception e) {
+            this.status = e.getMessage();
+            e.printStackTrace();
+            throw new IllegalArgumentException("Hệ thống lỗi vui lòng thực hiện sau.");
+        }
+    }
 }
