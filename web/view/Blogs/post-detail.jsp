@@ -21,7 +21,7 @@
 
             <!-- Breadcrumb -->
             <div class="breadcrumb-bar mb-4">
-                <a href="${pageContext.request.contextPath}${not empty param.back ? param.back : '/blog'}">
+                <a href="${pageContext.request.contextPath}/blog">
                     <i class="bi bi-journals me-1"></i>Bài đăng
                 </a>
                 <i class="bi bi-chevron-right"></i>
@@ -239,13 +239,12 @@
         </div>
 
         <!-- Form ẩn xoá post -->
-<form id="deletePostForm"
-      action="${pageContext.request.contextPath}/blog/delete"
-      method="post" style="display:none">
-    <input type="hidden" name="postId" id="deletePostId">
-    <input type="hidden" name="back"
-           value="${not empty param.back ? param.back : '/blog'}">
-</form>
+        <form id="deletePostForm"
+              action="${pageContext.request.contextPath}/blog/delete"
+              method="post" style="display:none">
+            <input type="hidden" name="postId" id="deletePostId">
+        </form>
+
         <!-- Form ẩn xoá comment -->
         <form id="deleteCommentForm"
               action="${pageContext.request.contextPath}/blog/comment/delete"
