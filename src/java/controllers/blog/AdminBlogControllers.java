@@ -1,6 +1,5 @@
 package controllers.blog;
 
-import dal.blog.CommentDAO;
 import dal.blog.PostDAO;
 import model.Post;
 import model.User;
@@ -18,7 +17,6 @@ import java.util.List;
 public class AdminBlogControllers extends HttpServlet {
 
     private final PostDAO postDAO = new PostDAO();
-    private final CommentDAO commentDAO = new CommentDAO();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
@@ -40,9 +38,9 @@ public class AdminBlogControllers extends HttpServlet {
         if (!isAdmin(req)) {
             resp.sendRedirect(req.getContextPath() + "/login"); return;
         }
-        String uri    = req.getRequestURI();
-        String postId = req.getParameter("postId");
-        String back   = req.getParameter("back");
+        String uri       = req.getRequestURI();
+        String postId    = req.getParameter("postId");
+        String back      = req.getParameter("back");
         String redirectUrl = (back != null && !back.isBlank()) ? back : "/admin/blog";
 
         if (postId == null) {
@@ -54,8 +52,6 @@ public class AdminBlogControllers extends HttpServlet {
         } else if (uri.endsWith("/blog/reject")) {
             postDAO.rejectPost(postId);
         } else if (uri.endsWith("/admin/blog")) {
-            // delete từ trang admin
-            commentDAO.deleteAllByPostId(postId);
             postDAO.deletePost(postId);
         }
 

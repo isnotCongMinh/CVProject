@@ -110,8 +110,7 @@ protected void doPost(HttpServletRequest request,
         Company company =
                 (Company) session.getAttribute("company");
 
-        String action =
-                request.getParameter("action");
+        
 
         Job job = new Job();
 
@@ -193,19 +192,7 @@ if (expiredDate.isBefore(LocalDate.now())) {
                 request.getParameter("benefits")
         );
 
-        if ("add".equals(action)) {
-
-            job.setStatus(
-                    JobStatus.DRAFT
-            );
-
-        } else {
-
-            job.setStatus(
-                    JobStatus.PENDING
-            );
-
-        }
+job.setStatus(JobStatus.PENDING);
 
         JobDAO dao =
                 new JobDAO();
@@ -246,7 +233,7 @@ if (expiredDate.isBefore(LocalDate.now())) {
         );
 
         request.getRequestDispatcher(
-                "/view/recruiter/create-job.jsp"
+                "/view/recruiter/createjob.jsp"
         ).forward(
                 request,
                 response
