@@ -21,7 +21,7 @@
 
             <!-- Breadcrumb -->
             <div class="breadcrumb-bar mb-4">
-                <a href="${pageContext.request.contextPath}/blog">
+                <a href="${pageContext.request.contextPath}${not empty param.back ? param.back : '/blog'}">
                     <i class="bi bi-journals me-1"></i>Bài đăng
                 </a>
                 <i class="bi bi-chevron-right"></i>
@@ -91,7 +91,7 @@
 
                                     <c:if test="${sessionScope.user.userId eq post.userCreated.userId
                                                   or sessionScope.user.role eq 'SYSTEM_ADMIN'}">
-                                          <a href="${pageContext.request.contextPath}/blog/edit?postId=${post.postId}"
+                                          <a href="$${pageContext.request.requestURI}/blog/edit?postId=${post.postId}"
                                              class="btn-icon btn-icon-edit" title="Sửa bài">
                                               <i class="bi bi-pencil"></i>
                                           </a>
@@ -187,7 +187,7 @@
                         <hr class="form-divider mx-4">
 
                         <!-- Comment list -->
-<!--                        <div class="cmt-list">
+<%--                        <div class="cmt-list">
                             <c:choose>
                                 <c:when test="${empty comments}">
                                     <div class="empty-wrap" style="padding:40px 20px">
@@ -230,7 +230,7 @@
                                     </c:forEach>
                                 </c:otherwise>
                             </c:choose>
-                        </div> --!>
+                        </div> --%>
 
                     </div>
 
@@ -239,12 +239,13 @@
         </div>
 
         <!-- Form ẩn xoá post -->
-        <form id="deletePostForm"
-              action="${pageContext.request.contextPath}/blog/delete"
-              method="post" style="display:none">
-            <input type="hidden" name="postId" id="deletePostId">
-        </form>
-
+<form id="deletePostForm"
+      action="${pageContext.request.contextPath}/blog/delete"
+      method="post" style="display:none">
+    <input type="hidden" name="postId" id="deletePostId">
+    <input type="hidden" name="back"
+           value="${not empty param.back ? param.back : '/blog'}">
+</form>
         <!-- Form ẩn xoá comment -->
         <form id="deleteCommentForm"
               action="${pageContext.request.contextPath}/blog/comment/delete"

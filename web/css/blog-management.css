@@ -191,3 +191,14 @@
 .empty-state { text-align: center; padding: 60px 20px; color: #94a3b8; }
 .empty-state i { font-size: 48px; display: block; margin-bottom: 12px; color: #cbd5e1; }
 .empty-state p  { font-size: 14px; margin: 0; }
+/* ── Layout wrapper ── */
+.admin-wrapper {
+    display: flex;
+    min-height: 100vh;
+}
+
+.main-content {
+    flex: 1;
+    min-width: 0;
+    overflow-y: auto;
+}
