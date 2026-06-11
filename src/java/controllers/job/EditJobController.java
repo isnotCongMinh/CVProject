@@ -2,7 +2,6 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/JSP_Servlet/Servlet.java to edit this template
  */
-
 package controllers.job;
 
 import dal.job.JobDAO;
@@ -24,36 +23,39 @@ import model.Job;
  *
  * @author THIS PC
  */
-@WebServlet(name="EditJobController", urlPatterns={"/edit-job"})
+@WebServlet(name = "EditJobController", urlPatterns = {"/edit-job"})
 public class EditJobController extends HttpServlet {
-   
-    /** 
-     * Processes requests for both HTTP <code>GET</code> and <code>POST</code> methods.
+
+    /**
+     * Processes requests for both HTTP <code>GET</code> and <code>POST</code>
+     * methods.
+     *
      * @param request servlet request
      * @param response servlet response
      * @throws ServletException if a servlet-specific error occurs
      * @throws IOException if an I/O error occurs
      */
     protected void processRequest(HttpServletRequest request, HttpServletResponse response)
-    throws ServletException, IOException {
+            throws ServletException, IOException {
         response.setContentType("text/html;charset=UTF-8");
         try (PrintWriter out = response.getWriter()) {
             /* TODO output your page here. You may use following sample code. */
             out.println("<!DOCTYPE html>");
             out.println("<html>");
             out.println("<head>");
-            out.println("<title>Servlet EditJobController</title>");  
+            out.println("<title>Servlet EditJobController</title>");
             out.println("</head>");
             out.println("<body>");
-            out.println("<h1>Servlet EditJobController at " + request.getContextPath () + "</h1>");
+            out.println("<h1>Servlet EditJobController at " + request.getContextPath() + "</h1>");
             out.println("</body>");
             out.println("</html>");
         }
-    } 
+    }
 
     // <editor-fold defaultstate="collapsed" desc="HttpServlet methods. Click on the + sign on the left to edit the code.">
-    /** 
+    /**
      * Handles the HTTP <code>GET</code> method.
+     *
      * @param request servlet request
      * @param response servlet response
      * @throws ServletException if a servlet-specific error occurs
@@ -61,16 +63,16 @@ public class EditJobController extends HttpServlet {
      */
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
-    throws ServletException, IOException {
+            throws ServletException, IOException {
         //processRequest(request, response);
-       String jobId =
-                request.getParameter("id");
+        String jobId
+                = request.getParameter("id");
 
-        JobDAO dao =
-                new JobDAO();
+        JobDAO dao
+                = new JobDAO();
 
-        Job job =
-                dao.getJobById(jobId);
+        Job job
+                = dao.getJobById(jobId);
 
         request.setAttribute(
                 "job",
@@ -83,10 +85,11 @@ public class EditJobController extends HttpServlet {
                 request,
                 response
         );
-    } 
+    }
 
-    /** 
+    /**
      * Handles the HTTP <code>POST</code> method.
+     *
      * @param request servlet request
      * @param response servlet response
      * @throws ServletException if a servlet-specific error occurs
@@ -94,18 +97,18 @@ public class EditJobController extends HttpServlet {
      */
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
-    throws ServletException, IOException {
+            throws ServletException, IOException {
         //processRequest(request, response);
-           try {
+        try {
 
-            JobDAO dao =
-                    new JobDAO();
+            JobDAO dao
+                    = new JobDAO();
 
-            String jobId =
-                    request.getParameter("jobId");
+            String jobId
+                    = request.getParameter("jobId");
 
-            Job oldJob =
-                    dao.getJobById(jobId);
+            Job oldJob
+                    = dao.getJobById(jobId);
 
             if (oldJob == null) {
 
@@ -153,11 +156,29 @@ public class EditJobController extends HttpServlet {
                     )
             );
 
+            String expiredDateStr
+                    = request.getParameter("expired_at");
+
+            LocalDate expiredDate
+                    = LocalDate.parse(expiredDateStr);
+
             job.setExpiredAt(
-                    LocalDate.parse(
-                            request.getParameter("expired_at")
-                    ).atStartOfDay()
+                    expiredDate.atStartOfDay()
             );
+
+            if (expiredDate.isBefore(LocalDate.now())) {
+
+                request.setAttribute(
+                        "error",
+                        "Hạn nộp hồ sơ phải lớn hơn hoặc bằng ngày hiện tại"
+                );
+
+                request.getRequestDispatcher(
+                        "/view/recruiter/createjob.jsp"
+                ).forward(request, response);
+
+                return;
+            }
 
             job.setDescription(
                     request.getParameter("description")
@@ -174,16 +195,7 @@ public class EditJobController extends HttpServlet {
             // =========================
             // STATUS BUSINESS LOGIC
             // =========================
-
             switch (oldJob.getStatus()) {
-
-                case DRAFT:
-
-                    job.setStatus(
-                            JobStatus.DRAFT
-                    );
-
-                    break;
 
                 case PENDING:
 
@@ -224,9 +236,41 @@ public class EditJobController extends HttpServlet {
                             oldJob.getStatus()
                     );
             }
+            boolean noChange
+                    = oldJob.getTitle().equals(job.getTitle())
+                    && oldJob.getSalary() == job.getSalary()
+                    && oldJob.getLocation().equals(job.getLocation())
+                    && oldJob.getExperience() == job.getExperience()
+                    && oldJob.getLevel() == job.getLevel()
+                    && oldJob.getQuantity() == job.getQuantity()
+                    && oldJob.getExpiredAt().equals(job.getExpiredAt())
+                    && oldJob.getDescription().equals(job.getDescription())
+                    && oldJob.getRequirements().equals(job.getRequirements())
+                    && oldJob.getBenefits().equals(job.getBenefits());
 
-            boolean success =
-                    dao.updateJob(job);
+            if (noChange) {
+
+                request.setAttribute(
+                        "error",
+                        "Bạn chưa thay đổi thông tin nào"
+                );
+
+                request.setAttribute(
+                        "job",
+                        oldJob
+                );
+
+                request.getRequestDispatcher(
+                        "/view/recruiter/edit-job.jsp"
+                ).forward(
+                        request,
+                        response
+                );
+
+                return;
+            }
+            boolean success
+                    = dao.updateJob(job);
 
             if (success) {
 
@@ -271,11 +315,12 @@ public class EditJobController extends HttpServlet {
                     response
             );
         }
-    
+
     }
 
-    /** 
+    /**
      * Returns a short description of the servlet.
+     *
      * @return a String containing servlet description
      */
     @Override

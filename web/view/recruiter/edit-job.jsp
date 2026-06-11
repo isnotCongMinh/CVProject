@@ -222,6 +222,11 @@
 
                         <div class="card shadow-sm border-0 rounded-4">
                             <div class="card-body p-4 p-lg-5">
+                            <c:if test="${not empty error}">
+            <div class="alert alert-danger">
+                ${error}
+            </div>
+        </c:if>
                                 <form id="editForm"
                                       action="${pageContext.request.contextPath}/edit-job"
                                       method="post">
@@ -389,9 +394,12 @@
                                             Hủy bỏ
                                         </a>
 
-                                        <button type="submit" class="btn btn-primary px-4 py-2 fw-medium">
-                                            <i class="bi bi-send-fill me-1"></i> Cập nhật công việc
-
+                                        <button id="updateBtn"
+                                                type="submit"
+                                                class="btn btn-primary px-4 py-2 fw-medium"
+                                                disabled>
+                                            <i class="bi bi-send-fill me-1"></i>
+                                            Cập nhật công việc
                                         </button>
                                     </div>
 
@@ -447,5 +455,41 @@
                 }
             };
         </script>
+       <script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const form =
+            document.getElementById("editForm");
+
+    const updateBtn =
+            document.getElementById("updateBtn");
+
+    const originalData =
+            JSON.stringify(
+                Object.fromEntries(
+                    new FormData(form)
+                )
+            );
+
+    function checkChanges() {
+
+        const currentData =
+                JSON.stringify(
+                    Object.fromEntries(
+                        new FormData(form)
+                    )
+                );
+
+        updateBtn.disabled =
+                (currentData === originalData);
+    }
+
+    form.addEventListener("input", checkChanges);
+    form.addEventListener("change", checkChanges);
+
+    checkChanges();
+
+});
+</script>
     </body>
 </html>
