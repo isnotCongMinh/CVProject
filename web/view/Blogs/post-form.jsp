@@ -51,9 +51,6 @@
                             <c:if test="${not empty post}">
                                 <input type="hidden" name="postId" value="${post.postId}">
                             </c:if>
-                                <input type="hidden" name="back"
-           value="${not empty param.back ? param.back : '/blog'}">
-                                
 
                             <!-- Tiêu đề -->
                             <div class="mb-4">
@@ -193,7 +190,7 @@
                                     <i class="bi bi-${empty post ? 'send' : 'check-lg'}"></i>
                                     ${empty post ? 'Đăng bài' : 'Lưu thay đổi'}
                                 </button>
-                               <a href="${pageContext.request.contextPath}${not empty param.back ? param.back : '/blog'}" class="btn-cancel">
+                                <a href="${pageContext.request.contextPath}/blog" class="btn-cancel">
                                     <i class="bi bi-x-lg"></i> Huỷ
                                 </a>
                                 <span id="validationMsg" style="font-size:13px;color:#ef4444;display:none">
