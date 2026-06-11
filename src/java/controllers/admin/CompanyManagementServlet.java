@@ -15,6 +15,10 @@ import model.Company;
 import model.User;
 import utils.EmailTemplateUtil;
 import utils.MailUtil;
+import dal.TokenDAO;
+import java.sql.Timestamp;
+import java.time.LocalDateTime;
+import java.util.UUID;
 
 @WebServlet(name = "CompanyManagementServlet", urlPatterns = {"/admin/company-management"})
 public class CompanyManagementServlet extends HttpServlet {
@@ -137,10 +141,38 @@ public class CompanyManagementServlet extends HttpServlet {
                     company.getUserCreated()
             );
 
+            String token = UUID.randomUUID().toString();
+            TokenDAO tokenDAO
+                    = new TokenDAO();
+            boolean success
+                    = tokenDAO.insertToken(
+                            token,
+                            company.getCompanyId(),
+                            company.getUserCreated(),
+                            Timestamp.valueOf(
+                                    LocalDateTime.now().plusDays(7)
+                            )
+                    );
+
+            if (!success) {
+                throw new RuntimeException(
+                        "Cannot create resubmit token"
+                );
+            }
+            String link
+                    = request.getScheme()
+                    + "://"
+                    + request.getServerName()
+                    + ":"
+                    + request.getServerPort()
+                    + request.getContextPath()
+                    + "/company-resubmit-access?token="
+                    + token;
+
             MailUtil.sendEmail(
                     user.getEmail(),
                     "Đăng kí công ty bị từ chối!",
-                    EmailTemplateUtil.companyRejected(reason)
+                    EmailTemplateUtil.companyRejected(reason, link)
             );
         }
 
