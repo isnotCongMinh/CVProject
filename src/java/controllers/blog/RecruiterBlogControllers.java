@@ -9,10 +9,7 @@ import jakarta.servlet.http.*;
 import java.io.IOException;
 import java.util.List;
 
-@WebServlet(urlPatterns = {
-    "/recruiter/blog",       // post của mình
-    "/recruiter/blog/list"   // tất cả post public
-})
+@WebServlet(urlPatterns = { "/recruiter/blog" })
 public class RecruiterBlogControllers extends HttpServlet {
 
     private final PostDAO postDAO = new PostDAO();
@@ -24,31 +21,29 @@ public class RecruiterBlogControllers extends HttpServlet {
         if (sessionUser == null) {
             resp.sendRedirect(req.getContextPath() + "/login"); return;
         }
+        String keyword = req.getParameter("keyword");
+        String sort    = req.getParameter("sort");
+        String mine    = req.getParameter("mine");
+        int page       = parseIntParam(req.getParameter("page"), 1);
+        int pageSize   = 10;
 
-        String uri = req.getRequestURI();
+        List<Post> posts;
+        int total;
 
-        if (uri.endsWith("/recruiter/blog/list")) {
-            // Tất cả post đã approve — giống public nhưng layout sidebar
-            int page     = parseIntParam(req.getParameter("page"), 1);
-            int pageSize = 10;
-            String keyword = req.getParameter("keyword");
-            String sort    = req.getParameter("sort");
-            List<Post> posts = postDAO.getPublicPostsWithPage(page, pageSize, keyword, sort);
-            int total      = postDAO.getTotalPublicPostCount(keyword);
-            int totalPages = (int) Math.ceil((double) total / pageSize);
-            req.setAttribute("posts", posts);
-            req.setAttribute("currentPage", page);
-            req.setAttribute("totalPages", totalPages);
-            req.getRequestDispatcher("/view/recruiter/blog-list.jsp").forward(req, resp);
-
+        if ("1".equals(mine)) {
+            posts = postDAO.getPostsByUserId(sessionUser.getUserId(), keyword, sort);
+            total = postDAO.countPostsByUserId(sessionUser.getUserId(), keyword);
         } else {
-            // Post của mình
-            String keyword = req.getParameter("keyword");
-            String sort    = req.getParameter("sort");
-            List<Post> posts = postDAO.getPostsByUserId(sessionUser.getUserId(), keyword, sort);
-            req.setAttribute("posts", posts);
-            req.getRequestDispatcher("/view/recruiter/blog-management.jsp").forward(req, resp);
+            posts = postDAO.getPublicPostsWithPage(page, pageSize, keyword, sort);
+            total = postDAO.getTotalPublicPostCount(keyword);
         }
+
+        int totalPages = (int) Math.ceil((double) total / pageSize);
+        req.setAttribute("posts", posts);
+        req.setAttribute("currentPage", page);
+        req.setAttribute("totalPages", totalPages);
+        req.setAttribute("mine", mine);
+        req.getRequestDispatcher("/view/recruiter/blog-management.jsp").forward(req, resp);
     }
 
     private User getSessionUser(HttpServletRequest req) {
