@@ -88,45 +88,50 @@ public class EmailTemplateUtil {
         return wrapper("Company Approved", content);
     }
 
-    public static String companyRejected(String reason) {
+    public static String companyRejected(String reason, String link) {
 
         String content = """
-            <h2 style="color:#dc2626;">
-                ❌ Đăng ký công ty bị từ chối
-            </h2>
+        <h2 style="color:#dc2626;">
+            ❌ Đăng ký công ty bị từ chối
+        </h2>
 
-            <p>
-                Rất tiếc, thông tin công ty của bạn chưa được phê duyệt.
-            </p>
+        <p>
+            Rất tiếc, thông tin công ty của bạn chưa được phê duyệt.
+        </p>
 
-            <div style="
-                background:#fef2f2;
-                border-left:4px solid #dc2626;
-                padding:15px;
-                margin:20px 0;">
+        <div style="
+            background:#fef2f2;
+            border-left:4px solid #dc2626;
+            padding:15px;
+            margin:20px 0;">
 
-                <strong>Lý do từ chối:</strong><br><br>
-        """
+            <strong>Lý do từ chối:</strong><br><br>
+    """
                 + reason
                 + """
-            </div>
+        </div>
 
-            <p>
-                Vui lòng cập nhật lại thông tin bằng cách đăng nhập lại và gửi yêu cầu xét duyệt mới.
-            </p>
-                  <div style="margin-top:30px;text-align:center;">
-                              <a href="http://localhost:8080/CVProject/login"
-                                 style="
-                                     background:#dc2626;
-                                     color:white;
-                                     text-decoration:none;
-                                     padding:12px 24px;
-                                     border-radius:8px;
-                                     display:inline-block;">
-                                  Cập nhật thông tin công ty
-                              </a>
-                          </div>
-            """;
+        <p>
+            Vui lòng cập nhật lại thông tin và gửi yêu cầu xét duyệt mới.
+        </p>
+
+        <div style="margin-top:30px;text-align:center;">
+            <a href="
+    """
+                + link
+                + """
+            "
+               style="
+                   background:#dc2626;
+                   color:white;
+                   text-decoration:none;
+                   padding:12px 24px;
+                   border-radius:8px;
+                   display:inline-block;">
+                Cập nhật thông tin công ty
+            </a>
+        </div>
+        """;
 
         return wrapper("Company Rejected", content);
     }
@@ -271,6 +276,7 @@ public class EmailTemplateUtil {
 
         return wrapper("Company Unbanned", content);
     }
+
     public static String jobApproved(String jobTitle) {
 
     String content = """
@@ -369,4 +375,5 @@ public class EmailTemplateUtil {
 
     return wrapper("Job Rejected", content);
 }
+
 }

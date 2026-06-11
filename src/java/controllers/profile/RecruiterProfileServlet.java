@@ -1,6 +1,5 @@
 package controllers.profile;
 
-import dal.CompanyDAO;
 import dal.UserDAO;
 import enums.Role;
 import enums.UserStatus;
@@ -11,10 +10,8 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
-import java.text.DecimalFormat;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import model.Company;
 import model.User;
 import utils.TimeAgoUtil;
 
@@ -60,8 +57,6 @@ public class RecruiterProfileServlet extends HttpServlet {
         }
 
         UserDAO userDAO = new UserDAO();
-        CompanyDAO companyDAO = new CompanyDAO();
-
         User profileUser = userDAO.getUserById(userId);
 
         if (profileUser == null) {
@@ -70,31 +65,20 @@ public class RecruiterProfileServlet extends HttpServlet {
             return;
         }
 
-        Company company = companyDAO.getCompanyByUserCreated(userId);
-
         request.setAttribute("profileUser", profileUser);
         request.setAttribute("currentUser", profileUser);
-        request.setAttribute("company", company);
         request.setAttribute("isOwnProfile", true);
         request.setAttribute("lastActiveText", TimeAgoUtil.formatLastActive(profileUser.getLastLoginAt(), true));
         request.setAttribute("accountStatusText", formatUserStatus(profileUser.getStatus()));
         request.setAttribute("accountCreatedText", formatDate(profileUser.getCreatedAt()));
         request.setAttribute("accountUpdatedText", formatDate(profileUser.getUpdatedAt()));
-        String formattedCompanySize = company == null ? "Chưa cập nhật" : formatCompanySize(company.getCompanySize());
-        request.setAttribute("formattedCompanySize", formattedCompanySize);
-        request.setAttribute("companySizeText", formattedCompanySize);
-        request.setAttribute("companyTaxCodeText", company == null ? "--" : formatTaxCodeForDisplay(company.getTaxCode()));
-        request.setAttribute("companyApproveText", company == null ? "--" : formatDate(company.getApproveAt()));
-        request.setAttribute("companyCreatedText", company == null ? "--" : formatDate(company.getCreatedAt()));
-        request.setAttribute("companyUpdatedText", company == null ? "--" : formatDate(company.getUpdatedAt()));
-
         request.getRequestDispatcher(PROFILE_URL).forward(request, response);
     }
 
     private String formatDate(LocalDateTime dateTime) {
 
         if (dateTime == null) {
-            return "--";
+            return "Chưa cập nhật";
         }
 
         return dateTime.format(DATE_FORMATTER);
@@ -118,50 +102,4 @@ public class RecruiterProfileServlet extends HttpServlet {
         }
     }
 
-    private String formatCompanySize(String companySize) {
-
-        if (companySize == null || companySize.trim().isEmpty()) {
-            return "Chưa cập nhật";
-        }
-
-        String normalizedCompanySize = companySize.trim();
-
-        if (!normalizedCompanySize.matches("\\d+")) {
-            return "Chưa cập nhật";
-        }
-
-        try {
-            long parsedCompanySize = Long.parseLong(normalizedCompanySize);
-
-            if (parsedCompanySize <= 0) {
-                return "Chưa cập nhật";
-            }
-
-            DecimalFormat formatter = new DecimalFormat("#,###");
-            return formatter.format(parsedCompanySize).replace(",", ".");
-        } catch (NumberFormatException e) {
-            return "Chưa cập nhật";
-        }
-    }
-
-    private String formatTaxCodeForDisplay(String taxCode) {
-
-        if (taxCode == null || taxCode.trim().isEmpty()) {
-            return "--";
-        }
-
-        String normalizedTaxCode = taxCode.trim();
-
-        if (normalizedTaxCode.matches("\\d{10}-\\d{3}")) {
-            return normalizedTaxCode;
-        }
-
-        String digitsOnly = normalizedTaxCode.replace("-", "");
-
-        if (digitsOnly.matches("\\d{13}")) {
-            return digitsOnly.substring(0, 10) + "-" + digitsOnly.substring(10);
-        }
-
-        return "--";
-    }
 }
