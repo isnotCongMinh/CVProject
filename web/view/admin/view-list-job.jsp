@@ -203,7 +203,60 @@
                 background: #eff6ff;
                 color: #2563eb;
             }
+            .modal-overlay{
+    display:none;
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.4);
+    z-index:9999;
 
+    justify-content:center;
+    align-items:center;
+}
+
+.custom-modal{
+    background:#fff;
+    width:500px;
+    border-radius:12px;
+    padding:25px;
+    box-shadow:0 10px 30px rgba(0,0,0,.2);
+}
+
+.custom-modal h2{
+    text-align:center;
+    margin-bottom:20px;
+}
+
+.custom-modal textarea{
+    width:100%;
+    height:120px;
+    padding:12px;
+    resize:none;
+    border:1px solid #ccc;
+    border-radius:8px;
+}
+
+.modal-actions{
+    margin-top:20px;
+    text-align:center;
+}
+
+.btn-confirm{
+    background:#dc3545;
+    color:white;
+    border:none;
+    padding:10px 20px;
+    border-radius:6px;
+    margin-right:10px;
+}
+
+.btn-cancel{
+    background:#6c757d;
+    color:white;
+    border:none;
+    padding:10px 20px;
+    border-radius:6px;
+}
         </style>
 
     </head>
@@ -411,12 +464,11 @@
                                                                     Phê duyệt
 
                                                                 </a>
-                                                                <a href="${pageContext.request.contextPath}/admin/reject-job?id=${job.jobId}"
-                                                                   class="btn btn-danger btn-sm"
-                                                                   onclick="return confirm('Bạn có chắc muốn từ chối tin tuyển dụng này?')">
-                                                                    
-                                                                    Từ chối
-                                                                </a>
+            <button type="button"
+        class="btn btn-danger btn-sm"
+        onclick="openRejectModal('${job.jobId}')">
+    Từ chối
+</button>
                                                             </c:if>
                                                         </div>
                                                     </td>
@@ -505,9 +557,87 @@
                 </main>
 
             </div>
+            <!-- Reject Form -->
+            <form id="rejectForm"
+                  action="${pageContext.request.contextPath}/admin/reject-job"
+                  method="post"
+                  style="display:none;">
 
+                <input type="hidden"
+                       name="jobId"
+                       id="rejectJobId">
+
+                <input type="hidden"
+                       name="reason"
+                       id="rejectReason">
+            </form>
+                  <div id="rejectModal" class="modal-overlay">
+
+    <div class="custom-modal">
+
+        <h2>Từ chối tin tuyển dụng</h2>
+
+        <label>Lý do từ chối</label>
+
+        <textarea id="rejectReasonInput"
+                  placeholder="Nhập lý do từ chối..."></textarea>
+
+        <div class="modal-actions">
+
+            <button class="btn-confirm"
+                    onclick="submitReject()">
+                Từ chối
+            </button>
+
+            <button class="btn-cancel"
+                    onclick="closeRejectModal()">
+                Hủy
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
         </div>
         <%@ include file="./../public/notify.jsp" %>    
     </body>
+    <script>
+        let selectedJobId = "";
 
+function openRejectModal(jobId) {
+
+    selectedJobId = jobId;
+
+    document.getElementById("rejectModal").style.display = "flex";
+}
+
+function closeRejectModal() {
+
+    document.getElementById("rejectModal").style.display = "none";
+
+    document.getElementById("rejectReasonInput").value = "";
+}
+
+function submitReject() {
+
+    let reason =
+            document.getElementById("rejectReasonInput")
+                    .value
+                    .trim();
+
+    if(reason === ""){
+        alert("Vui lòng nhập lý do từ chối!");
+        return;
+    }
+
+    document.getElementById("rejectJobId").value =
+            selectedJobId;
+
+    document.getElementById("rejectReason").value =
+            reason;
+
+    document.getElementById("rejectForm").submit();
+}
+    </script>
 </html>

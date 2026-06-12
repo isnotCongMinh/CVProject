@@ -152,11 +152,43 @@ protected void doPost(HttpServletRequest request,
                 request.getParameter("location")
         );
 
-        job.setQuantity(
-                Integer.parseInt(
-                        request.getParameter("quantity")
-                )
+        String quantityStr =
+        request.getParameter("quantity");
+
+int quantity;
+
+try {
+
+    quantity =
+            Integer.parseInt(quantityStr);
+
+    if (quantity <= 0) {
+
+        request.setAttribute(
+                "error",
+                "Số lượng tuyển phải lớn hơn 0"
         );
+
+        request.getRequestDispatcher(
+                "/view/recruiter/createjob.jsp"
+        ).forward(request, response);
+
+        return;
+    }
+  job.setQuantity(quantity);
+} catch (NumberFormatException e) {
+
+    request.setAttribute(
+            "error",
+            "Số lượng tuyển không hợp lệ"
+    );
+
+    request.getRequestDispatcher(
+            "/view/recruiter/createjob.jsp"
+    ).forward(request, response);
+
+    return;
+}
 String expiredDateStr =
         request.getParameter("expired_at");
 
@@ -215,7 +247,7 @@ job.setStatus(JobStatus.PENDING);
             );
 
             request.getRequestDispatcher(
-                    "/view/recruiter/create-job.jsp"
+                    "/view/recruiter/createjob.jsp"
             ).forward(
                     request,
                     response

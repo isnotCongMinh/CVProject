@@ -150,11 +150,61 @@ public class EditJobController extends HttpServlet {
                     )
             );
 
-            job.setQuantity(
-                    Integer.parseInt(
-                            request.getParameter("quantity")
-                    )
-            );
+            String quantityStr =
+        request.getParameter("quantity");
+
+int quantity;
+
+try {
+
+    quantity =
+            Integer.parseInt(quantityStr);
+
+    if (quantity <= 0) {
+
+        request.setAttribute(
+                "error",
+                "Số lượng tuyển phải lớn hơn 0"
+        );
+
+        request.setAttribute(
+                "job",
+                oldJob
+        );
+
+        request.getRequestDispatcher(
+                "/view/recruiter/edit-job.jsp"
+        ).forward(
+                request,
+                response
+        );
+
+        return;
+    }
+
+    job.setQuantity(quantity);
+
+} catch (NumberFormatException e) {
+
+    request.setAttribute(
+            "error",
+            "Số lượng tuyển không hợp lệ"
+    );
+
+    request.setAttribute(
+            "job",
+            oldJob
+    );
+
+    request.getRequestDispatcher(
+            "/view/recruiter/edit-job.jsp"
+    ).forward(
+            request,
+            response
+    );
+
+    return;
+}
 
             String expiredDateStr
                     = request.getParameter("expired_at");
@@ -174,7 +224,7 @@ public class EditJobController extends HttpServlet {
                 );
 
                 request.getRequestDispatcher(
-                        "/view/recruiter/createjob.jsp"
+                        "/view/recruiter/edit-job.jsp"
                 ).forward(request, response);
 
                 return;

@@ -222,7 +222,7 @@
 
                         <div class="form-grid">
                             <div>
-                                <label for="jobTitle" class="form-label update-label">Chức danh nghề nghiệp</label>
+                                <label for="jobTitle" class="form-label update-label">Vị trí</label>
                                 <select id="jobTitle"
                                         name="jobTitle"
                                         class="form-select update-input ${not empty fieldErrors.jobTitle ? 'is-invalid' : ''}"
@@ -249,7 +249,7 @@
                             </div>
 
                             <div id="customJobTitleGroup" class="${formValues.jobTitle == 'Other' ? '' : 'd-none'}">
-                                <label for="customJobTitle" class="form-label update-label">Chức danh khác</label>
+                                <label for="customJobTitle" class="form-label update-label">Vị trí khác</label>
                                 <input type="text"
                                        id="customJobTitle"
                                        name="customJobTitle"
