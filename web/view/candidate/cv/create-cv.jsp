@@ -1,5 +1,6 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 <!DOCTYPE html>
 <html lang="vi">
     <head>
@@ -193,52 +194,52 @@
 
                                 <div class="mb-3">
                                     <label class="form-label"><span class="input-icon"><i class="bi bi-person"></i></span>Họ tên</label>
-                                    <input class="form-control" name="fullName" placeholder="Nguyễn Văn A">
+                                    <input class="form-control" name="fullName" placeholder="Nguyễn Văn A" value="${fn:escapeXml(param.fullName)}">
                                 </div>
 
                                 <div class="mb-3">
                                     <label class="form-label"><span class="input-icon"><i class="bi bi-briefcase"></i></span>Vị trí mong muốn</label>
-                                    <input class="form-control" name="jobTitle" placeholder="Java Developer">
+                                    <input class="form-control" name="jobTitle" placeholder="Java Developer" value="${fn:escapeXml(param.jobTitle)}">
                                 </div>
 
                                 <div class="mb-3">
                                     <label class="form-label"><span class="input-icon"><i class="bi bi-envelope"></i></span>Email</label>
-                                    <input class="form-control" name="email" type="email" placeholder="email@example.com">
+                                    <input class="form-control" name="email" type="email" placeholder="email@example.com" value="${fn:escapeXml(param.email)}">
                                 </div>
 
                                 <div class="mb-3">
                                     <label class="form-label"><span class="input-icon"><i class="bi bi-telephone"></i></span>Số điện thoại</label>
-                                    <input class="form-control" name="phone" placeholder="0900000000">
+                                    <input class="form-control" name="phone" placeholder="0900000000" value="${fn:escapeXml(param.phone)}">
                                 </div>
 
                                 <div class="mb-3">
                                     <label class="form-label"><span class="input-icon"><i class="bi bi-calendar-event"></i></span>Ngày sinh</label>
-                                    <input type="date" class="form-control" name="dob">
+                                    <input type="date" class="form-control" name="dob" value="${fn:escapeXml(param.dob)}">
                                 </div>
 
                                 <div class="mb-3">
                                     <label class="form-label"><span class="input-icon"><i class="bi bi-gender-ambiguous"></i></span>Giới tính</label>
                                     <select class="form-select" name="gender">
-                                        <option value="true">Nam</option>
-                                        <option value="false">Nữ</option>
+                                        <option value="true" ${param.gender == 'true' ? 'selected' : ''}>Nam</option>
+                                        <option value="false" ${param.gender == 'false' ? 'selected' : ''}>Nữ</option>
                                     </select>
                                 </div>
 
                                 <div class="mb-3">
                                     <label class="form-label"><span class="input-icon"><i class="bi bi-geo-alt"></i></span>Địa chỉ</label>
-                                    <input class="form-control" name="address" placeholder="Thành phố, quận/huyện">
+                                    <input class="form-control" name="address" placeholder="Thành phố, quận/huyện" value="${fn:escapeXml(param.address)}">
                                 </div>
 
                                 <div class="mb-3">
                                     <label class="form-label"><span class="input-icon"><i class="bi bi-globe"></i></span>Website</label>
-                                    <input class="form-control" name="website" placeholder="https://portfolio.example.com">
+                                    <input class="form-control" name="website" placeholder="https://portfolio.example.com" value="${fn:escapeXml(param.website)}">
                                 </div>
 
                                 <div>
                                     <label class="form-label"><span class="input-icon"><i class="bi bi-eye"></i></span>Trạng thái</label>
                                     <select class="form-select" name="status">
-                                        <option value="public">Công khai</option>
-                                        <option value="private">Riêng tư</option>
+                                        <option value="private" ${empty param.status || param.status == 'private' ? 'selected' : ''}>Riêng tư</option>
+                                        <option value="public" ${param.status == 'public' ? 'selected' : ''}>Công khai</option>
                                     </select>
                                 </div>
                             </div>
@@ -254,7 +255,7 @@
                                     <div id="skillSuggestions" class="list-group shadow-sm"></div>
                                 </div>
                                 <div id="selectedSkills" class="skills-container mt-3"></div>
-                                <input type="hidden" id="skillIds" name="skillIds">
+                                <input type="hidden" id="skillIds" name="skillIds" value="${fn:escapeXml(param.skillIds)}">
                             </div>
                         </div>
 
@@ -285,7 +286,7 @@
                         <div class="card cv-card shadow-sm">
                             <div class="card-body p-4">
                                 <h6 class="fw-bold mb-2 text-uppercase"><i class="bi bi-heart me-2 text-blue"></i>Sở thích</h6>
-                                <textarea class="form-control" rows="4" name="hobby" placeholder="Đọc sách, du lịch, thể thao..."></textarea>
+                                <textarea class="form-control" rows="4" name="hobby" placeholder="Đọc sách, du lịch, thể thao...">${fn:escapeXml(param.hobby)}</textarea>
                             </div>
                         </div>
                     </div>
@@ -295,7 +296,7 @@
                             <div class="section-title">
                                 <i class="bi bi-person-badge text-blue"></i> Mục tiêu nghề nghiệp
                             </div>
-                            <textarea class="form-control" rows="5" name="careerObjective" placeholder="Mô tả định hướng nghề nghiệp và giá trị bạn muốn đóng góp"></textarea>
+                            <textarea class="form-control" rows="5" name="careerObjective" placeholder="Mô tả định hướng nghề nghiệp và giá trị bạn muốn đóng góp">${fn:escapeXml(param.careerObjective)}</textarea>
                         </div>
 
                         <div class="card cv-card shadow-sm p-4 mb-4">
@@ -367,6 +368,54 @@
             </c:forEach>
         </div>
 
+        <div id="restore-data" class="d-none">
+            <c:forEach items="${paramValues.certificateNames}" var="name" varStatus="st">
+                <div data-type="certificate"
+                     data-name="${fn:escapeXml(name)}"
+                     data-issue-date="${fn:escapeXml(paramValues.certificateIssueDates[st.index])}"></div>
+            </c:forEach>
+            <c:forEach items="${paramValues.awardNames}" var="name" varStatus="st">
+                <div data-type="award"
+                     data-name="${fn:escapeXml(name)}"
+                     data-issue-date="${fn:escapeXml(paramValues.awardIssueDates[st.index])}"></div>
+            </c:forEach>
+            <c:forEach items="${paramValues.educationDateStarts}" var="dateStart" varStatus="st">
+                <div data-type="education"
+                     data-date-start="${fn:escapeXml(dateStart)}"
+                     data-date-end="${fn:escapeXml(paramValues.educationDateEnds[st.index])}"
+                     data-school-name="${fn:escapeXml(paramValues.schoolNames[st.index])}"
+                     data-major="${fn:escapeXml(paramValues.majors[st.index])}"
+                     data-description="${fn:escapeXml(paramValues.educationDescriptions[st.index])}"></div>
+            </c:forEach>
+            <c:forEach items="${paramValues.experienceDateStarts}" var="dateStart" varStatus="st">
+                <div data-type="experience"
+                     data-date-start="${fn:escapeXml(dateStart)}"
+                     data-date-end="${fn:escapeXml(paramValues.experienceDateEnds[st.index])}"
+                     data-company-name="${fn:escapeXml(paramValues.companyNames[st.index])}"
+                     data-position="${fn:escapeXml(paramValues.positions[st.index])}"
+                     data-description="${fn:escapeXml(paramValues.experienceDescriptions[st.index])}"></div>
+            </c:forEach>
+            <c:forEach items="${paramValues.projectDateStarts}" var="dateStart" varStatus="st">
+                <div data-type="project"
+                     data-date-start="${fn:escapeXml(dateStart)}"
+                     data-date-end="${fn:escapeXml(paramValues.projectDateEnds[st.index])}"
+                     data-project-name="${fn:escapeXml(paramValues.projectNames[st.index])}"
+                     data-position="${fn:escapeXml(paramValues.projectPositions[st.index])}"
+                     data-description="${fn:escapeXml(paramValues.projectDescriptions[st.index])}"></div>
+            </c:forEach>
+            <c:forEach items="${paramValues.activityDateStarts}" var="dateStart" varStatus="st">
+                <div data-type="activity"
+                     data-date-start="${fn:escapeXml(dateStart)}"
+                     data-date-end="${fn:escapeXml(paramValues.activityDateEnds[st.index])}"
+                     data-activity-name="${fn:escapeXml(paramValues.activityNames[st.index])}"
+                     data-position="${fn:escapeXml(paramValues.activityPositions[st.index])}"
+                     data-description="${fn:escapeXml(paramValues.activityDescriptions[st.index])}"></div>
+            </c:forEach>
+            <c:forEach items="${paramValues.referenceNames}" var="name">
+                <div data-type="reference" data-name="${fn:escapeXml(name)}"></div>
+            </c:forEach>
+        </div>
+
         <script>
             const skills = [];
 
@@ -387,6 +436,12 @@
             const avatarPreview = document.getElementById("avatarPreview");
 
             let selectedSkills = [];
+
+            if (skillIdsInput.value) {
+                const restoredSkillIds = skillIdsInput.value.split(",").map(id => id.trim()).filter(Boolean);
+                selectedSkills = skills.filter(skill => restoredSkillIds.includes(skill.id));
+                renderSkills();
+            }
 
             avatarInput.addEventListener("change", function () {
                 const file = this.files && this.files[0];
@@ -607,6 +662,72 @@
 
                 document.getElementById(containerId).insertAdjacentHTML("beforeend", html);
             }
+
+            function setFieldValue(item, name, value) {
+                const field = item.querySelector('[name="' + name + '"]');
+
+                if (field) {
+                    field.value = value || "";
+                }
+            }
+
+            function restoreDynamicItems() {
+                const containerByType = {
+                    certificate: "certificateContainer",
+                    award: "awardContainer",
+                    education: "educationContainer",
+                    experience: "experienceContainer",
+                    project: "projectContainer",
+                    activity: "activityContainer",
+                    reference: "referenceContainer"
+                };
+
+                document.querySelectorAll("#restore-data [data-type]").forEach(data => {
+                    const type = data.dataset.type;
+                    const containerId = containerByType[type];
+                    const container = document.getElementById(containerId);
+
+                    if (!container) {
+                        return;
+                    }
+
+                    addItem(containerId, type);
+                    const item = container.lastElementChild;
+
+                    if (type === "certificate" || type === "award") {
+                        setFieldValue(item, type + "IssueDates", data.dataset.issueDate);
+                        setFieldValue(item, type + "Names", data.dataset.name);
+                    } else if (type === "education") {
+                        setFieldValue(item, "educationDateStarts", data.dataset.dateStart);
+                        setFieldValue(item, "educationDateEnds", data.dataset.dateEnd);
+                        setFieldValue(item, "schoolNames", data.dataset.schoolName);
+                        setFieldValue(item, "majors", data.dataset.major);
+                        setFieldValue(item, "educationDescriptions", data.dataset.description);
+                    } else if (type === "experience") {
+                        setFieldValue(item, "experienceDateStarts", data.dataset.dateStart);
+                        setFieldValue(item, "experienceDateEnds", data.dataset.dateEnd);
+                        setFieldValue(item, "companyNames", data.dataset.companyName);
+                        setFieldValue(item, "positions", data.dataset.position);
+                        setFieldValue(item, "experienceDescriptions", data.dataset.description);
+                    } else if (type === "project") {
+                        setFieldValue(item, "projectDateStarts", data.dataset.dateStart);
+                        setFieldValue(item, "projectDateEnds", data.dataset.dateEnd);
+                        setFieldValue(item, "projectNames", data.dataset.projectName);
+                        setFieldValue(item, "projectPositions", data.dataset.position);
+                        setFieldValue(item, "projectDescriptions", data.dataset.description);
+                    } else if (type === "activity") {
+                        setFieldValue(item, "activityDateStarts", data.dataset.dateStart);
+                        setFieldValue(item, "activityDateEnds", data.dataset.dateEnd);
+                        setFieldValue(item, "activityNames", data.dataset.activityName);
+                        setFieldValue(item, "activityPositions", data.dataset.position);
+                        setFieldValue(item, "activityDescriptions", data.dataset.description);
+                    } else if (type === "reference") {
+                        setFieldValue(item, "referenceNames", data.dataset.name);
+                    }
+                });
+            }
+
+            restoreDynamicItems();
         </script>
 
         <%@ include file="./../../public/notify.jsp" %>

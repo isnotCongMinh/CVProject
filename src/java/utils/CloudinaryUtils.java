@@ -7,15 +7,22 @@ import java.net.URL;
 import java.security.MessageDigest;
 
 public class CloudinaryUtils {
+
     private static final String CLOUD_NAME = "dhlvl7ydy";
     private static final String API_KEY = "331482888777252";
     private static final String API_SECRET = "ts1nKLnlwR2J_SkZWQcnDjOUHG0";
-    private static final int MAX_SIZE = 10;
-    
+    private static final int MAX_SIZE_IMAGE = 10;
+    private static final int MAX_SIZE_VIDEO = 100;
+    private static final int MAX_SIZE_RAW = 10;
+    private static final int MAX_UPLOAD_SIZE = 100;
+    private static final int MAX_IMAGE_TRANSFORMATION_SIZE = 100;
+    private static final int MAX_VIDEO_TRANSFORMATION_SIZE = 40;
+    private static final int MAX_IMAGE_MEGAPIXELS = 25;
+
     public static String upload(Part filePart) throws Exception {
 
         validate(filePart);
-        
+
         if (CLOUD_NAME == null || API_KEY == null || API_SECRET == null) {
             throw new RuntimeException("Missing config cloudinary in file properties!");
         }
@@ -24,7 +31,7 @@ public class CloudinaryUtils {
         String signature = generateSignature(timestamp, API_SECRET);
         String boundary = "----Boundary" + System.currentTimeMillis();
 
-        String urlStr = "https://api.cloudinary.com/v1_1/" + CLOUD_NAME + "/image/upload";
+        String urlStr = "https://api.cloudinary.com/v1_1/" + CLOUD_NAME + "/auto/upload";
         URL url = new URL(urlStr);
         HttpURLConnection conn = (HttpURLConnection) url.openConnection();
 
@@ -33,8 +40,7 @@ public class CloudinaryUtils {
             conn.setRequestMethod("POST");
             conn.setRequestProperty("Content-Type", "multipart/form-data; boundary=" + boundary);
 
-            try (OutputStream output = conn.getOutputStream();
-                 PrintWriter writer = new PrintWriter(new OutputStreamWriter(output, "UTF-8"), true)) {
+            try (OutputStream output = conn.getOutputStream(); PrintWriter writer = new PrintWriter(new OutputStreamWriter(output, "UTF-8"), true)) {
 
                 formField(writer, boundary, "api_key", API_KEY);
                 formField(writer, boundary, "timestamp", timestamp);
@@ -44,26 +50,29 @@ public class CloudinaryUtils {
                 writer.append("Content-Disposition: form-data; name=\"file\"; filename=\"")
                         .append(filePart.getSubmittedFileName())
                         .append("\"\r\n");
-                writer.append("Content-Type: ").append(filePart.getContentType()).append("\r\n\r\n").flush();
+                String contentType = filePart.getContentType() == null
+                        ? "application/octet-stream"
+                        : filePart.getContentType();
+                writer.append("Content-Type: ").append(contentType).append("\r\n\r\n").flush();
 
                 try (InputStream is = filePart.getInputStream()) {
-                    byte[] buffer = new byte[8192]; 
+                    byte[] buffer = new byte[8192];
                     int bytesRead;
                     while ((bytesRead = is.read(buffer)) != -1) {
                         output.write(buffer, 0, bytesRead);
                     }
                 }
                 output.flush();
-                
+
                 writer.append("\r\n--").append(boundary).append("--\r\n").flush();
             }
 
             int responseCode = conn.getResponseCode();
             StringBuilder result = new StringBuilder();
-            
-            InputStream responseStream = (responseCode >= 200 && responseCode < 300) 
-                                         ? conn.getInputStream() 
-                                         : conn.getErrorStream();
+
+            InputStream responseStream = (responseCode >= 200 && responseCode < 300)
+                    ? conn.getInputStream()
+                    : conn.getErrorStream();
 
             try (BufferedReader reader = new BufferedReader(new InputStreamReader(responseStream, "UTF-8"))) {
                 String line;
@@ -89,15 +98,10 @@ public class CloudinaryUtils {
             throw new RuntimeException("File cannot empty!");
         }
 
-        String contentType = filePart.getContentType();
-        if (contentType == null || !contentType.startsWith("image/")) {
-            throw new RuntimeException("The system only can accept file type (image/*)!");
-        }
-
         long sizeMB = filePart.getSize() / (1024 * 1024);
-        
-        if (sizeMB > MAX_SIZE) {
-            throw new RuntimeException("Image size (" + sizeMB + "MB) exceeding the permitted limit is" + MAX_SIZE + "MB.");
+
+        if (sizeMB > MAX_UPLOAD_SIZE) {
+            throw new RuntimeException("File size (" + sizeMB + "MB) exceeding the permitted limit is " + MAX_UPLOAD_SIZE + "MB.");
         }
     }
 
@@ -113,19 +117,17 @@ public class CloudinaryUtils {
         return hex.toString();
     }
 
-  
     private static void formField(PrintWriter writer, String boundary, String name, String value) {
         writer.append("--").append(boundary).append("\r\n");
         writer.append("Content-Disposition: form-data; name=\"").append(name).append("\"\r\n\r\n");
         writer.append(value).append("\r\n");
     }
 
-
     private static String extractUrl(String json) {
         String keyToFind = "\"secure_url\":\"";
         int start = json.indexOf(keyToFind);
         if (start == -1) {
-            throw new RuntimeException("No image links were found in Cloudinary's response.");
+            throw new RuntimeException("No file links were found in Cloudinary's response.");
         }
         start += keyToFind.length();
         int end = json.indexOf("\"", start);
