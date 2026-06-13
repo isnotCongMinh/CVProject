@@ -71,4 +71,42 @@ public class EducationDAO extends DAO {
             throw new IllegalArgumentException("Hệ thống lỗi vui lòng thực hiện sau.");
         }
     }
+
+    public void createListEducation(List<Education> educations) {
+        try {
+            String sql = """
+                    INSERT INTO [dbo].[tb_educations]
+                               ([education_id]
+                               ,[cv_id]
+                               ,[date_start]
+                               ,[date_end]
+                               ,[school_name]
+                               ,[major]
+                               ,[description])
+                         VALUES
+                               ( ?, ?, ?, ? ,?,?,?)
+                    """;
+            int index = 1;
+            PreparedStatement ps = this.connection.prepareStatement(sql);
+            for (Education cs : educations) {
+                index = 1;
+                ps.setString(index++, cs.getEducationId());
+                ps.setString(index++, cs.getCvId());
+                ps.setTimestamp(index++,Timestamp.valueOf(cs.getDateStart()));
+                ps.setTimestamp(index++,Timestamp.valueOf(cs.getDateEnd()));
+                ps.setString(index++, cs.getSchoolName());
+                ps.setString(index++, cs.getMajor());
+                ps.setString(index++, cs.getDescription());
+                
+                ps.addBatch();
+            }
+            ps.executeBatch();
+            ps.close();
+
+        } catch (Exception e) {
+            this.status = e.getMessage();
+            e.printStackTrace();
+            throw new IllegalArgumentException("Hệ thống lỗi vui lòng thực hiện sau.");
+        }
+    }
 }

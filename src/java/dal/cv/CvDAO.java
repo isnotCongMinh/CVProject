@@ -268,6 +268,56 @@ public class CvDAO extends DAO {
             throw new IllegalArgumentException("Hệ thống lỗi vui lòng thực hiện sau.");
         }
     }
+
+    public void createCv(Cv cv) {
+        try {
+            String sql = """
+                    INSERT INTO [dbo].[tb_cv]
+                               ([cv_id]
+                               ,[candidate_id]
+                               ,[full_name]
+                               ,[expected_job_title]
+                               ,[avatar_url]
+                               ,[gender]
+                               ,[phone_number]
+                               ,[email]
+                               ,[website]
+                               ,[address]
+                               ,[career_objective]
+                               ,[hobby]
+                               ,[created_at]
+                               ,[updated_at]
+                               ,[status]
+                               ,[date_of_birth])
+                         VALUES 
+                         (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """;
+            int index = 1;
+            PreparedStatement ps = this.connection.prepareStatement(sql);
+            ps.setString(index++, cv.getCvId());
+            ps.setString(index++, cv.getCandidateId());
+            ps.setString(index++, cv.getFullName());
+            ps.setString(index++, cv.getExpectedJobTitle());
+            ps.setString(index++, cv.getAvatarUrl());
+            ps.setBoolean(index++, cv.getGender());
+            ps.setString(index++, cv.getPhoneNumber());
+            ps.setString(index++, cv.getEmail());
+            ps.setString(index++, cv.getWebsite());
+            ps.setString(index++, cv.getAddress());
+            ps.setString(index++, cv.getCareerObjective());
+            ps.setString(index++, cv.getHobby());
+            ps.setTimestamp(index++, Timestamp.valueOf(cv.getCreatedAt()));
+            ps.setTimestamp(index++, Timestamp.valueOf(cv.getUpdatedAt()));
+            ps.setString(index++, cv.getStatus().name());
+            ps.setTimestamp(index++, Timestamp.valueOf(cv.getDateOfBirth()));
+            ps.execute();
+            ps.close();
+        } catch (Exception e) {
+            this.status = e.getMessage();
+            e.printStackTrace();
+            throw new IllegalArgumentException("Hệ thống lỗi vui lòng thực hiện sau.");
+        }
+    }
     
 
 }

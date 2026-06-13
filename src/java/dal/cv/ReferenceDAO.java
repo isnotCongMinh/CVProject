@@ -58,4 +58,34 @@ public class ReferenceDAO extends DAO {
             throw new IllegalArgumentException("Hệ thống lỗi vui lòng thực hiện sau.");
         }
     }
+
+    public void createListReference(List<Reference> references) {
+        try {
+            String sql = """
+                    INSERT INTO [dbo].[tb_references]
+                               ([reference_id]
+                               ,[cv_id]
+                               ,[name])
+                         VALUES
+                               ( ?, ?, ?)
+                    """;
+            int index = 1;
+            PreparedStatement ps = this.connection.prepareStatement(sql);
+            for (Reference cs : references) {
+                index = 1;
+                ps.setString(index++, cs.getReferenceId());
+                ps.setString(index++, cs.getCvId());
+                ps.setString(index++, cs.getName());
+                
+                ps.addBatch();
+            }
+            ps.executeBatch();
+            ps.close();
+
+        } catch (Exception e) {
+            this.status = e.getMessage();
+            e.printStackTrace();
+            throw new IllegalArgumentException("Hệ thống lỗi vui lòng thực hiện sau.");
+        }
+    }
 }

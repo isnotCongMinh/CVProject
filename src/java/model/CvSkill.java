@@ -15,11 +15,11 @@ public class CvSkill {
         this.cvId = cvId;
     }
 
-    public String getCandidateSkillId() {
+    public String getCvSkillId() {
         return CvSkillId;
     }
 
-    public void setCandidateSkillId(String CvSkillId) {
+    public void setCvSkillId(String CvSkillId) {
         this.CvSkillId = CvSkillId;
     }
 
@@ -31,13 +31,15 @@ public class CvSkill {
         this.skillId = skillId;
     }
 
-    public String getCandidateId() {
+    public String getCvId() {
         return cvId;
     }
 
-    public void setCandidateId(String cvId) {
+    public void setCvId(String cvId) {
         this.cvId = cvId;
     }
+
+    
 
 
 }
