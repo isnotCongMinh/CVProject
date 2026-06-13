@@ -103,6 +103,47 @@ public class CandidateCvCreateController extends HttpServlet {
                 String hobby = request.getParameter("hobby");
                 String careerObjective = request.getParameter("careerObjective");
 
+                if (isBlank(fullName)) {
+                    request.setAttribute("type", "error");
+                    request.setAttribute("mess", "Họ và tên không được để trống");
+                    return;
+                }
+                if (isBlank(jobTitle)) {
+                    request.setAttribute("type", "error");
+                    request.setAttribute("mess", "Vị trí mong muốn không được để trống");
+                    return;
+                }
+
+                if (isBlank(address)) {
+                    request.setAttribute("type", "error");
+                    request.setAttribute("mess", "Địa chỉ không được để trống");
+                    return;
+                }
+
+                if (isBlank(email)) {
+                    request.setAttribute("type", "error");
+                    request.setAttribute("mess", "Email không được để trống");
+                    return;
+                }
+
+                if (isBlank(phone)) {
+                    request.setAttribute("type", "error");
+                    request.setAttribute("mess", "Số điện thoại không được để trống");
+                    return;
+                }
+
+                if (!email.matches("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+$")) {
+                    request.setAttribute("type", "error");
+                    request.setAttribute("mess", "Email phải đúng định dạng");
+                    return;
+                }
+
+                if (!phone.matches("^(0|\\+84)\\d{9}$")) {
+                    request.setAttribute("type", "error");
+                    request.setAttribute("mess", "Số điện thoại phải bắt đầu bằng 0 hoặc +84 và sau đó là 9 chữ số");
+                    return;
+                }
+
                 String idCv = UUID.randomUUID().toString();
                 Cv cv = new Cv();
                 cv.setCvId(idCv);
@@ -304,7 +345,22 @@ public class CandidateCvCreateController extends HttpServlet {
             request.setAttribute("type", "error");
             request.setAttribute("mess", "The system error. Please try again!");
         } finally {
+            loadSkills(request);
             request.getRequestDispatcher(URL_FE).forward(request, response);
+        }
+    }
+
+    private void loadSkills(HttpServletRequest request) {
+        if (request.getAttribute("skills") != null) {
+            return;
+        }
+
+        try {
+            SkillDAO skillDAO = new SkillDAO();
+            List<Skill> skills = skillDAO.getListSkill();
+            request.setAttribute("skills", skills);
+        } catch (Exception e) {
+            System.err.println("Error: " + e.getMessage());
         }
     }
 
