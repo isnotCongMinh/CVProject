@@ -6,8 +6,8 @@ import java.util.ArrayList;
 import java.util.List;
 import model.cv.Certificate;
 
-
 public class CertificateDAO extends DAO {
+
     public List<Certificate> getListCertificateByCvId(String cvId) {
         try {
             List<Certificate> certificateList = new ArrayList<>();
@@ -21,7 +21,7 @@ public class CertificateDAO extends DAO {
             ResultSet rs = ps.executeQuery();
             while (rs.next()) {
 
-                Certificate certificate =new Certificate();
+                Certificate certificate = new Certificate();
 
                 certificate.setCertificateId(rs.getString("certificate_id")
                 );
@@ -30,9 +30,9 @@ public class CertificateDAO extends DAO {
                 );
 
                 // convert datetime -> LocalDateTime
-                Timestamp issueDate =rs.getTimestamp("issue_date");
+                Timestamp issueDate = rs.getTimestamp("issue_date");
 
-                certificate.setIssueDate(issueDate != null? issueDate.toLocalDateTime(): null
+                certificate.setIssueDate(issueDate != null ? issueDate.toLocalDateTime() : null
                 );
 
                 certificate.setName(rs.getString("name")
@@ -44,12 +44,12 @@ public class CertificateDAO extends DAO {
             ps.close();
             rs.close();
             return certificateList;
-        } catch(Exception e) {
+        } catch (Exception e) {
             this.status = e.getMessage();
             throw new IllegalArgumentException("Hệ thống lỗi. Vui lòng thử lại sau!");
         }
     }
-    
+
     public void deleteByCvId(String id) {
         try {
             String sql = """
@@ -66,5 +66,37 @@ public class CertificateDAO extends DAO {
             e.printStackTrace();
             throw new IllegalArgumentException("Hệ thống lỗi vui lòng thực hiện sau.");
         }
+    }
+
+    public void createListCertificate(List<Certificate> certificate) {
+        try {
+            String sql = """
+                    INSERT INTO [dbo].[tb_certificates]
+                                    ([certificate_id]
+                                    ,[cv_id]
+                                    ,[issue_date]
+                                    ,[name])
+                              VALUES
+                               ( ?, ?, ?, ? )
+                    """;
+            int index = 1;
+            PreparedStatement ps = this.connection.prepareStatement(sql);
+            for (Certificate cs : certificate) {
+                index = 1;
+                ps.setString(index++, cs.getCertificateId());
+                ps.setString(index++, cs.getCvId());
+                ps.setTimestamp(index++,Timestamp.valueOf(cs.getIssueDate()));
+                ps.setString(index++, cs.getName());
+                ps.addBatch();
+            }
+            ps.executeBatch();
+            ps.close();
+
+        } catch (Exception e) {
+            this.status = e.getMessage();
+            e.printStackTrace();
+            throw new IllegalArgumentException("Hệ thống lỗi vui lòng thực hiện sau.");
+        }
+
     }
 }
