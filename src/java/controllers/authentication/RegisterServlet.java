@@ -8,6 +8,7 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import java.time.LocalDate;
 import utils.ValidationUtils;
 
 @WebServlet(name = "RegisterServlet", urlPatterns = {"/register"})
@@ -29,6 +30,20 @@ public class RegisterServlet extends HttpServlet {
         String email = request.getParameter("email");
         String password = request.getParameter("password");
         String role = request.getParameter("role");
+        String confirmPassword = request.getParameter("confirmPassword");
+        String phoneNumber = request.getParameter("phoneNumber");
+        String dateOfBirth = request.getParameter("dateOfBirth");
+        String gender = request.getParameter("gender");
+        String address = request.getParameter("address");
+        String description = request.getParameter("description");
+
+        if (!password.equals(confirmPassword)) {
+            request.setAttribute("passwordError",
+                    "Mật khẩu xác nhận không khớp!");
+
+            forwardToRegisterPage(role, request, response);
+            return;
+        }
 
         if (!ValidationUtils.isValidFullName(fullName)) {
             request.setAttribute(
@@ -73,6 +88,51 @@ public class RegisterServlet extends HttpServlet {
             return;
         }
 
+        if (!ValidationUtils.isValidPhoneNumber(phoneNumber)) {
+            request.setAttribute(
+                    "error",
+                    "Số điện thoại phải bắt đầu bằng số 0 và tồn tại 10 số!"
+            );
+
+            forwardToRegisterPage(role, request, response);
+            return;
+        }
+
+        if (ValidationUtils.isNullOrEmpty(gender)) {
+
+            request.setAttribute(
+                    "error",
+                    "Vui lòng chọn giới tính!"
+            );
+
+            forwardToRegisterPage(role, request, response);
+            return;
+        }
+
+        if (ValidationUtils.isNullOrEmpty(dateOfBirth)) {
+
+            request.setAttribute(
+                    "error",
+                    "Ngày sinh không được để trống!"
+            );
+
+            forwardToRegisterPage(role, request, response);
+            return;
+        }
+
+        if (!ValidationUtils.isValidDateOfBirth(dateOfBirth)) {
+
+            request.setAttribute(
+                    "error",
+                    "Người dùng phải từ 15 tuổi trở lên!"
+            );
+
+            forwardToRegisterPage(role, request, response);
+            return;
+        }
+
+        LocalDate dob = LocalDate.parse(dateOfBirth);
+
         UserDAO userDAO = new UserDAO();
         if (userDAO.isEmailExist(email)) {
             request.setAttribute("error", "Đã tồn tại email! Hãy đăng nhập");
@@ -92,7 +152,12 @@ public class RegisterServlet extends HttpServlet {
                 fullName,
                 email,
                 password,
-                role
+                role,
+                dob,
+                gender,
+                phoneNumber,
+                address,
+                description
         );
 
         if (success) {
@@ -102,11 +167,10 @@ public class RegisterServlet extends HttpServlet {
                     "Tạo tài khoản thành công! Hãy đăng nhập"
             );
 
-
             //response.sendRedirect(request.getContextPath() + "/view/authentication/login.jsp");
             response.sendRedirect(
-                request.getContextPath() + "/login"
-        );
+                    request.getContextPath() + "/login"
+            );
         } else {
 
             request.setAttribute("error", "Register failed!");

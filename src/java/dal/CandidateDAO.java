@@ -252,7 +252,7 @@ public class CandidateDAO extends DBContext {
         return timestamp.toLocalDateTime();
     }
 
-    public boolean createCandidate(String userId) {
+    public boolean createCandidate(String userId, String aboutMe) {
 
         String sql = """
         INSERT INTO tb_candidates
@@ -260,11 +260,12 @@ public class CandidateDAO extends DBContext {
             candidate_id,
             user_id,
             created_at,
-            updated_at
+            updated_at,
+            about_me
         )
         VALUES
         (
-            ?, ?, ?, ?
+            ?, ?, ?, ?, ?
         )
         """;
 
@@ -278,6 +279,7 @@ public class CandidateDAO extends DBContext {
             ps.setString(2, userId);
             ps.setTimestamp(3, now);
             ps.setTimestamp(4, now);
+            ps.setString(5, aboutMe);
 
             return ps.executeUpdate() > 0;
 

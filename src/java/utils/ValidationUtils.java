@@ -1,5 +1,8 @@
 package utils;
 
+import java.time.LocalDate;
+import java.time.Period;
+
 public class ValidationUtils {
 
     //check email
@@ -134,6 +137,39 @@ public class ValidationUtils {
         } while (found);
 
         return name;
+    }
+
+    // Check phone number
+    public static boolean isValidPhoneNumber(String phoneNumber) {
+
+        if (phoneNumber == null || phoneNumber.trim().isEmpty()) {
+            return false;
+        }
+
+        phoneNumber = phoneNumber.trim();
+
+        // Bắt đầu bằng 0 và có đúng 10 chữ số
+        return phoneNumber.matches("^0\\d{9}$");
+    }
+
+    public static boolean isValidDateOfBirth(String dateOfBirth) {
+
+        if (dateOfBirth == null || dateOfBirth.trim().isEmpty()) {
+            return false;
+        }
+
+        try {
+            LocalDate dob = LocalDate.parse(dateOfBirth);
+
+            if (dob.isAfter(LocalDate.now())) {
+                return false;
+            }
+
+            return Period.between(dob, LocalDate.now()).getYears() >= 15;
+
+        } catch (Exception e) {
+            return false;
+        }
     }
 
 }

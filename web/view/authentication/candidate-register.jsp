@@ -73,49 +73,146 @@
                               method="post"
                               class="register-form">
 
-                            <div class="form-field">
-                                <label>Họ và tên</label>
-                                <input type="text"
-                                       name="fullName"
-                                       value="${param.fullName}"
-                                       placeholder="Nhập họ tên"
-                                       required>
-                            </div>
+                            <!-- ========================= -->
+                            <!-- ACCOUNT INFO -->
+                            <!-- ========================= -->
 
-                            <div class="form-field">
-                                <label>Tên người dùng</label>
-                                <input type="text"
-                                       name="username"
-                                       value="${param.username}"
-                                       placeholder="Nhập tên người dùng"
-                                       required>
-                            </div>
+                            <h5 class="section-heading">
+                                Thông tin tài khoản
+                            </h5>
 
-                            <div class="form-field">
-                                <label>Email</label>
-                                <input type="email"
-                                       name="email"
-                                       value="${param.email}"
-                                       placeholder="Nhập email"
-                                       required>
-                            </div>
+                            <div class="form-grid">
 
-                            <div class="form-field">
-                                <label>Mật khẩu</label>
-                                <div class="input-shell">
-                                    <input type="password"
-                                           name="password"
-                                           value="${param.password}"
-                                           class="password-input"
-                                           placeholder="Tạo mật khẩu"
-                                           minlength="8"
+                                <div class="form-field">
+                                    <label>Tên người dùng *</label>
+                                    <input type="text"
+                                           name="username"
+                                           value="${param.username}"
+                                           placeholder="Nhập tên người dùng"
                                            required>
-
-                                    <button type="button"
-                                            class="toggle-password">
-                                        <i class="bi bi-eye"></i>
-                                    </button>
                                 </div>
+
+                                <div class="form-field">
+                                    <label>Email *</label>
+                                    <input type="email"
+                                           name="email"
+                                           value="${param.email}"
+                                           placeholder="Nhập email"
+                                           required>
+                                </div>
+
+                                <div class="form-field">
+                                    <label>Mật khẩu *</label>
+
+                                    <div class="input-shell">
+                                        <input type="password"
+                                               name="password"
+                                               value="${param.password}"
+                                               class="password-input"
+                                               placeholder="Tạo mật khẩu"
+                                               required>
+
+                                        <button type="button"
+                                                class="toggle-password">
+                                            <i class="bi bi-eye"></i>
+                                        </button>
+                                    </div>
+                                    <div class="password-guide">
+                                        <small>
+                                            • Tối thiểu 8 ký tự <br>
+                                            • Chứa ít nhất 1 chữ cái in hoa và 1 chữ cái in thường <br>
+                                            • Chứa ít nhất 1 chữ số
+                                        </small>
+                                    </div>
+                                </div>
+
+                                <div class="form-field">
+                                    <label>Xác nhận mật khẩu *</label>
+
+                                    <div class="input-shell">
+                                        <input type="password"
+                                               name="confirmPassword"
+                                               value="${param.confirmPassword}"
+                                               class="password-input"
+                                               placeholder="Nhập lại mật khẩu"
+                                               required>
+
+                                        <button type="button"
+                                                class="toggle-password">
+                                            <i class="bi bi-eye"></i>
+                                        </button>
+                                    </div>
+
+                                    <c:if test="${not empty passwordError}">
+                                        <div class="text-danger mt-1">
+                                            ${passwordError}
+                                        </div>
+                                    </c:if>
+                                </div>
+
+                            </div>
+
+                            <hr>
+
+                            <!-- ========================= -->
+                            <!-- PERSONAL INFO -->
+                            <!-- ========================= -->
+
+                            <h5 class="section-heading">
+                                Thông tin cá nhân
+                            </h5>
+
+                            <div class="form-grid">
+
+                                <div class="form-field">
+                                    <label>Họ và tên *</label>
+                                    <input type="text"
+                                           name="fullName"
+                                           value="${param.fullName}"
+                                           placeholder="Nguyễn Văn A"
+                                           required>
+                                </div>
+
+                                <div class="form-field">
+                                    <label>Số điện thoại</label>
+                                    <input type="text"
+                                           name="phoneNumber"
+                                           value="${param.phoneNumber}"
+                                           placeholder="0901234567">
+                                </div>
+
+                                <div class="form-field">
+                                    <label>Ngày sinh *</label>
+                                    <input type="date"
+                                           name="dateOfBirth"
+                                           value="${param.dateOfBirth}">
+                                </div>
+<div class="form-field">
+                                    <label>Giới tính</label>
+                                    <select name="gender">
+                                        <option value="">-- Chọn giới tính --</option>
+                                        <option value="MALE">Nam</option>
+                                        <option value="FEMALE">Nữ</option>
+                                        <option value="OTHER">Khác</option>
+                                    </select>
+                                </div>
+                                
+
+                                <div class="form-field full-width">
+                                    <label>Địa chỉ</label>
+                                    <input type="text"
+                                           name="address"
+                                           value="${param.address}"
+                                           placeholder="Quận/Huyện, Tỉnh/Thành phố">
+                                </div>
+
+                                <div class="form-field full-width">
+                                    <label>Giới thiệu bản thân</label>
+                                    <textarea name="description"
+                                              rows="4"
+                                              placeholder="Giới thiệu ngắn gọn về bản thân">${param.description}</textarea>
+                                </div>
+
                             </div>
 
                             <input type="hidden"

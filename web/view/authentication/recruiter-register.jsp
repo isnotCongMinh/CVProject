@@ -124,14 +124,7 @@
 
                             <div class="form-grid">
 
-                                <div class="form-field">
-                                    <label>Đại diện công ty *</label>
-                                    <input type="text"
-                                           name="fullName"
-                                           value="${param.fullName}"
-                                           placeholder="Nguyễn Văn A"
-                                           required>
-                                </div>
+
 
                                 <div class="form-field">
                                     <label>Tên người dùng *</label>
@@ -158,7 +151,7 @@
                                                name="password"
                                                class="password-input"
                                                value="${param.password}"
-                                               placeholder="Ít nhất 8 ký tự"
+                                               placeholder="Tạo mật khẩu"
                                                required>
 
                                         <button type="button"
@@ -166,6 +159,36 @@
                                             <i class="bi bi-eye"></i>
                                         </button>
                                     </div>
+                                    <div class="password-guide">
+                                        <small>
+                                            • Tối thiểu 8 ký tự <br>
+                                            • Chứa ít nhất 1 chữ cái in hoa và 1 chữ cái in thường <br>
+                                            • Chứa ít nhất 1 chữ số
+                                        </small>
+                                    </div>
+                                </div>
+
+                                <div class="form-field">
+                                    <label>Xác nhận mật khẩu *</label>
+
+                                    <div class="input-shell">
+                                        <input type="password"
+                                               name="confirmPassword"
+                                               class="password-input"
+                                               value="${param.confirmPassword}"
+                                               placeholder="Nhập lại mật khẩu"
+                                               required>
+
+                                        <button type="button"
+                                                class="toggle-password">
+                                            <i class="bi bi-eye"></i>
+                                        </button>
+                                    </div>
+                                    <c:if test="${not empty passwordError}">
+                                        <div class="text-danger mt-1">
+                                            ${passwordError}
+                                        </div>
+                                    </c:if>
                                 </div>
 
                             </div>
@@ -181,6 +204,15 @@
                             </h5>
 
                             <div class="form-grid">
+
+                                <div class="form-field">
+                                    <label>Đại diện công ty *</label>
+                                    <input type="text"
+                                           name="fullName"
+                                           value="${param.fullName}"
+                                           placeholder="Nguyễn Văn A"
+                                           required>
+                                </div>
 
                                 <div class="form-field">
                                     <label>Tên công ty *</label>
@@ -227,7 +259,7 @@
 
                                 </div>
 
-                                <div class="form-field">
+                                <div class="form-field full-width">
                                     <label>Website</label>
 
                                     <input type="text"
