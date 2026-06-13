@@ -107,4 +107,45 @@ public class SkillDAO extends DAO {
             throw new IllegalArgumentException("Hệ thống lỗi vui lòng thực hiện sau.");
         }
     }
+    public List<Skill> getAllSkills() {
+
+    List<Skill> list = new ArrayList<>();
+
+    String sql = """
+        SELECT skill_id,
+               name
+        FROM tb_skills
+        WHERE status = 'ACTIVE'
+        """;
+
+    try {
+
+        PreparedStatement st =
+                connection.prepareStatement(sql);
+
+        ResultSet rs =
+                st.executeQuery();
+
+        while (rs.next()) {
+
+            Skill skill =
+                    new Skill();
+
+            skill.setSkillId(
+                    rs.getString("skill_id")
+            );
+
+            skill.setName(
+                    rs.getString("name")
+            );
+
+            list.add(skill);
+        }
+
+    } catch (Exception e) {
+        e.printStackTrace();
+    }
+
+    return list;
+}
 }
