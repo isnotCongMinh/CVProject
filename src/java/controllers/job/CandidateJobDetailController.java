@@ -115,9 +115,10 @@ public class CandidateJobDetailController extends HttpServlet {
                 return;
             }
 
-            String selectedCvId = request.getParameter("selectedCvId");
-            String selectedCvSystemId = request.getParameter("selectedCvSystemId");
-            String selectedCvUploadId = request.getParameter("selectedCvUploadId");
+            String selectedCvIdAndType = request.getParameter("selectedCvId");
+
+            String selectedCvId = selectedCvIdAndType.split("\\|")[0];
+            String type = selectedCvIdAndType.split("\\|")[1];
 
             CvApplyDAO cvApplyDAO = new CvApplyDAO();
             // check candidate apply job ??
@@ -134,12 +135,12 @@ public class CandidateJobDetailController extends HttpServlet {
             cvApply.setStatus(ApplyStatus.PENDING);
             cvApply.setApplyAt(LocalDateTime.now());
 
-            if (selectedCvSystemId != null && !selectedCvSystemId.isBlank()) {
-                Cv cv = new CvDAO().getDetailCv(selectedCvSystemId);
+            if (type.equals("system")) {
+                Cv cv = new CvDAO().getDetailCv(selectedCvId);
                 if (cv == null || cv.getCandidateId() == null || !candidate.getCandidateId().equals(cv.getCandidateId())) {
                     throw new IllegalArgumentException("CV không hợp lệ.");
                 }
-                
+
                 cvApply.setJobId(jobId);
                 cvApply.setCandidateId(candidate.getCandidateId());
                 cvApply.setFullName(cv.getFullName());
@@ -197,11 +198,10 @@ public class CandidateJobDetailController extends HttpServlet {
                 cvApply.setApplyType(ApplyType.ATTACHED_CV);
                 cvApply.setAttachmentUrl(uploadedAttachment.getUrl());
             } else {
-                CvAttachment attachment = new CvAttachmentDAO().getByIdAndCandidateId(selectedCvUploadId, candidate.getCandidateId());
+                CvAttachment attachment = new CvAttachmentDAO().getByIdAndCandidateId(selectedCvId, candidate.getCandidateId());
                 if (attachment == null || attachment.getCvAttachmentsId() == null) {
                     throw new IllegalArgumentException("CV upload khong hop le.");
                 }
-                cvApply.setCvId(attachment.getCvAttachmentsId());
                 cvApply.setJobId(jobId);
                 cvApply.setCandidateId(candidate.getCandidateId());
                 cvApply.setFullName(user.getFullName());

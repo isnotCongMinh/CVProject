@@ -395,7 +395,7 @@
                                         <div class="d-flex flex-column gap-3 mb-4">
                                             <c:forEach var="cv" items="${systemCvList}" varStatus="loop">
                                                 <label class="cv-option d-flex align-items-start gap-3">
-                                                    <input class="form-check-input mt-1" type="radio" name="selectedCvSystemId" value="${cv.cvId}" ${loop.first ? 'checked' : ''}>
+                                                    <input class="form-check-input mt-1" type="radio" name="selectedCvId" value="${cv.cvId}|system" ${loop.first ? 'checked' : ''}>
                                                     <input type="hidden" class="cv-apply-type" value="system_cv">
                                                     <span class="flex-grow-1">
                                                         <span class="d-flex align-items-center gap-2 fw-semibold">
@@ -421,7 +421,7 @@
                                         <div class="d-flex flex-column gap-3 mb-4">
                                             <c:forEach var="attachedCv" items="${attachedCvList}" varStatus="loop">
                                                 <label class="cv-option d-flex align-items-start gap-3">
-                                                    <input class="form-check-input mt-1" type="radio" name="selectedCvUploadId" value="${attachedCv.cvAttachmentsId}" ${empty systemCvList && loop.first ? 'checked' : ''}>
+                                                    <input class="form-check-input mt-1" type="radio" name="selectedCvId" value="${attachedCv.cvAttachmentsId}|upload" ${empty systemCvList && loop.first ? 'checked' : ''}>
                                                     <input type="hidden" class="cv-apply-type" value="attached_cv">
                                                     <span class="flex-grow-1">
                                                         <span class="d-flex align-items-center gap-2 fw-semibold">
@@ -449,7 +449,7 @@
 
                                 <h6 class="fw-bold mb-3">Upload CV mới</h6>
                                 <label class="cv-option d-flex align-items-start gap-3">
-                                    <input id="uploadNewCvRadio" class="form-check-input mt-1" type="radio" name="selectedCvId" value="__upload_new__" ${empty systemCvList and empty attachedCvList ? 'checked' : ''}>
+                                    <input id="uploadNewCvRadio" class="form-check-input mt-1" type="radio" name="selectedCvId" value="__upload_new__|uploadNew" ${empty systemCvList and empty attachedCvList ? 'checked' : ''}>
                                     <input type="hidden" class="cv-apply-type" value="attached_cv">
                                     <span class="flex-grow-1">
                                         <span class="d-flex align-items-center gap-2 fw-semibold">
