@@ -53,10 +53,30 @@
                 color: #212529;
                 white-space: nowrap;
             }
+
+            .cv-option {
+                border: 1px solid #e9ecef;
+                border-radius: 14px;
+                padding: 14px 16px;
+                transition: all 0.2s ease;
+                cursor: pointer;
+            }
+
+            .cv-option:hover {
+                border-color: #0d6efd;
+                background: #f8fbff;
+            }
+
+            input:checked + .cv-option {
+                border-color: #0d6efd;
+                background: #eff6ff;
+                box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.08);
+            }
         </style>
     </head>
     <body class="bg-light">
         <%@ include file="./../public/header.jsp" %>
+
 
         <div class="container py-4" style="max-width: 1200px;">
             <c:choose>
@@ -144,9 +164,12 @@
                                 </div>
 
                                 <div class="d-flex gap-2">
-                                    <button id="btnApply" type="button" class="btn btn-primary flex-grow-1 d-flex justify-content-center align-items-center gap-2" onclick="handleApply(this)">
+                                    <button id="btnApply" type="button" class="btn ${applied ? 'btn-success' : 'btn-primary'} flex-grow-1 d-flex justify-content-center align-items-center gap-2"
+                                            data-bs-toggle="${applied || expired ? '' : 'modal'}"
+                                            data-bs-target="${applied || expired ? '' : '#applyCvModal'}"
+                                            ${applied || expired ? 'disabled' : ''}>
                                         <i class="bi bi-send"></i>
-                                        <span>Ứng tuyển ngay</span>
+                                        <span>${applied ? 'Đã ứng tuyển' : 'Ứng tuyển ngay'}</span>
                                     </button>
 
                                     <button id="btnSave" type="button" class="btn btn-outline-secondary border d-flex justify-content-center align-items-center" 
@@ -337,8 +360,11 @@
                                     <h3 class="h5 fw-semibold mb-2">Sẵn sàng ứng tuyển?</h3>
                                     <p class="text-white-50 text-sm mb-4">Còn ${daysLeft} ngày để nộp hồ sơ. Đừng bỏ lỡ cơ hội này!</p>
 
-                                    <button id="btnApplySidebar" type="button" class="btn btn-light text-primary fw-medium w-100" onclick="handleApply(this, true)">
-                                        Ứng tuyển ngay
+                                    <button id="btnApplySidebar" type="button" class="btn ${applied ? 'btn-success text-white' : 'btn-light text-primary'} fw-medium w-100"
+                                            data-bs-toggle="${applied ? '' : 'modal'}"
+                                            data-bs-target="${applied ? '' : '#applyCvModal'}"
+                                            ${applied ? 'disabled' : ''}>
+                                        ${applied ? 'Đã ứng tuyển' : 'Ứng tuyển ngay'}
                                     </button>
                                 </div>
                             </c:if>
@@ -349,6 +375,106 @@
             </c:choose>
         </div>
 
+        <c:if test="${not empty job}">
+            <div class="modal fade" id="applyCvModal" tabindex="-1" aria-labelledby="applyCvModalLabel" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered modal-lg">
+                    <div class="modal-content border-0 rounded-4 shadow">
+                        <form action="${pageContext.request.contextPath}/job-detail?id=${job.jobId}" method="post" enctype="multipart/form-data">
+                            <div class="modal-header border-0 pb-0">
+                                <div>
+                                    <h5 class="modal-title fw-bold" id="applyCvModalLabel">Chọn CV ứng tuyển</h5>
+                                    <p class="text-muted small mb-0">Chọn một CV đã tạo hoặc CV đã upload để gửi cho nhà tuyển dụng.</p>
+                                </div>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+
+                            <div class="modal-body">
+                                <h6 class="fw-bold mb-3">CV đã tạo</h6>
+                                <c:choose>
+                                    <c:when test="${not empty systemCvList}">
+                                        <div class="d-flex flex-column gap-3 mb-4">
+                                            <c:forEach var="cv" items="${systemCvList}" varStatus="loop">
+                                                <label class="cv-option d-flex align-items-start gap-3">
+                                                    <input class="form-check-input mt-1" type="radio" name="selectedCvSystemId" value="${cv.cvId}" ${loop.first ? 'checked' : ''}>
+                                                    <input type="hidden" class="cv-apply-type" value="system_cv">
+                                                    <span class="flex-grow-1">
+                                                        <span class="d-flex align-items-center gap-2 fw-semibold">
+                                                            <i class="bi bi-file-earmark-text text-primary"></i>
+                                                            ${cv.fullName}
+                                                        </span>
+                                                        <span class="d-block text-muted small mt-1">${cv.expectedJobTitle}</span>
+                                                        <span class="d-block text-muted small">${cv.email} - ${cv.phoneNumber}</span>
+                                                    </span>
+                                                    <a href="${pageContext.request.contextPath}/detail-cv?id=${cv.cvId}" target="_blank" class="btn btn-sm btn-outline-primary rounded-pill" onclick="event.stopPropagation();">Xem</a>
+                                                </label>
+                                            </c:forEach>
+                                        </div>
+                                    </c:when>
+                                    <c:otherwise>
+                                        <div class="text-muted small border rounded-3 p-3 mb-4">Không có CV đã tạo.</div>
+                                    </c:otherwise>
+                                </c:choose>
+
+                                <h6 class="fw-bold mb-3">CV đã upload</h6>
+                                <c:choose>
+                                    <c:when test="${not empty attachedCvList}">
+                                        <div class="d-flex flex-column gap-3 mb-4">
+                                            <c:forEach var="attachedCv" items="${attachedCvList}" varStatus="loop">
+                                                <label class="cv-option d-flex align-items-start gap-3">
+                                                    <input class="form-check-input mt-1" type="radio" name="selectedCvUploadId" value="${attachedCv.cvAttachmentsId}" ${empty systemCvList && loop.first ? 'checked' : ''}>
+                                                    <input type="hidden" class="cv-apply-type" value="attached_cv">
+                                                    <span class="flex-grow-1">
+                                                        <span class="d-flex align-items-center gap-2 fw-semibold">
+                                                            <i class="bi bi-paperclip text-primary"></i>
+                                                            CV upload
+                                                        </span>
+                                                        <span class="d-block text-muted small mt-1 text-break">${attachedCv.url}</span>
+                                                    </span>
+                                                    <c:choose>
+                                                        <c:when test="${fn:startsWith(attachedCv.url, 'http')}">
+                                                            <a href="${attachedCv.url}" target="_blank" class="btn btn-sm btn-outline-primary rounded-pill" onclick="event.stopPropagation();">Xem</a>
+                                                        </c:when>
+                                                        <c:otherwise>
+                                                            <a href="${pageContext.request.contextPath}${attachedCv.url}" target="_blank" class="btn btn-sm btn-outline-primary rounded-pill" onclick="event.stopPropagation();">Xem</a>
+                                                        </c:otherwise>
+                                                    </c:choose>
+                                                </label>
+                                            </c:forEach>
+                                        </div>
+                                    </c:when>
+                                    <c:otherwise>
+                                        <div class="text-muted small border rounded-3 p-3 mb-4">Không có CV upload.</div>
+                                    </c:otherwise>
+                                </c:choose>
+
+                                <h6 class="fw-bold mb-3">Upload CV mới</h6>
+                                <label class="cv-option d-flex align-items-start gap-3">
+                                    <input id="uploadNewCvRadio" class="form-check-input mt-1" type="radio" name="selectedCvId" value="__upload_new__" ${empty systemCvList and empty attachedCvList ? 'checked' : ''}>
+                                    <input type="hidden" class="cv-apply-type" value="attached_cv">
+                                    <span class="flex-grow-1">
+                                        <span class="d-flex align-items-center gap-2 fw-semibold">
+                                            <i class="bi bi-upload text-primary"></i>
+                                            Tải lên CV từ máy
+                                        </span>
+                                        <input id="uploadedCvInput" class="form-control form-control-sm mt-3" type="file" name="uploadedCv" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+                                        <span class="d-block text-muted small mt-2">Hỗ trợ PDF, DOC, DOCX. Tối đa 10MB.</span>
+                                    </span>
+                                </label>
+
+                                <input type="hidden" name="applyType" id="applyTypeInput" value="${empty systemCvList ? 'attached_cv' : 'system_cv'}">
+                            </div>
+
+                            <div class="modal-footer border-0 pt-0">
+                                <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Hủy</button>
+                                <button type="submit" class="btn btn-primary rounded-pill px-4">
+                                    Gửi ứng tuyển
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </c:if>
 
         <script>
             // Xử lý nút "Lưu tin" (Heart icon)
@@ -367,42 +493,32 @@
                 }
             }
 
-            // Xử lý nút "Ứng tuyển" (Gồm nút chính và nút ở Sidebar)
-            function handleApply(btn, isSidebar = false) {
-                // Vô hiệu hóa nút
-                btn.disabled = true;
-
-                if (isSidebar) {
-                    btn.classList.remove('btn-light', 'text-primary');
-                    btn.classList.add('btn-success', 'text-white');
-                    btn.innerHTML = 'Đã ứng tuyển <i class="bi bi-check-lg ms-1"></i>';
-
-                    // Đồng bộ nút ở nội dung chính
-                    const mainBtn = document.getElementById('btnApply');
-                    if (mainBtn) {
-                        mainBtn.disabled = true;
-                        mainBtn.classList.remove('btn-primary');
-                        mainBtn.classList.add('btn-success');
-                        mainBtn.querySelector('span').innerText = 'Đã ứng tuyển';
+            document.querySelectorAll('#applyCvModal input[name="selectedCvId"]').forEach(function (radio) {
+                radio.addEventListener('change', function () {
+                    const wrapper = radio.closest('.cv-option');
+                    const typeInput = wrapper ? wrapper.querySelector('.cv-apply-type') : null;
+                    const applyTypeInput = document.getElementById('applyTypeInput');
+                    if (typeInput && applyTypeInput) {
+                        applyTypeInput.value = typeInput.value;
                     }
-                } else {
-                    btn.classList.remove('btn-primary');
-                    btn.classList.add('btn-success');
-                    btn.querySelector('span').innerText = 'Đã ứng tuyển';
+                });
+            });
 
-                    // Đồng bộ nút ở Sidebar
-                    const sidebarBtn = document.getElementById('btnApplySidebar');
-                    if (sidebarBtn) {
-                        sidebarBtn.disabled = true;
-                        sidebarBtn.classList.remove('btn-light', 'text-primary');
-                        sidebarBtn.classList.add('btn-success', 'text-white');
-                        sidebarBtn.innerHTML = 'Đã ứng tuyển <i class="bi bi-check-lg ms-1"></i>';
+            const uploadedCvInput = document.getElementById('uploadedCvInput');
+            if (uploadedCvInput) {
+                uploadedCvInput.addEventListener('change', function () {
+                    const uploadRadio = document.getElementById('uploadNewCvRadio');
+                    const applyTypeInput = document.getElementById('applyTypeInput');
+                    if (uploadRadio) {
+                        uploadRadio.checked = true;
                     }
-            }
-
-            // TODO: Chuyển hướng tới trang điền form CV hoặc gọi API ứng tuyển tại đây
+                    if (applyTypeInput) {
+                        applyTypeInput.value = 'attached_cv';
+                    }
+                });
             }
         </script>
+        <jsp:include page="/view/public/notify.jsp"/>
 
     </body>
 </html>
