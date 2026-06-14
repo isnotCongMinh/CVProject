@@ -387,7 +387,7 @@
                 <c:otherwise>
 
                     <!-- HEADER -->
-                    <div class="mb-4 d-flex justify-content-between align-items-start gap-3 flex-wrap">
+                    <div class="mb-4 d-flex justify-content-between align-items-center gap-3 flex-wrap">
 
                         <div>
 
