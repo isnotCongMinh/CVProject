@@ -145,18 +145,6 @@
 
                             <div class="personal-detail-list">
                                 <div class="personal-detail-row">
-                                    <div class="personal-detail-label">Họ và tên</div>
-                                    <div class="personal-detail-value">
-                                        <c:choose>
-                                            <c:when test="${not empty profileUser.fullName}">
-                                                <c:out value="${profileUser.fullName}"/>
-                                            </c:when>
-                                            <c:otherwise>Chưa cập nhật</c:otherwise>
-                                        </c:choose>
-                                    </div>
-                                </div>
-
-                                <div class="personal-detail-row">
                                     <div class="personal-detail-label">Tên đăng nhập</div>
                                     <div class="personal-detail-value">
                                         <c:choose>
@@ -169,7 +157,7 @@
                                 </div>
 
                                 <div class="personal-detail-row">
-                                    <div class="personal-detail-label">Email đăng nhập</div>
+                                    <div class="personal-detail-label">Email</div>
                                     <div class="personal-detail-value">
                                         <c:choose>
                                             <c:when test="${not empty profileUser.email}">
