@@ -2,14 +2,13 @@ package controllers.job;
 
 import dal.candidate.CandidateDAO;
 import dal.company.CompanyDAO;
-import dal.cv.CvApplyDAO;
+import dal.cvapply.CvApplyDAO;
 import dal.cv.CvAttachmentDAO;
 import dal.cv.CvDAO;
 import dal.job.JobDAO;
 import dal.skill.SkillDAO;
 import enums.ApplyStatus;
 import enums.ApplyType;
-import java.io.File;
 import java.io.IOException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -32,8 +31,8 @@ import model.Skill;
 import model.User;
 import model.cv.Cv;
 import model.cv.CvAttachment;
-import model.cvupload.CvApply;
-import utils.CloudinaryUtils;
+import model.cvapply.CvApply;
+import utils.UploadFileUtils;
 
 @WebServlet(urlPatterns = {"/job-detail"})
 @MultipartConfig(
@@ -173,10 +172,16 @@ public class CandidateJobDetailController extends HttpServlet {
                     return;
                 }
                 // upload file to Cloudinary
-                String cvUrl = CloudinaryUtils.upload(uploadedCv);
+                Path cvUpload = UploadFileUtils.uploadFile(uploadedCv);
+                String url = cvUpload == null
+                        ? null
+                        : (UploadFileUtils.URL + "/"
+                                + cvUpload.getFileName())
+                                .replace("\\", "/")
+                                .replaceFirst("^/", "");
 
                 CvAttachmentDAO cvAttachmentDAO = new CvAttachmentDAO();
-                CvAttachment uploadedAttachment = cvAttachmentDAO.create(candidate.getCandidateId(), cvUrl);
+                CvAttachment uploadedAttachment = cvAttachmentDAO.create(candidate.getCandidateId(), url);
 
                 cvApply.setCvId(uploadedAttachment.getCvAttachmentsId());
                 cvApply.setJobId(jobId);
