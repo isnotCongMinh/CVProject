@@ -10,6 +10,7 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
 import java.util.List;
 import model.Job;
@@ -61,6 +62,11 @@ public class AdminListJobController extends HttpServlet {
                     ""
             );
             
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+            
+            
+            
+            request.setAttribute("formatter", formatter);
             request.setAttribute("companyDAO", companyDAO);
             request.setAttribute("jobs", jobs);
             request.setAttribute("currentPage", page);

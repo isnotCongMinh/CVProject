@@ -276,6 +276,34 @@
 
                     </div>
 
+                                <c:if test="${job.status.getValue().equalsIgnoreCase('reject')}">
+                                <div class="card border-0 shadow-sm mb-4 reject-card">
+                                    <div class="card-body p-4">
+                                        <div class="d-flex align-items-start">
+                                            <!-- Icon -->
+                                            <div class="reject-icon me-3">
+                                                <i class="bi bi-x-circle-fill"></i>
+                                            </div>
+                                            <!-- Content -->
+                                            <div class="flex-grow-1">
+                                                <h5 class="mb-2 text-danger fw-bold">
+                                                    Lý do từ chối
+                                                </h5>
+
+                                                <div class="reject-reason-box">
+                                                    <div class="text-secondary">
+                                                        ${empty job.rejectReason
+                                                          ? 'Chưa có lý do cụ thể'
+                                                          : job.rejectReason}
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                        </div>
+
+                                    </div>
+                                </div>
+                            </c:if>
                     <div class="row g-4">
 
                         <!-- LEFT -->

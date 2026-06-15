@@ -204,59 +204,59 @@
                 color: #2563eb;
             }
             .modal-overlay{
-    display:none;
-    position:fixed;
-    inset:0;
-    background:rgba(0,0,0,.4);
-    z-index:9999;
+                display:none;
+                position:fixed;
+                inset:0;
+                background:rgba(0,0,0,.4);
+                z-index:9999;
 
-    justify-content:center;
-    align-items:center;
-}
+                justify-content:center;
+                align-items:center;
+            }
 
-.custom-modal{
-    background:#fff;
-    width:500px;
-    border-radius:12px;
-    padding:25px;
-    box-shadow:0 10px 30px rgba(0,0,0,.2);
-}
+            .custom-modal{
+                background:#fff;
+                width:500px;
+                border-radius:12px;
+                padding:25px;
+                box-shadow:0 10px 30px rgba(0,0,0,.2);
+            }
 
-.custom-modal h2{
-    text-align:center;
-    margin-bottom:20px;
-}
+            .custom-modal h2{
+                text-align:center;
+                margin-bottom:20px;
+            }
 
-.custom-modal textarea{
-    width:100%;
-    height:120px;
-    padding:12px;
-    resize:none;
-    border:1px solid #ccc;
-    border-radius:8px;
-}
+            .custom-modal textarea{
+                width:100%;
+                height:120px;
+                padding:12px;
+                resize:none;
+                border:1px solid #ccc;
+                border-radius:8px;
+            }
 
-.modal-actions{
-    margin-top:20px;
-    text-align:center;
-}
+            .modal-actions{
+                margin-top:20px;
+                text-align:center;
+            }
 
-.btn-confirm{
-    background:#dc3545;
-    color:white;
-    border:none;
-    padding:10px 20px;
-    border-radius:6px;
-    margin-right:10px;
-}
+            .btn-confirm{
+                background:#dc3545;
+                color:white;
+                border:none;
+                padding:10px 20px;
+                border-radius:6px;
+                margin-right:10px;
+            }
 
-.btn-cancel{
-    background:#6c757d;
-    color:white;
-    border:none;
-    padding:10px 20px;
-    border-radius:6px;
-}
+            .btn-cancel{
+                background:#6c757d;
+                color:white;
+                border:none;
+                padding:10px 20px;
+                border-radius:6px;
+            }
         </style>
 
     </head>
@@ -301,7 +301,7 @@
                                             <input type="text"
                                                    class="form-control"
                                                    name="keyword"
-                                                   placeholder="Tìm kiếm công việc..."
+                                                   placeholder="Tìm kiếm tên công việc..."
                                                    value="${searchQuery}">
                                         </div>
                                     </div>
@@ -360,10 +360,11 @@
                                 <thead class="table-light">
 
                                     <tr>
-                                        <th>Mã JD</th>
-                                        <th>Công việc</th>
+
+                                        <th>Tên công việc</th>
                                         <th>Công ty</th>
-                                        <th>Số lượng</th>
+                                        <th>Số lượng tuyển dụng</th>
+                                        <th>Ngày tạo</th>
                                         <th>Trạng thái</th>
                                         <th>Thao tác</th>
                                     </tr>
@@ -395,9 +396,7 @@
 
                                                 <tr>
 
-                                                    <td class="fw-semibold">
-                                                        ${job.jobId}
-                                                    </td>
+
 
                                                     <td>
 
@@ -429,9 +428,11 @@
                                                         </div>
 
                                                     </td>
-
                                                     <td>
                                                         ${job.quantity}
+                                                    </td>
+                                                    <td>
+                                                        ${job.getCreatedAt().format(formatter)}
                                                     </td>
 
                                                     <td>
@@ -464,11 +465,11 @@
                                                                     Phê duyệt
 
                                                                 </a>
-            <button type="button"
-        class="btn btn-danger btn-sm"
-        onclick="openRejectModal('${job.jobId}')">
-    Từ chối
-</button>
+                                                                <button type="button"
+                                                                        class="btn btn-danger btn-sm"
+                                                                        onclick="openRejectModal('${job.jobId}')">
+                                                                    Từ chối
+                                                                </button>
                                                             </c:if>
                                                         </div>
                                                     </td>
@@ -571,73 +572,73 @@
                        name="reason"
                        id="rejectReason">
             </form>
-                  <div id="rejectModal" class="modal-overlay">
+            <div id="rejectModal" class="modal-overlay">
 
-    <div class="custom-modal">
+                <div class="custom-modal">
 
-        <h2>Từ chối tin tuyển dụng</h2>
+                    <h2>Từ chối tin tuyển dụng</h2>
 
-        <label>Lý do từ chối</label>
+                    <label>Lý do từ chối</label>
 
-        <textarea id="rejectReasonInput"
-                  placeholder="Nhập lý do từ chối..."></textarea>
+                    <textarea id="rejectReasonInput"
+                              placeholder="Nhập lý do từ chối..."></textarea>
 
-        <div class="modal-actions">
+                    <div class="modal-actions">
 
-            <button class="btn-confirm"
-                    onclick="submitReject()">
-                Từ chối
-            </button>
+                        <button class="btn-confirm"
+                                onclick="submitReject()">
+                            Từ chối
+                        </button>
 
-            <button class="btn-cancel"
-                    onclick="closeRejectModal()">
-                Hủy
-            </button>
+                        <button class="btn-cancel"
+                                onclick="closeRejectModal()">
+                            Hủy
+                        </button>
 
-        </div>
+                    </div>
 
-    </div>
+                </div>
 
-</div>
+            </div>
         </div>
         <%@ include file="./../public/notify.jsp" %>    
     </body>
     <script>
         let selectedJobId = "";
 
-function openRejectModal(jobId) {
+        function openRejectModal(jobId) {
 
-    selectedJobId = jobId;
+            selectedJobId = jobId;
 
-    document.getElementById("rejectModal").style.display = "flex";
-}
+            document.getElementById("rejectModal").style.display = "flex";
+        }
 
-function closeRejectModal() {
+        function closeRejectModal() {
 
-    document.getElementById("rejectModal").style.display = "none";
+            document.getElementById("rejectModal").style.display = "none";
 
-    document.getElementById("rejectReasonInput").value = "";
-}
+            document.getElementById("rejectReasonInput").value = "";
+        }
 
-function submitReject() {
+        function submitReject() {
 
-    let reason =
-            document.getElementById("rejectReasonInput")
+            let reason =
+                    document.getElementById("rejectReasonInput")
                     .value
                     .trim();
 
-    if(reason === ""){
-        alert("Vui lòng nhập lý do từ chối!");
-        return;
-    }
+            if (reason === "") {
+                alert("Vui lòng nhập lý do từ chối!");
+                return;
+            }
 
-    document.getElementById("rejectJobId").value =
-            selectedJobId;
+            document.getElementById("rejectJobId").value =
+                    selectedJobId;
 
-    document.getElementById("rejectReason").value =
-            reason;
+            document.getElementById("rejectReason").value =
+                    reason;
 
-    document.getElementById("rejectForm").submit();
-}
+            document.getElementById("rejectForm").submit();
+        }
     </script>
 </html>
