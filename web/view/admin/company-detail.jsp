@@ -265,203 +265,268 @@
                         </c:when>
                         <c:otherwise>
 
-                    <div class="mb-4">
-                        <h2 class="fw-bold">
-                            Chi tiết công ty
-                        </h2>
-                        <p class="text-muted mb-0">
-                            Quản lý và phê duyệt các công ty nhà tuyển dụng
-                        </p>
-                    </div>
-
-                    <div class="card shadow-sm mb-4 border-0">
-                        <div class="card-body p-4">
-                            <div class="row align-items-center g-4">
-                                <div class="col-auto">
-                                    <c:choose>
-                                        <c:when test="${not empty company.logoUrl}">
-                                            <img src="${company.logoUrl}"
-                                                 alt="${company.companyName}"
-                                                 class="company-logo"
-                                                 style="width: 80px; height: 80px; border-radius: 16px;"
-                                                 onerror="this.classList.add('d-none'); this.nextElementSibling.classList.remove('d-none');">
-                                            <div class="company-logo d-none bg-primary-subtle text-primary align-items-center justify-content-center"
-                                                 style="width: 80px; height: 80px; border-radius: 16px; display: flex;">
-                                                <i class="bi bi-building fs-2"></i>
-                                            </div>
-                                        </c:when>
-                                        <c:otherwise>
-                                            <div class="company-logo bg-primary-subtle text-primary d-flex align-items-center justify-content-center"
-                                                 style="width: 80px; height: 80px; border-radius: 16px;">
-                                                <i class="bi bi-building fs-2"></i>
-                                            </div>
-                                        </c:otherwise>
-                                    </c:choose>
-                                </div>
-
-                                <div class="col">
-                                    <h3 class="fw-bold mb-2">
-                                        ${company.companyName}
-                                    </h3>
-                                    <div class="d-flex flex-wrap gap-4 text-muted">
-                                        <span>
-                                            <i class="bi bi-people-fill me-1"></i>
-                                            ${company.companySize}
-                                        </span>
-                                        <span>
-                                            <i class="bi bi-geo-alt-fill me-1"></i>
-                                            ${company.address}
-                                        </span>
-                                        <span>
-                                            <i class="bi bi-envelope-fill me-1"></i>
-                                            ${company.email}
-                                        </span>
-                                    </div>
-                                </div>
+                            <div class="mb-4">
+                                <h2 class="fw-bold">
+                                    Chi tiết công ty
+                                </h2>
+                                <p class="text-muted mb-0">
+                                    Quản lý và phê duyệt các công ty nhà tuyển dụng
+                                </p>
                             </div>
-                        </div>
-                    </div>
 
-                    <div class="card shadow-sm mb-4 border-0">
-                        <div class="card-body p-4">
-                            <h5 class="fw-bold mb-4">
-                                Thông tin người đại diện
-                            </h5>
-                            <div class="row g-3">
-                                <div class="col-md-4">
-                                    <div class="info-item">
-                                        <i class="bi bi-person-badge"></i>
-                                        <div>
-                                            <div class="info-label">Họ và tên</div>
-                                            <div class="info-value">${user.fullName}</div>
+                            <div class="card shadow-sm mb-4 border-0">
+                                <div class="card-body p-4">
+                                    <div class="row align-items-center g-4">
+                                        <div class="col-auto">
+                                            <c:choose>
+                                                <c:when test="${not empty company.logoUrl}">
+                                                    <img src="${company.logoUrl}"
+                                                         alt="${company.companyName}"
+                                                         class="company-logo"
+                                                         style="width: 80px; height: 80px; border-radius: 16px;"
+                                                         onerror="this.classList.add('d-none'); this.nextElementSibling.classList.remove('d-none');">
+                                                    <div class="company-logo d-none bg-primary-subtle text-primary align-items-center justify-content-center"
+                                                         style="width: 80px; height: 80px; border-radius: 16px; display: flex;">
+                                                        <i class="bi bi-building fs-2"></i>
+                                                    </div>
+                                                </c:when>
+                                                <c:otherwise>
+                                                    <div class="company-logo bg-primary-subtle text-primary d-flex align-items-center justify-content-center"
+                                                         style="width: 80px; height: 80px; border-radius: 16px;">
+                                                        <i class="bi bi-building fs-2"></i>
+                                                    </div>
+                                                </c:otherwise>
+                                            </c:choose>
                                         </div>
-                                    </div>
-                                </div>
 
-                                <div class="col-md-4">
-                                    <div class="info-item">
-                                        <i class="bi bi-envelope-at"></i>
-                                        <div>
-                                            <div class="info-label">Email đại diện</div>
-                                            <div class="info-value">${user.email}</div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="col-md-4">
-                                    <div class="info-item">
-                                        <i class="bi bi-phone"></i>
-                                        <div>
-                                            <div class="info-label">Số điện thoại cá nhân</div>
-                                            <div class="info-value">${user.phoneNumber}</div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="card shadow-sm mb-4 border-0">
-                        <div class="card-body p-4">
-                            <h5 class="fw-bold mb-4">
-                                Thông tin công ty
-                            </h5>
-                            <div class="row g-3">
-                                <div class="col-md-6">
-                                    <div class="info-item">
-                                        <i class="bi bi-building"></i>
-                                        <div>
-                                            <div class="info-label">Tên công ty</div>
-                                            <div class="info-value">${company.companyName}</div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="col-md-6">
-                                    <div class="info-item">
-                                        <i class="bi bi-receipt"></i>
-                                        <div>
-                                            <div class="info-label">Mã số thuế</div>
-                                            <div class="info-value">${company.taxCode}</div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="col-md-6">
-                                    <div class="info-item">
-                                        <i class="bi bi-telephone-fill"></i>
-                                        <div>
-                                            <div class="info-label">Số điện thoại</div>
-                                            <div class="info-value">${company.phoneNumber}</div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="col-md-6">
-                                    <div class="info-item">
-                                        <i class="bi bi-envelope-fill"></i>
-                                        <div>
-                                            <div class="info-label">Email</div>
-                                            <div class="info-value">${company.email}</div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="col-md-6">
-                                    <div class="info-item">
-                                        <i class="bi bi-globe"></i>
-                                        <div>
-                                            <div class="info-label">Website</div>
-                                            <div class="info-value">
-                                                <c:choose>
-                                                    <c:when test="${not empty company.websiteUrl}">
-                                                        <a href="${company.websiteUrl}" target="_blank" class="text-decoration-none">
-                                                            ${company.websiteUrl}
-                                                        </a>
-                                                    </c:when>
-                                                    <c:otherwise>
-                                                        <span class="text-muted">Chưa cập nhật</span>
-                                                    </c:otherwise>
-                                                </c:choose>
+                                        <div class="col">
+                                            <h3 class="fw-bold mb-2">
+                                                ${company.companyName}
+                                            </h3>
+                                            <div class="d-flex flex-wrap gap-4 text-muted">
+                                                <span>
+                                                    <i class="bi bi-people-fill me-1"></i>
+                                                    ${company.companySize}
+                                                </span>
+                                                <span>
+                                                    <i class="bi bi-geo-alt-fill me-1"></i>
+                                                    ${company.address}
+                                                </span>
+                                                <span>
+                                                    <i class="bi bi-envelope-fill me-1"></i>
+                                                    ${company.email}
+                                                </span>
                                             </div>
                                         </div>
                                     </div>
                                 </div>
+                            </div>
 
-                                <div class="col-md-6">
-                                    <div class="info-item">
-                                        <i class="bi bi-geo-alt-fill"></i>
-                                        <div>
-                                            <div class="info-label">Địa chỉ</div>
-                                            <div class="info-value">${company.address}</div>
+
+
+                            <c:if test="${company.status == 'REJECTED'}">
+                                <div class="card border-0 shadow-sm mb-4 reject-card">
+                                    <div class="card-body p-4">
+                                        <div class="d-flex align-items-start">
+                                            <!-- Icon -->
+                                            <div class="reject-icon me-3">
+                                                <i class="bi bi-x-circle-fill"></i>
+                                            </div>
+                                            <!-- Content -->
+                                            <div class="flex-grow-1">
+                                                <h5 class="mb-2 text-danger fw-bold">
+                                                    Lý do từ chối
+                                                </h5>
+
+                                                <div class="reject-reason-box">
+                                                    <div class="text-secondary">
+                                                        ${empty company.rejectReason
+                                                          ? 'Chưa có lý do cụ thể'
+                                                          : company.rejectReason}
+                                                    </div>
+                                                </div>
+                                            </div>
+
                                         </div>
+
+                                    </div>
+                                </div>
+                            </c:if>
+
+                            <c:if test="${company.status == 'LOCKED'}">
+                                <div class="card border-0 shadow-sm mb-4 reject-card">
+                                    <div class="card-body p-4">
+                                        <div class="d-flex align-items-start">
+                                            <!-- Icon -->
+                                            <div class="reject-icon me-3">
+                                                <i class="bi bi-x-circle-fill"></i>
+                                            </div>
+                                            <!-- Content -->
+                                            <div class="flex-grow-1">
+                                                <h5 class="mb-2 text-danger fw-bold">
+                                                    Lý do khóa công ty
+                                                </h5>
+
+                                                <div class="reject-reason-box">
+                                                    <div class="text-secondary">
+                                                        ${empty company.banReason
+                                                          ? 'Chưa có lý do cụ thể'
+                                                          : company.banReason}
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                        </div>
+
+                                    </div>
+                                </div>
+                            </c:if>
+                            <div class="card shadow-sm mb-4 border-0">
+                                <div class="card-body p-4">
+                                    <h5 class="fw-bold mb-4">
+                                        Thông tin tài khoản
+                                    </h5>
+                                    <div class="row g-3">
+                                        <div class="col-md">
+                                            <div class="info-item">
+                                                <i class="bi bi-person-badge"></i>
+                                                <div>
+                                                    <div class="info-label">Tên người dùng</div>
+                                                    <div class="info-value">${user.username}</div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md">
+                                            <div class="info-item">
+                                                <i class="bi bi-envelope-at"></i>
+                                                <div>
+                                                    <div class="info-label">Email đăng nhập</div>
+                                                    <div class="info-value">${user.email}</div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        
                                     </div>
                                 </div>
                             </div>
-                        </div>
-                    </div>
+                                                
+
+                            <div class="card shadow-sm mb-4 border-0">
+                                <div class="card-body p-4">
+                                    <h5 class="fw-bold mb-4">
+                                        Thông tin công ty
+                                    </h5>
+                                    <div class="row g-3">
+                                        
+                                        <div class="col-md-6">
+                                            <div class="info-item">
+                                                <i class="bi bi-building"></i>
+                                                <div>
+                                                    <div class="info-label">Đại diện công ty</div>
+                                                    <div class="info-value">${user.fullName}</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="info-item">
+                                                <i class="bi bi-building"></i>
+                                                <div>
+                                                    <div class="info-label">Tên công ty</div>
+                                                    <div class="info-value">${company.companyName}</div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-6">
+                                            <div class="info-item">
+                                                <i class="bi bi-receipt"></i>
+                                                <div>
+                                                    <div class="info-label">Mã số thuế</div>
+                                                    <div class="info-value">${company.taxCode}</div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-6">
+                                            <div class="info-item">
+                                                <i class="bi bi-telephone-fill"></i>
+                                                <div>
+                                                    <div class="info-label">Số điện thoại</div>
+                                                    <div class="info-value">${company.phoneNumber}</div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-6">
+                                            <div class="info-item">
+                                                <i class="bi bi-envelope-fill"></i>
+                                                <div>
+                                                    <div class="info-label">Email công ty</div>
+                                                    <div class="info-value">${company.email}</div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-6">
+                                            <div class="info-item">
+                                                <i class="bi bi-globe"></i>
+                                                <div>
+                                                    <div class="info-label">Website</div>
+                                                    <div class="info-value">
+                                                        <c:choose>
+                                                            <c:when test="${not empty company.websiteUrl}">
+                                                                <a href="${company.websiteUrl}" target="_blank" class="text-decoration-none">
+                                                                    ${company.websiteUrl}
+                                                                </a>
+                                                            </c:when>
+                                                            <c:otherwise>
+                                                                <span class="text-muted">Chưa cập nhật</span>
+                                                            </c:otherwise>
+                                                        </c:choose>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-6">
+                                            <div class="info-item">
+                                                <i class="bi bi-geo-alt-fill"></i>
+                                                <div>
+                                                    <div class="info-label">Địa chỉ công ty</div>
+                                                    <div class="info-value">${company.address}</div>
+                                                </div>
+                                            </div>
+                                        </div>
 
 
-
-                    <div class="card shadow-sm border-0">
-                        <div class="card-body p-4">
-                            <h5 class="fw-bold mb-4">
-                                Giới thiệu công ty
-                            </h5>
-                            <div>
-                                <c:choose>
-                                    <c:when test="${not empty company.description}">
-                                        ${company.description}
-                                    </c:when>
-                                    <c:otherwise>
-                                        <span class="text-muted">
-                                            Chưa có mô tả công ty
-                                        </span>
-                                    </c:otherwise>
-                                </c:choose>
+                                    </div>
+                                </div>
                             </div>
-                        </div>
-                    </div>
+
+
+
+
+                            <div class="card shadow-sm border-0">
+                                <div class="card-body p-4">
+                                    <h5 class="fw-bold mb-4">
+                                        Giới thiệu công ty
+                                    </h5>
+                                    <div>
+                                        <c:choose>
+                                            <c:when test="${not empty company.description}">
+                                                ${company.description}
+                                            </c:when>
+                                            <c:otherwise>
+                                                <span class="text-muted">
+                                                    Chưa có mô tả công ty
+                                                </span>
+                                            </c:otherwise>
+                                        </c:choose>
+                                    </div>
+                                </div>
+                            </div>
 
                         </c:otherwise>
                     </c:choose>

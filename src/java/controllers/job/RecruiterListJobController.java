@@ -1,6 +1,5 @@
 package controllers.job;
 
-import dal.UserDAO;
 import dal.job.JobDAO;
 import enums.JobStatus;
 import java.io.IOException;
@@ -10,6 +9,7 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
 import java.util.List;
 import model.Job;
@@ -63,6 +63,7 @@ public class RecruiterListJobController extends HttpServlet {
 
             JobDAO jobDao = new JobDAO();
 
+            
             // total records
             int totalJobs = jobDao.countJobs(keyword, statusFilter, userId);
             // total pages
@@ -78,6 +79,12 @@ public class RecruiterListJobController extends HttpServlet {
                     userId
             );
 
+            
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+            
+            
+            request.setAttribute("jobDao", jobDao);
+            request.setAttribute("formatter", formatter);
             request.setAttribute("jobs", jobs);
             request.setAttribute("currentPage", page);
             request.setAttribute("totalPages", totalPages);

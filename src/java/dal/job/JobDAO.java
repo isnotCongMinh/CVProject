@@ -110,6 +110,7 @@ public class JobDAO extends DAO {
                 job.setLevel(JobLevel.valueOf(rs.getString("level")));
                 job.setQuantity(rs.getInt("quantity"));
                 job.setCompanyId(rs.getString("company_id"));
+                job.setRejectReason(rs.getString("reject_reason"));
                 Timestamp expiredAt = rs.getTimestamp("expired_at");
                 if (expiredAt != null) {
                     job.setExpiredAt(expiredAt.toLocalDateTime());
@@ -174,6 +175,7 @@ public class JobDAO extends DAO {
                 job.setQuantity(rs.getInt("quantity"));
                 job.setCompanyId(rs.getString("company_id"));
                 Timestamp expiredAt = rs.getTimestamp("expired_at");
+                job.setRejectReason(rs.getString("reject_reason"));
                 job.setJobCategoryId(rs.getString("job_category_id"));
                 if (expiredAt != null) {
                     job.setExpiredAt(expiredAt.toLocalDateTime());
@@ -372,6 +374,7 @@ public class JobDAO extends DAO {
                 job.setLevel(JobLevel.valueOf(rs.getString("level")));
                 job.setQuantity(rs.getInt("quantity"));
                 job.setCompanyId(rs.getString("company_id"));
+                job.setRejectReason(rs.getString("reject_reason"));
                 Timestamp expiredAt = rs.getTimestamp("expired_at");
                 if (expiredAt != null) {
                     job.setExpiredAt(expiredAt.toLocalDateTime());
@@ -410,9 +413,58 @@ public class JobDAO extends DAO {
         return jobs;
     }
 
-public boolean insertJob(Job job) {
+    public int countJobCvApply(String jobId) {
+        int total = 0;
+        try {
+            String sql = """
+                         select count(*) AS total_apply 
+                         from tb_cv_apply 
+                         where job_id = ?
+                
+                """;
 
-    String sql = """
+            int index = 1;
+            PreparedStatement ps = this.connection.prepareStatement(sql);
+            ps.setString(index++, jobId);
+            ResultSet rs = ps.executeQuery();
+
+            if (rs.next()) {
+                total = rs.getInt("total_apply");
+            }
+            rs.close();
+            ps.close();
+        } catch (Exception e) {
+            this.status = e.getMessage();
+            e.printStackTrace();
+            throw new IllegalArgumentException(
+                    "Hệ thống lỗi vui lòng thực hiện sau."
+            );
+        }
+        return total;
+    }
+
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    public boolean insertJob(Job job) {
+
+        String sql = """
         INSERT INTO tb_jobs (
             job_id,
             company_id,
@@ -437,210 +489,213 @@ public boolean insertJob(Job job) {
         )
         """;
 
-    try {
+        try {
 
-        PreparedStatement st =
-                connection.prepareStatement(sql);
+            PreparedStatement st
+                    = connection.prepareStatement(sql);
 
-        st.setString(1, job.getJobId());
-        st.setString(2, job.getCompanyId());
-        st.setString(3, job.getUserCreated());
+            st.setString(1, job.getJobId());
+            st.setString(2, job.getCompanyId());
+            st.setString(3, job.getUserCreated());
 
-        st.setString(4, job.getTitle());
+            st.setString(4, job.getTitle());
 
-        st.setString(5,
-                job.getSalary().name());
+            st.setString(5,
+                    job.getSalary().name());
 
-        st.setString(6,
-                job.getLocation());
+            st.setString(6,
+                    job.getLocation());
 
-        st.setString(7,
-                job.getExperience().name());
+            st.setString(7,
+                    job.getExperience().name());
 
-        st.setString(8,
-                job.getLevel().name());
+            st.setString(8,
+                    job.getLevel().name());
 
-        st.setInt(9,
-                job.getQuantity());
+            st.setInt(9,
+                    job.getQuantity());
 
-        st.setTimestamp(
-                10,
-                java.sql.Timestamp.valueOf(
-                        job.getExpiredAt()
-                )
-        );
+            st.setTimestamp(
+                    10,
+                    java.sql.Timestamp.valueOf(
+                            job.getExpiredAt()
+                    )
+            );
 
-        st.setString(11,
-                job.getDescription());
+            st.setString(11,
+                    job.getDescription());
 
-        st.setString(12,
-                job.getRequirements());
+            st.setString(12,
+                    job.getRequirements());
 
-        st.setString(13,
-                job.getBenefits());
+            st.setString(13,
+                    job.getBenefits());
 
-        st.setString(14,
-                job.getStatus().getValue());
+            st.setString(14,
+                    job.getStatus().getValue());
 
-        return st.executeUpdate() > 0;
+            return st.executeUpdate() > 0;
 
-    } catch (Exception e) {
+        } catch (Exception e) {
 
-        e.printStackTrace();
+            e.printStackTrace();
 
+        }
+
+        return false;
     }
 
-    return false;
-}
-public boolean deleteJob(String jobId) {
-
-    try {
-
-        connection.setAutoCommit(false);
-
-        // 1. Xóa skill
-        PreparedStatement st1 =
-            connection.prepareStatement(
-                "DELETE FROM tb_job_skill WHERE job_id = ?");
-
-        st1.setString(1, jobId);
-        st1.executeUpdate();
-
-        // 2. Xóa application
-        PreparedStatement st2 =
-            connection.prepareStatement(
-                "DELETE FROM tb_cv_apply WHERE job_id = ?");
-
-        st2.setString(1, jobId);
-        st2.executeUpdate();
-
-        // 3. Xóa job
-        PreparedStatement st3 =
-            connection.prepareStatement(
-                "DELETE FROM tb_jobs WHERE job_id = ?");
-
-        st3.setString(1, jobId);
-
-        int result = st3.executeUpdate();
-
-        connection.commit();
-
-        return result > 0;
-
-    } catch (Exception e) {
+    public boolean deleteJob(String jobId) {
 
         try {
-            connection.rollback();
-        } catch (Exception ex) {
-        }
 
-        e.printStackTrace();
-    }
+            connection.setAutoCommit(false);
 
-    return false;
-}
-public Job getJobById(String jobId) {
+            // 1. Xóa skill
+            PreparedStatement st1
+                    = connection.prepareStatement(
+                            "DELETE FROM tb_job_skill WHERE job_id = ?");
 
-    String sql =
-            "SELECT * FROM tb_jobs WHERE job_id = ?";
+            st1.setString(1, jobId);
+            st1.executeUpdate();
 
-    try {
+            // 2. Xóa application
+            PreparedStatement st2
+                    = connection.prepareStatement(
+                            "DELETE FROM tb_cv_apply WHERE job_id = ?");
 
-        PreparedStatement st =
-                connection.prepareStatement(sql);
+            st2.setString(1, jobId);
+            st2.executeUpdate();
 
-        st.setString(1, jobId);
+            // 3. Xóa job
+            PreparedStatement st3
+                    = connection.prepareStatement(
+                            "DELETE FROM tb_jobs WHERE job_id = ?");
 
-        ResultSet rs =
-                st.executeQuery();
+            st3.setString(1, jobId);
 
-        if (rs.next()) {
+            int result = st3.executeUpdate();
 
-            Job job = new Job();
+            connection.commit();
 
-            job.setJobId(
-                    rs.getString("job_id")
-            );
+            return result > 0;
 
-            job.setCompanyId(
-                    rs.getString("company_id")
-            );
+        } catch (Exception e) {
 
-            job.setUserCreated(
-                    rs.getString("user_created")
-            );
-
-            job.setTitle(
-                    rs.getString("title")
-            );
-
-            job.setSalary(
-                    JobSalary.valueOf(
-                            rs.getString("salary")
-                    )
-            );
-
-            job.setLocation(
-                    rs.getString("location")
-            );
-
-            job.setExperience(
-                    JobExperience.valueOf(
-                            rs.getString("experience")
-                    )
-            );
-
-            job.setLevel(
-                    JobLevel.valueOf(
-                            rs.getString("level")
-                    )
-            );
-
-            job.setQuantity(
-                    rs.getInt("quantity")
-            );
-
-            if (rs.getTimestamp("expired_at") != null) {
-
-                job.setExpiredAt(
-                        rs.getTimestamp("expired_at")
-                                .toLocalDateTime()
-                );
-
+            try {
+                connection.rollback();
+            } catch (Exception ex) {
             }
 
-            job.setDescription(
-                    rs.getString("description")
-            );
-
-            job.setRequirements(
-                    rs.getString("requirements")
-            );
-
-            job.setBenefits(
-                    rs.getString("benefits")
-            );
-
-            job.setStatus(
-                    JobStatus.fromValue(
-                            rs.getString("status")
-                    )
-            );
-
-            return job;
+            e.printStackTrace();
         }
 
-    } catch (Exception e) {
-
-        e.printStackTrace();
-
+        return false;
     }
 
-    return null;
-}
-public boolean updateJob(Job job) {
+    public Job getJobById(String jobId) {
 
-    String sql = """
+        String sql
+                = "SELECT * FROM tb_jobs WHERE job_id = ?";
+
+        try {
+
+            PreparedStatement st
+                    = connection.prepareStatement(sql);
+
+            st.setString(1, jobId);
+
+            ResultSet rs
+                    = st.executeQuery();
+
+            if (rs.next()) {
+
+                Job job = new Job();
+
+                job.setJobId(
+                        rs.getString("job_id")
+                );
+
+                job.setCompanyId(
+                        rs.getString("company_id")
+                );
+
+                job.setUserCreated(
+                        rs.getString("user_created")
+                );
+
+                job.setTitle(
+                        rs.getString("title")
+                );
+
+                job.setSalary(
+                        JobSalary.valueOf(
+                                rs.getString("salary")
+                        )
+                );
+
+                job.setLocation(
+                        rs.getString("location")
+                );
+
+                job.setExperience(
+                        JobExperience.valueOf(
+                                rs.getString("experience")
+                        )
+                );
+
+                job.setLevel(
+                        JobLevel.valueOf(
+                                rs.getString("level")
+                        )
+                );
+
+                job.setQuantity(
+                        rs.getInt("quantity")
+                );
+
+                if (rs.getTimestamp("expired_at") != null) {
+
+                    job.setExpiredAt(
+                            rs.getTimestamp("expired_at")
+                                    .toLocalDateTime()
+                    );
+
+                }
+
+                job.setDescription(
+                        rs.getString("description")
+                );
+
+                job.setRequirements(
+                        rs.getString("requirements")
+                );
+
+                job.setBenefits(
+                        rs.getString("benefits")
+                );
+
+                job.setStatus(
+                        JobStatus.fromValue(
+                                rs.getString("status")
+                        )
+                );
+
+                return job;
+            }
+
+        } catch (Exception e) {
+
+            e.printStackTrace();
+
+        }
+
+        return null;
+    }
+
+    public boolean updateJob(Job job) {
+
+        String sql = """
         UPDATE tb_jobs
         SET
             title = ?,
@@ -658,90 +713,92 @@ public boolean updateJob(Job job) {
         WHERE job_id = ?
         """;
 
-    try {
+        try {
 
-        PreparedStatement st =
-                connection.prepareStatement(sql);
+            PreparedStatement st
+                    = connection.prepareStatement(sql);
 
-        st.setString(1,
-                job.getTitle());
+            st.setString(1,
+                    job.getTitle());
 
-        st.setString(2,
-                job.getSalary().name());
+            st.setString(2,
+                    job.getSalary().name());
 
-        st.setString(3,
-                job.getLocation());
+            st.setString(3,
+                    job.getLocation());
 
-        st.setString(4,
-                job.getExperience().name());
+            st.setString(4,
+                    job.getExperience().name());
 
-        st.setString(5,
-                job.getLevel().name());
+            st.setString(5,
+                    job.getLevel().name());
 
-        st.setInt(6,
-                job.getQuantity());
+            st.setInt(6,
+                    job.getQuantity());
 
-        st.setTimestamp(
-                7,
-                java.sql.Timestamp.valueOf(
-                        job.getExpiredAt()
-                )
-        );
+            st.setTimestamp(
+                    7,
+                    java.sql.Timestamp.valueOf(
+                            job.getExpiredAt()
+                    )
+            );
 
-        st.setString(8,
-                job.getDescription());
+            st.setString(8,
+                    job.getDescription());
 
-        st.setString(9,
-                job.getRequirements());
+            st.setString(9,
+                    job.getRequirements());
 
-        st.setString(10,
-                job.getBenefits());
+            st.setString(10,
+                    job.getBenefits());
 
-        // STATUS
-        st.setString(11,
-                job.getStatus().name());
+            // STATUS
+            st.setString(11,
+                    job.getStatus().name());
 
-        st.setString(12,
-                job.getJobId());
+            st.setString(12,
+                    job.getJobId());
 
-        return st.executeUpdate() > 0;
+            return st.executeUpdate() > 0;
 
-    } catch (Exception e) {
+        } catch (Exception e) {
 
-        e.printStackTrace();
+            e.printStackTrace();
+        }
+
+        return false;
     }
 
-    return false;
-}
-public boolean approveJob(String jobId) {
+    public boolean approveJob(String jobId) {
 
-    String sql = """
+        String sql = """
                  UPDATE tb_jobs
                  SET status = ?,
                      updated_at = GETDATE()
                  WHERE job_id = ?
                  """;
 
-    try {
+        try {
 
-        PreparedStatement st =
-                connection.prepareStatement(sql);
+            PreparedStatement st
+                    = connection.prepareStatement(sql);
 
-        st.setString(1, "APPROVE");
-        st.setString(2, jobId);
+            st.setString(1, "APPROVE");
+            st.setString(2, jobId);
 
-        return st.executeUpdate() > 0;
+            return st.executeUpdate() > 0;
 
-    } catch (Exception e) {
+        } catch (Exception e) {
 
-        e.printStackTrace();
+            e.printStackTrace();
+        }
+
+        return false;
     }
 
-    return false;
-}
-public boolean rejectJob(String jobId, String reason) {
+    public boolean rejectJob(String jobId, String reason) {
 
-    String sql = """
+        String sql = """
                  UPDATE tb_jobs
                  SET status = 'reject',
                      reject_reason = ?,
@@ -749,21 +806,21 @@ public boolean rejectJob(String jobId, String reason) {
                  WHERE job_id = ?
                  """;
 
-    try {
+        try {
 
-        PreparedStatement st =
-                connection.prepareStatement(sql);
+            PreparedStatement st
+                    = connection.prepareStatement(sql);
 
-        st.setString(1, reason);
-        st.setString(2, jobId);
+            st.setString(1, reason);
+            st.setString(2, jobId);
 
-        return st.executeUpdate() > 0;
+            return st.executeUpdate() > 0;
 
-    } catch (Exception e) {
+        } catch (Exception e) {
 
-        e.printStackTrace();
+            e.printStackTrace();
+        }
+
+        return false;
     }
-
-    return false;
-}
 }
