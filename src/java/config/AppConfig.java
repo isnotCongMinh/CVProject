@@ -18,4 +18,11 @@ public final class AppConfig {
     public static final long MAX_IMAGE_SIZE = 5 * 1024 * 1024; // 5mb
 
     public static final long MAX_FILE_SIZE = 20 * 1024 * 1024; // 20mb
+
+    public static String getPathFromUrl(String url) {
+        if (url == null || url.isBlank()) {
+            return null;
+        }
+        return url.replaceFirst(URL, PATH);
+    }
 }
