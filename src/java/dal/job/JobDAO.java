@@ -494,22 +494,47 @@ public boolean insertJob(Job job) {
 }
 public boolean deleteJob(String jobId) {
 
-    String sql =
-            "DELETE FROM tb_jobs WHERE job_id = ?";
-
     try {
 
-        PreparedStatement st =
-                connection.prepareStatement(sql);
+        connection.setAutoCommit(false);
 
-        st.setString(1, jobId);
+        // 1. Xóa skill
+        PreparedStatement st1 =
+            connection.prepareStatement(
+                "DELETE FROM tb_job_skill WHERE job_id = ?");
 
-        return st.executeUpdate() > 0;
+        st1.setString(1, jobId);
+        st1.executeUpdate();
+
+        // 2. Xóa application
+        PreparedStatement st2 =
+            connection.prepareStatement(
+                "DELETE FROM tb_cv_apply WHERE job_id = ?");
+
+        st2.setString(1, jobId);
+        st2.executeUpdate();
+
+        // 3. Xóa job
+        PreparedStatement st3 =
+            connection.prepareStatement(
+                "DELETE FROM tb_jobs WHERE job_id = ?");
+
+        st3.setString(1, jobId);
+
+        int result = st3.executeUpdate();
+
+        connection.commit();
+
+        return result > 0;
 
     } catch (Exception e) {
 
-        e.printStackTrace();
+        try {
+            connection.rollback();
+        } catch (Exception ex) {
+        }
 
+        e.printStackTrace();
     }
 
     return false;

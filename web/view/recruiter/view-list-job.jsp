@@ -321,7 +321,7 @@
                                     </tr>
                                 </thead>
 
-                                <tbody>
+                                <tbody class="text-center">
                                     <c:choose>
                                         <c:when test="${empty jobs}">
                                             <tr>
@@ -335,7 +335,7 @@
                                             <c:forEach items="${jobs}" var="job">
                                                 <tr>
                                                     <td class="fw-semibold">
-                                                        ${job.jobId}
+                                                        ${job.jobId.substring(0,8)}
                                                     </td>
                                                     <td>
                                                         <div class="fw-semibold">
@@ -372,6 +372,7 @@
                                                            class="btn btn-outline-danger btn-sm"
                                                            onclick="return confirm('Bạn có chắc muốn xóa công việc này không?')">
                                                             <i class="fa-solid fa-trash"></i>
+                                                        </a>
                                                     </td>
                                                 </tr>
                                             </c:forEach>
