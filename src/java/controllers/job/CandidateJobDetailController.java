@@ -2,7 +2,7 @@ package controllers.job;
 
 import dal.candidate.CandidateDAO;
 import dal.company.CompanyDAO;
-import dal.cv.CvApplyDAO;
+import dal.cvapply.CvApplyDAO;
 import dal.cv.CvAttachmentDAO;
 import dal.cv.CvDAO;
 import dal.job.JobDAO;
@@ -32,7 +32,7 @@ import model.Skill;
 import model.User;
 import model.cv.Cv;
 import model.cv.CvAttachment;
-import model.cvupload.CvApply;
+import model.cvapply.CvApply;
 import utils.CloudinaryUtils;
 
 @WebServlet(urlPatterns = {"/job-detail"})

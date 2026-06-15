@@ -1,4 +1,4 @@
-package dal.cv;
+package dal.cvapply;
 
 import dal.DAO;
 import enums.ApplyStatus;
@@ -7,7 +7,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.Timestamp;
 import java.sql.Types;
-import model.cvupload.CvApply;
+import model.cvapply.CvApply;
 
 public class CvApplyDAO extends DAO {
 

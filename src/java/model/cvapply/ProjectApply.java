@@ -1,37 +1,37 @@
-package model.cvupload;
+package model.cvapply;
 
 import java.time.LocalDateTime;
 
-public class EducationApply {
+public class ProjectApply {
 
-    private String educationId;
+    private String projectId;
     private String cvId;
     private LocalDateTime dateStart;
     private LocalDateTime dateEnd;
-    private String schoolName;
-    private String major;
+    private String projectName;
+    private String position;
     private String description;
 
-    public EducationApply() {
+    public ProjectApply() {
     }
 
-    public EducationApply(String educationId, String cvId, LocalDateTime dateStart, 
-                          LocalDateTime dateEnd, String schoolName, String major, String description) {
-        this.educationId = educationId;
+    public ProjectApply(String projectId, String cvId, LocalDateTime dateStart, 
+                        LocalDateTime dateEnd, String projectName, String position, String description) {
+        this.projectId = projectId;
         this.cvId = cvId;
         this.dateStart = dateStart;
         this.dateEnd = dateEnd;
-        this.schoolName = schoolName;
-        this.major = major;
+        this.projectName = projectName;
+        this.position = position;
         this.description = description;
     }
 
-    public String getEducationId() {
-        return educationId;
+    public String getProjectId() {
+        return projectId;
     }
 
-    public void setEducationId(String educationId) {
-        this.educationId = educationId;
+    public void setProjectId(String projectId) {
+        this.projectId = projectId;
     }
 
     public String getCvId() {
@@ -58,20 +58,20 @@ public class EducationApply {
         this.dateEnd = dateEnd;
     }
 
-    public String getSchoolName() {
-        return schoolName;
+    public String getProjectName() {
+        return projectName;
     }
 
-    public void setSchoolName(String schoolName) {
-        this.schoolName = schoolName;
+    public void setProjectName(String projectName) {
+        this.projectName = projectName;
     }
 
-    public String getMajor() {
-        return major;
+    public String getPosition() {
+        return position;
     }
 
-    public void setMajor(String major) {
-        this.major = major;
+    public void setPosition(String position) {
+        this.position = position;
     }
 
     public String getDescription() {
