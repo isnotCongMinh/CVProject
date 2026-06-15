@@ -5,10 +5,64 @@ import enums.SkillStatus;
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import model.CvSkill;
 import model.Skill;
 
 public class SkillDAO extends DAO {
+
+    public List<Skill> getListSkillByJobCategoryId(String jobCategoryId) {
+        List<Skill> skillList = new ArrayList<>();
+        String sql = """
+                SELECT skill_id,
+                       job_category_id,
+                       name,
+                       status,
+                       icon_url,
+                       created_at,
+                       updated_at
+                FROM tb_skills
+                WHERE job_category_id = ?
+                ORDER BY created_at DESC
+                """;
+
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, jobCategoryId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    Skill skill = new Skill();
+                    skill.setSkillId(rs.getString("skill_id"));
+                    skill.setJobCategoryId(rs.getString("job_category_id"));
+                    skill.setName(rs.getString("name"));
+
+                    String rawStatus = rs.getString("status");
+                    if (rawStatus != null && !rawStatus.isBlank()) {
+                        try {
+                            skill.setStatus(SkillStatus.valueOf(rawStatus.trim().toUpperCase(Locale.ROOT)));
+                        } catch (IllegalArgumentException ignored) {
+                            skill.setStatus(null);
+                        }
+                    }
+
+                    Timestamp createdAt = rs.getTimestamp("created_at");
+                    if (createdAt != null) {
+                        skill.setCreatedAt(createdAt.toLocalDateTime());
+                    }
+
+                    Timestamp updatedAt = rs.getTimestamp("updated_at");
+                    if (updatedAt != null) {
+                        skill.setUpdatedAt(updatedAt.toLocalDateTime());
+                    }
+                    skillList.add(skill);
+                }
+            }
+        } catch (SQLException e) {
+            status = e.getMessage();
+            throw new IllegalArgumentException("Không thể tải danh sách kỹ năng.", e);
+        }
+
+        return skillList;
+    }
 
     public List<Skill> getListSkillByJobId(String jobId) {
         try {
