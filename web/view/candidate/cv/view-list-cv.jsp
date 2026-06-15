@@ -113,7 +113,7 @@
 
                                                 <img src="${empty cv.avatarUrl
                                                     ? 'https://cdn-icons-png.flaticon.com/512/3135/3135715.png'
-                                                    : cv.avatarUrl}" class="rounded-circle border" style="width:90px;
+                                                    : pageContext.request.contextPath.concat('/').concat(cv.avatarUrl)}" class="rounded-circle border" style="width:90px;
                                              height:90px;
                                              object-fit:cover;">
 

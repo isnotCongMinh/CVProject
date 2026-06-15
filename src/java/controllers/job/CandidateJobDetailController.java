@@ -23,6 +23,7 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.Part;
+import java.nio.file.Path;
 import model.Candidate;
 import model.Company;
 import model.Job;
@@ -31,7 +32,7 @@ import model.User;
 import model.cv.Cv;
 import model.cv.CvAttachment;
 import model.cvapply.CvApply;
-import utils.CloudinaryUtils;
+import utils.UploadFileUtils;
 
 @WebServlet(urlPatterns = {"/job-detail"})
 @MultipartConfig(
@@ -171,10 +172,16 @@ public class CandidateJobDetailController extends HttpServlet {
                     return;
                 }
                 // upload file to Cloudinary
-                String cvUrl = CloudinaryUtils.upload(uploadedCv);
+                Path cvUpload = UploadFileUtils.uploadFile(uploadedCv);
+                String url = cvUpload == null
+                        ? null
+                        : (UploadFileUtils.URL + "/"
+                                + cvUpload.getFileName())
+                                .replace("\\", "/")
+                                .replaceFirst("^/", "");
 
                 CvAttachmentDAO cvAttachmentDAO = new CvAttachmentDAO();
-                CvAttachment uploadedAttachment = cvAttachmentDAO.create(candidate.getCandidateId(), cvUrl);
+                CvAttachment uploadedAttachment = cvAttachmentDAO.create(candidate.getCandidateId(), url);
 
                 cvApply.setCvId(uploadedAttachment.getCvAttachmentsId());
                 cvApply.setJobId(jobId);
