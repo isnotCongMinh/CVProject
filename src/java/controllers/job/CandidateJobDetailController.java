@@ -248,7 +248,7 @@ public class CandidateJobDetailController extends HttpServlet {
 
                 for (Activity a : activityList) {
                     ActivityApply activityApply = new ActivityApply();
-                    activityApply.setActivityId(a.getActivityId());
+                    activityApply.setActivityId(UUID.randomUUID().toString());
                     activityApply.setCvId(cvApply.getCvId());
                     activityApply.setDateStart(a.getDateStart());
                     activityApply.setDateEnd(a.getDateEnd());
@@ -260,7 +260,7 @@ public class CandidateJobDetailController extends HttpServlet {
 
                 for (Award a : awardList) {
                     AwardApply apply = new AwardApply();
-                    apply.setAwardId(a.getAwardId());
+                    apply.setAwardId(UUID.randomUUID().toString());
                     apply.setCvId(cvApply.getCvId());
                     apply.setIssueDate(a.getIssueDate());
                     apply.setName(a.getName());
@@ -270,7 +270,7 @@ public class CandidateJobDetailController extends HttpServlet {
                 for (Certificate a : certificateList) {
                     CertificateApply apply = new CertificateApply();
                     apply.setCvId(cvApply.getCvId());
-                    apply.setCertificateId(a.getCertificateId());
+                    apply.setCertificateId(UUID.randomUUID().toString());
                     apply.setIssueDate(a.getIssueDate());
                     apply.setName(a.getName());
                     certificateApplyList.add(apply);
@@ -278,7 +278,7 @@ public class CandidateJobDetailController extends HttpServlet {
                 for (Education a : educationList) {
                     EducationApply apply = new EducationApply();
                     apply.setCvId(cvApply.getCvId());
-                    apply.setEducationId(a.getEducationId());
+                    apply.setEducationId(UUID.randomUUID().toString());
                     apply.setDateStart(a.getDateStart());
                     apply.setDateEnd(a.getDateEnd());
                     apply.setSchoolName(a.getSchoolName());
@@ -289,7 +289,7 @@ public class CandidateJobDetailController extends HttpServlet {
                 for (Project a : projectList) {
                     ProjectApply apply = new ProjectApply();
                     apply.setCvId(cvApply.getCvId());
-                    apply.setProjectId(a.getProjectId());
+                    apply.setProjectId(UUID.randomUUID().toString());
                     apply.setDateStart(a.getDateStart());
                     apply.setDateEnd(a.getDateEnd());
                     apply.setProjectName(a.getProjectName());
@@ -300,6 +300,7 @@ public class CandidateJobDetailController extends HttpServlet {
 
                 for (Reference a : referenceList) {
                     ReferenceApply apply = new ReferenceApply();
+                    apply.setReferenceId(UUID.randomUUID().toString());
                     apply.setCvId(cvApply.getCvId());
                     apply.setName(a.getName());
                     referenceApplyList.add(apply);
@@ -308,6 +309,7 @@ public class CandidateJobDetailController extends HttpServlet {
                 for (WorkExperience a : workExperienceList) {
                     WorkExperienceApply apply = new WorkExperienceApply();
                     apply.setCvId(cvApply.getCvId());
+                    apply.setExperienceId(UUID.randomUUID().toString());
                     apply.setDateStart(a.getDateStart());
                     apply.setDateEnd(a.getDateEnd());
                     apply.setCompanyName(a.getCompanyName());
