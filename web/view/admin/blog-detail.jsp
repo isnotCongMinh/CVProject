@@ -185,7 +185,7 @@
                                                         </span>
                                                     </div>
                                                     <p class="cmt-text">${fn:escapeXml(cmt.content)}</p>
-                                                    <%-- Admin có thể xóa bất kỳ comment nào --%>
+                                                    <%-- Admin có thể xóa bất kỳ comment nào 
                                                     <button class="btn-cmt-del"
                                                             onclick="confirmDeleteComment('${cmt.commentId}','${post.postId}')">
                                                         <i class="bi bi-trash me-1"></i>Xoá

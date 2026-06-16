@@ -150,7 +150,7 @@
            
         
        
-        <a href="${pageContext.request.contextPath}/recruiter/blog"
+        <a href="${pageContext.request.contextPath}/admin/blog"
     class="nav-link ${pageContext.request.requestURI.contains('/admin/blog') ? 'active' : ''}">
      <i class="bi bi-people"></i>
      <span class="menu-text">
