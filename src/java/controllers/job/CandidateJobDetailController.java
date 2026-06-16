@@ -2,9 +2,23 @@ package controllers.job;
 
 import dal.candidate.CandidateDAO;
 import dal.company.CompanyDAO;
+import dal.cv.ActivityDAO;
+import dal.cv.AwardDAO;
+import dal.cv.CertificateDAO;
 import dal.cvapply.CvApplyDAO;
 import dal.cv.CvAttachmentDAO;
 import dal.cv.CvDAO;
+import dal.cv.EducationDAO;
+import dal.cv.ProjectDAO;
+import dal.cv.ReferenceDAO;
+import dal.cv.WorkExperienceDAO;
+import dal.cvapply.ActivityApplyDAO;
+import dal.cvapply.AwardApplyDAO;
+import dal.cvapply.CertificateApplyDAO;
+import dal.cvapply.EducationApplyDAO;
+import dal.cvapply.ProjectApplyDAO;
+import dal.cvapply.ReferenceApplyDAO;
+import dal.cvapply.WorkExperienceApplyDAO;
 import dal.job.JobDAO;
 import dal.skill.SkillDAO;
 import enums.ApplyStatus;
@@ -30,9 +44,24 @@ import model.Company;
 import model.Job;
 import model.Skill;
 import model.User;
+import model.cv.Activity;
+import model.cv.Award;
+import model.cv.Certificate;
 import model.cv.Cv;
 import model.cv.CvAttachment;
+import model.cv.Education;
+import model.cv.Project;
+import model.cv.Reference;
+import model.cv.WorkExperience;
+import model.cvapply.ActivityApply;
+import model.cvapply.AwardApply;
+import model.cvapply.CertificateApply;
 import model.cvapply.CvApply;
+import model.cvapply.CvApplySkill;
+import model.cvapply.EducationApply;
+import model.cvapply.ProjectApply;
+import model.cvapply.ReferenceApply;
+import model.cvapply.WorkExperienceApply;
 import utils.UploadFileUtils;
 
 @WebServlet(urlPatterns = {"/job-detail"})
@@ -50,21 +79,8 @@ public class CandidateJobDetailController extends HttpServlet {
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         User user = (User) request.getSession().getAttribute("user");
-//        if (user == null || user.getRole() == null || !user.getRole().getValue().equalsIgnoreCase("candidate")) {
-//            request.setAttribute("type", "error");
-//            request.setAttribute("mess", "Ban can dang nhap bang tai khoan ung vien de ung tuyen.");
-//            request.setAttribute("href", request.getContextPath() + "/login");
-//            request.getRequestDispatcher(URL_FE).forward(request, response);
-//            return;
-//        }
 
         Candidate candidate = user == null ? null : new CandidateDAO().getCandidateDetailByUserId(user.getUserId());
-//        if (candidate == null || candidate.getCandidateId() == null) {
-//            request.setAttribute("type", "error");
-//            request.setAttribute("mess", "Khong tim thay thong tin ung vien.");
-//            request.getRequestDispatcher(URL_FE).forward(request, response);
-//            return;
-//        }
         try {
 
             String id = request.getParameter("id");
@@ -99,7 +115,7 @@ public class CandidateJobDetailController extends HttpServlet {
                 attachedCvList = new CvAttachmentDAO().getByCandidateId(candidate.getCandidateId());
                 applied = new CvApplyDAO().hasApplied(job.getJobId(), candidate.getCandidateId());
             }
-            
+
             request.setAttribute("skillList", skillList);
             request.setAttribute("company", company);
             request.setAttribute("expiredAtFormatted", expiredAtFormatted);
@@ -177,6 +193,7 @@ public class CandidateJobDetailController extends HttpServlet {
             cvApply.setIsReading(false);
             cvApply.setStatus(ApplyStatus.PENDING);
             cvApply.setApplyAt(LocalDateTime.now());
+            boolean cvApplyCreated = false;
 
             if (type.equals("system")) {
                 Cv cv = new CvDAO().getDetailCv(selectedCvId);
@@ -199,6 +216,133 @@ public class CandidateJobDetailController extends HttpServlet {
                 cvApply.setDateOfBirth(cv.getDateOfBirth());
                 cvApply.setApplyType(ApplyType.SYSTEM_CV);
                 cvApply.setAttachmentUrl(null);
+
+                ActivityDAO activityDAO = new ActivityDAO();
+                AwardDAO awardDAO = new AwardDAO();
+                CertificateDAO certificateDAO = new CertificateDAO();
+                EducationDAO educationDAO = new EducationDAO();
+                ProjectDAO projectDAO = new ProjectDAO();
+                ReferenceDAO referenceDAO = new ReferenceDAO();
+                WorkExperienceDAO workExperienceDAO = new WorkExperienceDAO();
+                SkillDAO skillDAO = new SkillDAO();
+
+                // get all data of cv
+                List<Activity> activityList = activityDAO.getListActivityByCvId(cv.getCvId().trim());
+                List<Award> awardList = awardDAO.getListAwardByCvId(cv.getCvId().trim());
+                List<Certificate> certificateList = certificateDAO.getListCertificateByCvId(cv.getCvId().trim());
+                List<Education> educationList = educationDAO.getListEducationByCvId(cv.getCvId().trim());
+                List<Project> projectList = projectDAO.getListProjectByCvId(cv.getCvId().trim());
+                List<Reference> referenceList = referenceDAO.getListReferenceByCvId(cv.getCvId().trim());
+                List<WorkExperience> workExperienceList = workExperienceDAO.getListWorkExperienceByCvId(cv.getCvId().trim());
+                List<Skill> skillList = skillDAO.getListSkillByCvId(cv.getCvId());
+
+                // create data to insert
+                List<ActivityApply> activityApplyList = new ArrayList<>();
+                List<AwardApply> awardApplyList = new ArrayList<>();
+                List<CertificateApply> certificateApplyList = new ArrayList<>();
+                List<EducationApply> educationApplyList = new ArrayList<>();
+                List<ProjectApply> projectApplyList = new ArrayList<>();
+                List<ReferenceApply> referenceApplyList = new ArrayList<>();
+                List<WorkExperienceApply> workExperienceApplyList = new ArrayList<>();
+                List<CvApplySkill> cvApplySkills = new ArrayList<>();
+
+                for (Activity a : activityList) {
+                    ActivityApply activityApply = new ActivityApply();
+                    activityApply.setActivityId(a.getActivityId());
+                    activityApply.setCvId(cvApply.getCvId());
+                    activityApply.setDateStart(a.getDateStart());
+                    activityApply.setDateEnd(a.getDateEnd());
+                    activityApply.setOrganizationName(a.getOrganizationName());
+                    activityApply.setPosition(a.getPosition());
+                    activityApply.setDescription(a.getDescription());
+                    activityApplyList.add(activityApply);
+                }
+
+                for (Award a : awardList) {
+                    AwardApply apply = new AwardApply();
+                    apply.setAwardId(a.getAwardId());
+                    apply.setCvId(cvApply.getCvId());
+                    apply.setIssueDate(a.getIssueDate());
+                    apply.setName(a.getName());
+                    awardApplyList.add(apply);
+                }
+
+                for (Certificate a : certificateList) {
+                    CertificateApply apply = new CertificateApply();
+                    apply.setCvId(cvApply.getCvId());
+                    apply.setCertificateId(a.getCertificateId());
+                    apply.setIssueDate(a.getIssueDate());
+                    apply.setName(a.getName());
+                    certificateApplyList.add(apply);
+                }
+                for (Education a : educationList) {
+                    EducationApply apply = new EducationApply();
+                    apply.setCvId(cvApply.getCvId());
+                    apply.setEducationId(a.getEducationId());
+                    apply.setDateStart(a.getDateStart());
+                    apply.setDateEnd(a.getDateEnd());
+                    apply.setSchoolName(a.getSchoolName());
+                    apply.setMajor(a.getMajor());
+                    apply.setDescription(a.getDescription());
+                    educationApplyList.add(apply);
+                }
+                for (Project a : projectList) {
+                    ProjectApply apply = new ProjectApply();
+                    apply.setCvId(cvApply.getCvId());
+                    apply.setProjectId(a.getProjectId());
+                    apply.setDateStart(a.getDateStart());
+                    apply.setDateEnd(a.getDateEnd());
+                    apply.setProjectName(a.getProjectName());
+                    apply.setPosition(a.getPosition());
+                    apply.setDescription(a.getDescription());
+                    projectApplyList.add(apply);
+                }
+
+                for (Reference a : referenceList) {
+                    ReferenceApply apply = new ReferenceApply();
+                    apply.setCvId(cvApply.getCvId());
+                    apply.setName(a.getName());
+                    referenceApplyList.add(apply);
+                }
+
+                for (WorkExperience a : workExperienceList) {
+                    WorkExperienceApply apply = new WorkExperienceApply();
+                    apply.setCvId(cvApply.getCvId());
+                    apply.setDateStart(a.getDateStart());
+                    apply.setDateEnd(a.getDateEnd());
+                    apply.setCompanyName(a.getCompanyName());
+                    apply.setPosition(a.getPosition());
+                    apply.setDescription(a.getDescription());
+                    workExperienceApplyList.add(apply);
+                }
+                for (Skill a : skillList) {
+                    CvApplySkill apply = new CvApplySkill();
+                    apply.setCvApplyId(cvApply.getCvId());
+                    apply.setCvApplySkillId(UUID.randomUUID().toString());
+                    apply.setSkillId(a.getSkillId());
+                    cvApplySkills.add(apply);
+                }
+
+                ActivityApplyDAO activityApplyDAO = new ActivityApplyDAO();
+                AwardApplyDAO awardApplyDAO = new AwardApplyDAO();
+                CertificateApplyDAO certificateApplyDAO = new CertificateApplyDAO();
+                EducationApplyDAO educationApplyDAO = new EducationApplyDAO();
+                ProjectApplyDAO projectApplyDAO = new ProjectApplyDAO();
+                ReferenceApplyDAO referenceApplyDAO = new ReferenceApplyDAO();
+                WorkExperienceApplyDAO workExperienceApplyDAO = new WorkExperienceApplyDAO();
+
+                cvApplyDAO.create(cvApply);
+                cvApplyCreated = true;
+
+                skillDAO.createListSkillApply(cvApplySkills);
+                activityApplyDAO.createListActivityApply(activityApplyList);
+                awardApplyDAO.createListAwardApply(awardApplyList);
+                certificateApplyDAO.createListCertificateApply(certificateApplyList);
+                educationApplyDAO.createListEducationApply(educationApplyList);
+                projectApplyDAO.createListProjectApply(projectApplyList);
+                referenceApplyDAO.createListReferenceApply(referenceApplyList);
+                workExperienceApplyDAO.createListExperienceApply(workExperienceApplyList);
+                
             } else if (UPLOAD_NEW_VALUE.equals(selectedCvId)) {
                 // valid file
                 Part uploadedCv = request.getPart("uploadedCv");
@@ -270,7 +414,9 @@ public class CandidateJobDetailController extends HttpServlet {
                 cvApply.setApplyType(ApplyType.ATTACHED_CV);
                 cvApply.setAttachmentUrl(attachment.getUrl());
             }
-            cvApplyDAO.create(cvApply);
+            if (!cvApplyCreated) {
+                cvApplyDAO.create(cvApply);
+            }
             request.setAttribute("type", "success");
             request.setAttribute("mess", "Ứng tuyển thành công.");
         } catch (Exception e) {
