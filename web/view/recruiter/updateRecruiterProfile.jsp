@@ -250,11 +250,6 @@
 
                 const parseDateOfBirth = (value) => {
                     const match = value.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
-
-                    if (!match) {
-                        return null;
-                    }
-
                     const day = Number(match[1]);
                     const month = Number(match[2]);
                     const year = Number(match[3]);
@@ -283,10 +278,14 @@
                         today.setHours(0, 0, 0, 0);
 
                         if (value) {
+                            if (!/^\d{2}\/\d{2}\/\d{4}$/.test(value)) {
+                                return setFieldError(field, 'Ngày sinh phải có định dạng dd/mm/yyyy.');
+                            }
+
                             const selectedDate = parseDateOfBirth(value);
 
                             if (!selectedDate) {
-                                return setFieldError(field, 'Ngày sinh phải có định dạng dd/mm/yyyy.');
+                                return setFieldError(field, 'Ngày sinh không hợp lệ.');
                             }
 
                             if (selectedDate > today) {

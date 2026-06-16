@@ -614,3 +614,18 @@ RESPONSIVE
 input[type="password"]::-ms-reveal {
     display: none;
 }
+
+.password-guide{
+    display:none;
+    margin-top:8px;
+    padding:10px;
+    border:1px solid #e5e7eb;
+    border-radius:8px;
+    background:#f8fafc;
+    font-size:13px;
+    color:#64748b;
+}
+
+.input-shell:focus-within + .password-guide{
+    display:block;
+}

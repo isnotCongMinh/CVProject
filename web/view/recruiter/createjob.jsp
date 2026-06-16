@@ -1,6 +1,7 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
-
+<%@ taglib prefix="fn"
+uri="http://java.sun.com/jsp/jstl/functions" %>
 <!DOCTYPE html>
 <html>
     <head>
@@ -10,7 +11,7 @@
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
         <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.css" rel="stylesheet">
         <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" rel="stylesheet">
-
+<link href="https://cdn.jsdelivr.net/npm/tom-select/dist/css/tom-select.bootstrap5.min.css" rel="stylesheet">
         <style>
             body {
                 background: #f8fafc;
@@ -233,21 +234,62 @@
                                     <div class="row g-4 mb-4">
                                         <div class="col-md-6">
                                             <label class="form-label fw-medium text-dark">Tiêu đề công việc <span class="text-danger">*</span></label>
-                                            <input type="text" class="form-control form-control-lg fs-6" name="job_title" placeholder="VD: Frontend Developer" required>
+                                            <input type="text" class="form-control form-control-lg fs-6" name="job_title" placeholder="VD: Frontend Developer" value="${param.job_title}" required>
                                         </div>
 
                                         <div class="col-md-6">
-                                            <label class="form-label fw-medium text-dark">Cấp bậc công việc</label>
-                                            <select class="form-select form-select-lg fs-6" name="level">
-                                                <option value="INTERN">Intern</option>
-                                                <option value="FRESHER">Fresher</option>
-                                                <option value="JUNIOR">Junior</option>
-                                                <option value="MIDDLE">Middle</option>
-                                                <option value="SENIOR">Senior</option>
-                                                <option value="LEADER">Leader</option>
-                                                <option value="TEAM_LEADER">Team Leader</option>
-                                                <option value="MANAGER">Manager</option>
-                                                <option value="DIRECTOR">Director</option>
+                                            <label class="form-label fw-medium text-dark">
+                                                Cấp bậc công việc
+                                            </label>
+
+                                            <select class="form-select form-select-lg fs-6"
+                                                    name="level">
+
+                                                <option value="INTERN"
+                                                        ${empty param.level || param.level == 'INTERN' ? 'selected' : ''}>
+                                                    Intern
+                                                </option>
+
+                                                <option value="FRESHER"
+                                                        ${param.level == 'FRESHER' ? 'selected' : ''}>
+                                                    Fresher
+                                                </option>
+
+                                                <option value="JUNIOR"
+                                                        ${param.level == 'JUNIOR' ? 'selected' : ''}>
+                                                    Junior
+                                                </option>
+
+                                                <option value="MIDDLE"
+                                                        ${param.level == 'MIDDLE' ? 'selected' : ''}>
+                                                    Middle
+                                                </option>
+
+                                                <option value="SENIOR"
+                                                        ${param.level == 'SENIOR' ? 'selected' : ''}>
+                                                    Senior
+                                                </option>
+
+                                                <option value="LEADER"
+                                                        ${param.level == 'LEADER' ? 'selected' : ''}>
+                                                    Leader
+                                                </option>
+
+                                                <option value="TEAM_LEADER"
+                                                        ${param.level == 'TEAM_LEADER' ? 'selected' : ''}>
+                                                    Team Leader
+                                                </option>
+
+                                                <option value="MANAGER"
+                                                        ${param.level == 'MANAGER' ? 'selected' : ''}>
+                                                    Manager
+                                                </option>
+
+                                                <option value="DIRECTOR"
+                                                        ${param.level == 'DIRECTOR' ? 'selected' : ''}>
+                                                    Director
+                                                </option>
+
                                             </select>
                                         </div>
 
@@ -263,12 +305,13 @@
                                                 Số lượng tuyển <span class="text-danger">*</span>
                                             </label>
 
-                                            <input type="number"
+                                            <input type="text"
                                                    id="quantity"
                                                    class="form-control"
                                                    name="quantity"
                                                    min="1"
                                                    placeholder="Nhập số lượng"
+                                                   value="${param.quantity}"
                                                    required>
 
                                             <small id="quantityError"
@@ -277,90 +320,262 @@
 
                                         <div class="col-md-4">
                                             <label class="form-label fw-medium text-dark">Hạn nộp hồ sơ <span class="text-danger">*</span></label>
-                                            <input type="date" class="form-control" name="expired_at" required>
+                                            <input type="date" class="form-control" 
+                                                   value="${param.expired_at}"  name="expired_at" required>
                                         </div>
-                                    </div>
+                                   </div>
+<label class="form-label fw-bold">
+    Kĩ năng
+</label>
 
+<select
+    id="skills"
+    multiple
+        class="form-select"
+        name="skills">
+
+   <c:forEach items="${skills}" var="s">
+
+    <c:set var="checked" value="false"/>
+
+    <c:forEach items="${selectedSkills}" var="selected">
+
+        <c:if test="${selected eq s.skillId}">
+            <c:set var="checked" value="true"/>
+        </c:if>
+
+    </c:forEach>
+
+    <option value="${s.skillId}"
+            <c:if test="${checked}">
+                selected="selected"
+            </c:if>>
+        ${s.name}
+    </option>
+
+</c:forEach>
+
+</select>
                                     <div class="form-section-title mt-5"><i class="bi bi-wallet2 me-2"></i>Lương & Kinh nghiệm</div>
                                     <div class="row g-4 mb-4">
 
                                         <div class="col-xl-6">
                                             <div class="p-4 bg-light rounded-3 border h-100">
-                                                <label class="form-label fw-bold text-primary mb-3">Mức lương đề nghị</label>
+
+                                                <label class="form-label fw-bold text-primary mb-3">
+                                                    Mức lương đề nghị
+                                                </label>
+
                                                 <div class="radio-grid">
+
                                                     <div class="form-check">
-                                                        <input class="form-check-input" type="radio" name="salary" id="sal1" value="UNDER_10_MILLION">
-                                                        <label class="form-check-label" for="sal1">Dưới 10 triệu</label>
+                                                        <input class="form-check-input"
+                                                               type="radio"
+                                                               name="salary"
+                                                               id="sal1"
+                                                               value="UNDER_10_MILLION"
+                                                               ${empty param.salary || param.salary == 'UNDER_10_MILLION' ? 'checked' : ''}>
+                                                        <label class="form-check-label" for="sal1">
+                                                            Dưới 10 triệu
+                                                        </label>
                                                     </div>
+
                                                     <div class="form-check">
-                                                        <input class="form-check-input" type="radio" name="salary" id="sal2" value="FROM_10_TO_15_MILLION">
-                                                        <label class="form-check-label" for="sal2">10 - 15 triệu</label>
+                                                        <input class="form-check-input"
+                                                               type="radio"
+                                                               name="salary"
+                                                               id="sal2"
+                                                               value="FROM_10_TO_15_MILLION"
+                                                               ${param.salary == 'FROM_10_TO_15_MILLION' ? 'checked' : ''}>
+                                                        <label class="form-check-label" for="sal2">
+                                                            10 - 15 triệu
+                                                        </label>
                                                     </div>
+
                                                     <div class="form-check">
-                                                        <input class="form-check-input" type="radio" name="salary" id="sal3" value="FROM_15_TO_20_MILLION">
-                                                        <label class="form-check-label" for="sal3">15 - 20 triệu</label>
+                                                        <input class="form-check-input"
+                                                               type="radio"
+                                                               name="salary"
+                                                               id="sal3"
+                                                               value="FROM_15_TO_20_MILLION"
+                                                               ${param.salary == 'FROM_15_TO_20_MILLION' ? 'checked' : ''}>
+                                                        <label class="form-check-label" for="sal3">
+                                                            15 - 20 triệu
+                                                        </label>
                                                     </div>
+
                                                     <div class="form-check">
-                                                        <input class="form-check-input" type="radio" name="salary" id="sal4" value="FROM_20_TO_25_MILLION">
-                                                        <label class="form-check-label" for="sal4">20 - 25 triệu</label>
+                                                        <input class="form-check-input"
+                                                               type="radio"
+                                                               name="salary"
+                                                               id="sal4"
+                                                               value="FROM_20_TO_25_MILLION"
+                                                               ${param.salary == 'FROM_20_TO_25_MILLION' ? 'checked' : ''}>
+                                                        <label class="form-check-label" for="sal4">
+                                                            20 - 25 triệu
+                                                        </label>
                                                     </div>
+
                                                     <div class="form-check">
-                                                        <input class="form-check-input" type="radio" name="salary" id="sal5" value="FROM_25_TO_30_MILLION">
-                                                        <label class="form-check-label" for="sal5">25 - 30 triệu</label>
+                                                        <input class="form-check-input"
+                                                               type="radio"
+                                                               name="salary"
+                                                               id="sal5"
+                                                               value="FROM_25_TO_30_MILLION"
+                                                               ${param.salary == 'FROM_25_TO_30_MILLION' ? 'checked' : ''}>
+                                                        <label class="form-check-label" for="sal5">
+                                                            25 - 30 triệu
+                                                        </label>
                                                     </div>
+
                                                     <div class="form-check">
-                                                        <input class="form-check-input" type="radio" name="salary" id="sal6" value="FROM_30_TO_50_MILLION">
-                                                        <label class="form-check-label" for="sal6">30 - 50 triệu</label>
+                                                        <input class="form-check-input"
+                                                               type="radio"
+                                                               name="salary"
+                                                               id="sal6"
+                                                               value="FROM_30_TO_50_MILLION"
+                                                               ${param.salary == 'FROM_30_TO_50_MILLION' ? 'checked' : ''}>
+                                                        <label class="form-check-label" for="sal6">
+                                                            30 - 50 triệu
+                                                        </label>
                                                     </div>
+
                                                     <div class="form-check">
-                                                        <input class="form-check-input" type="radio" name="salary" id="sal7" value="OVER_50_MILLION">
-                                                        <label class="form-check-label" for="sal7">Trên 50 triệu</label>
+                                                        <input class="form-check-input"
+                                                               type="radio"
+                                                               name="salary"
+                                                               id="sal7"
+                                                               value="OVER_50_MILLION"
+                                                               ${param.salary == 'OVER_50_MILLION' ? 'checked' : ''}>
+                                                        <label class="form-check-label" for="sal7">
+                                                            Trên 50 triệu
+                                                        </label>
                                                     </div>
+
                                                     <div class="form-check">
-                                                        <input class="form-check-input" type="radio" name="salary" id="sal8" value="NEGOTIABLE">
-                                                        <label class="form-check-label" for="sal8">Thỏa thuận</label>
+                                                        <input class="form-check-input"
+                                                               type="radio"
+                                                               name="salary"
+                                                               id="sal8"
+                                                               value="NEGOTIABLE"
+                                                               ${param.salary == 'NEGOTIABLE' ? 'checked' : ''}>
+                                                        <label class="form-check-label" for="sal8">
+                                                            Thỏa thuận
+                                                        </label>
                                                     </div>
+
                                                 </div>
+
                                             </div>
                                         </div>
 
                                         <div class="col-xl-6">
                                             <div class="p-4 bg-light rounded-3 border h-100">
-                                                <label class="form-label fw-bold text-primary mb-3">Yêu cầu kinh nghiệm</label>
+
+                                                <label class="form-label fw-bold text-primary mb-3">
+                                                    Yêu cầu kinh nghiệm
+                                                </label>
+
                                                 <div class="radio-grid">
+
                                                     <div class="form-check">
-                                                        <input class="form-check-input" type="radio" name="experience" id="exp1" value="NO_EXPERIENCE" checked>
-                                                        <label class="form-check-label" for="exp1">Không yêu cầu</label>
+                                                        <input class="form-check-input"
+                                                               type="radio"
+                                                               name="experience"
+                                                               id="exp1"
+                                                               value="NO_EXPERIENCE"
+                                                               ${empty param.experience || param.experience == 'NO_EXPERIENCE' ? 'checked' : ''}>
+                                                        <label class="form-check-label" for="exp1">
+                                                            Không yêu cầu
+                                                        </label>
                                                     </div>
+
                                                     <div class="form-check">
-                                                        <input class="form-check-input" type="radio" name="experience" id="exp2" value="UNDER_1_YEAR">
-                                                        <label class="form-check-label" for="exp2">Dưới 1 năm</label>
+                                                        <input class="form-check-input"
+                                                               type="radio"
+                                                               name="experience"
+                                                               id="exp2"
+                                                               value="UNDER_1_YEAR"
+                                                               ${param.experience == 'UNDER_1_YEAR' ? 'checked' : ''}>
+                                                        <label class="form-check-label" for="exp2">
+                                                            Dưới 1 năm
+                                                        </label>
                                                     </div>
+
                                                     <div class="form-check">
-                                                        <input class="form-check-input" type="radio" name="experience" id="exp3" value="ONE_YEAR">
-                                                        <label class="form-check-label" for="exp3">1 năm</label>
+                                                        <input class="form-check-input"
+                                                               type="radio"
+                                                               name="experience"
+                                                               id="exp3"
+                                                               value="ONE_YEAR"
+                                                               ${param.experience == 'ONE_YEAR' ? 'checked' : ''}>
+                                                        <label class="form-check-label" for="exp3">
+                                                            1 năm
+                                                        </label>
                                                     </div>
+
                                                     <div class="form-check">
-                                                        <input class="form-check-input" type="radio" name="experience" id="exp4" value="TWO_YEARS">
-                                                        <label class="form-check-label" for="exp4">2 năm</label>
+                                                        <input class="form-check-input"
+                                                               type="radio"
+                                                               name="experience"
+                                                               id="exp4"
+                                                               value="TWO_YEARS"
+                                                               ${param.experience == 'TWO_YEARS' ? 'checked' : ''}>
+                                                        <label class="form-check-label" for="exp4">
+                                                            2 năm
+                                                        </label>
                                                     </div>
+
                                                     <div class="form-check">
-                                                        <input class="form-check-input" type="radio" name="experience" id="exp5" value="THREE_YEARS">
-                                                        <label class="form-check-label" for="exp5">3 năm</label>
+                                                        <input class="form-check-input"
+                                                               type="radio"
+                                                               name="experience"
+                                                               id="exp5"
+                                                               value="THREE_YEARS"
+                                                               ${param.experience == 'THREE_YEARS' ? 'checked' : ''}>
+                                                        <label class="form-check-label" for="exp5">
+                                                            3 năm
+                                                        </label>
                                                     </div>
+
                                                     <div class="form-check">
-                                                        <input class="form-check-input" type="radio" name="experience" id="exp6" value="FOUR_YEARS">
-                                                        <label class="form-check-label" for="exp6">4 năm</label>
+                                                        <input class="form-check-input"
+                                                               type="radio"
+                                                               name="experience"
+                                                               id="exp6"
+                                                               value="FOUR_YEARS"
+                                                               ${param.experience == 'FOUR_YEARS' ? 'checked' : ''}>
+                                                        <label class="form-check-label" for="exp6">
+                                                            4 năm
+                                                        </label>
                                                     </div>
+
                                                     <div class="form-check">
-                                                        <input class="form-check-input" type="radio" name="experience" id="exp7" value="FIVE_YEARS">
-                                                        <label class="form-check-label" for="exp7">5 năm</label>
+                                                        <input class="form-check-input"
+                                                               type="radio"
+                                                               name="experience"
+                                                               id="exp7"
+                                                               value="FIVE_YEARS"
+                                                               ${param.experience == 'FIVE_YEARS' ? 'checked' : ''}>
+                                                        <label class="form-check-label" for="exp7">
+                                                            5 năm
+                                                        </label>
                                                     </div>
+
                                                     <div class="form-check">
-                                                        <input class="form-check-input" type="radio" name="experience" id="exp8" value="OVER_5_YEARS">
-                                                        <label class="form-check-label" for="exp8">Trên 5 năm</label>
+                                                        <input class="form-check-input"
+                                                               type="radio"
+                                                               name="experience"
+                                                               id="exp8"
+                                                               value="OVER_5_YEARS"
+                                                               ${param.experience == 'OVER_5_YEARS' ? 'checked' : ''}>
+                                                        <label class="form-check-label" for="exp8">
+                                                            Trên 5 năm
+                                                        </label>
                                                     </div>
+
                                                 </div>
+
                                             </div>
                                         </div>
                                     </div>
@@ -369,17 +584,17 @@
                                     <div class="row g-4 mb-4">
                                         <div class="col-12">
                                             <label class="form-label fw-medium text-dark">Mô tả công việc</label>
-                                            <textarea class="form-control" name="description" rows="5" placeholder="Nhập chi tiết công việc..."></textarea>
+                                            <textarea class="form-control" name="description" rows="5" placeholder="Nhập chi tiết công việc...">${param.description}</textarea>
                                         </div>
 
                                         <div class="col-12">
                                             <label class="form-label fw-medium text-dark">Yêu cầu ứng viên</label>
-                                            <textarea class="form-control" name="requirements" rows="5" placeholder="Nhập các yêu cầu về kỹ năng, thái độ..."></textarea>
+                                            <textarea class="form-control" name="requirements" rows="5" placeholder="Nhập các yêu cầu về kỹ năng, thái độ...">${param.requirements}</textarea>
                                         </div>
 
                                         <div class="col-12">
                                             <label class="form-label fw-medium text-dark">Quyền lợi được hưởng</label>
-                                            <textarea class="form-control" name="benefits" rows="5" placeholder="Nhập các quyền lợi, bảo hiểm, thưởng..."></textarea>
+                                            <textarea class="form-control" name="benefits" rows="5" placeholder="Nhập các quyền lợi, bảo hiểm, thưởng...">${param.benefits}</textarea>
                                         </div>
                                     </div>
 
@@ -435,6 +650,7 @@
         </script>
         <script>
             const citySelect = document.getElementById("city");
+            const selectedLocation = "${param.location}";
             window.onload = async () => {
                 try {
                     const response = await fetch("https://esgoo.net/api-tinhthanh/1/0.htm");
@@ -444,6 +660,9 @@
                         const option = document.createElement("option");
                         option.value = province.full_name;
                         option.textContent = province.full_name;
+                        if (province.full_name === selectedLocation) {
+                            option.selected = true;
+                        }
                         citySelect.appendChild(option);
                     });
                 } catch (e) {
@@ -452,44 +671,54 @@
             };
         </script>
         <script>
-const quantity =
-        document.getElementById("quantity");
+            const quantity =
+                    document.getElementById("quantity");
 
-const quantityError =
-        document.getElementById("quantityError");
+            const quantityError =
+                    document.getElementById("quantityError");
 
-quantity.addEventListener("input", function () {
+            quantity.addEventListener("input", function () {
 
-    const value =
-            this.value.trim();
+                const value =
+                        this.value.trim();
 
-    if (value === "") {
+                if (value === "") {
 
-        quantityError.innerText =
-                "Vui lòng nhập số lượng tuyển";
+                    quantityError.innerText =
+                            "Vui lòng nhập số lượng tuyển";
 
-        return;
-    }
+                    return;
+                }
 
-    if (!Number.isInteger(Number(value))) {
+                if (!Number.isInteger(Number(value))) {
 
-        quantityError.innerText =
-                "Chỉ được nhập số nguyên";
+                    quantityError.innerText =
+                            "Chỉ được nhập số nguyên";
 
-        return;
-    }
+                    return;
+                }
 
-    if (Number(value) <= 0) {
+                if (Number(value) <= 0) {
 
-        quantityError.innerText =
-                "Số lượng phải lớn hơn 0";
+                    quantityError.innerText =
+                            "Số lượng phải lớn hơn 0";
 
-        return;
-    }
+                    return;
+                }
 
-    quantityError.innerText = "";
+                quantityError.innerText = "";
 
+            });
+        </script>
+        <script src="https://cdn.jsdelivr.net/npm/tom-select/dist/js/tom-select.complete.min.js"></script>
+        <script>
+new TomSelect("#skills", {
+    plugins: ['remove_button'],
+    create: false,
+    maxItems: null,
+    placeholder: "Tìm và chọn kỹ năng..."
 });
 </script>
+        
     </body>
 </html>

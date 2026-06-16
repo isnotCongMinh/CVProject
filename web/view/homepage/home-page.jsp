@@ -87,46 +87,7 @@
     </div>
 </section>
 
-<!-- Stats -->
-<section class="bg-white border-bottom py-5">
-    <div class="container">
-        <div class="row text-center">
 
-            <div class="col-md-3 col-6 mb-4">
-                <div class="stat-icon mx-auto text-primary">
-                    <i class="bi bi-briefcase"></i>
-                </div>
-                <h3 class="fw-bold mt-3">10,000+</h3>
-                <p class="text-muted">Việc làm đang tuyển</p>
-            </div>
-
-            <div class="col-md-3 col-6 mb-4">
-                <div class="stat-icon mx-auto text-info">
-                    <i class="bi bi-building"></i>
-                </div>
-                <h3 class="fw-bold mt-3">2,500+</h3>
-                <p class="text-muted">Công ty IT</p>
-            </div>
-
-            <div class="col-md-3 col-6 mb-4">
-                <div class="stat-icon mx-auto text-success">
-                    <i class="bi bi-people"></i>
-                </div>
-                <h3 class="fw-bold mt-3">500K+</h3>
-                <p class="text-muted">Ứng viên đã đăng ký</p>
-            </div>
-
-            <div class="col-md-3 col-6 mb-4">
-                <div class="stat-icon mx-auto text-warning">
-                    <i class="bi bi-check-circle"></i>
-                </div>
-                <h3 class="fw-bold mt-3">85%</h3>
-                <p class="text-muted">Tỷ lệ tuyển dụng thành công</p>
-            </div>
-
-        </div>
-    </div>
-</section>
 
 <!-- Job Categories -->
 <section class="bg-light py-5">

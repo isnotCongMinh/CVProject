@@ -1,4 +1,4 @@
-package model.cvupload;
+package model.cvapply;
 
 import java.time.LocalDateTime;
 

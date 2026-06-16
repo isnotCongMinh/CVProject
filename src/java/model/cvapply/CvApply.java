@@ -1,4 +1,4 @@
-package model.cvupload;
+package model.cvapply;
 
 import enums.ApplyStatus;
 import enums.ApplyType;

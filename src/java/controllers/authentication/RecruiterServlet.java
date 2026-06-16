@@ -37,6 +37,7 @@ public class RecruiterServlet extends HttpServlet {
         String username = request.getParameter("username");
         String email = request.getParameter("email");
         String password = request.getParameter("password");
+        String confirmPassword = request.getParameter("confirmPassword");
 
         String companyName = request.getParameter("companyName");
         String taxCode = request.getParameter("taxCode");
@@ -49,6 +50,16 @@ public class RecruiterServlet extends HttpServlet {
 
         UserDAO userDAO = new UserDAO();
         CompanyDAO companyDAO = new CompanyDAO();
+
+        if (!password.equals(confirmPassword)) {
+            keepFormData(request, fullName, username, email, password, companyName, taxCode, companySize, address, companyEmail, phoneNumber, websiteUrl, description);
+            request.setAttribute("passwordError",
+                    "Mật khẩu xác nhận không khớp!");
+
+            request.getRequestDispatcher("/view/authentication/recruiter-register.jsp")
+                    .forward(request, response);
+            return;
+        }
 
         if (userDAO.isEmailExist(email)) {
             keepFormData(request, fullName, username, email, password, companyName, taxCode, companySize, address, companyEmail, phoneNumber, websiteUrl, description);
@@ -72,7 +83,7 @@ public class RecruiterServlet extends HttpServlet {
 
             return;
         }
-        
+
         if (companyDAO.checkExistEmailCompany(companyEmail)) {
             keepFormData(request, fullName, username, email, password, companyName, taxCode, companySize, address, companyEmail, phoneNumber, websiteUrl, description);
 
@@ -86,7 +97,7 @@ public class RecruiterServlet extends HttpServlet {
 
             return;
         }
-        
+
         if (companyDAO.checkExistTaxCodeCompany(taxCode)) {
             keepFormData(request, fullName, username, email, password, companyName, taxCode, companySize, address, companyEmail, phoneNumber, websiteUrl, description);
 
@@ -100,7 +111,7 @@ public class RecruiterServlet extends HttpServlet {
 
             return;
         }
-        
+
         if (companyDAO.checkExistPhoneNumberCompany(phoneNumber)) {
             keepFormData(request, fullName, username, email, password, companyName, taxCode, companySize, address, companyEmail, phoneNumber, websiteUrl, description);
 

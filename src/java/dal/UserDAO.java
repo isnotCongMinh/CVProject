@@ -90,7 +90,7 @@ public class UserDAO extends DBContext {
     }
 
     // REGISTER USER
-    public boolean register(String username, String fullName, String email, String password, String role) {
+    public boolean register(String username, String fullName, String email, String password, String role, LocalDate dateOfBirth, String gender, String phoneNumber, String address, String aboutMe) {
         String userId = UUID.randomUUID().toString();
         String sql = """
                      INSERT INTO tb_users
@@ -102,10 +102,18 @@ public class UserDAO extends DBContext {
                         password,                        
                         role,
                         status,
-                        created_at                      
+                        created_at ,
+                        date_of_birth,
+                        gender,
+                        phone_number,
+                        address                     
                      )
                      VALUES
                      (    
+                        ?,
+                        ?,
+                        ?,
+                        ?,
                         ?,
                         ?,
                         ?,
@@ -132,6 +140,10 @@ public class UserDAO extends DBContext {
             ps.setString(6, role);
             ps.setString(7, status);
             ps.setTimestamp(8, Timestamp.valueOf(LocalDateTime.now()));
+            ps.setDate(9, Date.valueOf(dateOfBirth));
+            ps.setString(10, gender);
+            ps.setString(11, phoneNumber);
+            ps.setString(12, address);
             int rows = ps.executeUpdate();
             if (rows > 0) {
 
@@ -140,7 +152,7 @@ public class UserDAO extends DBContext {
 
                     CandidateDAO candidateDAO = new CandidateDAO();
 
-                    candidateDAO.createCandidate(userId);
+                    candidateDAO.createCandidate(userId, aboutMe);
                 }
 
                 return true;

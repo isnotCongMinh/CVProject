@@ -41,11 +41,13 @@ public class User {
     private String membershipLevel;
     private LocalDateTime membershipExpiredAt;
     private LocalDateTime membershipUpdatedAt;
+    
+    private String address;
 
     public User() {
     }
 
-    public User(String userId, String username, String email, String phoneNumber, String password, String fullName, String avatarUrl, LocalDate dateOfBirth, String gender, UserStatus status, Role role, String emailVerifiedAt, LocalDateTime createdAt, LocalDateTime updatedAt, LocalDateTime lastLoginAt, String createdAtDisplay, String lastLoginAtDisplay, String membershipLevel, LocalDateTime membershipExpiredAt, LocalDateTime membershipUpdatedAt) {
+    public User(String userId, String username, String email, String phoneNumber, String password, String fullName, String avatarUrl, LocalDate dateOfBirth, String gender, UserStatus status, Role role, String emailVerifiedAt, LocalDateTime createdAt, LocalDateTime updatedAt, LocalDateTime lastLoginAt, String createdAtDisplay, String lastLoginAtDisplay, String membershipLevel, LocalDateTime membershipExpiredAt, LocalDateTime membershipUpdatedAt, String address) {
         this.userId = userId;
         this.username = username;
         this.email = email;
@@ -66,8 +68,19 @@ public class User {
         this.membershipLevel = membershipLevel;
         this.membershipExpiredAt = membershipExpiredAt;
         this.membershipUpdatedAt = membershipUpdatedAt;
+        this.address = address;
     }
 
+    public String getAddress() {
+        return address;
+    }
+
+    public void setAddress(String address) {
+        this.address = address;
+    }
+    
+    
+    
     public String getMembershipLevel() {
         return membershipLevel;
     }
