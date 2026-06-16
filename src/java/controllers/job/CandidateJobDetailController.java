@@ -24,6 +24,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.Part;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import model.Candidate;
 import model.Company;
 import model.Job;
@@ -49,23 +50,66 @@ public class CandidateJobDetailController extends HttpServlet {
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         User user = (User) request.getSession().getAttribute("user");
-        if (user == null || user.getRole() == null || !user.getRole().getValue().equalsIgnoreCase("candidate")) {
-            request.setAttribute("type", "error");
-            request.setAttribute("mess", "Ban can dang nhap bang tai khoan ung vien de ung tuyen.");
-            request.setAttribute("href", request.getContextPath() + "/login");
-            request.getRequestDispatcher(URL_FE).forward(request, response);
-            return;
-        }
+//        if (user == null || user.getRole() == null || !user.getRole().getValue().equalsIgnoreCase("candidate")) {
+//            request.setAttribute("type", "error");
+//            request.setAttribute("mess", "Ban can dang nhap bang tai khoan ung vien de ung tuyen.");
+//            request.setAttribute("href", request.getContextPath() + "/login");
+//            request.getRequestDispatcher(URL_FE).forward(request, response);
+//            return;
+//        }
 
-        Candidate candidate = new CandidateDAO().getCandidateDetailByUserId(user.getUserId());
-        if (candidate == null || candidate.getCandidateId() == null) {
-            request.setAttribute("type", "error");
-            request.setAttribute("mess", "Khong tim thay thong tin ung vien.");
-            request.getRequestDispatcher(URL_FE).forward(request, response);
-            return;
-        }
+        Candidate candidate = user == null ? null : new CandidateDAO().getCandidateDetailByUserId(user.getUserId());
+//        if (candidate == null || candidate.getCandidateId() == null) {
+//            request.setAttribute("type", "error");
+//            request.setAttribute("mess", "Khong tim thay thong tin ung vien.");
+//            request.getRequestDispatcher(URL_FE).forward(request, response);
+//            return;
+//        }
         try {
-            loadJobDetail(request, user, candidate);
+
+            String id = request.getParameter("id");
+            if (id == null || id.isBlank()) {
+                request.setAttribute("type", "error");
+                request.setAttribute("mess", "Khong tim thay job");
+                request.setAttribute("href", request.getContextPath() + "/jobs");
+                return;
+            }
+
+            Job job = new JobDAO().getJobDetail(id);
+            if (job == null || job.getJobId() == null) {
+                request.setAttribute("type", "error");
+                request.setAttribute("mess", "Khong tim thay job");
+                request.setAttribute("href", request.getContextPath() + "/jobs");
+                return;
+            }
+
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+            String expiredAtFormatted = job.getExpiredAt().format(formatter);
+            LocalDateTime now = LocalDateTime.now();
+            long daysLeft = ChronoUnit.DAYS.between(now.toLocalDate(), job.getExpiredAt().toLocalDate());
+            boolean expired = daysLeft < 0;
+
+            Company company = new CompanyDAO().getDetailCompany(job.getCompanyId());
+            List<Skill> skillList = new SkillDAO().getListSkillByJobId(job.getJobId());
+            List<Cv> systemCvList = new ArrayList<>();
+            List<CvAttachment> attachedCvList = new ArrayList<>();
+            boolean applied = false;
+            if (candidate != null) {
+                systemCvList = new CvDAO().getAllCV("", "", 1, 100, candidate.getCandidateId());
+                attachedCvList = new CvAttachmentDAO().getByCandidateId(candidate.getCandidateId());
+                applied = new CvApplyDAO().hasApplied(job.getJobId(), candidate.getCandidateId());
+            }
+            
+            request.setAttribute("skillList", skillList);
+            request.setAttribute("company", company);
+            request.setAttribute("expiredAtFormatted", expiredAtFormatted);
+            request.setAttribute("daysLeft", daysLeft);
+            request.setAttribute("expired", expired);
+            request.setAttribute("createdAtAtFormatted", job.getCreatedAt().format(formatter));
+            request.setAttribute("job", job);
+            request.setAttribute("systemCvList", systemCvList);
+            request.setAttribute("attachedCvList", attachedCvList);
+            request.setAttribute("applied", applied);
         } catch (IllegalArgumentException e) {
             System.err.println("Error: " + e.getMessage());
             request.setAttribute("type", "error");
