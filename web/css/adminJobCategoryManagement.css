@@ -107,12 +107,16 @@
 }
 
 .job-category-table-head {
-    align-items: center;
     border-bottom: 1px solid #e2e8f0;
+    padding: 20px 22px 18px;
+}
+
+.job-category-table-head-top {
+    align-items: center;
     display: flex;
     gap: 20px;
     justify-content: space-between;
-    padding: 20px 22px;
+    margin-bottom: 18px;
 }
 
 .job-category-table-head h2,
@@ -128,6 +132,139 @@
     color: #64748b;
     font-size: 13px;
     margin: 0;
+}
+
+.job-category-table-head-controls {
+    align-items: center;
+    display: grid;
+    gap: 12px;
+    grid-template-columns: minmax(280px, 1fr) 190px 210px auto;
+}
+
+.job-category-search-control,
+.job-category-select-control {
+    align-items: center;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    color: #64748b;
+    display: flex;
+    gap: 10px;
+    height: 44px;
+    min-width: 0;
+    position: relative;
+    transition: border-color .18s ease, box-shadow .18s ease;
+}
+
+.job-category-search-control {
+    padding: 0 10px 0 13px;
+}
+
+.job-category-select-control {
+    margin: 0;
+    padding: 0;
+}
+
+.job-category-search-control:focus-within,
+.job-category-select-control:focus-within,
+.job-category-select-control:hover {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, .1);
+}
+
+.job-category-control-icon {
+    color: #94a3b8;
+    flex: 0 0 auto;
+    font-size: 15px;
+}
+
+.job-category-search-control input {
+    background: transparent;
+    border: 0;
+    color: #0f172a;
+    font-size: 14px;
+    min-width: 0;
+    outline: none;
+    width: 100%;
+}
+
+.job-category-search-control input::placeholder {
+    color: #94a3b8;
+}
+
+.job-category-search-clear {
+    align-items: center;
+    background: #f1f5f9;
+    border: 0;
+    border-radius: 999px;
+    color: #64748b;
+    display: inline-flex;
+    flex: 0 0 24px;
+    height: 24px;
+    justify-content: center;
+    padding: 0;
+    transition: background-color .18s ease, color .18s ease;
+    width: 24px;
+}
+
+.job-category-search-clear:hover {
+    background: #e2e8f0;
+    color: #0f172a;
+}
+
+.job-category-filter-select,
+.job-category-filter-submit {
+    align-items: center;
+    border-radius: 12px;
+    display: inline-flex;
+    font-size: 14px;
+    font-weight: 700;
+    min-height: 44px;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.job-category-filter-select {
+    appearance: none;
+    background: transparent;
+    border: 0;
+    color: #334155;
+    cursor: pointer;
+    font-family: inherit;
+    font-weight: 700;
+    height: 100%;
+    min-width: 0;
+    outline: none;
+    padding: 0 36px 0 38px;
+    width: 100%;
+}
+
+.job-category-select-control .job-category-control-icon {
+    left: 13px;
+    pointer-events: none;
+    position: absolute;
+}
+
+.job-category-select-chevron {
+    color: #94a3b8;
+    font-size: 13px;
+    pointer-events: none;
+    position: absolute;
+    right: 13px;
+}
+
+.job-category-filter-submit {
+    background: #2563eb;
+    border: 1px solid #2563eb;
+    color: #ffffff;
+    gap: 7px;
+    justify-content: center;
+    padding: 0 15px;
+}
+
+.job-category-filter-submit:hover {
+    background: #1d4ed8;
+    border-color: #1d4ed8;
 }
 
 .job-category-count {
@@ -562,7 +699,7 @@
 
 @media (max-width: 991px) {
     .job-category-page-head-with-action,
-    .job-category-table-head {
+    .job-category-table-head-top {
         align-items: flex-start;
         flex-direction: column;
     }
@@ -571,6 +708,14 @@
     .job-category-table-actions {
         justify-content: flex-start;
         width: 100%;
+    }
+
+    .job-category-table-head-controls {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .job-category-search-control {
+        grid-column: 1 / -1;
     }
 }
 
@@ -597,8 +742,13 @@
     }
 
     .job-category-primary-btn,
-    .job-category-secondary-btn {
+    .job-category-secondary-btn,
+    .job-category-filter-submit {
         width: 100%;
+    }
+
+    .job-category-table-head-controls {
+        grid-template-columns: 1fr;
     }
 
     .job-category-form-actions {

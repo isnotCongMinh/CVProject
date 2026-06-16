@@ -20,11 +20,16 @@
 
             <main class="main-content">
                 <div class="page-content job-category-management-page">
-                    <div class="job-category-page-head">
+                    <div class="job-category-page-head job-category-page-head-with-action">
                         <div>
                             <h1>Quản lý danh mục nghề nghiệp</h1>
                             <p>Quản lý các nhóm nghề nghiệp trong hệ thống</p>
                         </div>
+                        <a href="${pageContext.request.contextPath}/admin/job-category-management?action=create"
+                           class="job-category-primary-btn">
+                            <i class="bi bi-plus-lg"></i>
+                            <span>Thêm danh mục nghề nghiệp</span>
+                        </a>
                     </div>
 
                     <c:if test="${not empty successMessage}">
@@ -48,20 +53,82 @@
 
                     <section class="job-category-table-card">
                         <div class="job-category-table-head">
-                            <div>
-                                <h2>Danh sách danh mục</h2>
-                                <p>Dữ liệu hiện có trong hệ thống</p>
+                            <div class="job-category-table-head-top">
+                                <div>
+                                    <h2>Danh sách danh mục</h2>
+                                    <p>Dữ liệu hiện có trong hệ thống</p>
+                                </div>
+                                <div class="job-category-table-actions">
+                                    <span class="job-category-count">
+                                        <c:out value="${fn:length(jobCategories)}" /> danh mục
+                                    </span>
+                                </div>
                             </div>
-                            <div class="job-category-table-actions">
-                                <span class="job-category-count">
-                                    <c:out value="${fn:length(jobCategories)}" /> danh mục
-                                </span>
-                                <a href="${pageContext.request.contextPath}/admin/job-category-management?action=create"
-                                   class="job-category-primary-btn">
-                                    <i class="bi bi-plus-lg"></i>
-                                    <span>Thêm danh mục nghề nghiệp</span>
-                                </a>
-                            </div>
+
+                            <form action="${pageContext.request.contextPath}/admin/job-category-management"
+                                  method="get" class="job-category-table-head-controls" id="jobCategoryFilterForm">
+                                <div class="job-category-search-control">
+                                    <i class="bi bi-search job-category-control-icon"></i>
+                                    <input type="text"
+                                           id="jobCategoryKeyword"
+                                           name="keyword"
+                                           value="${fn:escapeXml(keywordParam)}"
+                                           placeholder="Tìm kiếm theo tên danh mục..."
+                                           aria-label="Tìm kiếm theo tên danh mục">
+                                    <c:if test="${not empty keywordParam}">
+                                        <button type="button"
+                                                class="job-category-search-clear"
+                                                id="jobCategoryClearKeyword"
+                                                aria-label="Xóa nội dung tìm kiếm">
+                                            <i class="bi bi-x"></i>
+                                        </button>
+                                    </c:if>
+                                </div>
+
+                                <label class="job-category-select-control">
+                                    <i class="bi bi-funnel job-category-control-icon"></i>
+                                    <select name="status"
+                                            class="job-category-filter-select js-job-category-auto-submit"
+                                            aria-label="Trạng thái">
+                                        <option value="" ${empty statusParam ? 'selected' : ''}>
+                                            Tất cả trạng thái
+                                        </option>
+                                        <option value="active" ${statusParam == 'active' ? 'selected' : ''}>
+                                            Đang hoạt động
+                                        </option>
+                                        <option value="inactive" ${statusParam == 'inactive' ? 'selected' : ''}>
+                                            Ngừng hoạt động
+                                        </option>
+                                    </select>
+                                    <i class="bi bi-chevron-down job-category-select-chevron"></i>
+                                </label>
+
+                                <label class="job-category-select-control">
+                                    <i class="bi bi-sort-down job-category-control-icon"></i>
+                                    <select name="sort"
+                                            class="job-category-filter-select js-job-category-auto-submit"
+                                            aria-label="Sắp xếp">
+                                        <option value="created_desc" ${sortParam == 'created_desc' ? 'selected' : ''}>
+                                            Mới tạo gần đây
+                                        </option>
+                                        <option value="created_asc" ${sortParam == 'created_asc' ? 'selected' : ''}>
+                                            Cũ nhất
+                                        </option>
+                                        <option value="updated_desc" ${sortParam == 'updated_desc' ? 'selected' : ''}>
+                                            Cập nhật gần đây
+                                        </option>
+                                        <option value="updated_asc" ${sortParam == 'updated_asc' ? 'selected' : ''}>
+                                            Cập nhật lâu nhất
+                                        </option>
+                                    </select>
+                                    <i class="bi bi-chevron-down job-category-select-chevron"></i>
+                                </label>
+
+                                <button type="submit" class="job-category-filter-submit">
+                                    <i class="bi bi-search"></i>
+                                    <span>Tìm kiếm</span>
+                                </button>
+                            </form>
                         </div>
 
                         <div class="table-responsive">
@@ -93,7 +160,14 @@
                                                         <span class="job-category-empty-icon">
                                                             <i class="bi bi-tags"></i>
                                                         </span>
-                                                        <strong>Chưa có danh mục nghề nghiệp nào.</strong>
+                                                        <c:choose>
+                                                            <c:when test="${hasActiveFilters}">
+                                                                <strong>Không tìm thấy danh mục nghề nghiệp phù hợp.</strong>
+                                                            </c:when>
+                                                            <c:otherwise>
+                                                                <strong>Chưa có danh mục nghề nghiệp nào.</strong>
+                                                            </c:otherwise>
+                                                        </c:choose>
                                                     </div>
                                                 </td>
                                             </tr>
@@ -281,6 +355,20 @@
                 document.getElementById('activateJobCategoryId').value = trigger.dataset.categoryId || '';
                 document.getElementById('activateCategoryName').textContent = trigger.dataset.categoryName || '';
             });
+
+            document.querySelectorAll('.js-job-category-auto-submit').forEach(function (select) {
+                select.addEventListener('change', function () {
+                    this.form.submit();
+                });
+            });
+
+            const clearKeywordButton = document.getElementById('jobCategoryClearKeyword');
+            if (clearKeywordButton) {
+                clearKeywordButton.addEventListener('click', function () {
+                    document.getElementById('jobCategoryKeyword').value = '';
+                    document.getElementById('jobCategoryFilterForm').submit();
+                });
+            }
         </script>
     </body>
 </html>

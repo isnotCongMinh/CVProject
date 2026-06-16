@@ -97,8 +97,22 @@ public class AdminJobCategoryManagementServlet extends HttpServlet {
             throws ServletException, IOException {
         applyFlashMessage(request);
 
+        String keyword = normalizeOptionalText(request.getParameter("keyword"));
+        JobCategoryStatus statusFilter = parseStatusFilter(request.getParameter("status"));
+        String sortParam = normalizeSort(request.getParameter("sort"));
+        boolean hasActiveFilters = keyword != null
+                || statusFilter != null
+                || !"created_desc".equals(sortParam);
+
+        request.setAttribute("keywordParam", keyword == null ? "" : keyword);
+        request.setAttribute("statusParam",
+                statusFilter == null ? "" : statusFilter.getValue());
+        request.setAttribute("sortParam", sortParam);
+        request.setAttribute("hasActiveFilters", hasActiveFilters);
+
         try {
-            List<JobCategory> jobCategories = new JobCategoryDAO().getListJobCategory();
+            List<JobCategory> jobCategories = new JobCategoryDAO()
+                    .getListJobCategory(keyword, statusFilter, sortParam);
             request.setAttribute("jobCategories", jobCategories);
             request.setAttribute("createdAtTexts", buildCategoryDateMap(jobCategories, true));
             request.setAttribute("updatedAtTexts", buildCategoryDateMap(jobCategories, false));
@@ -418,6 +432,27 @@ public class AdminJobCategoryManagementServlet extends HttpServlet {
     private String normalizeOptionalText(String value) {
         String normalized = normalizeText(value);
         return normalized.isEmpty() ? null : normalized;
+    }
+
+    private JobCategoryStatus parseStatusFilter(String value) {
+        String normalized = normalizeText(value);
+        if (JobCategoryStatus.ACTIVE.getValue().equals(normalized)) {
+            return JobCategoryStatus.ACTIVE;
+        }
+        if (JobCategoryStatus.INACTIVE.getValue().equals(normalized)) {
+            return JobCategoryStatus.INACTIVE;
+        }
+        return null;
+    }
+
+    private String normalizeSort(String value) {
+        String normalized = normalizeText(value);
+        if ("created_asc".equals(normalized)
+                || "updated_desc".equals(normalized)
+                || "updated_asc".equals(normalized)) {
+            return normalized;
+        }
+        return "created_desc";
     }
 
     private String trimToNull(String value) {

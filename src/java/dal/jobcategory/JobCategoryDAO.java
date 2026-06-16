@@ -14,8 +14,13 @@ import model.JobCategory;
 public class JobCategoryDAO extends DAO {
 
     public List<JobCategory> getListJobCategory() {
+        return getListJobCategory(null, null, "created_desc");
+    }
+
+    public List<JobCategory> getListJobCategory(String keyword,
+            JobCategoryStatus filterStatus, String sortOption) {
         List<JobCategory> jobCategories = new ArrayList<>();
-        String sql = """
+        StringBuilder sql = new StringBuilder("""
                 SELECT job_category_id,
                        name,
                        description,
@@ -24,13 +29,31 @@ public class JobCategoryDAO extends DAO {
                        created_at,
                        updated_at
                 FROM tb_job_categories
-                ORDER BY created_at DESC
-                """;
+                WHERE 1 = 1
+                """);
+        List<String> parameters = new ArrayList<>();
 
-        try (PreparedStatement ps = connection.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
-            while (rs.next()) {
-                jobCategories.add(mapJobCategory(rs));
+        if (keyword != null && !keyword.isBlank()) {
+            sql.append(" AND LOWER(name) LIKE LOWER(?)");
+            parameters.add("%" + keyword.trim() + "%");
+        }
+
+        if (filterStatus != null) {
+            sql.append(" AND status = ?");
+            parameters.add(filterStatus.getValue());
+        }
+
+        sql.append(resolveOrderBy(sortOption));
+
+        try (PreparedStatement ps = connection.prepareStatement(sql.toString())) {
+            for (int i = 0; i < parameters.size(); i++) {
+                ps.setString(i + 1, parameters.get(i));
+            }
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    jobCategories.add(mapJobCategory(rs));
+                }
             }
         } catch (SQLException e) {
             status = e.getMessage();
@@ -38,6 +61,19 @@ public class JobCategoryDAO extends DAO {
         }
 
         return jobCategories;
+    }
+
+    private String resolveOrderBy(String sortOption) {
+        if ("created_asc".equals(sortOption)) {
+            return " ORDER BY CASE WHEN created_at IS NULL THEN 1 ELSE 0 END, created_at ASC";
+        }
+        if ("updated_desc".equals(sortOption)) {
+            return " ORDER BY CASE WHEN updated_at IS NULL THEN 1 ELSE 0 END, updated_at DESC";
+        }
+        if ("updated_asc".equals(sortOption)) {
+            return " ORDER BY CASE WHEN updated_at IS NULL THEN 1 ELSE 0 END, updated_at ASC";
+        }
+        return " ORDER BY CASE WHEN created_at IS NULL THEN 1 ELSE 0 END, created_at DESC";
     }
 
     public JobCategory getById(String jobCategoryId) {
