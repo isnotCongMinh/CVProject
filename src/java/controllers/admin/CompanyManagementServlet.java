@@ -50,7 +50,13 @@ public class CompanyManagementServlet extends HttpServlet {
 
             return;
         }
-
+        String keyword
+                = request.getParameter("keyword");
+        String sort
+                = request.getParameter("sort");
+        if (sort == null || sort.isBlank()) {
+            sort = "newest";
+        }
         String statusParam
                 = request.getParameter("status");
 
@@ -63,9 +69,17 @@ public class CompanyManagementServlet extends HttpServlet {
                     = CompanyStatus.valueOf(statusParam);
         }
 
+        if (keyword == null) {
+            keyword = "";
+        }
+
         request.setAttribute(
                 "companies",
-                companyDAO.getCompanies(status)
+                companyDAO.searchCompanies(
+                        keyword,
+                        status,
+                        sort
+                )
         );
 
         request.getRequestDispatcher(

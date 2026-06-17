@@ -160,6 +160,7 @@
         </main>
 
         <jsp:include page="/view/public/modal.jsp"/>
+        <jsp:include page="/view/public/notify.jsp"/>
         <script src="${pageContext.request.contextPath}/js/login.js"></script>
     </body>
 </html>

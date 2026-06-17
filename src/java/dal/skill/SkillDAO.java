@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Locale;
 import model.CvSkill;
 import model.Skill;
+import model.cvapply.CvApplySkill;
 
 public class SkillDAO extends DAO {
 
@@ -273,5 +274,33 @@ public class SkillDAO extends DAO {
             throw new IllegalArgumentException("Hệ thống lỗi vui lòng thực hiện sau.");
         }
     }
+    
+    public void createListSkillApply(List<CvApplySkill> cvSkills) {
+        try {
+            String sql = """
+                    INSERT INTO [dbo].[tb_cv_apply_skill]
+                                    ([cv_apply_skill_id]
+                                    ,[skill_id]
+                                    ,[cv_apply_id])
+                              VALUES
+                               ( ?, ?, ? )
+                    """;
+            int index = 1;
+            PreparedStatement ps = this.connection.prepareStatement(sql);
+            for (CvApplySkill cs : cvSkills) {
+                index = 1;
+                ps.setString(index++, cs.getCvApplySkillId());
+                ps.setString(index++, cs.getSkillId());
+                ps.setString(index++, cs.getCvApplyId());
+                ps.addBatch();
+            }
+            ps.executeBatch();
+            ps.close();
 
+        } catch (Exception e) {
+            this.status = e.getMessage();
+            e.printStackTrace();
+            throw new IllegalArgumentException("Hệ thống lỗi vui lòng thực hiện sau.");
+        }
+    }
 }

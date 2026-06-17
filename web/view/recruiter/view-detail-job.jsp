@@ -182,6 +182,7 @@
 
             .job-content {
                 line-height: 1.8;
+                white-space: pre-line;
             }
             
             .sidebar-menu .nav-link.active {

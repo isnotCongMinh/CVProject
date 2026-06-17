@@ -164,11 +164,14 @@
                                 </div>
 
                                 <div class="d-flex gap-2">
-                                    <button id="btnApply" type="button" class="btn ${applied ? 'btn-success' : 'btn-primary'} flex-grow-1 d-flex justify-content-center align-items-center gap-2"
-                                            data-bs-toggle="${applied || expired ? '' : 'modal'}"
-                                            data-bs-target="${applied || expired ? '' : '#applyCvModal'}"
-                                            ${applied || expired ? 'disabled' : ''}>
-                                        <i class="bi bi-send"></i>
+                                    <button id="btnApply" 
+                                            type="button" 
+                                            class="btn ${applied ? 'btn-success' : 'btn-primary'} flex-grow-1 d-flex justify-content-center align-items-center gap-2"
+                                            ${applied || expired ? 'disabled' : ''}
+                                            onclick="checkLoginAndApply()">
+
+                                      
+                                                <i class="bi bi-send"></i>
                                         <span>${applied ? 'Đã ứng tuyển' : 'Ứng tuyển ngay'}</span>
                                     </button>
 
@@ -360,10 +363,11 @@
                                     <h3 class="h5 fw-semibold mb-2">Sẵn sàng ứng tuyển?</h3>
                                     <p class="text-white-50 text-sm mb-4">Còn ${daysLeft} ngày để nộp hồ sơ. Đừng bỏ lỡ cơ hội này!</p>
 
-                                    <button id="btnApplySidebar" type="button" class="btn ${applied ? 'btn-success text-white' : 'btn-light text-primary'} fw-medium w-100"
-                                            data-bs-toggle="${applied ? '' : 'modal'}"
-                                            data-bs-target="${applied ? '' : '#applyCvModal'}"
-                                            ${applied ? 'disabled' : ''}>
+                                    <button id="btnApplySidebar" 
+                                            type="button" 
+                                            class="btn ${applied ? 'btn-success text-white' : 'btn-light text-primary'} fw-medium w-100"
+                                            onclick="checkLoginAndApply()"
+                                            ${applied || expired ? 'disabled' : ''}>
                                         ${applied ? 'Đã ứng tuyển' : 'Ứng tuyển ngay'}
                                     </button>
                                 </div>
@@ -475,6 +479,25 @@
                 </div>
             </div>
         </c:if>
+
+        <script>
+            function checkLoginAndApply() {
+
+                const isLoggedIn = ${sessionScope.user != null};
+
+                if (!isLoggedIn) {
+                    window.location.href =
+                            '${pageContext.request.contextPath}/login?required=apply';
+                    return;
+                }
+
+                // login rồi thì mở modal
+                const modal = new bootstrap.Modal(
+                        document.getElementById('applyCvModal')
+                        );
+                modal.show();
+            }
+        </script>
 
         <script>
             // Xử lý nút "Lưu tin" (Heart icon)

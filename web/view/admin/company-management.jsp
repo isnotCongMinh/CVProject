@@ -56,43 +56,85 @@
                     <!-- FILTER -->
 
                     <div class="card shadow-sm border-0 mb-4">
-
                         <div class="card-body">
 
-                            <div class="d-flex gap-2 flex-wrap">
+                            <form method="get"
+                                  action="${pageContext.request.contextPath}/admin/company-management">
 
-                                <a href="${pageContext.request.contextPath}/admin/company-management"
-                                   class="btn btn-outline-primary">
+                                <div class="row g-2">
 
-                                    Tất cả
+                                    <div class="col-md-4">
+                                        <input type="text"
+                                               name="keyword"
+                                               class="form-control"
+                                               placeholder="Tìm kiếm công ty..."
+                                               value="${param.keyword}">
+                                    </div>
 
-                                </a>
+                                    <div class="col-md-3">
 
-                                <a href="${pageContext.request.contextPath}/admin/company-management?status=PENDING"
-                                   class="btn btn-outline-warning">
+                                        <select name="status"
+                                                class="form-select">
 
-                                    Đang chờ xét duyệt
+                                            <option value="">
+                                                Tất cả trạng thái
+                                            </option>
 
-                                </a>
+                                            <option value="PENDING">
+                                                Đang chờ xét duyệt
+                                            </option>
 
-                                <a href="${pageContext.request.contextPath}/admin/company-management?status=APPROVED"
-                                   class="btn btn-outline-success">
+                                            <option value="APPROVED">
+                                                Đã chấp nhận
+                                            </option>
 
-                                    Đã được chấp nhận
+                                            <option value="REJECTED">
+                                                Đã từ chối
+                                            </option>
 
-                                </a>
+                                            <option value="LOCKED">
+                                                Đã khóa
+                                            </option>
 
-                                <a href="${pageContext.request.contextPath}/admin/company-management?status=REJECTED"
-                                   class="btn btn-outline-danger">
+                                        </select>
 
-                                    Bị từ chối
+                                    </div>
 
-                                </a>
+                                    <div class="col-md-3">
+                                        <select name="sort"
+                                                class="form-select">
 
-                            </div>
+                                            <option value="newest">
+                                                Ngày tạo mới nhất
+                                            </option>
+
+                                            <option value="oldest">
+                                                Ngày tạo cũ nhất
+                                            </option>
+
+                                            <option value="nameAsc">
+                                                Tên A-Z
+                                            </option>
+
+                                            <option value="nameDesc">
+                                                Tên Z-A
+                                            </option>
+
+                                        </select>
+                                    </div>
+
+                                    <div class="col-md-2">
+                                        <button type="submit"
+                                                class="btn btn-primary w-100">
+                                            Search
+                                        </button>
+                                    </div>
+
+                                </div>
+
+                            </form>
 
                         </div>
-
                     </div>
 
                     <!-- TABLE -->
@@ -101,188 +143,188 @@
 
                         <div class="table-responsive">
 
-                    <table class="table table-hover mb-0">
+                            <table class="table table-hover mb-0">
 
-                        <thead class="table-light">
-
-                            <tr>
-
-                                <th>Tên công ty</th>
-
-                                <th>Email</th>
-
-                                <th>Số điện thoại</th>
-
-                                <th>Trạng thái</th>
-
-                                <th>Hành động</th>
-
-                            </tr>
-
-                        </thead>
-
-                        <tbody>
-
-                            <c:choose>
-
-                                <c:when test="${empty companies}">
+                                <thead class="table-light">
 
                                     <tr>
 
-                                        <td colspan="5"
-                                            class="text-center py-5 text-muted">
+                                        <th>Tên công ty</th>
 
-                                            Không tìm thấy công ty
+                                        <th>Email</th>
 
-                                        </td>
+                                        <th>Số điện thoại</th>
+
+                                        <th>Trạng thái</th>
+
+                                        <th>Hành động</th>
 
                                     </tr>
 
-                                </c:when>
+                                </thead>
 
-                                <c:otherwise>
+                                <tbody>
 
-                                    <c:forEach items="${companies}" var="c">
+                                    <c:choose>
 
-                                        <tr>
+                                        <c:when test="${empty companies}">
 
-                                            <td class="fw-semibold">
-                                                ${c.companyName}
-                                            </td>
+                                            <tr>
 
-                                            <td>
-                                                ${c.email}
-                                            </td>
+                                                <td colspan="5"
+                                                    class="text-center py-5 text-muted">
 
-                                            <td>
-                                                ${c.phoneNumber}
-                                            </td>
+                                                    Không tìm thấy công ty
 
-                                            <td>
+                                                </td>
 
-                                                <c:choose>
+                                            </tr>
 
-                                                    <c:when test="${c.status == 'PENDING'}">
+                                        </c:when>
 
-                                                        <span class="badge bg-warning text-dark">
-                                                            Đang chờ xét duyệt
-                                                        </span>
+                                        <c:otherwise>
 
-                                                    </c:when>
+                                            <c:forEach items="${companies}" var="c">
 
-                                                    <c:when test="${c.status == 'APPROVED'}">
+                                                <tr>
 
-                                                        <span class="badge bg-success">
-                                                            Đã được chấp nhận
-                                                        </span>
+                                                    <td class="fw-semibold">
+                                                        ${c.companyName}
+                                                    </td>
 
-                                                    </c:when>
+                                                    <td>
+                                                        ${c.email}
+                                                    </td>
 
-                                                    <c:when test="${c.status == 'REJECTED'}">
+                                                    <td>
+                                                        ${c.phoneNumber}
+                                                    </td>
 
-                                                        <span class="badge bg-danger">
-                                                            Đã bị từ chối
-                                                        </span>
+                                                    <td>
 
-                                                    </c:when>
+                                                        <c:choose>
 
-                                                    <c:otherwise>
+                                                            <c:when test="${c.status == 'PENDING'}">
 
-                                                        <span class="badge bg-secondary">
-                                                            Đã khoá
-                                                        </span>
+                                                                <span class="badge bg-warning text-dark">
+                                                                    Đang chờ xét duyệt
+                                                                </span>
 
-                                                    </c:otherwise>
+                                                            </c:when>
 
-                                                </c:choose>
+                                                            <c:when test="${c.status == 'APPROVED'}">
 
-                                            </td>
+                                                                <span class="badge bg-success">
+                                                                    Đã được chấp nhận
+                                                                </span>
 
-                                            <td>
+                                                            </c:when>
 
-                                                <div class="d-flex gap-2">
+                                                            <c:when test="${c.status == 'REJECTED'}">
 
-                                                    <a href="${pageContext.request.contextPath}/admin/company?id=${c.companyId}"
-                                                       class="btn btn-outline-primary btn-sm">
+                                                                <span class="badge bg-danger">
+                                                                    Đã bị từ chối
+                                                                </span>
 
-                                                        Chi tiết
+                                                            </c:when>
 
-                                                    </a>
+                                                            <c:otherwise>
 
-                                                    <c:if test="${c.status == 'PENDING'}">
+                                                                <span class="badge bg-secondary">
+                                                                    Đã khoá
+                                                                </span>
 
-                                                        <form action="${pageContext.request.contextPath}/admin/company-management"
-                                                              method="post">
+                                                            </c:otherwise>
 
-                                                            <input type="hidden"
-                                                                   name="companyId"
-                                                                   value="${c.companyId}">
+                                                        </c:choose>
 
-                                                            <button type="submit"
-                                                                    name="action"
-                                                                    value="approve"
-                                                                    class="btn btn-success btn-sm">
+                                                    </td>
 
-                                                                Chấp nhận
+                                                    <td>
 
-                                                            </button>
+                                                        <div class="d-flex gap-2">
 
-                                                        </form>
+                                                            <a href="${pageContext.request.contextPath}/admin/company?id=${c.companyId}"
+                                                               class="btn btn-outline-primary btn-sm">
 
-                                                        <button type="button"
-                                                                class="btn btn-danger btn-sm"
-                                                                onclick="rejectCompany('${c.companyId}')">
+                                                                Chi tiết
 
-                                                            Từ chối
+                                                            </a>
 
-                                                        </button>
+                                                            <c:if test="${c.status == 'PENDING'}">
 
-                                                    </c:if>
-<c:if test="${c.status == 'APPROVED'}">
+                                                                <form action="${pageContext.request.contextPath}/admin/company-management"
+                                                                      method="post">
 
-    <button type="button"
-            class="btn btn-warning btn-sm"
-            onclick="banCompany('${c.companyId}')">
+                                                                    <input type="hidden"
+                                                                           name="companyId"
+                                                                           value="${c.companyId}">
 
-        Cấm công ty
+                                                                    <button type="submit"
+                                                                            name="action"
+                                                                            value="approve"
+                                                                            class="btn btn-success btn-sm">
 
-    </button>
+                                                                        Chấp nhận
 
-</c:if>
-                                                       <c:if test="${c.status == 'LOCKED'}">
+                                                                    </button>
 
-    <form action="${pageContext.request.contextPath}/admin/unban-company"
-          method="post">
+                                                                </form>
 
-        <input type="hidden"
-               name="companyId"
-               value="${c.companyId}">
+                                                                <button type="button"
+                                                                        class="btn btn-danger btn-sm"
+                                                                        onclick="rejectCompany('${c.companyId}')">
 
-        <button type="submit"
-                class="btn btn-success btn-sm">
+                                                                    Từ chối
 
-            Bỏ cấm công ty
+                                                                </button>
 
-        </button>
+                                                            </c:if>
+                                                            <c:if test="${c.status == 'APPROVED'}">
 
-    </form>
+                                                                <button type="button"
+                                                                        class="btn btn-warning btn-sm"
+                                                                        onclick="banCompany('${c.companyId}')">
 
-</c:if>
-                                                </div>
+                                                                    Cấm công ty
 
-                                            </td>
+                                                                </button>
 
-                                        </tr>
+                                                            </c:if>
+                                                            <c:if test="${c.status == 'LOCKED'}">
 
-                                    </c:forEach>
+                                                                <form action="${pageContext.request.contextPath}/admin/unban-company"
+                                                                      method="post">
 
-                                </c:otherwise>
+                                                                    <input type="hidden"
+                                                                           name="companyId"
+                                                                           value="${c.companyId}">
 
-                            </c:choose>
+                                                                    <button type="submit"
+                                                                            class="btn btn-success btn-sm">
 
-                        </tbody>
+                                                                        Bỏ cấm công ty
 
-                    </table>
+                                                                    </button>
+
+                                                                </form>
+
+                                                            </c:if>
+                                                        </div>
+
+                                                    </td>
+
+                                                </tr>
+
+                                            </c:forEach>
+
+                                        </c:otherwise>
+
+                                    </c:choose>
+
+                                </tbody>
+
+                            </table>
 
                         </div>
 
@@ -312,119 +354,119 @@
                    id="rejectReason">
 
         </form>
- <!-- Ban Form-->
- <form id="banForm"
-      action="${pageContext.request.contextPath}/admin/ban-company"
-      method="post"
-      style="display:none;">
+        <!-- Ban Form-->
+        <form id="banForm"
+              action="${pageContext.request.contextPath}/admin/ban-company"
+              method="post"
+              style="display:none;">
 
-    <input type="hidden"
-           name="companyId"
-           id="banCompanyId">
+            <input type="hidden"
+                   name="companyId"
+                   id="banCompanyId">
 
-    <input type="hidden"
-           name="reason"
-           id="banReason">
+            <input type="hidden"
+                   name="reason"
+                   id="banReason">
 
-</form>
+        </form>
         <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
         <script>
 
-                                                                    function rejectCompany(companyId) {
+                                                                            function rejectCompany(companyId) {
 
-                                                                        Swal.fire({
+                                                                                Swal.fire({
 
-                                                                            title: 'Từ chối công ty',
+                                                                                    title: 'Từ chối công ty',
 
-                                                                            input: 'textarea',
+                                                                                    input: 'textarea',
 
-                                                                            inputLabel: 'Lí do',
+                                                                                    inputLabel: 'Lí do',
 
-                                                                            inputPlaceholder:
-                                                                                    'Nhập lí do từ chối...',
+                                                                                    inputPlaceholder:
+                                                                                            'Nhập lí do từ chối...',
 
-                                                                            showCancelButton: true,
+                                                                                    showCancelButton: true,
 
-                                                                            confirmButtonText: 'Từ chối',
+                                                                                    confirmButtonText: 'Từ chối',
 
-                                                                            cancelButtonText: 'Huỷ',
+                                                                                    cancelButtonText: 'Huỷ',
 
-                                                                            inputValidator: (value) => {
+                                                                                    inputValidator: (value) => {
 
-                                                                                if (!value) {
-                                                                                    return 'Hãy nhập lí do từ chối!';
-                                                                                }
+                                                                                        if (!value) {
+                                                                                            return 'Hãy nhập lí do từ chối!';
+                                                                                        }
+
+                                                                                    }
+
+                                                                                }).then((result) => {
+
+                                                                                    if (result.isConfirmed) {
+
+                                                                                        document.getElementById(
+                                                                                                'rejectCompanyId'
+                                                                                                ).value = companyId;
+
+                                                                                        document.getElementById(
+                                                                                                'rejectReason'
+                                                                                                ).value = result.value;
+
+                                                                                        document.getElementById(
+                                                                                                'rejectForm'
+                                                                                                ).submit();
+                                                                                    }
+
+                                                                                });
 
                                                                             }
+                                                                            function banCompany(companyId) {
 
-                                                                        }).then((result) => {
+                                                                                Swal.fire({
 
-                                                                            if (result.isConfirmed) {
+                                                                                    title: 'Cấm công ty',
 
-                                                                                document.getElementById(
-                                                                                        'rejectCompanyId'
-                                                                                        ).value = companyId;
+                                                                                    input: 'textarea',
 
-                                                                                document.getElementById(
-                                                                                        'rejectReason'
-                                                                                        ).value = result.value;
+                                                                                    inputLabel: 'Lí do cấm',
 
-                                                                                document.getElementById(
-                                                                                        'rejectForm'
-                                                                                        ).submit();
+                                                                                    inputPlaceholder:
+                                                                                            'Hãy nhập lí do cấm công ty...',
+
+                                                                                    showCancelButton: true,
+
+                                                                                    confirmButtonText: 'Cấm',
+
+                                                                                    cancelButtonText: 'Huỷ',
+
+                                                                                    inputValidator: (value) => {
+
+                                                                                        if (!value) {
+                                                                                            return 'Hãy nhập lí do cấm!';
+                                                                                        }
+
+                                                                                    }
+
+                                                                                }).then((result) => {
+
+                                                                                    if (result.isConfirmed) {
+
+                                                                                        document.getElementById(
+                                                                                                'banCompanyId'
+                                                                                                ).value = companyId;
+
+                                                                                        document.getElementById(
+                                                                                                'banReason'
+                                                                                                ).value = result.value;
+
+                                                                                        document.getElementById(
+                                                                                                'banForm'
+                                                                                                ).submit();
+                                                                                    }
+
+                                                                                });
+
                                                                             }
-
-                                                                        });
-
-                                                                    }
-function banCompany(companyId) {
-
-    Swal.fire({
-
-        title: 'Cấm công ty',
-
-        input: 'textarea',
-
-        inputLabel: 'Lí do cấm',
-
-        inputPlaceholder:
-                'Hãy nhập lí do cấm công ty...',
-
-        showCancelButton: true,
-
-        confirmButtonText: 'Cấm',
-
-        cancelButtonText: 'Huỷ',
-
-        inputValidator: (value) => {
-
-            if (!value) {
-                return 'Hãy nhập lí do cấm!';
-            }
-
-        }
-
-    }).then((result) => {
-
-        if (result.isConfirmed) {
-
-            document.getElementById(
-                    'banCompanyId'
-                    ).value = companyId;
-
-            document.getElementById(
-                    'banReason'
-                    ).value = result.value;
-
-            document.getElementById(
-                    'banForm'
-                    ).submit();
-        }
-
-    });
-
-}
         </script>
 
         <%@ include file="./../public/notify.jsp" %>

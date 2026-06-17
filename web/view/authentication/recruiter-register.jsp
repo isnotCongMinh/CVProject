@@ -127,11 +127,11 @@
 
 
                                 <div class="form-field">
-                                    <label>Tên người dùng *</label>
+                                    <label>Tên tài khoản *</label>
                                     <input type="text"
                                            name="username"
                                            value="${param.username}"
-                                           placeholder="congtyA"
+                                           placeholder="Nhập tên tài khoản"
                                            required>
                                 </div>
 
@@ -140,7 +140,7 @@
                                     <input type="email"
                                            name="email"
                                            value="${param.email}"
-                                           placeholder="example@gmail.com"
+                                           placeholder="Nhập email"
                                            required>
                                 </div>
 
