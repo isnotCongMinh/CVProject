@@ -187,7 +187,7 @@
                                            name="dateOfBirth"
                                            value="${param.dateOfBirth}">
                                 </div>
-<div class="form-field">
+                                <div class="form-field">
                                     <label>Giới tính</label>
                                     <select name="gender">
                                         <option value="">-- Chọn giới tính --</option>
@@ -196,7 +196,7 @@
                                         <option value="OTHER">Khác</option>
                                     </select>
                                 </div>
-                                
+
 
                                 <div class="form-field full-width">
                                     <label>Địa chỉ</label>
