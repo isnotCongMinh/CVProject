@@ -6,6 +6,7 @@ public class Comment {
     private String commentId;
     private String postId;
     private String userCreated;
+    private User user;
     private String content;
     private LocalDateTime createdAt;
 
@@ -28,6 +29,9 @@ public class Comment {
 
     public String getUserCreated() { return userCreated; }
     public void setUserCreated(String userCreated) { this.userCreated = userCreated; }
+
+    public User getUser() { return user; }
+    public void setUser(User user) { this.user = user; }
 
     public String getContent() { return content; }
     public void setContent(String content) { this.content = content; }

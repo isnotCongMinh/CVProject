@@ -2,6 +2,7 @@ package dal.blog;
 
 import dal.DAO;
 import model.Comment;
+import model.User;
 import java.sql.*;
 import java.util.*;
 
@@ -10,9 +11,11 @@ public class CommentDAO extends DAO {
     public List<Comment> getCommentsByPostId(String postId) {
         List<Comment> list = new ArrayList<>();
         String sql = """
-            SELECT * FROM tb_comments
-            WHERE post_id = ?
-            ORDER BY created_at ASC
+            SELECT c.*, u.user_id, u.full_name, u.avatar_url
+            FROM tb_comments c
+            LEFT JOIN tb_users u ON c.user_created = u.user_id
+            WHERE c.post_id = ?
+            ORDER BY c.created_at ASC
             """;
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setString(1, postId);
@@ -26,7 +29,12 @@ public class CommentDAO extends DAO {
     }
 
     public Comment getCommentById(String commentId) {
-        String sql = "SELECT * FROM tb_comments WHERE comment_id = ?";
+        String sql = """
+            SELECT c.*, u.user_id, u.full_name, u.avatar_url
+            FROM tb_comments c
+            LEFT JOIN tb_users u ON c.user_created = u.user_id
+            WHERE c.comment_id = ?
+            """;
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setString(1, commentId);
             try (ResultSet rs = ps.executeQuery()) {
@@ -57,9 +65,14 @@ public class CommentDAO extends DAO {
 
     public boolean deleteComment(String commentId, String requestingUserId) {
         Comment existing = getCommentById(commentId);
-        if (existing == null || !existing.getUserCreated().equals(requestingUserId)) {
+        if (existing == null || existing.getUserCreated() == null
+                || !existing.getUserCreated().equals(requestingUserId)) {
             return false;
         }
+        return deleteComment(commentId);
+    }
+
+    public boolean deleteComment(String commentId) {
         String sql = "DELETE FROM tb_comments WHERE comment_id = ?";
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setString(1, commentId);
@@ -102,6 +115,17 @@ public class CommentDAO extends DAO {
         c.setContent(rs.getString("content"));
         Timestamp ca = rs.getTimestamp("created_at");
         if (ca != null) c.setCreatedAt(ca.toLocalDateTime());
+        try {
+            if (rs.getString("user_id") != null) {
+                User u = new User();
+                u.setUserId(rs.getString("user_id"));
+                u.setFullName(rs.getString("full_name"));
+                u.setAvatarUrl(rs.getString("avatar_url"));
+                c.setUser(u);
+            }
+        } catch (SQLException ignored) {
+            // Some legacy queries may not include joined user columns.
+        }
         return c;
     }
 }

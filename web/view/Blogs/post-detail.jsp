@@ -91,7 +91,7 @@
 
                                     <c:if test="${sessionScope.user.userId eq post.userCreated.userId
                                                   or sessionScope.user.role eq 'SYSTEM_ADMIN'}">
-                                          <a href="$${pageContext.request.requestURI}/blog/edit?postId=${post.postId}"
+                                          <a href="${pageContext.request.contextPath}/blog/edit?postId=${post.postId}"
                                              class="btn-icon btn-icon-edit" title="Sửa bài">
                                               <i class="bi bi-pencil"></i>
                                           </a>
@@ -187,7 +187,7 @@
                         <hr class="form-divider mx-4">
 
                         <!-- Comment list -->
-<%--                        <div class="cmt-list">
+                        <div class="cmt-list">
                             <c:choose>
                                 <c:when test="${empty comments}">
                                     <div class="empty-wrap" style="padding:40px 20px">
@@ -200,15 +200,17 @@
                                         <div class="cmt-item" id="cmt-${cmt.commentId}">
                                             <div class="post-avatar" style="flex-shrink:0;align-self:flex-start">
                                                 <c:choose>
-                                                    <c:when test="${not empty cmt.userCreated.fullName}">
-                                                        ${fn:toUpperCase(fn:substring(cmt.userCreated.fullName, 0, 1))}
+                                                    <c:when test="${not empty cmt.user.fullName}">
+                                                        ${fn:toUpperCase(fn:substring(cmt.user.fullName, 0, 1))}
                                                     </c:when>
                                                     <c:otherwise>U</c:otherwise>
                                                 </c:choose>
                                             </div>
                                             <div class="cmt-bubble">
                                                 <div class="cmt-meta">
-                                                    <span class="cmt-author">${fn:escapeXml(cmt.userCreated.fullName)}</span>
+                                                    <span class="cmt-author">
+                                                        <c:out value="${cmt.user.fullName}" default="Unknown"/>
+                                                    </span>
                                                     <span class="cmt-time">
                                                         <c:if test="${cmt.createdAt != null}">
                                                             ${fn:substring(cmt.createdAt.toString(), 0, 16).replace('T', ' ')}
@@ -217,7 +219,7 @@
                                                 </div>
                                                 <p class="cmt-text">${fn:escapeXml(cmt.content)}</p>
 
-                                                <c:if test="${sessionScope.user.userId eq cmt.userCreated.userId
+                                                <c:if test="${sessionScope.user.userId eq cmt.userCreated
                                                               or sessionScope.user.userId eq post.userCreated.userId
                                                               or sessionScope.user.role eq 'SYSTEM_ADMIN'}">
                                                       <button class="btn-cmt-del"
@@ -230,7 +232,7 @@
                                     </c:forEach>
                                 </c:otherwise>
                             </c:choose>
-                        </div> --%>
+                        </div>
 
                     </div>
 
@@ -252,6 +254,7 @@
               method="post" style="display:none">
             <input type="hidden" name="commentId" id="deleteCommentId">
             <input type="hidden" name="postId"    id="deleteCommentPostId">
+            <input type="hidden" name="back" value="/blog/detail?postId=${post.postId}">
         </form>
 
         <!-- Lightbox -->

@@ -29,8 +29,47 @@
                                placeholder="Tìm kiếm bài đăng..."
                                value="${fn:escapeXml(param.keyword)}">
                     </form>
-
-                    <div class="ms-auto">
+            <div class="ms-auto d-flex align-items-center gap-2">
+                        <c:if test="${not empty sessionScope.user}">
+                            <div class="dropdown">
+                                <button class="btn btn-light position-relative shadow-sm"
+                                        type="button"
+                                        data-bs-toggle="dropdown"
+                                        data-bs-auto-close="outside"
+                                        title="Thong bao">
+                                    <i class="bi bi-bell"></i>
+                                    <c:if test="${blogUnreadNotifications > 0}">
+                                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                                            ${blogUnreadNotifications}
+                                        </span>
+                                    </c:if>
+                                </button>
+                                <div class="dropdown-menu dropdown-menu-end shadow border-0 p-2"
+                                     style="min-width:320px;border-radius:14px">
+                                    <div class="fw-semibold px-2 py-2">Thong bao</div>
+                                    <c:choose>
+                                        <c:when test="${empty blogNotifications}">
+                                            <div class="text-muted px-2 py-3" style="font-size:13px">
+                                                Chua co thong bao nao.
+                                            </div>
+                                        </c:when>
+                                        <c:otherwise>
+                                            <c:forEach items="${blogNotifications}" var="noti">
+                                                <a class="dropdown-item rounded-3 py-2 ${noti.isRead ? '' : 'fw-semibold bg-light'}"
+                                                   href="${pageContext.request.contextPath}/notification/read?id=${noti.id}">
+                                                    <div class="fw-semibold" style="font-size:13px">
+                                                        <c:out value="${noti.title}"/>
+                                                    </div>
+                                                    <div class="text-muted" style="font-size:12px;white-space:normal">
+                                                        <c:out value="${noti.message}"/>
+                                                    </div>
+                                                </a>
+                                            </c:forEach>
+                                        </c:otherwise>
+                                    </c:choose>
+                                </div>
+                            </div>
+                        </c:if>
                         <a href="${pageContext.request.contextPath}/blog/create" class="btn-create d-inline-flex mt-3">
                             <i class="bi bi-plus-lg"></i> Tạo bài đăng
                         </a>
@@ -44,20 +83,22 @@
 
             <!-- Toolbar -->
             <div class="d-flex align-items-center justify-content-between mb-4">
-                <p class="mb-0 text-muted" style="font-size:13px">
-                    <c:choose>
-                        <c:when test="${not empty posts}">
-                            <strong>${fn:length(posts)}</strong> bài đăng
-                            <c:if test="${not empty param.keyword}">
-                                cho "<strong><c:out value="${param.keyword}"/></strong>"
-                            </c:if>
-                        </c:when>
-                        <c:otherwise>Chưa có bài đăng nào</c:otherwise>
-                    </c:choose>
-                </p>
+                <div class="status-tabs">
+        <a href="${pageContext.request.contextPath}/blog?keyword=${fn:escapeXml(param.keyword)}&sort=${param.sort}"
+           class="status-tab ${empty mine or mine ne '1' ? 'tab-all' : ''}">
+            <i class="bi bi-grid me-1"></i>Tất cả
+        </a>
+
+        <c:if test="${not empty sessionScope.user}">
+            <a href="${pageContext.request.contextPath}/blog?mine=1&keyword=${fn:escapeXml(param.keyword)}&sort=${param.sort}"
+               class="status-tab ${mine eq '1' ? 'tab-approve' : ''}">
+                <i class="bi bi-person-check me-1"></i>Bài của tôi
+            </a>
+        </c:if>
+    </div>
                 <select class="form-select form-select-sm w-auto shadow-sm border-0 bg-white"
                         style="border-radius:10px;font-size:13px"
-                        onchange="location = '${pageContext.request.contextPath}/blog?sort=' + this.value + '&keyword=${fn:escapeXml(param.keyword)}'">
+                        onchange="location = '${pageContext.request.contextPath}/blog?mine=${mine}&sort=' + this.value + '&keyword=${fn:escapeXml(param.keyword)}'">
                     <option value="newest" ${param.sort eq 'newest' or empty param.sort ? 'selected' : ''}>Mới nhất</option>
                     <option value="oldest" ${param.sort eq 'oldest' ? 'selected' : ''}>Cũ nhất</option>
                 </select>
@@ -209,19 +250,19 @@
                             <ul class="pagination">
                                 <li class="page-item ${currentPage <= 1 ? 'disabled' : ''}">
                                     <a class="page-link"
-                                      href="${pageContext.request.contextPath}/blog?page=${currentPage - 1}&keyword=${fn:escapeXml(param.keyword)}&sort=${param.sort}"
+                                      href="${pageContext.request.contextPath}/blog?page=${currentPage - 1}&mine=${mine}&keyword=${fn:escapeXml(param.keyword)}&sort=${param.sort}">
                                         <i class="bi bi-chevron-left"></i>
                                     </a>
                                 </li>
                                 <c:forEach begin="1" end="${totalPages}" var="p">
                                     <li class="page-item ${p eq currentPage ? 'active' : ''}">
                                         <a class="page-link"
-                                           href="${pageContext.request.contextPath}/blog?page=${p}&keyword=${fn:escapeXml(param.keyword)}&sort=${param.sort}"
+                                           href="${pageContext.request.contextPath}/blog?page=${p}&mine=${mine}&keyword=${fn:escapeXml(param.keyword)}&sort=${param.sort}">${p}</a>
                                     </li>
                                 </c:forEach>
                                 <li class="page-item ${currentPage >= totalPages ? 'disabled' : ''}">
                                     <a class="page-link"
-                                       href="${pageContext.request.contextPath}/blog?page=${currentPage + 1}&keyword=${fn:escapeXml(param.keyword)}&sort=${param.sort}"
+                                       href="${pageContext.request.contextPath}/blog?page=${currentPage + 1}&mine=${mine}&keyword=${fn:escapeXml(param.keyword)}&sort=${param.sort}">
                                         <i class="bi bi-chevron-right"></i>
                                     </a>
                                 </li>

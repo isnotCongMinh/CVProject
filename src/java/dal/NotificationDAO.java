@@ -1,0 +1,116 @@
+package dal;
+
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Timestamp;
+import java.util.ArrayList;
+import java.util.List;
+import model.Notification;
+
+public class NotificationDAO extends DAO {
+
+    public boolean createNotification(String userId, String senderId, String type,
+            String title, String message, String actionUrl) {
+        String sql = """
+            INSERT INTO tb_notifications
+                (user_id, sender_id, type, title, message, action_url, is_read, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, 0, GETDATE())
+            """;
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, userId);
+            ps.setString(2, senderId);
+            ps.setString(3, type);
+            ps.setString(4, title);
+            ps.setString(5, message);
+            ps.setString(6, actionUrl);
+            return ps.executeUpdate() > 0;
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return false;
+    }
+
+    public List<Notification> getLatestByUserId(String userId, int limit) {
+        List<Notification> list = new ArrayList<>();
+        String sql = """
+            SELECT TOP (?) id, user_id, sender_id, type, title, message, action_url, is_read, created_at
+            FROM tb_notifications
+            WHERE user_id = ?
+            ORDER BY created_at DESC
+            """;
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setInt(1, limit);
+            ps.setString(2, userId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    list.add(mapRow(rs));
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return list;
+    }
+
+    public int countUnreadByUserId(String userId) {
+        String sql = "SELECT COUNT(*) FROM tb_notifications WHERE user_id = ? AND is_read = 0";
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, userId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) return rs.getInt(1);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return 0;
+    }
+
+    public String markAsReadAndGetActionUrl(long notificationId, String userId) {
+        String actionUrl = null;
+        String selectSql = """
+            SELECT action_url
+            FROM tb_notifications
+            WHERE id = ? AND user_id = ?
+            """;
+        try (PreparedStatement ps = connection.prepareStatement(selectSql)) {
+            ps.setLong(1, notificationId);
+            ps.setString(2, userId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    actionUrl = rs.getString("action_url");
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return null;
+        }
+
+        if (actionUrl == null) return null;
+
+        String updateSql = "UPDATE tb_notifications SET is_read = 1 WHERE id = ? AND user_id = ?";
+        try (PreparedStatement ps = connection.prepareStatement(updateSql)) {
+            ps.setLong(1, notificationId);
+            ps.setString(2, userId);
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return actionUrl;
+    }
+
+    private Notification mapRow(ResultSet rs) throws SQLException {
+        Notification n = new Notification();
+        n.setId(rs.getLong("id"));
+        n.setUserId(rs.getString("user_id"));
+        n.setSenderId(rs.getString("sender_id"));
+        n.setType(rs.getString("type"));
+        n.setTitle(rs.getString("title"));
+        n.setMessage(rs.getString("message"));
+        n.setActionUrl(rs.getString("action_url"));
+        n.setIsRead(rs.getBoolean("is_read"));
+        Timestamp createdAt = rs.getTimestamp("created_at");
+        if (createdAt != null) n.setCreatedAt(createdAt.toLocalDateTime());
+        return n;
+    }
+}
