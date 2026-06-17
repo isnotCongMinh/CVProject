@@ -30,8 +30,9 @@ public class Job {
     private String companyLogo;
     private String companyPhone;
     private String jobCategoryId ;
+    private String rejectReason;
 
-    public Job(String jobId, String companyId, String title, String userCreated, JobSalary salary, String location, JobExperience experience, JobLevel level, int quantity, LocalDateTime expiredAt, String description, String requirements, String benefits, JobStatus status, LocalDateTime approveAt, LocalDateTime createdAt, LocalDateTime updatedAt, String companyName, String companyLogo, String companyPhone, String jobCategoryId ) {
+    public Job(String jobId, String companyId, String title, String userCreated, JobSalary salary, String location, JobExperience experience, JobLevel level, int quantity, LocalDateTime expiredAt, String description, String requirements, String benefits, JobStatus status, LocalDateTime approveAt, LocalDateTime createdAt, LocalDateTime updatedAt, String companyName, String companyLogo, String companyPhone, String jobCategoryId, String rejectReason) {
         this.jobId = jobId;
         this.companyId = companyId;
         this.title = title;
@@ -53,19 +54,12 @@ public class Job {
         this.companyLogo = companyLogo;
         this.companyPhone = companyPhone;
         this.jobCategoryId = jobCategoryId;
+        this.rejectReason = rejectReason;
     }
 
     public Job() {
     }
 
-    public String getJobCategoryId() {
-        return jobCategoryId;
-    }
-
-    public void setJobCategoryId(String jobCategoryId) {
-        this.jobCategoryId = jobCategoryId;
-    }
-    
     public String getJobId() {
         return jobId;
     }
@@ -225,6 +219,24 @@ public class Job {
     public void setCompanyPhone(String companyPhone) {
         this.companyPhone = companyPhone;
     }
+
+    public String getJobCategoryId() {
+        return jobCategoryId;
+    }
+
+    public void setJobCategoryId(String jobCategoryId) {
+        this.jobCategoryId = jobCategoryId;
+    }
+
+    public String getRejectReason() {
+        return rejectReason;
+    }
+
+    public void setRejectReason(String rejectReason) {
+        this.rejectReason = rejectReason;
+    }
+
+    
     
     
     

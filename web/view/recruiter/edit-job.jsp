@@ -1,6 +1,7 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
-
+<%@ taglib prefix="fn"
+uri="http://java.sun.com/jsp/jstl/functions" %>
 <!DOCTYPE html>
 <html>
     <head>
@@ -10,7 +11,8 @@
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
         <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.css" rel="stylesheet">
         <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" rel="stylesheet">
-
+<link href="https://cdn.jsdelivr.net/npm/tom-select/dist/css/tom-select.bootstrap5.min.css"
+      rel="stylesheet"> 
         <style>
             body {
                 background: #f8fafc;
@@ -269,7 +271,7 @@
         Số lượng tuyển <span class="text-danger">*</span>
     </label>
 
-    <input type="number"
+    <input type="text"
            id="quantity"
            class="form-control"
            name="quantity"
@@ -283,11 +285,42 @@
 
                                         <div class="col-md-4">
                                             <label class="form-label fw-medium text-dark">Hạn nộp hồ sơ <span class="text-danger">*</span></label>
-                                            <input type="date" class="form-control" name="expired_at" value="${job.expiredAt.toLocalDate()}" required>
+                                            <input type="date" class="form-control" name="expired_at"    value="${job.expiredAt.toLocalDate()}" required>
                                         </div>
                                     </div>
+<label class="form-label fw-bold">
+    Kĩ năng
+</label>
 
-                                    <div class="form-section-title mt-5"><i class="bi bi-wallet2 me-2"></i>Lương & Kinh nghiệm</div>
+<select
+    id="skills"
+    multiple
+    class="form-select"
+    name="skills">
+
+    <c:forEach items="${skills}" var="s">
+
+        <c:set var="checked" value="false"/>
+
+        <c:forEach items="${selectedSkills}" var="selected">
+
+            <c:if test="${selected eq s.skillId}">
+                <c:set var="checked" value="true"/>
+            </c:if>
+
+        </c:forEach>
+
+        <option value="${s.skillId}"
+                <c:if test="${checked}">
+                    selected="selected"
+                </c:if>>
+            ${s.name}
+        </option>
+
+    </c:forEach>
+
+</select>
+                                    <div class="form-section-title mt-5"><i class="bi bi-wallet2 me-2"></i>Lương & Kinh nghiệm</div>    
                                     <div class="row g-4 mb-4">
 
                                         <div class="col-xl-6">
@@ -295,7 +328,7 @@
                                                 <label class="form-label fw-bold text-primary mb-3">Mức lương đề nghị</label>
                                                 <div class="radio-grid">
                                                     <div class="form-check">
-                                                        <input class="form-check-input" type="radio" name="salary" id="sal1" value="UNDER_10_MILLION"   ${job.salary.name() eq 'UNDER_10_MILLION' ? 'checked' : ''}>
+                                                        <input class="form-check-input" type="radio" name="salary" id="sal1" value="UNDER_10_MILLION"   ${job.salary.name() eq 'UNDER_10_MILLION' ? 'checked' : ''} >
                                                         <label class="form-check-label" for="sal1">Dưới 10 triệu</label>
                                                     </div>
                                                     <div class="form-check">
@@ -541,6 +574,15 @@ quantity.addEventListener("input", function () {
 
     quantityError.innerText = "";
 
+});
+</script>
+<script src="https://cdn.jsdelivr.net/npm/tom-select/dist/js/tom-select.complete.min.js"></script>
+
+<script>
+new TomSelect("#skills", {
+    plugins:['remove_button'],
+    create:false,
+    maxItems:null
 });
 </script>
     </body>

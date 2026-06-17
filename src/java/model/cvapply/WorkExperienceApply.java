@@ -1,37 +1,37 @@
-package model.cvupload;
+package model.cvapply;
 
 import java.time.LocalDateTime;
 
-public class ProjectApply {
+public class WorkExperienceApply {
 
-    private String projectId;
+    private String experienceId;
     private String cvId;
     private LocalDateTime dateStart;
     private LocalDateTime dateEnd;
-    private String projectName;
+    private String companyName;
     private String position;
     private String description;
 
-    public ProjectApply() {
+    public WorkExperienceApply() {
     }
 
-    public ProjectApply(String projectId, String cvId, LocalDateTime dateStart, 
-                        LocalDateTime dateEnd, String projectName, String position, String description) {
-        this.projectId = projectId;
+    public WorkExperienceApply(String experienceId, String cvId, LocalDateTime dateStart, 
+                               LocalDateTime dateEnd, String companyName, String position, String description) {
+        this.experienceId = experienceId;
         this.cvId = cvId;
         this.dateStart = dateStart;
         this.dateEnd = dateEnd;
-        this.projectName = projectName;
+        this.companyName = companyName;
         this.position = position;
         this.description = description;
     }
 
-    public String getProjectId() {
-        return projectId;
+    public String getExperienceId() {
+        return experienceId;
     }
 
-    public void setProjectId(String projectId) {
-        this.projectId = projectId;
+    public void setExperienceId(String experienceId) {
+        this.experienceId = experienceId;
     }
 
     public String getCvId() {
@@ -58,12 +58,12 @@ public class ProjectApply {
         this.dateEnd = dateEnd;
     }
 
-    public String getProjectName() {
-        return projectName;
+    public String getCompanyName() {
+        return companyName;
     }
 
-    public void setProjectName(String projectName) {
-        this.projectName = projectName;
+    public void setCompanyName(String companyName) {
+        this.companyName = companyName;
     }
 
     public String getPosition() {

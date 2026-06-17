@@ -43,6 +43,14 @@ public class LoginServlet extends HttpServlet {
             }
         }
 
+        if ("apply".equals(request.getParameter("required"))) {
+            request.setAttribute("type", "error");
+            request.setAttribute(
+                    "mess",
+                    "Bạn phải đăng nhập để ứng tuyển."
+            );
+        }
+
         request.getRequestDispatcher(
                 "/view/authentication/login.jsp"
         ).forward(request, response);

@@ -5,10 +5,65 @@ import enums.SkillStatus;
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import model.CvSkill;
 import model.Skill;
+import model.cvapply.CvApplySkill;
 
 public class SkillDAO extends DAO {
+
+    public List<Skill> getListSkillByJobCategoryId(String jobCategoryId) {
+        List<Skill> skillList = new ArrayList<>();
+        String sql = """
+                SELECT skill_id,
+                       job_category_id,
+                       name,
+                       status,
+                       icon_url,
+                       created_at,
+                       updated_at
+                FROM tb_skills
+                WHERE job_category_id = ?
+                ORDER BY created_at DESC
+                """;
+
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, jobCategoryId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    Skill skill = new Skill();
+                    skill.setSkillId(rs.getString("skill_id"));
+                    skill.setJobCategoryId(rs.getString("job_category_id"));
+                    skill.setName(rs.getString("name"));
+
+                    String rawStatus = rs.getString("status");
+                    if (rawStatus != null && !rawStatus.isBlank()) {
+                        try {
+                            skill.setStatus(SkillStatus.valueOf(rawStatus.trim().toUpperCase(Locale.ROOT)));
+                        } catch (IllegalArgumentException ignored) {
+                            skill.setStatus(null);
+                        }
+                    }
+
+                    Timestamp createdAt = rs.getTimestamp("created_at");
+                    if (createdAt != null) {
+                        skill.setCreatedAt(createdAt.toLocalDateTime());
+                    }
+
+                    Timestamp updatedAt = rs.getTimestamp("updated_at");
+                    if (updatedAt != null) {
+                        skill.setUpdatedAt(updatedAt.toLocalDateTime());
+                    }
+                    skillList.add(skill);
+                }
+            }
+        } catch (SQLException e) {
+            status = e.getMessage();
+            throw new IllegalArgumentException("Không thể tải danh sách kỹ năng.", e);
+        }
+
+        return skillList;
+    }
 
     public List<Skill> getListSkillByJobId(String jobId) {
         try {
@@ -219,5 +274,33 @@ public class SkillDAO extends DAO {
             throw new IllegalArgumentException("Hệ thống lỗi vui lòng thực hiện sau.");
         }
     }
+    
+    public void createListSkillApply(List<CvApplySkill> cvSkills) {
+        try {
+            String sql = """
+                    INSERT INTO [dbo].[tb_cv_apply_skill]
+                                    ([cv_apply_skill_id]
+                                    ,[skill_id]
+                                    ,[cv_apply_id])
+                              VALUES
+                               ( ?, ?, ? )
+                    """;
+            int index = 1;
+            PreparedStatement ps = this.connection.prepareStatement(sql);
+            for (CvApplySkill cs : cvSkills) {
+                index = 1;
+                ps.setString(index++, cs.getCvApplySkillId());
+                ps.setString(index++, cs.getSkillId());
+                ps.setString(index++, cs.getCvApplyId());
+                ps.addBatch();
+            }
+            ps.executeBatch();
+            ps.close();
 
+        } catch (Exception e) {
+            this.status = e.getMessage();
+            e.printStackTrace();
+            throw new IllegalArgumentException("Hệ thống lỗi vui lòng thực hiện sau.");
+        }
+    }
 }

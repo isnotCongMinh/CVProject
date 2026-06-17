@@ -16,10 +16,7 @@
 <section class="hero-section">
     <div class="container text-center">
 
-        <div class="hero-badge mb-4">
-            <i class="bi bi-graph-up"></i>
-            Hơn 10,000+ việc làm IT đang tuyển dụng
-        </div>
+        
 
         <h1 class="fw-bold display-4">
             Tìm công việc IT <br>

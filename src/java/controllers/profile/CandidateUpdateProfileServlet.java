@@ -312,6 +312,11 @@ public class CandidateUpdateProfileServlet extends HttpServlet {
             return;
         }
 
+        if (!dateOfBirth.matches("\\d{2}/\\d{2}/\\d{4}")) {
+            fieldErrors.put("dateOfBirth", "Ngày sinh phải có định dạng dd/mm/yyyy.");
+            return;
+        }
+
         try {
             LocalDate parsedDate = parseDateOfBirth(dateOfBirth);
 
@@ -319,7 +324,7 @@ public class CandidateUpdateProfileServlet extends HttpServlet {
                 fieldErrors.put("dateOfBirth", "Ngày sinh không được lớn hơn ngày hiện tại.");
             }
         } catch (DateTimeParseException e) {
-            fieldErrors.put("dateOfBirth", "Ngày sinh phải có định dạng dd/mm/yyyy.");
+            fieldErrors.put("dateOfBirth", "Ngày sinh không hợp lệ.");
         }
     }
 
