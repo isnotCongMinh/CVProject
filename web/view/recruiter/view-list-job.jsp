@@ -258,7 +258,7 @@
                                             <input type="text"
                                                    class="form-control"
                                                    name="keyword"
-                                                   placeholder="Tìm kiếm công việc..."
+                                                   placeholder="Tìm kiếm tên công việc..."
                                                    value="${searchQuery}">
                                         </div>
                                     </div>
@@ -274,11 +274,11 @@
                                                 <option value="${s.value}"
                                                         ${statusFilter eq s.value ? 'selected' : ''}>
                                                     ${s.value.equalsIgnoreCase("pending") ? "Chờ duyệt"
-                                                        : s.value.equalsIgnoreCase("approve") ? "Đã duyệt"
-                                                        : s.value.equalsIgnoreCase("reject") ? "Từ chối"
-                                                        : s.value.equalsIgnoreCase("expired") ? "Hết hạn"
-                                                        : s.value.equalsIgnoreCase("deleted") ? "Đã xóa"
-                                                        : s.value}
+                                                      : s.value.equalsIgnoreCase("approve") ? "Đã duyệt"
+                                                      : s.value.equalsIgnoreCase("reject") ? "Từ chối"
+                                                      : s.value.equalsIgnoreCase("expired") ? "Hết hạn"
+                                                      : s.value.equalsIgnoreCase("deleted") ? "Đã xóa"
+                                                      : s.value}
                                                 </option>
                                             </c:forEach>
                                         </select>
@@ -313,9 +313,11 @@
                             <table class="table table-hover align-middle mb-0">
                                 <thead class="table-light">
                                     <tr class="text-center">
-                                        <th>Mã JD</th>
-                                        <th>Công việc</th>
-                                        <th>Số lượng</th>
+
+                                        <th>Tên công việc</th>
+                                        <th>Số lượng tuyển dụng</th>
+                                        <th>Số lượng ứng tuyển</th>
+                                        <th>Hạn nộp hồ sơ</th>
                                         <th>Trạng thái</th>
                                         <th>Thao tác</th>
                                     </tr>
@@ -334,9 +336,7 @@
                                         <c:otherwise>
                                             <c:forEach items="${jobs}" var="job">
                                                 <tr>
-                                                    <td class="fw-semibold">
-                                                        ${job.jobId.substring(0,8)}
-                                                    </td>
+
                                                     <td>
                                                         <div class="fw-semibold">
                                                             ${job.title}
@@ -349,25 +349,31 @@
                                                         ${job.quantity}
                                                     </td>
                                                     <td>
+                                                        ${jobDao.countJobCvApply(job.jobId)}
+                                                    </td>
+                                                    <td>
+                                                        ${job.getExpiredAt().format(formatter)}
+                                                    </td>
+                                                    <td>
                                                         ${job.status.getValue().equalsIgnoreCase("pending") ? "Chờ duyệt"
-                                                            : job.status.getValue().equalsIgnoreCase("approve") ? "Đã duyệt"
-                                                            : job.status.getValue().equalsIgnoreCase("reject") ? "Từ chối"
-                                                            : job.status.getValue().equalsIgnoreCase("expired") ? "Hết hạn"
-                                                            : job.status.getValue().equalsIgnoreCase("deleted") ? "Đã xóa"
-                                                            : ""
-                                                          }
+                                                          : job.status.getValue().equalsIgnoreCase("approve") ? "Đã duyệt"
+                                                          : job.status.getValue().equalsIgnoreCase("reject") ? "Từ chối"
+                                                          : job.status.getValue().equalsIgnoreCase("expired") ? "Hết hạn"
+                                                          : job.status.getValue().equalsIgnoreCase("deleted") ? "Đã xóa"
+                                                          : ""
+                                                        }
                                                     </td>
                                                     <td>
                                                         <a href="detail-job?id=${job.jobId}"
                                                            class="btn btn-outline-primary btn-sm">
-                                                            Xem chi tiết
+                                                            <i class="fa-solid fa-eye"></i>
                                                         </a>
-                                                           <c:if test="${!job.status.getValue().equalsIgnoreCase('approve')}">
-                                                        <a href="${pageContext.request.contextPath}/edit-job?id=${job.jobId}"
-                                                           class="btn btn-outline-warning btn-sm">
-                                                            <i class="fa-solid fa-pen-to-square"></i>
-                                                        </a>  
-                                                           </c:if>
+                                                        <c:if test="${!job.status.getValue().equalsIgnoreCase('approve')}">
+                                                            <a href="${pageContext.request.contextPath}/edit-job?id=${job.jobId}"
+                                                               class="btn btn-outline-warning btn-sm">
+                                                                <i class="fa-solid fa-pen-to-square"></i>
+                                                            </a>  
+                                                        </c:if>
                                                         <a href="${pageContext.request.contextPath}/delete-job?id=${job.jobId}"
                                                            class="btn btn-outline-danger btn-sm"
                                                            onclick="return confirm('Bạn có chắc muốn xóa công việc này không?')">
@@ -382,72 +388,72 @@
                             </table>
                         </div>
                     </div>
-                    
+
                     <div class="d-flex justify-content-center mt-4">
 
-                    <!-- PAGINATION -->
-                    <c:if test="${totalPages > 0}">
+                        <!-- PAGINATION -->
+                        <c:if test="${totalPages > 0}">
 
-                        <div class="d-flex justify-content-center mt-4">
+                            <div class="d-flex justify-content-center mt-4">
 
-                            <nav aria-label="Page navigation">
+                                <nav aria-label="Page navigation">
 
-                                <ul class="pagination">
+                                    <ul class="pagination">
 
-                                    <!-- Previous -->
-                                    <li class="page-item ${currentPage == 1 ? 'disabled' : ''}">
-
-                                        <a class="page-link"
-                                           href="${pageContext.request.contextPath}/recruiter/job-list?page=${currentPage - 1}&keyword=${searchQuery}&statusFilter=${statusFilter}&sortBy=${sortBy}"
-                                           aria-label="Previous">
-
-                                            <span aria-hidden="true">
-                                                &laquo;
-                                            </span>
-
-                                        </a>
-
-                                    </li>
-
-                                    <!-- Page Number -->
-                                    <c:forEach begin="1" end="${totalPages}" var="i">
-
-                                        <li class="page-item ${currentPage == i ? 'active' : ''}">
+                                        <!-- Previous -->
+                                        <li class="page-item ${currentPage == 1 ? 'disabled' : ''}">
 
                                             <a class="page-link"
-                                               href="${pageContext.request.contextPath}/recruiter/job-list?page=${i}&keyword=${searchQuery}&statusFilter=${statusFilter}&sortBy=${sortBy}">
+                                               href="${pageContext.request.contextPath}/recruiter/job-list?page=${currentPage - 1}&keyword=${searchQuery}&statusFilter=${statusFilter}&sortBy=${sortBy}"
+                                               aria-label="Previous">
 
-                                                ${i}
+                                                <span aria-hidden="true">
+                                                    &laquo;
+                                                </span>
 
                                             </a>
 
                                         </li>
 
-                                    </c:forEach>
+                                        <!-- Page Number -->
+                                        <c:forEach begin="1" end="${totalPages}" var="i">
 
-                                    <!-- Next -->
-                                    <li class="page-item ${currentPage == totalPages ? 'disabled' : ''}">
+                                            <li class="page-item ${currentPage == i ? 'active' : ''}">
 
-                                        <a class="page-link"
-                                           href="${pageContext.request.contextPath}/recruiter/job-list?page=${currentPage + 1}&keyword=${searchQuery}&statusFilter=${statusFilter}&sortBy=${sortBy}"
-                                           aria-label="Next">
+                                                <a class="page-link"
+                                                   href="${pageContext.request.contextPath}/recruiter/job-list?page=${i}&keyword=${searchQuery}&statusFilter=${statusFilter}&sortBy=${sortBy}">
 
-                                            <span aria-hidden="true">
-                                                &raquo;
-                                            </span>
+                                                    ${i}
 
-                                        </a>
+                                                </a>
 
-                                    </li>
+                                            </li>
 
-                                </ul>
+                                        </c:forEach>
 
-                            </nav>
+                                        <!-- Next -->
+                                        <li class="page-item ${currentPage == totalPages ? 'disabled' : ''}">
 
-                        </div>
+                                            <a class="page-link"
+                                               href="${pageContext.request.contextPath}/recruiter/job-list?page=${currentPage + 1}&keyword=${searchQuery}&statusFilter=${statusFilter}&sortBy=${sortBy}"
+                                               aria-label="Next">
 
-                    </c:if>
-                </div>
+                                                <span aria-hidden="true">
+                                                    &raquo;
+                                                </span>
+
+                                            </a>
+
+                                        </li>
+
+                                    </ul>
+
+                                </nav>
+
+                            </div>
+
+                        </c:if>
+                    </div>
                 </main>
             </div>
         </div>

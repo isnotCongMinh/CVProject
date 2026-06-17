@@ -35,6 +35,8 @@ public class CompanyDAO extends DAO {
                 company.setDescription(rs.getString("description"));
                 company.setLogoUrl(rs.getString("logo_url"));
                 company.setWebsiteUrl(rs.getString("website_url"));
+                company.setRejectReason(rs.getString("rejection_reason"));
+                company.setBanReason(rs.getString("ban_reason"));
 
                 String status = rs.getString("status");
                 if (status != null) {
@@ -97,6 +99,8 @@ public class CompanyDAO extends DAO {
                 company.setDescription(rs.getString("description"));
                 company.setLogoUrl(rs.getString("logo_url"));
                 company.setWebsiteUrl(rs.getString("website_url"));
+                company.setRejectReason(rs.getString("rejection_reason"));
+                company.setBanReason(rs.getString("ban_reason"));
 
                 String status = rs.getString("status");
                 if (status != null) {

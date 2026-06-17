@@ -737,7 +737,7 @@ public class CompanyDAO extends DBContext {
 
         return false;
     }
-    
+
     //check email tồn tại
     public boolean checkExistEmailCompany(String email) {
 
@@ -760,7 +760,7 @@ public class CompanyDAO extends DBContext {
 
         return false;
     }
-    
+
     //Check tax code tồn tại
     public boolean checkExistTaxCodeCompany(String taxCode) {
 
@@ -805,6 +805,118 @@ public class CompanyDAO extends DBContext {
         }
 
         return false;
+    }
+
+    public List<Company> searchCompanies(String keyword) {
+
+        List<Company> list = new ArrayList<>();
+
+        String sql = """
+        SELECT *
+        FROM tb_companies
+        WHERE company_name LIKE ?
+        ORDER BY created_at DESC
+        """;
+
+        try {
+
+            PreparedStatement ps
+                    = connection.prepareStatement(sql);
+
+            ps.setString(
+                    1,
+                    "%" + keyword + "%"
+            );
+
+            ResultSet rs = ps.executeQuery();
+
+            while (rs.next()) {
+                list.add(mapCompany(rs));
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return list;
+    }
+
+    public List<Company> searchCompanies(
+            String keyword,
+            CompanyStatus status,
+            String sort) {
+
+        List<Company> list = new ArrayList<>();
+
+        StringBuilder sql = new StringBuilder("""
+        SELECT *
+        FROM tb_companies
+        WHERE company_name LIKE ?
+        """);
+
+        if (status != null) {
+            sql.append(" AND status = ?");
+        }
+
+        switch (sort) {
+
+            case "oldest":
+
+                sql.append("""
+            ORDER BY created_at ASC
+        """);
+                break;
+
+            case "nameAsc":
+
+                sql.append("""
+            ORDER BY company_name ASC
+        """);
+                break;
+
+            case "nameDesc":
+
+                sql.append("""
+            ORDER BY company_name DESC
+        """);
+                break;
+
+            default:
+
+                sql.append("""
+            ORDER BY created_at DESC
+        """);
+        }
+
+        try {
+
+            PreparedStatement ps
+                    = connection.prepareStatement(
+                            sql.toString());
+
+            ps.setString(
+                    1,
+                    "%" + keyword + "%"
+            );
+
+            if (status != null) {
+                ps.setString(
+                        2,
+                        status.name()
+                );
+            }
+
+            ResultSet rs = ps.executeQuery();
+
+            while (rs.next()) {
+                list.add(mapCompany(rs));
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return list;
     }
 
 }

@@ -21,6 +21,7 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.Part;
+import java.nio.file.Path;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -39,7 +40,7 @@ import model.cv.Education;
 import model.cv.Project;
 import model.cv.Reference;
 import model.cv.WorkExperience;
-import utils.CloudinaryUtils;
+import utils.UploadFileUtils;
 
 @WebServlet(urlPatterns = {"/create-cv"})
 @MultipartConfig(
@@ -88,9 +89,16 @@ public class CandidateCvCreateController extends HttpServlet {
                 Candidate candidate = candidateDAO.getCandidateByUserId(userId);
                 String candidateId = candidate.getCandidateId();
 
-                Part avatar = request.getPart("avatar");
+                Part avatars = request.getPart("avatar");
                 // Gọi hàm upload từ class CloudinaryUtils của bạn
-                String imageUrl = (avatar != null && avatar.getSize() > 0) ? CloudinaryUtils.upload(avatar) : null;
+                Path avatarUpload = UploadFileUtils.uploadImage(avatars);
+                String url = avatarUpload == null
+                        ? null
+                        : (UploadFileUtils.URL + "/"
+                                + avatarUpload.getFileName())
+                                .replace("\\", "/")
+                                .replaceFirst("^/", "");
+                String imageUrl = url;
                 String fullName = request.getParameter("fullName");
                 String jobTitle = request.getParameter("jobTitle");
                 String email = request.getParameter("email");

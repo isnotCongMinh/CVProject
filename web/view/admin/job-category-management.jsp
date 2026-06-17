@@ -1,0 +1,374 @@
+<%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" language="java" %>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
+
+<!DOCTYPE html>
+<html lang="vi">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Quản lý danh mục nghề nghiệp</title>
+
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.css" rel="stylesheet">
+        <link href="${pageContext.request.contextPath}/css/sidebar.css" rel="stylesheet">
+        <link href="${pageContext.request.contextPath}/css/adminJobCategoryManagement.css" rel="stylesheet">
+    </head>
+    <body>
+        <div class="admin-wrapper">
+            <%@ include file="./sidebar.jsp" %>
+
+            <main class="main-content">
+                <div class="page-content job-category-management-page">
+                    <div class="job-category-page-head job-category-page-head-with-action">
+                        <div>
+                            <h1>Quản lý danh mục nghề nghiệp</h1>
+                            <p>Quản lý các nhóm nghề nghiệp trong hệ thống</p>
+                        </div>
+                        <a href="${pageContext.request.contextPath}/admin/job-category-management?action=create"
+                           class="job-category-primary-btn">
+                            <i class="bi bi-plus-lg"></i>
+                            <span>Thêm danh mục nghề nghiệp</span>
+                        </a>
+                    </div>
+
+                    <c:if test="${not empty successMessage}">
+                        <div class="alert alert-success job-category-alert" role="alert">
+                            <i class="bi bi-check-circle"></i>
+                            <c:out value="${successMessage}" />
+                        </div>
+                    </c:if>
+                    <c:if test="${not empty infoMessage}">
+                        <div class="alert alert-info job-category-alert" role="alert">
+                            <i class="bi bi-info-circle"></i>
+                            <c:out value="${infoMessage}" />
+                        </div>
+                    </c:if>
+                    <c:if test="${not empty errorMessage}">
+                        <div class="alert alert-danger job-category-alert" role="alert">
+                            <i class="bi bi-exclamation-circle"></i>
+                            <c:out value="${errorMessage}" />
+                        </div>
+                    </c:if>
+
+                    <section class="job-category-table-card">
+                        <div class="job-category-table-head">
+                            <div class="job-category-table-head-top">
+                                <div>
+                                    <h2>Danh sách danh mục</h2>
+                                    <p>Dữ liệu hiện có trong hệ thống</p>
+                                </div>
+                                <div class="job-category-table-actions">
+                                    <span class="job-category-count">
+                                        <c:out value="${fn:length(jobCategories)}" /> danh mục
+                                    </span>
+                                </div>
+                            </div>
+
+                            <form action="${pageContext.request.contextPath}/admin/job-category-management"
+                                  method="get" class="job-category-table-head-controls" id="jobCategoryFilterForm">
+                                <div class="job-category-search-control">
+                                    <i class="bi bi-search job-category-control-icon"></i>
+                                    <input type="text"
+                                           id="jobCategoryKeyword"
+                                           name="keyword"
+                                           value="${fn:escapeXml(keywordParam)}"
+                                           placeholder="Tìm kiếm theo tên danh mục..."
+                                           aria-label="Tìm kiếm theo tên danh mục">
+                                    <c:if test="${not empty keywordParam}">
+                                        <button type="button"
+                                                class="job-category-search-clear"
+                                                id="jobCategoryClearKeyword"
+                                                aria-label="Xóa nội dung tìm kiếm">
+                                            <i class="bi bi-x"></i>
+                                        </button>
+                                    </c:if>
+                                </div>
+
+                                <label class="job-category-select-control">
+                                    <i class="bi bi-funnel job-category-control-icon"></i>
+                                    <select name="status"
+                                            class="job-category-filter-select js-job-category-auto-submit"
+                                            aria-label="Trạng thái">
+                                        <option value="" ${empty statusParam ? 'selected' : ''}>
+                                            Tất cả trạng thái
+                                        </option>
+                                        <option value="active" ${statusParam == 'active' ? 'selected' : ''}>
+                                            Đang hoạt động
+                                        </option>
+                                        <option value="inactive" ${statusParam == 'inactive' ? 'selected' : ''}>
+                                            Ngừng hoạt động
+                                        </option>
+                                    </select>
+                                    <i class="bi bi-chevron-down job-category-select-chevron"></i>
+                                </label>
+
+                                <label class="job-category-select-control">
+                                    <i class="bi bi-sort-down job-category-control-icon"></i>
+                                    <select name="sort"
+                                            class="job-category-filter-select js-job-category-auto-submit"
+                                            aria-label="Sắp xếp">
+                                        <option value="created_desc" ${sortParam == 'created_desc' ? 'selected' : ''}>
+                                            Mới tạo gần đây
+                                        </option>
+                                        <option value="created_asc" ${sortParam == 'created_asc' ? 'selected' : ''}>
+                                            Cũ nhất
+                                        </option>
+                                        <option value="updated_desc" ${sortParam == 'updated_desc' ? 'selected' : ''}>
+                                            Cập nhật gần đây
+                                        </option>
+                                        <option value="updated_asc" ${sortParam == 'updated_asc' ? 'selected' : ''}>
+                                            Cập nhật lâu nhất
+                                        </option>
+                                    </select>
+                                    <i class="bi bi-chevron-down job-category-select-chevron"></i>
+                                </label>
+
+                                <button type="submit" class="job-category-filter-submit">
+                                    <i class="bi bi-search"></i>
+                                    <span>Tìm kiếm</span>
+                                </button>
+                            </form>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="table job-category-table job-category-list-table mb-0">
+                                <thead>
+                                    <tr>
+                                        <th class="job-category-index-column">STT</th>
+                                        <th>Tên danh mục nghề nghiệp</th>
+                                        <th class="job-category-description-column">Mô tả</th>
+                                        <th>Trạng thái</th>
+                                        <th>Ngày tạo</th>
+                                        <th>Ngày cập nhật</th>
+                                        <th class="job-category-action-column">Hành động</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <c:choose>
+                                        <c:when test="${loadFailed}">
+                                            <tr>
+                                                <td colspan="7" class="job-category-empty-cell text-center text-danger">
+                                                    Không thể tải dữ liệu danh mục nghề nghiệp.
+                                                </td>
+                                            </tr>
+                                        </c:when>
+                                        <c:when test="${empty jobCategories}">
+                                            <tr>
+                                                <td colspan="7" class="job-category-empty-cell">
+                                                    <div class="job-category-empty-state">
+                                                        <span class="job-category-empty-icon">
+                                                            <i class="bi bi-tags"></i>
+                                                        </span>
+                                                        <c:choose>
+                                                            <c:when test="${hasActiveFilters}">
+                                                                <strong>Không tìm thấy danh mục nghề nghiệp phù hợp.</strong>
+                                                            </c:when>
+                                                            <c:otherwise>
+                                                                <strong>Chưa có danh mục nghề nghiệp nào.</strong>
+                                                            </c:otherwise>
+                                                        </c:choose>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        </c:when>
+                                        <c:otherwise>
+                                            <c:forEach items="${jobCategories}" var="category" varStatus="loop">
+                                                <c:url var="detailUrl" value="/admin/job-category-management">
+                                                    <c:param name="action" value="detail" />
+                                                    <c:param name="id" value="${category.jobCategoryId}" />
+                                                </c:url>
+                                                <c:url var="editUrl" value="/admin/job-category-management">
+                                                    <c:param name="action" value="edit" />
+                                                    <c:param name="id" value="${category.jobCategoryId}" />
+                                                </c:url>
+
+                                                <tr>
+                                                    <td class="job-category-index">
+                                                        <c:out value="${loop.index + 1}" />
+                                                    </td>
+                                                    <td>
+                                                        <div class="job-category-name">
+                                                            <c:choose>
+                                                                <c:when test="${not empty category.name}">
+                                                                    <c:out value="${category.name}" />
+                                                                </c:when>
+                                                                <c:otherwise>Chưa cập nhật</c:otherwise>
+                                                            </c:choose>
+                                                        </div>
+                                                    </td>
+                                                    <td class="job-category-description-column">
+                                                        <c:choose>
+                                                            <c:when test="${not empty category.description}">
+                                                                <div class="job-category-description"
+                                                                     title="${fn:escapeXml(category.description)}">
+                                                                    <c:out value="${category.description}" />
+                                                                </div>
+                                                            </c:when>
+                                                            <c:otherwise>
+                                                                <span class="job-category-empty-text">Chưa có mô tả</span>
+                                                            </c:otherwise>
+                                                        </c:choose>
+                                                    </td>
+                                                    <td>
+                                                        <c:choose>
+                                                            <c:when test="${category.status.value == 'active'}">
+                                                                <span class="job-category-status is-active">Đang hoạt động</span>
+                                                            </c:when>
+                                                            <c:when test="${category.status.value == 'inactive'}">
+                                                                <span class="job-category-status is-inactive">Ngừng hoạt động</span>
+                                                            </c:when>
+                                                            <c:otherwise>
+                                                                <span class="job-category-status is-neutral">Chưa xác định</span>
+                                                            </c:otherwise>
+                                                        </c:choose>
+                                                    </td>
+                                                    <td class="job-category-date">
+                                                        <c:out value="${createdAtTexts[category.jobCategoryId]}" />
+                                                    </td>
+                                                    <td class="job-category-date">
+                                                        <c:out value="${updatedAtTexts[category.jobCategoryId]}" />
+                                                    </td>
+                                                    <td class="job-category-action-column">
+                                                        <div class="job-category-row-actions">
+                                                            <a href="${detailUrl}"
+                                                               class="job-category-action-btn is-detail"
+                                                               title="Xem chi tiết">
+                                                                <i class="bi bi-eye"></i>
+                                                                <span>Chi tiết</span>
+                                                            </a>
+                                                            <a href="${editUrl}"
+                                                               class="job-category-action-btn is-edit"
+                                                               title="Sửa danh mục">
+                                                                <i class="bi bi-pencil-square"></i>
+                                                                <span>Sửa</span>
+                                                            </a>
+                                                            <c:if test="${category.status.value == 'active'}">
+                                                                <button type="button"
+                                                                        class="job-category-action-btn is-delete"
+                                                                        data-category-id="${fn:escapeXml(category.jobCategoryId)}"
+                                                                        data-category-name="${fn:escapeXml(category.name)}"
+                                                                        data-bs-toggle="modal"
+                                                                        data-bs-target="#deleteCategoryModal"
+                                                                        title="Ngừng hoạt động danh mục">
+                                                                    <i class="bi bi-trash3"></i>
+                                                                    <span>Xóa</span>
+                                                                </button>
+                                                            </c:if>
+                                                            <c:if test="${category.status.value == 'inactive'}">
+                                                                <button type="button"
+                                                                        class="job-category-action-btn is-activate"
+                                                                        data-category-id="${fn:escapeXml(category.jobCategoryId)}"
+                                                                        data-category-name="${fn:escapeXml(category.name)}"
+                                                                        data-bs-toggle="modal"
+                                                                        data-bs-target="#activateCategoryModal"
+                                                                        title="Kích hoạt lại danh mục">
+                                                                    <i class="bi bi-arrow-counterclockwise"></i>
+                                                                    <span>Kích hoạt lại</span>
+                                                                </button>
+                                                            </c:if>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            </c:forEach>
+                                        </c:otherwise>
+                                    </c:choose>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                </div>
+            </main>
+        </div>
+
+        <div class="modal fade" id="deleteCategoryModal" tabindex="-1"
+             aria-labelledby="deleteCategoryModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content job-category-confirm-modal">
+                    <div class="modal-header">
+                        <div>
+                            <h2 class="modal-title" id="deleteCategoryModalLabel">
+                                Xóa danh mục nghề nghiệp
+                            </h2>
+                            <p id="deleteCategoryName" class="job-category-confirm-name"></p>
+                        </div>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p>Bạn có chắc chắn muốn xóa danh mục nghề nghiệp này không?</p>
+                        <div class="job-category-confirm-note">
+                            <i class="bi bi-info-circle"></i>
+                            <span>Danh mục sẽ ngừng hoạt động và không bị xóa khỏi cơ sở dữ liệu.</span>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Hủy</button>
+                        <form action="${pageContext.request.contextPath}/admin/job-category-management"
+                              method="post" class="m-0">
+                            <input type="hidden" name="action" value="delete">
+                            <input type="hidden" name="jobCategoryId" id="deleteJobCategoryId">
+                            <button type="submit" class="btn btn-danger">Xác nhận xóa</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal fade" id="activateCategoryModal" tabindex="-1"
+             aria-labelledby="activateCategoryModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content job-category-confirm-modal">
+                    <div class="modal-header">
+                        <div>
+                            <h2 class="modal-title" id="activateCategoryModalLabel">
+                                Kích hoạt lại danh mục nghề nghiệp
+                            </h2>
+                            <p id="activateCategoryName" class="job-category-confirm-name"></p>
+                        </div>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p>Bạn có chắc chắn muốn kích hoạt lại danh mục nghề nghiệp này không?</p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Hủy</button>
+                        <form action="${pageContext.request.contextPath}/admin/job-category-management"
+                              method="post" class="m-0">
+                            <input type="hidden" name="action" value="activate">
+                            <input type="hidden" name="jobCategoryId" id="activateJobCategoryId">
+                            <button type="submit" class="btn btn-success">Kích hoạt lại</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            document.getElementById('deleteCategoryModal').addEventListener('show.bs.modal', function (event) {
+                const trigger = event.relatedTarget;
+                document.getElementById('deleteJobCategoryId').value = trigger.dataset.categoryId || '';
+                document.getElementById('deleteCategoryName').textContent = trigger.dataset.categoryName || '';
+            });
+
+            document.getElementById('activateCategoryModal').addEventListener('show.bs.modal', function (event) {
+                const trigger = event.relatedTarget;
+                document.getElementById('activateJobCategoryId').value = trigger.dataset.categoryId || '';
+                document.getElementById('activateCategoryName').textContent = trigger.dataset.categoryName || '';
+            });
+
+            document.querySelectorAll('.js-job-category-auto-submit').forEach(function (select) {
+                select.addEventListener('change', function () {
+                    this.form.submit();
+                });
+            });
+
+            const clearKeywordButton = document.getElementById('jobCategoryClearKeyword');
+            if (clearKeywordButton) {
+                clearKeywordButton.addEventListener('click', function () {
+                    document.getElementById('jobCategoryKeyword').value = '';
+                    document.getElementById('jobCategoryFilterForm').submit();
+                });
+            }
+        </script>
+    </body>
+</html>
