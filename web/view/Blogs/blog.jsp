@@ -36,7 +36,7 @@
                                         type="button"
                                         data-bs-toggle="dropdown"
                                         data-bs-auto-close="outside"
-                                        title="Thong bao">
+                                        title="Thông báo">
                                     <i class="bi bi-bell"></i>
                                     <c:if test="${blogUnreadNotifications > 0}">
                                         <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
@@ -46,11 +46,11 @@
                                 </button>
                                 <div class="dropdown-menu dropdown-menu-end shadow border-0 p-2"
                                      style="min-width:320px;border-radius:14px">
-                                    <div class="fw-semibold px-2 py-2">Thong bao</div>
+                                    <div class="fw-semibold px-2 py-2">Thông Báo</div>
                                     <c:choose>
                                         <c:when test="${empty blogNotifications}">
                                             <div class="text-muted px-2 py-3" style="font-size:13px">
-                                                Chua co thong bao nao.
+                                                Chưa có thông báo.
                                             </div>
                                         </c:when>
                                         <c:otherwise>

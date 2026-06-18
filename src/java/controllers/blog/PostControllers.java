@@ -270,8 +270,8 @@ public class PostControllers extends HttpServlet {
                     post.getUserCreated().getUserId(),
                     userId,
                     "BLOG_COMMENT",
-                    "Co binh luan moi",
-                    "Bai viet cua ban vua co binh luan moi.",
+                    "Có bình luận mới",
+                    "Bạn có 1 bình luận mới trong bài viết.",
                     "/blog/detail?postId=" + postId
             );
         }
