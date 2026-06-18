@@ -74,6 +74,30 @@ public class PostDAO extends DAO {
         return list;
     }
 
+    public List<Post> getPostsByUserIdWithPage(String userId, int pageNo, int pageSize, String keyword, String sort) {
+        List<Post> list = new ArrayList<>();
+        String order = "oldest".equals(sort) ? "ASC" : "DESC";
+        String sql = """
+            SELECT p.*, u.user_id, u.full_name, u.avatar_url
+            FROM tb_posts p
+            LEFT JOIN tb_users u ON p.user_created = u.user_id
+            WHERE p.user_created = ?
+            AND (? IS NULL OR p.title LIKE ? OR p.content LIKE ?)
+            ORDER BY p.created_at
+            """ + order + " OFFSET ? ROWS FETCH NEXT ? ROWS ONLY";
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            String kw = toKw(keyword);
+            ps.setString(1, userId);
+            ps.setString(2, kw); ps.setString(3, kw); ps.setString(4, kw);
+            ps.setInt(5, Math.max(0, (pageNo - 1) * pageSize));
+            ps.setInt(6, pageSize);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) list.add(mapRow(rs));
+            }
+        } catch (SQLException e) { e.printStackTrace(); }
+        return list;
+    }
+
     public int countPostsByUserId(String userId, String keyword) {
         String sql = """
             SELECT COUNT(*) FROM tb_posts

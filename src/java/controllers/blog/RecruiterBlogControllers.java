@@ -3,11 +3,16 @@ package controllers.blog;
 import dal.blog.CommentDAO;
 import dal.blog.PostAttachmentDAO;
 import dal.blog.PostDAO;
+import dal.NotificationDAO;
+import enums.PostStatus;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.MultipartConfig;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
-import jakarta.servlet.http.*;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
+import jakarta.servlet.http.Part;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -16,14 +21,12 @@ import java.util.UUID;
 import model.Comment;
 import model.Post;
 import model.PostAttachment;
-
-
 import model.User;
+
 @MultipartConfig(
     maxFileSize = 5 * 1024 * 1024,
     maxRequestSize = 25 * 1024 * 1024
 )
-// RecruiterBlogControllers.java
 @WebServlet(urlPatterns = {
     "/recruiter/blog",
     "/recruiter/blog/detail",
@@ -34,62 +37,25 @@ public class RecruiterBlogControllers extends HttpServlet {
     private final PostDAO postDAO = new PostDAO();
     private final CommentDAO commentDAO = new CommentDAO();
     private final PostAttachmentDAO attachmentDAO = new PostAttachmentDAO();
+    private final NotificationDAO notificationDAO = new NotificationDAO();
     private static final String UPLOAD_DIR = "uploads/posts";
 
+    @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
         User sessionUser = getSessionUser(req);
         if (sessionUser == null) {
-            resp.sendRedirect(req.getContextPath() + "/login"); return;
+            resp.sendRedirect(req.getContextPath() + "/login");
+            return;
         }
+
         String uri = req.getRequestURI();
-
         if (uri.endsWith("/recruiter/blog")) {
-            String keyword = req.getParameter("keyword");
-            String sort    = req.getParameter("sort");
-            String mine    = req.getParameter("mine");
-            int page       = parseIntParam(req.getParameter("page"), 1);
-            int pageSize   = 10;
-            List<Post> posts;
-            int total;
-            if ("1".equals(mine)) {
-                posts = postDAO.getPostsByUserId(sessionUser.getUserId(), keyword, sort);
-                total = postDAO.countPostsByUserId(sessionUser.getUserId(), keyword);
-            } else {
-                posts = postDAO.getPublicPostsWithPage(page, pageSize, keyword, sort);
-                total = postDAO.getTotalPublicPostCount(keyword);
-            }
-            int totalPages = (int) Math.ceil((double) total / pageSize);
-            req.setAttribute("posts", posts);
-            req.setAttribute("currentPage", page);
-            req.setAttribute("totalPages", totalPages);
-            req.setAttribute("mine", mine);
-            req.getRequestDispatcher("/view/recruiter/blog-list.jsp").forward(req, resp);
-
+            handleList(req, resp, sessionUser);
         } else if (uri.endsWith("/recruiter/blog/detail")) {
-            String postId = req.getParameter("postId");
-            if (postId == null) { resp.sendRedirect(req.getContextPath() + "/recruiter/blog"); return; }
-            Post post = postDAO.getPostById(postId);
-            if (post == null) { resp.sendRedirect(req.getContextPath() + "/recruiter/blog"); return; }
-            List<Comment> comments = commentDAO.getCommentsByPostId(postId);
-            int commentCount = commentDAO.countByPostId(postId);
-            req.setAttribute("post", post);
-            req.setAttribute("comments", comments);
-            req.setAttribute("commentCount", commentCount);
-            req.getRequestDispatcher("/view/recruiter/blog-detail.jsp").forward(req, resp);
-
+            handleDetail(req, resp, sessionUser);
         } else if (uri.endsWith("/recruiter/blog/form")) {
-            String postId = req.getParameter("postId");
-            if (postId != null) {
-                Post post = postDAO.getPostById(postId);
-                if (post == null || !post.getUserCreated().getUserId().equals(sessionUser.getUserId())) {
-                    resp.sendRedirect(req.getContextPath() + "/recruiter/blog"); return;
-                }
-                List<PostAttachment> attachments = attachmentDAO.getByPostId(postId);
-                req.setAttribute("post", post);
-                req.setAttribute("existingAttachments", attachments);
-            }
-            req.getRequestDispatcher("/view/recruiter/blog-form.jsp").forward(req, resp);
+            handleForm(req, resp, sessionUser);
         }
     }
 
@@ -98,75 +64,178 @@ public class RecruiterBlogControllers extends HttpServlet {
             throws ServletException, IOException {
         req.setCharacterEncoding("UTF-8");
         User sessionUser = getSessionUser(req);
-        if (sessionUser == null) { resp.sendRedirect(req.getContextPath() + "/login"); return; }
-        String uri = req.getRequestURI();
+        if (sessionUser == null) {
+            resp.sendRedirect(req.getContextPath() + "/login");
+            return;
+        }
 
-        if (uri.endsWith("/recruiter/blog/form")) {
-            String postId  = getPartAsString(req, "postId");
-            String title   = getPartAsString(req, "title");
-            String content = getPartAsString(req, "content");
-            if (title == null || title.trim().isEmpty()
-                    || content == null || content.trim().isEmpty()) {
-                req.setAttribute("error", "Vui lòng nhập đầy đủ thông tin!");
-                req.getRequestDispatcher("/view/recruiter/blog-form.jsp").forward(req, resp); return;
+        if (!req.getRequestURI().endsWith("/recruiter/blog/form")) {
+            return;
+        }
+
+        String action = req.getParameter("action");
+        if ("delete".equals(action)) {
+            handleDelete(req, resp, sessionUser);
+            return;
+        }
+
+        handleSave(req, resp, sessionUser);
+    }
+
+    private void handleList(HttpServletRequest req, HttpServletResponse resp, User sessionUser)
+            throws ServletException, IOException {
+        String keyword = req.getParameter("keyword");
+        String sort = req.getParameter("sort");
+        String mine = req.getParameter("mine");
+        int page = parseIntParam(req.getParameter("page"), 1);
+        int pageSize = 10;
+        setNotificationAttributes(req, sessionUser);
+
+        List<Post> posts;
+        int total;
+        if ("1".equals(mine)) {
+            posts = postDAO.getPostsByUserIdWithPage(sessionUser.getUserId(), page, pageSize, keyword, sort);
+            total = postDAO.countPostsByUserId(sessionUser.getUserId(), keyword);
+        } else {
+            posts = postDAO.getPublicPostsWithPage(page, pageSize, keyword, sort);
+            total = postDAO.getTotalPublicPostCount(keyword);
+        }
+
+        int totalPages = (int) Math.ceil((double) total / pageSize);
+        req.setAttribute("posts", posts);
+        req.setAttribute("currentPage", page);
+        req.setAttribute("totalPages", totalPages);
+        req.setAttribute("mine", mine);
+        req.getRequestDispatcher("/view/recruiter/blog-list.jsp").forward(req, resp);
+    }
+
+    private void handleDetail(HttpServletRequest req, HttpServletResponse resp, User sessionUser)
+            throws ServletException, IOException {
+        String postId = req.getParameter("postId");
+        if (postId == null) {
+            resp.sendRedirect(req.getContextPath() + "/recruiter/blog");
+            return;
+        }
+
+        Post post = postDAO.getPostById(postId);
+        if (!canViewPost(post, sessionUser)) {
+            resp.sendRedirect(req.getContextPath() + "/recruiter/blog");
+            return;
+        }
+
+        List<Comment> comments = commentDAO.getCommentsByPostId(postId);
+        int commentCount = commentDAO.countByPostId(postId);
+        req.setAttribute("post", post);
+        req.setAttribute("comments", comments);
+        req.setAttribute("commentCount", commentCount);
+        req.getRequestDispatcher("/view/recruiter/blog-detail.jsp").forward(req, resp);
+    }
+
+    private void handleForm(HttpServletRequest req, HttpServletResponse resp, User sessionUser)
+            throws ServletException, IOException {
+        String postId = req.getParameter("postId");
+        if (postId != null) {
+            Post post = postDAO.getPostById(postId);
+            if (!isOwner(post, sessionUser)) {
+                resp.sendRedirect(req.getContextPath() + "/recruiter/blog");
+                return;
             }
-            boolean ok;
-            String redirectPostId;
-            if (postId != null && !postId.isBlank()) {
-                // Update
-                ok = postDAO.updatePost(postId, title.trim(), content.trim(), sessionUser.getUserId());
+            List<PostAttachment> attachments = attachmentDAO.getByPostId(postId);
+            req.setAttribute("post", post);
+            req.setAttribute("existingAttachments", attachments);
+        }
+        req.getRequestDispatcher("/view/recruiter/blog-form.jsp").forward(req, resp);
+    }
 
-                redirectPostId = postId;
-                if (ok) {
-                    List<String> keepIds = new ArrayList<>();
-                    for (Part part : req.getParts()) {
-                        if (part.getName().equals("keepAttachmentIds")) {
-                            try (var is = part.getInputStream()) {
-                                String id = new String(is.readAllBytes(),
-                                        java.nio.charset.StandardCharsets.UTF_8).trim();
-                                if (!id.isEmpty()) keepIds.add(id);
-                            }
+    private void handleSave(HttpServletRequest req, HttpServletResponse resp, User sessionUser)
+            throws ServletException, IOException {
+        String postId = getPartAsString(req, "postId");
+        String title = getPartAsString(req, "title");
+        String content = getPartAsString(req, "content");
+        if (isBlank(title) || isBlank(content)) {
+            req.setAttribute("error", "Vui long nhap day du thong tin!");
+            req.getRequestDispatcher("/view/recruiter/blog-form.jsp").forward(req, resp);
+            return;
+        }
+
+        boolean ok;
+        String redirectPostId;
+        if (!isBlank(postId)) {
+            Post existing = postDAO.getPostById(postId);
+            if (!isOwner(existing, sessionUser)) {
+                resp.sendRedirect(req.getContextPath() + "/recruiter/blog?error=unauthorized");
+                return;
+            }
+
+            redirectPostId = postId;
+            ok = postDAO.updatePost(postId, title.trim(), content.trim(), sessionUser.getUserId());
+            if (ok) {
+                List<String> keepIds = new ArrayList<>();
+                for (Part part : req.getParts()) {
+                    if (part.getName().equals("keepAttachmentIds")) {
+                        try (var is = part.getInputStream()) {
+                            String id = new String(is.readAllBytes(),
+                                    java.nio.charset.StandardCharsets.UTF_8).trim();
+                            if (!id.isEmpty()) keepIds.add(id);
                         }
                     }
-                    attachmentDAO.deleteExcept(postId, keepIds);
-                    saveFileAttachments(req, postId);
-                    saveUrlAttachments(req, postId);
                 }
-            } else {
-                // Create
-                redirectPostId = UUID.randomUUID().toString();
-                ok = postDAO.createPost(redirectPostId, sessionUser.getUserId(),
-                        title.trim(), content.trim());
-                if (ok) {
-                    saveFileAttachments(req, redirectPostId);
-                    saveUrlAttachments(req, redirectPostId);
-                }
+                attachmentDAO.deleteExcept(postId, keepIds);
+                saveFileAttachments(req, postId);
+                saveUrlAttachments(req, postId);
             }
+        } else {
+            redirectPostId = UUID.randomUUID().toString();
+            ok = postDAO.createPost(redirectPostId, sessionUser.getUserId(),
+                    title.trim(), content.trim());
             if (ok) {
-                resp.sendRedirect(req.getContextPath() + "/recruiter/blog/detail?postId=" + redirectPostId);
-            } else {
-                resp.sendRedirect(req.getContextPath() + "/recruiter/blog?error=failed");
+                saveFileAttachments(req, redirectPostId);
+                saveUrlAttachments(req, redirectPostId);
             }
-        }else if (uri.endsWith("/recruiter/blog/form")) {
-    String action = req.getParameter("action");
+        }
 
-    if ("delete".equals(action)) {
+        if (ok) {
+            resp.sendRedirect(req.getContextPath() + "/recruiter/blog/detail?postId=" + redirectPostId);
+        } else {
+            resp.sendRedirect(req.getContextPath() + "/recruiter/blog?error=failed");
+        }
+    }
+
+    private void handleDelete(HttpServletRequest req, HttpServletResponse resp, User sessionUser)
+            throws IOException {
         String postId = req.getParameter("postId");
-        if (postId != null) postDAO.deletePost(postId);
-        resp.sendRedirect(req.getContextPath() + "/recruiter/blog?mine=1");
-        return;
+        Post post = postDAO.getPostById(postId);
+        boolean ok = isOwner(post, sessionUser) && postDAO.deletePost(postId);
+        resp.sendRedirect(req.getContextPath() + "/recruiter/blog?mine=1" + (ok ? "" : "&error=unauthorized"));
     }
 
-    // ... code create/update giữ nguyên
-}
-    }
-
-    // ===== HELPERS =====
     private User getSessionUser(HttpServletRequest req) {
         HttpSession session = req.getSession(false);
         if (session == null) return null;
         Object user = session.getAttribute("user");
         return (user instanceof User) ? (User) user : null;
+    }
+
+    private boolean canViewPost(Post post, User user) {
+        if (post == null) return false;
+        if (post.getStatus() == PostStatus.APPROVE) return true;
+        return isOwner(post, user);
+    }
+
+    private boolean isOwner(Post post, User user) {
+        return post != null
+                && user != null
+                && post.getUserCreated() != null
+                && user.getUserId() != null
+                && user.getUserId().equals(post.getUserCreated().getUserId());
+    }
+
+    private void setNotificationAttributes(HttpServletRequest req, User user) {
+        if (user == null || user.getUserId() == null) return;
+        req.setAttribute("blogNotifications",
+                notificationDAO.getLatestByUserId(user.getUserId(), 5));
+        req.setAttribute("blogUnreadNotifications",
+                notificationDAO.countUnreadByUserId(user.getUserId()));
     }
 
     private String getPartAsString(HttpServletRequest req, String fieldName)
@@ -211,7 +280,15 @@ public class RecruiterBlogControllers extends HttpServlet {
         }
     }
 
+    private boolean isBlank(String val) {
+        return val == null || val.trim().isEmpty();
+    }
+
     private int parseIntParam(String val, int defaultVal) {
-        try { return Integer.parseInt(val); } catch (Exception e) { return defaultVal; }
+        try {
+            return Math.max(1, Integer.parseInt(val));
+        } catch (Exception e) {
+            return defaultVal;
+        }
     }
 }

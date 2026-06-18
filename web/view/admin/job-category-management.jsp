@@ -60,13 +60,20 @@
                                 </div>
                                 <div class="job-category-table-actions">
                                     <span class="job-category-count">
-                                        <c:out value="${fn:length(jobCategories)}" /> danh mục
+                                        <c:out value="${totalCategoryCount}" /> danh mục
+                                    </span>
+                                    <span class="job-category-count is-active">
+                                        <c:out value="${activeCategoryCount}" /> đang hoạt động
+                                    </span>
+                                    <span class="job-category-count is-inactive">
+                                        <c:out value="${inactiveCategoryCount}" /> ngừng hoạt động
                                     </span>
                                 </div>
                             </div>
 
                             <form action="${pageContext.request.contextPath}/admin/job-category-management"
                                   method="get" class="job-category-table-head-controls" id="jobCategoryFilterForm">
+                                <input type="hidden" name="page" value="1">
                                 <div class="job-category-search-control">
                                     <i class="bi bi-search job-category-control-icon"></i>
                                     <input type="text"
@@ -133,6 +140,15 @@
 
                         <div class="table-responsive">
                             <table class="table job-category-table job-category-list-table mb-0">
+                                <colgroup>
+                                    <col class="job-category-col-index">
+                                    <col class="job-category-col-name">
+                                    <col class="job-category-col-description">
+                                    <col class="job-category-col-status">
+                                    <col class="job-category-col-created-at">
+                                    <col class="job-category-col-updated-at">
+                                    <col class="job-category-col-actions">
+                                </colgroup>
                                 <thead>
                                     <tr>
                                         <th class="job-category-index-column">STT</th>
@@ -185,7 +201,7 @@
 
                                                 <tr>
                                                     <td class="job-category-index">
-                                                        <c:out value="${loop.index + 1}" />
+                                                        <c:out value="${startItem + loop.index}" />
                                                     </td>
                                                     <td>
                                                         <div class="job-category-name">
@@ -234,13 +250,11 @@
                                                             <a href="${detailUrl}"
                                                                class="job-category-action-btn is-detail"
                                                                title="Xem chi tiết">
-                                                                <i class="bi bi-eye"></i>
                                                                 <span>Chi tiết</span>
                                                             </a>
                                                             <a href="${editUrl}"
                                                                class="job-category-action-btn is-edit"
                                                                title="Sửa danh mục">
-                                                                <i class="bi bi-pencil-square"></i>
                                                                 <span>Sửa</span>
                                                             </a>
                                                             <c:if test="${category.status.value == 'active'}">
@@ -251,8 +265,7 @@
                                                                         data-bs-toggle="modal"
                                                                         data-bs-target="#deleteCategoryModal"
                                                                         title="Ngừng hoạt động danh mục">
-                                                                    <i class="bi bi-trash3"></i>
-                                                                    <span>Xóa</span>
+                                                                    <span>Ngừng hoạt động</span>
                                                                 </button>
                                                             </c:if>
                                                             <c:if test="${category.status.value == 'inactive'}">
@@ -263,7 +276,6 @@
                                                                         data-bs-toggle="modal"
                                                                         data-bs-target="#activateCategoryModal"
                                                                         title="Kích hoạt lại danh mục">
-                                                                    <i class="bi bi-arrow-counterclockwise"></i>
                                                                     <span>Kích hoạt lại</span>
                                                                 </button>
                                                             </c:if>
@@ -276,6 +288,94 @@
                                 </tbody>
                             </table>
                         </div>
+
+                        <c:if test="${totalItems > 0}">
+                            <div class="job-category-pagination-section">
+                                <nav class="job-category-pagination"
+                                     aria-label="Phân trang danh mục nghề nghiệp">
+                                                    <c:choose>
+                                                        <c:when test="${currentPage <= 1}">
+                                                            <span class="job-category-page-link is-disabled"
+                                                                  aria-disabled="true">
+                                                                <i class="bi bi-chevron-left"></i>
+                                                            </span>
+                                                        </c:when>
+                                                        <c:otherwise>
+                                                            <c:url var="previousPageUrl"
+                                                                   value="/admin/job-category-management">
+                                                                <c:param name="keyword" value="${keywordParam}" />
+                                                                <c:param name="status" value="${statusParam}" />
+                                                                <c:param name="sort" value="${sortParam}" />
+                                                                <c:param name="page" value="${currentPage - 1}" />
+                                                            </c:url>
+                                                            <a href="${previousPageUrl}"
+                                                               class="job-category-page-link"
+                                                               aria-label="Trang trước">
+                                                                <i class="bi bi-chevron-left"></i>
+                                                            </a>
+                                                        </c:otherwise>
+                                                    </c:choose>
+
+                                                    <c:choose>
+                                                        <c:when test="${totalPages == 1}">
+                                                            <span class="job-category-page-link is-active"
+                                                                  aria-current="page">1</span>
+                                                        </c:when>
+                                                        <c:otherwise>
+                                                            <c:forEach items="${paginationItems}" var="pageNumber">
+                                                                <c:choose>
+                                                                    <c:when test="${pageNumber == -1}">
+                                                                        <span class="job-category-page-ellipsis">...</span>
+                                                                    </c:when>
+                                                                    <c:when test="${pageNumber == currentPage}">
+                                                                        <span class="job-category-page-link is-active"
+                                                                              aria-current="page">
+                                                                            <c:out value="${pageNumber}" />
+                                                                        </span>
+                                                                    </c:when>
+                                                                    <c:otherwise>
+                                                                        <c:url var="pageUrl"
+                                                                               value="/admin/job-category-management">
+                                                                            <c:param name="keyword" value="${keywordParam}" />
+                                                                            <c:param name="status" value="${statusParam}" />
+                                                                            <c:param name="sort" value="${sortParam}" />
+                                                                            <c:param name="page" value="${pageNumber}" />
+                                                                        </c:url>
+                                                                        <a href="${pageUrl}"
+                                                                           class="job-category-page-link">
+                                                                            <c:out value="${pageNumber}" />
+                                                                        </a>
+                                                                    </c:otherwise>
+                                                                </c:choose>
+                                                            </c:forEach>
+                                                        </c:otherwise>
+                                                    </c:choose>
+
+                                                    <c:choose>
+                                                        <c:when test="${currentPage >= totalPages}">
+                                                            <span class="job-category-page-link is-disabled"
+                                                                  aria-disabled="true">
+                                                                <i class="bi bi-chevron-right"></i>
+                                                            </span>
+                                                        </c:when>
+                                                        <c:otherwise>
+                                                            <c:url var="nextPageUrl"
+                                                                   value="/admin/job-category-management">
+                                                                <c:param name="keyword" value="${keywordParam}" />
+                                                                <c:param name="status" value="${statusParam}" />
+                                                                <c:param name="sort" value="${sortParam}" />
+                                                                <c:param name="page" value="${currentPage + 1}" />
+                                                            </c:url>
+                                                            <a href="${nextPageUrl}"
+                                                               class="job-category-page-link"
+                                                               aria-label="Trang sau">
+                                                                <i class="bi bi-chevron-right"></i>
+                                                            </a>
+                                                        </c:otherwise>
+                                                    </c:choose>
+                                </nav>
+                            </div>
+                        </c:if>
                     </section>
                 </div>
             </main>
@@ -288,17 +388,17 @@
                     <div class="modal-header">
                         <div>
                             <h2 class="modal-title" id="deleteCategoryModalLabel">
-                                Xóa danh mục nghề nghiệp
+                                Ngừng hoạt động danh mục nghề nghiệp
                             </h2>
                             <p id="deleteCategoryName" class="job-category-confirm-name"></p>
                         </div>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
                     </div>
                     <div class="modal-body">
-                        <p>Bạn có chắc chắn muốn xóa danh mục nghề nghiệp này không?</p>
+                        <p>Bạn có chắc chắn muốn ngừng hoạt động danh mục nghề nghiệp này không?</p>
                         <div class="job-category-confirm-note">
                             <i class="bi bi-info-circle"></i>
-                            <span>Danh mục sẽ ngừng hoạt động và không bị xóa khỏi cơ sở dữ liệu.</span>
+                            <span>Danh mục sẽ ngừng hoạt động và bản ghi vẫn được giữ trong cơ sở dữ liệu.</span>
                         </div>
                     </div>
                     <div class="modal-footer">
@@ -307,7 +407,9 @@
                               method="post" class="m-0">
                             <input type="hidden" name="action" value="delete">
                             <input type="hidden" name="jobCategoryId" id="deleteJobCategoryId">
-                            <button type="submit" class="btn btn-danger">Xác nhận xóa</button>
+                            <button type="submit" class="btn btn-danger">
+                                Ngừng hoạt động
+                            </button>
                         </form>
                     </div>
                 </div>

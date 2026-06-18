@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import model.JobCategory;
+import model.JobCategoryStatusSummary;
 
 public class JobCategoryDAO extends DAO {
 
@@ -63,17 +64,137 @@ public class JobCategoryDAO extends DAO {
         return jobCategories;
     }
 
+    public List<JobCategory> getListJobCategory(String keyword,
+            JobCategoryStatus filterStatus, String sortOption,
+            int offset, int pageSize) {
+        List<JobCategory> jobCategories = new ArrayList<>();
+        StringBuilder sql = new StringBuilder("""
+                SELECT job_category_id,
+                       name,
+                       description,
+                       icon_url,
+                       status,
+                       created_at,
+                       updated_at
+                FROM tb_job_categories
+                WHERE 1 = 1
+                """);
+        List<String> parameters = new ArrayList<>();
+
+        appendFilters(sql, parameters, keyword, filterStatus);
+        sql.append(resolveOrderBy(sortOption));
+        sql.append(" OFFSET ? ROWS FETCH NEXT ? ROWS ONLY");
+
+        try (PreparedStatement ps = connection.prepareStatement(sql.toString())) {
+            int index = 1;
+            for (String parameter : parameters) {
+                ps.setString(index++, parameter);
+            }
+            ps.setInt(index++, offset);
+            ps.setInt(index, pageSize);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    jobCategories.add(mapJobCategory(rs));
+                }
+            }
+        } catch (SQLException e) {
+            status = e.getMessage();
+            throw new IllegalArgumentException("Hệ thống lỗi, vui lòng thực hiện sau.", e);
+        }
+
+        return jobCategories;
+    }
+
+    public int countJobCategories(String keyword, JobCategoryStatus filterStatus) {
+        StringBuilder sql = new StringBuilder("""
+                SELECT COUNT(*)
+                FROM tb_job_categories
+                WHERE 1 = 1
+                """);
+        List<String> parameters = new ArrayList<>();
+
+        appendFilters(sql, parameters, keyword, filterStatus);
+
+        try (PreparedStatement ps = connection.prepareStatement(sql.toString())) {
+            for (int i = 0; i < parameters.size(); i++) {
+                ps.setString(i + 1, parameters.get(i));
+            }
+
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getInt(1) : 0;
+            }
+        } catch (SQLException e) {
+            status = e.getMessage();
+            throw new IllegalArgumentException("Không thể đếm danh mục nghề nghiệp.", e);
+        }
+    }
+
+    public JobCategoryStatusSummary getStatusSummary(String keyword,
+            JobCategoryStatus filterStatus) {
+        StringBuilder sql = new StringBuilder("""
+                SELECT COUNT(*) AS total_count,
+                       COALESCE(SUM(CASE
+                           WHEN LOWER(LTRIM(RTRIM(status))) = LOWER(?) THEN 1
+                           ELSE 0
+                       END), 0) AS active_count,
+                       COALESCE(SUM(CASE
+                           WHEN LOWER(LTRIM(RTRIM(status))) = LOWER(?) THEN 1
+                           ELSE 0
+                       END), 0) AS inactive_count
+                FROM tb_job_categories
+                WHERE 1 = 1
+                """);
+        List<String> parameters = new ArrayList<>();
+        parameters.add(JobCategoryStatus.ACTIVE.getValue());
+        parameters.add(JobCategoryStatus.INACTIVE.getValue());
+        appendFilters(sql, parameters, keyword, filterStatus);
+
+        try (PreparedStatement ps = connection.prepareStatement(sql.toString())) {
+            for (int i = 0; i < parameters.size(); i++) {
+                ps.setString(i + 1, parameters.get(i));
+            }
+
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return new JobCategoryStatusSummary(
+                            rs.getInt("total_count"),
+                            rs.getInt("active_count"),
+                            rs.getInt("inactive_count"));
+                }
+                return new JobCategoryStatusSummary(0, 0, 0);
+            }
+        } catch (SQLException e) {
+            status = e.getMessage();
+            throw new IllegalArgumentException(
+                    "Không thể đếm danh mục theo trạng thái.", e);
+        }
+    }
+
+    private void appendFilters(StringBuilder sql, List<String> parameters,
+            String keyword, JobCategoryStatus filterStatus) {
+        if (keyword != null && !keyword.isBlank()) {
+            sql.append(" AND LOWER(name) LIKE LOWER(?)");
+            parameters.add("%" + keyword.trim() + "%");
+        }
+
+        if (filterStatus != null) {
+            sql.append(" AND status = ?");
+            parameters.add(filterStatus.getValue());
+        }
+    }
+
     private String resolveOrderBy(String sortOption) {
         if ("created_asc".equals(sortOption)) {
-            return " ORDER BY CASE WHEN created_at IS NULL THEN 1 ELSE 0 END, created_at ASC";
+            return " ORDER BY CASE WHEN created_at IS NULL THEN 1 ELSE 0 END, created_at ASC, job_category_id ASC";
         }
         if ("updated_desc".equals(sortOption)) {
-            return " ORDER BY CASE WHEN updated_at IS NULL THEN 1 ELSE 0 END, updated_at DESC";
+            return " ORDER BY CASE WHEN updated_at IS NULL THEN 1 ELSE 0 END, updated_at DESC, job_category_id ASC";
         }
         if ("updated_asc".equals(sortOption)) {
-            return " ORDER BY CASE WHEN updated_at IS NULL THEN 1 ELSE 0 END, updated_at ASC";
+            return " ORDER BY CASE WHEN updated_at IS NULL THEN 1 ELSE 0 END, updated_at ASC, job_category_id ASC";
         }
-        return " ORDER BY CASE WHEN created_at IS NULL THEN 1 ELSE 0 END, created_at DESC";
+        return " ORDER BY CASE WHEN created_at IS NULL THEN 1 ELSE 0 END, created_at DESC, job_category_id ASC";
     }
 
     public JobCategory getById(String jobCategoryId) {
