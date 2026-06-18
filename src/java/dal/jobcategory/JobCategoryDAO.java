@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import model.JobCategory;
+import model.JobCategoryStatusSummary;
 
 public class JobCategoryDAO extends DAO {
 
@@ -126,6 +127,47 @@ public class JobCategoryDAO extends DAO {
         } catch (SQLException e) {
             status = e.getMessage();
             throw new IllegalArgumentException("Không thể đếm danh mục nghề nghiệp.", e);
+        }
+    }
+
+    public JobCategoryStatusSummary getStatusSummary(String keyword,
+            JobCategoryStatus filterStatus) {
+        StringBuilder sql = new StringBuilder("""
+                SELECT COUNT(*) AS total_count,
+                       COALESCE(SUM(CASE
+                           WHEN LOWER(LTRIM(RTRIM(status))) = LOWER(?) THEN 1
+                           ELSE 0
+                       END), 0) AS active_count,
+                       COALESCE(SUM(CASE
+                           WHEN LOWER(LTRIM(RTRIM(status))) = LOWER(?) THEN 1
+                           ELSE 0
+                       END), 0) AS inactive_count
+                FROM tb_job_categories
+                WHERE 1 = 1
+                """);
+        List<String> parameters = new ArrayList<>();
+        parameters.add(JobCategoryStatus.ACTIVE.getValue());
+        parameters.add(JobCategoryStatus.INACTIVE.getValue());
+        appendFilters(sql, parameters, keyword, filterStatus);
+
+        try (PreparedStatement ps = connection.prepareStatement(sql.toString())) {
+            for (int i = 0; i < parameters.size(); i++) {
+                ps.setString(i + 1, parameters.get(i));
+            }
+
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return new JobCategoryStatusSummary(
+                            rs.getInt("total_count"),
+                            rs.getInt("active_count"),
+                            rs.getInt("inactive_count"));
+                }
+                return new JobCategoryStatusSummary(0, 0, 0);
+            }
+        } catch (SQLException e) {
+            status = e.getMessage();
+            throw new IllegalArgumentException(
+                    "Không thể đếm danh mục theo trạng thái.", e);
         }
     }
 

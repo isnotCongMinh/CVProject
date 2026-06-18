@@ -23,6 +23,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import model.JobCategory;
+import model.JobCategoryStatusSummary;
 import model.Skill;
 import model.User;
 
@@ -32,6 +33,7 @@ public class AdminJobCategoryManagementServlet extends HttpServlet {
     private static final String LIST_VIEW = "/view/admin/job-category-management.jsp";
     private static final String FORM_VIEW = "/view/admin/job-category-form.jsp";
     private static final String DETAIL_VIEW = "/view/admin/job-category-detail.jsp";
+    private static final String ACTIVE_MENU = "job-category-management";
     private static final int PAGE_SIZE = 5;
     private static final DateTimeFormatter DATE_TIME_FORMATTER
             = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
@@ -42,6 +44,7 @@ public class AdminJobCategoryManagementServlet extends HttpServlet {
         if (!ensureAdmin(request, response)) {
             return;
         }
+        request.setAttribute("activeMenu", ACTIVE_MENU);
 
         String action = trimToNull(request.getParameter("action"));
         if (action == null) {
@@ -72,6 +75,7 @@ public class AdminJobCategoryManagementServlet extends HttpServlet {
             return;
         }
 
+        request.setAttribute("activeMenu", ACTIVE_MENU);
         request.setCharacterEncoding("UTF-8");
         String action = trimToNull(request.getParameter("action"));
         if (action == null) {
@@ -130,7 +134,9 @@ public class AdminJobCategoryManagementServlet extends HttpServlet {
 
         try {
             JobCategoryDAO jobCategoryDAO = new JobCategoryDAO();
-            int totalItems = jobCategoryDAO.countJobCategories(keyword, statusFilter);
+            JobCategoryStatusSummary statusSummary
+                    = jobCategoryDAO.getStatusSummary(keyword, statusFilter);
+            int totalItems = statusSummary.getTotal();
             int totalPages = totalItems == 0 ? 0 : (totalItems + PAGE_SIZE - 1) / PAGE_SIZE;
             int currentPage = normalizeCurrentPage(requestedPage, totalPages);
             int offset = (currentPage - 1) * PAGE_SIZE;
@@ -141,6 +147,9 @@ public class AdminJobCategoryManagementServlet extends HttpServlet {
             int endItem = Math.min(currentPage * PAGE_SIZE, totalItems);
 
             request.setAttribute("jobCategories", jobCategories);
+            request.setAttribute("totalCategoryCount", statusSummary.getTotal());
+            request.setAttribute("activeCategoryCount", statusSummary.getActive());
+            request.setAttribute("inactiveCategoryCount", statusSummary.getInactive());
             request.setAttribute("createdAtTexts", buildCategoryDateMap(jobCategories, true));
             request.setAttribute("updatedAtTexts", buildCategoryDateMap(jobCategories, false));
             request.setAttribute("currentPage", currentPage);
@@ -152,6 +161,9 @@ public class AdminJobCategoryManagementServlet extends HttpServlet {
             request.setAttribute("paginationItems", buildPaginationItems(currentPage, totalPages));
         } catch (RuntimeException e) {
             request.setAttribute("jobCategories", Collections.emptyList());
+            request.setAttribute("totalCategoryCount", 0);
+            request.setAttribute("activeCategoryCount", 0);
+            request.setAttribute("inactiveCategoryCount", 0);
             request.setAttribute("loadFailed", true);
             request.setAttribute("currentPage", 1);
             request.setAttribute("totalPages", 0);
@@ -226,6 +238,11 @@ public class AdminJobCategoryManagementServlet extends HttpServlet {
         if (category == null) {
             return;
         }
+        if (category.getStatus() != JobCategoryStatus.ACTIVE) {
+            response.sendRedirect(detailUrl(request, jobCategoryId)
+                    + "&error=category-inactive-create-skill");
+            return;
+        }
 
         Map<String, String> errors = validateSkillName(name);
         SkillDAO skillDAO = new SkillDAO();
@@ -277,6 +294,13 @@ public class AdminJobCategoryManagementServlet extends HttpServlet {
             if (!belongsToCategory(existingSkill, jobCategoryId)) {
                 response.sendRedirect(detailUrl(request, jobCategoryId)
                         + "&error=skill-not-found");
+                return;
+            }
+            if (skillStatus == SkillStatus.ACTIVE
+                    && existingSkill.getStatus() != SkillStatus.ACTIVE
+                    && category.getStatus() != JobCategoryStatus.ACTIVE) {
+                response.sendRedirect(detailUrl(request, jobCategoryId)
+                        + "&error=category-inactive-activate-skill");
                 return;
             }
 
@@ -332,6 +356,12 @@ public class AdminJobCategoryManagementServlet extends HttpServlet {
             if (!belongsToCategory(skill, jobCategoryId)) {
                 response.sendRedirect(detailUrl(request, jobCategoryId)
                         + "&error=skill-not-found");
+                return;
+            }
+            if (targetStatus == SkillStatus.ACTIVE
+                    && category.getStatus() != JobCategoryStatus.ACTIVE) {
+                response.sendRedirect(detailUrl(request, jobCategoryId)
+                        + "&error=category-inactive-activate-skill");
                 return;
             }
 
@@ -543,12 +573,23 @@ public class AdminJobCategoryManagementServlet extends HttpServlet {
             JobCategory category) throws ServletException, IOException {
         List<Skill> skills = new SkillDAO()
                 .getListSkillByJobCategoryId(category.getJobCategoryId());
+        long activeSkillCount = skills.stream()
+                .filter(skill -> skill.getStatus() == SkillStatus.ACTIVE)
+                .count();
+        long inactiveSkillCount = skills.stream()
+                .filter(skill -> skill.getStatus() == SkillStatus.INACTIVE)
+                .count();
         applyDetailFlashMessage(request);
         request.setAttribute("category", category);
+        request.setAttribute("categoryActive",
+                category.getStatus() == JobCategoryStatus.ACTIVE);
         request.setAttribute("categoryCreatedAtText", formatDateTime(category.getCreatedAt()));
         request.setAttribute("categoryUpdatedAtText", formatDateTime(category.getUpdatedAt()));
         request.setAttribute("skills", skills);
         request.setAttribute("skillCount", skills.size());
+        request.setAttribute("totalSkillCount", skills.size());
+        request.setAttribute("activeSkillCount", activeSkillCount);
+        request.setAttribute("inactiveSkillCount", inactiveSkillCount);
         request.setAttribute("skillCreatedAtTexts", buildSkillDateMap(skills, true));
         request.setAttribute("skillUpdatedAtTexts", buildSkillDateMap(skills, false));
         request.getRequestDispatcher(DETAIL_VIEW).forward(request, response);
@@ -622,6 +663,14 @@ public class AdminJobCategoryManagementServlet extends HttpServlet {
                     "Không tìm thấy kỹ năng trong danh mục nghề nghiệp này.");
         } else if ("skill-invalid-status".equals(error)) {
             request.setAttribute("errorMessage", "Trạng thái kỹ năng không hợp lệ.");
+        } else if ("category-inactive-create-skill".equals(error)) {
+            request.setAttribute("errorMessage",
+                    "Không thể thêm kỹ năng vì danh mục nghề nghiệp đang ngừng "
+                    + "hoạt động. Vui lòng kích hoạt lại danh mục trước.");
+        } else if ("category-inactive-activate-skill".equals(error)) {
+            request.setAttribute("errorMessage",
+                    "Không thể kích hoạt kỹ năng vì danh mục nghề nghiệp đang "
+                    + "ngừng hoạt động. Vui lòng kích hoạt lại danh mục trước.");
         } else if ("skill-operation-failed".equals(error)) {
             request.setAttribute("errorMessage",
                     "Không thể thực hiện thao tác với kỹ năng. Vui lòng thử lại.");
@@ -672,7 +721,7 @@ public class AdminJobCategoryManagementServlet extends HttpServlet {
             request.setAttribute("successMessage", "Đã cập nhật danh mục nghề nghiệp thành công.");
         } else if ("deleted".equals(result)) {
             request.setAttribute("successMessage",
-                    "Danh mục nghề nghiệp đã được chuyển sang trạng thái ngừng hoạt động.");
+                    "Đã chuyển danh mục nghề nghiệp sang trạng thái ngừng hoạt động.");
         } else if ("already-inactive".equals(result)) {
             request.setAttribute("infoMessage", "Danh mục nghề nghiệp này đã ngừng hoạt động.");
         } else if ("activated".equals(result)) {

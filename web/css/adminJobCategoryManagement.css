@@ -80,6 +80,15 @@
     color: #ffffff;
 }
 
+.job-category-primary-btn:disabled {
+    background: #94a3b8;
+    border-color: #94a3b8;
+    box-shadow: none;
+    color: #ffffff;
+    cursor: not-allowed;
+    opacity: .72;
+}
+
 .job-category-secondary-btn {
     background: #ffffff;
     border: 1px solid #cbd5e1;
@@ -284,12 +293,26 @@
 
 .job-category-count {
     background: #eff6ff;
+    border: 1px solid #dbeafe;
     border-radius: 999px;
     color: #2563eb;
     flex-shrink: 0;
     font-size: 13px;
     font-weight: 700;
     padding: 6px 11px;
+    white-space: nowrap;
+}
+
+.job-category-count.is-active {
+    background: #ecfdf3;
+    border-color: #bbf7d0;
+    color: #15803d;
+}
+
+.job-category-count.is-inactive {
+    background: #fff7ed;
+    border-color: #fed7aa;
+    color: #c2410c;
 }
 
 .job-category-table {
@@ -516,6 +539,19 @@
 
 .job-category-action-btn.is-activate:hover {
     background: #ecfdf3;
+}
+
+.job-category-action-btn.is-disabled,
+.job-category-action-btn:disabled {
+    background: #f8fafc;
+    border-color: #e2e8f0;
+    color: #94a3b8;
+    cursor: not-allowed;
+    opacity: .75;
+}
+
+.job-category-disabled-control {
+    display: inline-flex;
 }
 
 .job-category-empty-cell {
@@ -805,7 +841,44 @@
     align-items: center;
     display: flex;
     flex-shrink: 0;
+    flex-wrap: wrap;
     gap: 12px;
+    justify-content: flex-end;
+}
+
+.job-category-skill-stats {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.job-category-skill-stat {
+    border: 1px solid transparent;
+    border-radius: 999px;
+    display: inline-flex;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 10px;
+    white-space: nowrap;
+}
+
+.job-category-skill-stat.is-total {
+    background: #eff6ff;
+    border-color: #dbeafe;
+    color: #2563eb;
+}
+
+.job-category-skill-stat.is-active {
+    background: #ecfdf3;
+    border-color: #bbf7d0;
+    color: #15803d;
+}
+
+.job-category-skill-stat.is-inactive {
+    background: #fff7ed;
+    border-color: #fed7aa;
+    color: #c2410c;
 }
 
 .job-category-add-skill-btn {
@@ -884,6 +957,7 @@
         align-items: flex-start;
         flex-direction: column;
     }
+
 }
 
 @media (max-width: 767px) {
@@ -938,4 +1012,14 @@
         flex-direction: column;
         width: 100%;
     }
+
+    .job-category-skill-stats {
+        width: 100%;
+    }
+
+    .job-category-skill-head-actions > .job-category-disabled-control,
+    .job-category-empty-state > .job-category-disabled-control {
+        width: 100%;
+    }
+
 }

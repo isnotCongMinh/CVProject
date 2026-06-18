@@ -60,7 +60,13 @@
                                 </div>
                                 <div class="job-category-table-actions">
                                     <span class="job-category-count">
-                                        <c:out value="${totalItems}" /> danh mục
+                                        <c:out value="${totalCategoryCount}" /> danh mục
+                                    </span>
+                                    <span class="job-category-count is-active">
+                                        <c:out value="${activeCategoryCount}" /> đang hoạt động
+                                    </span>
+                                    <span class="job-category-count is-inactive">
+                                        <c:out value="${inactiveCategoryCount}" /> ngừng hoạt động
                                     </span>
                                 </div>
                             </div>
@@ -244,13 +250,11 @@
                                                             <a href="${detailUrl}"
                                                                class="job-category-action-btn is-detail"
                                                                title="Xem chi tiết">
-                                                                <i class="bi bi-eye"></i>
                                                                 <span>Chi tiết</span>
                                                             </a>
                                                             <a href="${editUrl}"
                                                                class="job-category-action-btn is-edit"
                                                                title="Sửa danh mục">
-                                                                <i class="bi bi-pencil-square"></i>
                                                                 <span>Sửa</span>
                                                             </a>
                                                             <c:if test="${category.status.value == 'active'}">
@@ -261,8 +265,7 @@
                                                                         data-bs-toggle="modal"
                                                                         data-bs-target="#deleteCategoryModal"
                                                                         title="Ngừng hoạt động danh mục">
-                                                                    <i class="bi bi-trash3"></i>
-                                                                    <span>Xóa</span>
+                                                                    <span>Ngừng hoạt động</span>
                                                                 </button>
                                                             </c:if>
                                                             <c:if test="${category.status.value == 'inactive'}">
@@ -273,7 +276,6 @@
                                                                         data-bs-toggle="modal"
                                                                         data-bs-target="#activateCategoryModal"
                                                                         title="Kích hoạt lại danh mục">
-                                                                    <i class="bi bi-arrow-counterclockwise"></i>
                                                                     <span>Kích hoạt lại</span>
                                                                 </button>
                                                             </c:if>
@@ -386,17 +388,17 @@
                     <div class="modal-header">
                         <div>
                             <h2 class="modal-title" id="deleteCategoryModalLabel">
-                                Xóa danh mục nghề nghiệp
+                                Ngừng hoạt động danh mục nghề nghiệp
                             </h2>
                             <p id="deleteCategoryName" class="job-category-confirm-name"></p>
                         </div>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
                     </div>
                     <div class="modal-body">
-                        <p>Bạn có chắc chắn muốn xóa danh mục nghề nghiệp này không?</p>
+                        <p>Bạn có chắc chắn muốn ngừng hoạt động danh mục nghề nghiệp này không?</p>
                         <div class="job-category-confirm-note">
                             <i class="bi bi-info-circle"></i>
-                            <span>Danh mục sẽ ngừng hoạt động và không bị xóa khỏi cơ sở dữ liệu.</span>
+                            <span>Danh mục sẽ ngừng hoạt động và bản ghi vẫn được giữ trong cơ sở dữ liệu.</span>
                         </div>
                     </div>
                     <div class="modal-footer">
@@ -405,7 +407,9 @@
                               method="post" class="m-0">
                             <input type="hidden" name="action" value="delete">
                             <input type="hidden" name="jobCategoryId" id="deleteJobCategoryId">
-                            <button type="submit" class="btn btn-danger">Xác nhận xóa</button>
+                            <button type="submit" class="btn btn-danger">
+                                Ngừng hoạt động
+                            </button>
                         </form>
                     </div>
                 </div>
