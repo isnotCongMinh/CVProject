@@ -42,7 +42,7 @@ public class CandidateViewDetailCvControllers extends HttpServlet {
         try {
             
             String id = request.getParameter("id");
-            if (id == null || id.trim().isEmpty()) {
+            if (id == null || id.isEmpty()) {
                 request.setAttribute("type", "error" );
                 request.setAttribute("mess", "Không tìm thấy CV cần xem.");
                 return;
@@ -58,7 +58,7 @@ public class CandidateViewDetailCvControllers extends HttpServlet {
             }
             
             CvDAO cvDAO = new CvDAO();
-            Cv cv = cvDAO.getDetailCv(id.trim());
+            Cv cv = cvDAO.getDetailCv(id);
             CandidateDAO candidateDAO = new CandidateDAO();
             Candidate candidate = candidateDAO.getCandidateDetailByUserId(user.getUserId());
             if (cv == null || candidate == null || candidate.getCandidateId() == null

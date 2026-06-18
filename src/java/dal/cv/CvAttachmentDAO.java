@@ -11,7 +11,7 @@ import model.cv.CvAttachment;
 
 public class CvAttachmentDAO extends DAO {
 
-    public List<CvAttachment> getByCandidateId(String candidateId) {
+    public List<CvAttachment> getListCvAttachmentByCandidateId(String candidateId) {
         List<CvAttachment> attachments = new ArrayList<>();
         try {
             String sql = """

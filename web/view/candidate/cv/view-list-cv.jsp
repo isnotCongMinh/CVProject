@@ -1,238 +1,234 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
-    <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 
-        <!DOCTYPE html>
-        <html>
+<!DOCTYPE html>
+<html>
 
-        <head>
-            <meta charset="UTF-8">
-            <title>CV của tôi</title>
+    <head>
+        <meta charset="UTF-8">
+        <title>CV của tôi</title>
 
-            <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-            <link rel="stylesheet"
-                href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-        </head>
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+        <link rel="stylesheet"
+              href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    </head>
 
-        <body style="background:#f8fafc;">
+    <body style="background:#f8fafc;">
 
-            <%@ include file="./../../public/header.jsp" %>
+        <%@ include file="./../../public/header.jsp" %>
 
-                <div class="container py-5">
+        <div class="container py-5">
 
-                    <!-- Header -->
-                    <div class="d-flex flex-column flex-lg-row
+            <!-- Header -->
+            <div class="d-flex flex-column flex-lg-row
                  justify-content-between align-items-lg-center mb-4">
 
-                        <div>
+                <div>
 
-                            <h2 class="fw-bold mb-1" style="color:#111827;">
+                    <h2 class="fw-bold mb-1" style="color:#111827;">
 
-                                CV của tôi
+                        CV của tôi
 
-                            </h2>
+                    </h2>
 
-                            <p class="text-secondary mb-0">
+                    <p class="text-secondary mb-0">
 
-                                Quản lý CV của bạn dễ dàng và nhanh chóng
+                        Quản lý CV của bạn dễ dàng và nhanh chóng
 
-                            </p>
+                    </p>
 
-                        </div>
+                </div>
 
-                        <a href="create-cv" class="btn btn-primary rounded-pill px-4 mt-3 mt-lg-0">
+                <a href="create-cv" class="btn btn-primary rounded-pill px-4 mt-3 mt-lg-0">
 
-                            <i class="bi bi-plus-circle me-2"></i>
-                            Tạo CV mới
+                    <i class="bi bi-plus-circle me-2"></i>
+                    Tạo CV mới
 
-                        </a>
+                </a>
+
+            </div>
+
+            <!-- Search -->
+            <form action="cv" method="get" class="bg-white border rounded-4 shadow-sm p-4 mb-4">
+
+                <div class="row g-3">
+
+                    <div class="col-lg-6">
+
+                        <input type="text" class="form-control rounded-3" name="keyword"
+                               value="${param.keyword}" placeholder="Tìm kiếm theo tên hoặc vị trí mong muốn">
 
                     </div>
 
-                    <!-- Search -->
-                    <form action="cv" method="get" class="bg-white border rounded-4 shadow-sm p-4 mb-4">
+                    <div class="col-lg-3">
 
-                        <div class="row g-3">
+                        <select class="form-select rounded-3" name="status">
 
-                            <div class="col-lg-6">
+                            <option value="">
+                                Tất cả trạng thái
+                            </option>
 
-                                <input type="text" class="form-control rounded-3" name="keyword"
-                                    value="${param.keyword}" placeholder="Tìm kiếm theo tên hoặc vị trí mong muốn">
+                            <c:forEach var="item" items="${CvStatusList}">
+                                <option value="${item.name()}" ${param.status==item.name() ? 'selected' : '' }>
+                                    ${item.value == "public" ? "Công khai" : "Riêng tư"}
+                                </option>
+                            </c:forEach>
 
-                            </div>
+                        </select>
 
-                            <div class="col-lg-3">
+                    </div>
 
-                                <select class="form-select rounded-3" name="status">
+                    <div class="col-lg-3">
 
-                                    <option value="">
-                                        Tất cả trạng thái
-                                    </option>
-
-                                    <c:forEach var="item" items="${CvStatusList}">
-                                        <option value="${item.name()}" ${param.status==item.name() ? 'selected' : '' }>
-                                            ${item.value == "public" ? "Công khai" : "Riêng tư"}
-                                        </option>
-                                    </c:forEach>
-
-                                </select>
-
-                            </div>
-
-                            <div class="col-lg-3">
-
-                                <button class="btn btn-primary
+                        <button class="btn btn-primary
                                 rounded-pill w-100">
 
-                                    <i class="bi bi-search me-2"></i>
-                                    Tìm kiếm
+                            <i class="bi bi-search me-2"></i>
+                            Tìm kiếm
 
-                                </button>
+                        </button>
 
-                            </div>
+                    </div>
 
-                        </div>
+                </div>
 
-                    </form>
+            </form>
 
 
-                    <!-- CV List -->
-                    <div class="row g-4">
+            <!-- CV List -->
+            <div class="row g-4">
 
-                        <c:forEach items="${cvList}" var="cv">
+                <c:forEach items="${cvList}" var="cv">
 
-                            <div class="col-12">
+                    <div class="col-12">
 
-                                <div class="card border-0 shadow-sm rounded-4">
+                        <div class="card border-0 shadow-sm rounded-4">
 
-                                    <div class="card-body p-4">
+                            <div class="card-body p-4">
 
-                                        <div class="row align-items-center">
+                                <div class="row align-items-center">
 
-                                            <!-- Avatar -->
-                                            <div class="col-lg-2 text-center">
+                                    <!-- Avatar -->
+                                    <div class="col-lg-2 text-center">
 
-                                                <img src="${empty cv.avatarUrl
+                                        <img src="${empty cv.avatarUrl
                                                     ? 'https://cdn-icons-png.flaticon.com/512/3135/3135715.png'
                                                     : pageContext.request.contextPath.concat('/').concat(cv.avatarUrl)}" class="rounded-circle border" style="width:90px;
                                              height:90px;
                                              object-fit:cover;">
 
-                                            </div>
+                                    </div>
 
-                                            <!-- Info -->
-                                            <div class="col-lg-6 mt-3 mt-lg-0">
+                                    <!-- Info -->
+                                    <div class="col-lg-6 mt-3 mt-lg-0">
 
-                                                <div class="d-flex
+                                        <div class="d-flex
                                              align-items-center
                                              gap-2
                                              flex-wrap">
 
-                                                    <h5 class="fw-bold mb-0" style="color:#111827;">
+                                            <h5 class="fw-bold mb-0" style="color:#111827;">
 
-                                                        ${cv.fullName}
+                                                ${cv.fullName}
 
-                                                    </h5>
+                                            </h5>
 
-                                                    <span class="badge rounded-pill
+                                            <span class="badge rounded-pill
                                                   ${cv.status.getValue() == 'public'
                                                     ? 'bg-success-subtle text-success'
                                                     : 'bg-danger-subtle text-danger'}">
 
-                                                        ${cv.status.getValue() == 'public' ? "Công khai" : "Riêng tư"}
+                                                ${cv.status.getValue() == 'public' ? "Công khai" : "Riêng tư"}
 
-                                                    </span>
+                                            </span>
 
-                                                </div>
+                                        </div>
 
-                                                <div class="mt-2 fw-medium" style="color:#2563eb;">
+                                        <div class="mt-2 fw-medium" style="color:#2563eb;">
 
-                                                    <i class="bi bi-briefcase me-1"></i>
+                                            <i class="bi bi-briefcase me-1"></i>
 
-                                                    ${cv.expectedJobTitle}
+                                            ${cv.expectedJobTitle}
 
-                                                </div>
+                                        </div>
 
-                                                <div class="text-secondary mt-3 small">
+                                        <div class="text-secondary mt-3 small">
 
-                                                    <div class="mb-1">
+                                            <div class="mb-1">
 
-                                                        <i class="bi bi-envelope me-2"></i>
+                                                <i class="bi bi-envelope me-2"></i>
 
-                                                        ${cv.email}
-
-                                                    </div>
-
-                                                    <div class="mb-1">
-
-                                                        <i class="bi bi-telephone me-2"></i>
-
-                                                        ${cv.phoneNumber}
-
-                                                    </div>
-
-                                                    <div>
-
-                                                        <i class="bi bi-geo-alt me-2"></i>
-
-                                                        ${cv.address}
-
-                                                    </div>
-
-                                                </div>
+                                                ${cv.email}
 
                                             </div>
 
-                                            <!-- Updated Date -->
-                                            <div class="col-lg-2
+                                            <div class="mb-1">
+
+                                                <i class="bi bi-telephone me-2"></i>
+
+                                                ${cv.phoneNumber}
+
+                                            </div>
+
+                                            <div>
+
+                                                <i class="bi bi-geo-alt me-2"></i>
+
+                                                ${cv.address}
+
+                                            </div>
+
+                                        </div>
+
+                                    </div>
+
+                                    <!-- Updated Date -->
+                                    <div class="col-lg-2
                                          text-lg-center
                                          mt-3 mt-lg-0">
 
-                                                <small class="text-secondary">
+                                        <small class="text-secondary">
 
-                                                    Cập nhật
+                                            Cập nhật
 
-                                                </small>
+                                        </small>
 
-                                                <div class="fw-semibold">
+                                        <div class="fw-semibold">
 
-                                                    ${cv.updatedAt.format(formatter)}
+                                            ${cv.updatedAt.format(formatter)}
 
-                                                </div>
+                                        </div>
 
-                                            </div>
+                                    </div>
 
-                                            <!-- Actions -->
-                                            <div class="col-lg-2 mt-4 mt-lg-0">
+                                    <!-- Actions -->
+                                    <div class="col-lg-2 mt-4 mt-lg-0">
 
-                                                <div class="d-grid gap-2">
+                                        <div class="d-grid gap-2">
 
-                                                    <a href="detail-cv?id=${cv.cvId}" class="btn rounded-3" style="background:#eff6ff;
+                                            <a href="detail-cv?id=${cv.cvId}" class="btn rounded-3" style="background:#eff6ff;
                                                color:#2563eb;">
 
-                                                        <i class="bi bi-eye me-1"></i>
-                                                        Xem
+                                                <i class="bi bi-eye me-1"></i>
+                                                Xem
 
-                                                    </a>
+                                            </a>
 
-                                                    <a href="update-cv?id=${cv.cvId}" class="btn btn-primary rounded-3">
+                                            <a href="update-cv?id=${cv.cvId}" class="btn btn-primary rounded-3">
 
-                                                        <i class="bi bi-pencil-square me-1"></i>
-                                                        Chỉnh sửa
+                                                <i class="bi bi-pencil-square me-1"></i>
+                                                Chỉnh sửa
 
-                                                    </a>
+                                            </a>
 
-                                                    <a href="cv?id=${cv.cvId}&type=delete"
-                                                        class="btn btn-outline-danger rounded-3"
-                                                        onclick="return confirm('Bạn có chắc muốn xoá CV này?')">
+                                            <a href="cv?id=${cv.cvId}&type=delete"
+                                               class="btn btn-outline-danger rounded-3"
+                                               onclick="return confirm('Bạn có chắc muốn xoá CV này?')">
 
-                                                        <i class="bi bi-trash me-1"></i>
-                                                        Xóa
+                                                <i class="bi bi-trash me-1"></i>
+                                                Xóa
 
-                                                    </a>
-
-                                                </div>
-
-                                            </div>
+                                            </a>
 
                                         </div>
 
@@ -242,71 +238,75 @@
 
                             </div>
 
-                        </c:forEach>
+                        </div>
 
                     </div>
 
-                    <!-- Empty -->
-                    <c:if test="${empty cvList}">
+                </c:forEach>
 
-                        <div class="text-center py-5">
+            </div>
 
-                            <i class="bi bi-file-earmark-x text-secondary" style="font-size:80px;"></i>
+            <!-- Empty -->
+            <c:if test="${empty cvList}">
 
-                            <h4 class="fw-bold mt-3">
+                <div class="text-center py-5">
 
-                                Bạn chưa có CV nào
+                    <i class="bi bi-file-earmark-x text-secondary" style="font-size:80px;"></i>
 
-                            </h4>
+                    <h4 class="fw-bold mt-3">
 
-                            <p class="text-secondary">
+                        Bạn chưa có CV nào
 
-                                Hãy tạo CV đầu tiên để bắt đầu ứng tuyển
+                    </h4>
 
-                            </p>
+                    <p class="text-secondary">
 
-                            <a href="create-cv" class="btn btn-primary rounded-pill px-4">
+                        Hãy tạo CV đầu tiên để bắt đầu ứng tuyển
 
-                                Tạo CV ngay
+                    </p>
 
-                            </a>
+                    <a href="create-cv" class="btn btn-primary rounded-pill px-4">
 
-                        </div>
+                        Tạo CV ngay
 
-                    </c:if>
+                    </a>
 
                 </div>
 
-                                    <!-- Pagination -->
-                <c:if test="${totalPages > 0}">
-                    <div class="d-flex justify-content-center mt-4">
-                        <nav>
-                            <ul class="pagination gap-1">
-                                <li class="page-item ${currentPage == 1 ? 'disabled' : ''}">
-                                    <a class="page-link"
-                                       href="${pageContext.request.contextPath}/cv?page=${currentPage - 1}&keyword=${searchQuery}&status=${param.status}">
-                                        <i class="bi bi-chevron-left" style="font-size:12px;"></i>
-                                    </a>
-                                </li>
-                                <c:forEach begin="1" end="${totalPages}" var="i">
-                                    <li class="page-item ${currentPage == i ? 'active' : ''}">
-                                        <a class="page-link"
-                                           href="${pageContext.request.contextPath}/cv?page=${i}&keyword=${searchQuery}&status=${param.status}">
-                                            ${i}
-                                        </a>
-                                    </li>
-                                </c:forEach>
-                                <li class="page-item ${currentPage == totalPages ? 'disabled' : ''}">
-                                    <a class="page-link"
-                                       href="${pageContext.request.contextPath}/cv?page=${currentPage + 1}&keyword=${searchQuery}&status=${param.status}">
-                                        <i class="bi bi-chevron-right" style="font-size:12px;"></i>
-                                    </a>
-                                </li>
-                            </ul>
-                        </nav>
-                    </div>
-                </c:if>
-                <%@ include file="./../../public/notify.jsp" %>
-        </body>
+            </c:if>
 
-        </html>
+        </div>
+
+        <!-- Pagination -->
+        <c:if test="${totalPages > 0}">
+            <div class="d-flex justify-content-center mt-4">
+                <nav>
+                    <ul class="pagination gap-1">
+                        <li class="page-item ${currentPage == 1 ? 'disabled' : ''}">
+                            <a class="page-link"
+                               href="${pageContext.request.contextPath}/cv?page=${currentPage - 1}&keyword=${searchQuery}&status=${param.status}">
+                                <i class="bi bi-chevron-left" style="font-size:12px;"></i>
+                            </a>
+                        </li>
+                        <c:forEach begin="1" end="${totalPages}" var="i">
+                            <li class="page-item ${currentPage == i ? 'active' : ''}">
+                                <a class="page-link"
+                                   href="${pageContext.request.contextPath}/cv?page=${i}&keyword=${searchQuery}&status=${param.status}">
+                                    ${i}
+                                </a>
+                            </li>
+                        </c:forEach>
+                        <li class="page-item ${currentPage == totalPages ? 'disabled' : ''}">
+                            <a class="page-link"
+                               href="${pageContext.request.contextPath}/cv?page=${currentPage + 1}&keyword=${searchQuery}&status=${param.status}">
+                                <i class="bi bi-chevron-right" style="font-size:12px;"></i>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        </c:if>
+        <%@ include file="./../../public/notify.jsp" %>
+    </body>
+
+</html>
