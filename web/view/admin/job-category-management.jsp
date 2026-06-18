@@ -60,13 +60,14 @@
                                 </div>
                                 <div class="job-category-table-actions">
                                     <span class="job-category-count">
-                                        <c:out value="${fn:length(jobCategories)}" /> danh mục
+                                        <c:out value="${totalItems}" /> danh mục
                                     </span>
                                 </div>
                             </div>
 
                             <form action="${pageContext.request.contextPath}/admin/job-category-management"
                                   method="get" class="job-category-table-head-controls" id="jobCategoryFilterForm">
+                                <input type="hidden" name="page" value="1">
                                 <div class="job-category-search-control">
                                     <i class="bi bi-search job-category-control-icon"></i>
                                     <input type="text"
@@ -133,6 +134,15 @@
 
                         <div class="table-responsive">
                             <table class="table job-category-table job-category-list-table mb-0">
+                                <colgroup>
+                                    <col class="job-category-col-index">
+                                    <col class="job-category-col-name">
+                                    <col class="job-category-col-description">
+                                    <col class="job-category-col-status">
+                                    <col class="job-category-col-created-at">
+                                    <col class="job-category-col-updated-at">
+                                    <col class="job-category-col-actions">
+                                </colgroup>
                                 <thead>
                                     <tr>
                                         <th class="job-category-index-column">STT</th>
@@ -185,7 +195,7 @@
 
                                                 <tr>
                                                     <td class="job-category-index">
-                                                        <c:out value="${loop.index + 1}" />
+                                                        <c:out value="${startItem + loop.index}" />
                                                     </td>
                                                     <td>
                                                         <div class="job-category-name">
@@ -276,6 +286,94 @@
                                 </tbody>
                             </table>
                         </div>
+
+                        <c:if test="${totalItems > 0}">
+                            <div class="job-category-pagination-section">
+                                <nav class="job-category-pagination"
+                                     aria-label="Phân trang danh mục nghề nghiệp">
+                                                    <c:choose>
+                                                        <c:when test="${currentPage <= 1}">
+                                                            <span class="job-category-page-link is-disabled"
+                                                                  aria-disabled="true">
+                                                                <i class="bi bi-chevron-left"></i>
+                                                            </span>
+                                                        </c:when>
+                                                        <c:otherwise>
+                                                            <c:url var="previousPageUrl"
+                                                                   value="/admin/job-category-management">
+                                                                <c:param name="keyword" value="${keywordParam}" />
+                                                                <c:param name="status" value="${statusParam}" />
+                                                                <c:param name="sort" value="${sortParam}" />
+                                                                <c:param name="page" value="${currentPage - 1}" />
+                                                            </c:url>
+                                                            <a href="${previousPageUrl}"
+                                                               class="job-category-page-link"
+                                                               aria-label="Trang trước">
+                                                                <i class="bi bi-chevron-left"></i>
+                                                            </a>
+                                                        </c:otherwise>
+                                                    </c:choose>
+
+                                                    <c:choose>
+                                                        <c:when test="${totalPages == 1}">
+                                                            <span class="job-category-page-link is-active"
+                                                                  aria-current="page">1</span>
+                                                        </c:when>
+                                                        <c:otherwise>
+                                                            <c:forEach items="${paginationItems}" var="pageNumber">
+                                                                <c:choose>
+                                                                    <c:when test="${pageNumber == -1}">
+                                                                        <span class="job-category-page-ellipsis">...</span>
+                                                                    </c:when>
+                                                                    <c:when test="${pageNumber == currentPage}">
+                                                                        <span class="job-category-page-link is-active"
+                                                                              aria-current="page">
+                                                                            <c:out value="${pageNumber}" />
+                                                                        </span>
+                                                                    </c:when>
+                                                                    <c:otherwise>
+                                                                        <c:url var="pageUrl"
+                                                                               value="/admin/job-category-management">
+                                                                            <c:param name="keyword" value="${keywordParam}" />
+                                                                            <c:param name="status" value="${statusParam}" />
+                                                                            <c:param name="sort" value="${sortParam}" />
+                                                                            <c:param name="page" value="${pageNumber}" />
+                                                                        </c:url>
+                                                                        <a href="${pageUrl}"
+                                                                           class="job-category-page-link">
+                                                                            <c:out value="${pageNumber}" />
+                                                                        </a>
+                                                                    </c:otherwise>
+                                                                </c:choose>
+                                                            </c:forEach>
+                                                        </c:otherwise>
+                                                    </c:choose>
+
+                                                    <c:choose>
+                                                        <c:when test="${currentPage >= totalPages}">
+                                                            <span class="job-category-page-link is-disabled"
+                                                                  aria-disabled="true">
+                                                                <i class="bi bi-chevron-right"></i>
+                                                            </span>
+                                                        </c:when>
+                                                        <c:otherwise>
+                                                            <c:url var="nextPageUrl"
+                                                                   value="/admin/job-category-management">
+                                                                <c:param name="keyword" value="${keywordParam}" />
+                                                                <c:param name="status" value="${statusParam}" />
+                                                                <c:param name="sort" value="${sortParam}" />
+                                                                <c:param name="page" value="${currentPage + 1}" />
+                                                            </c:url>
+                                                            <a href="${nextPageUrl}"
+                                                               class="job-category-page-link"
+                                                               aria-label="Trang sau">
+                                                                <i class="bi bi-chevron-right"></i>
+                                                            </a>
+                                                        </c:otherwise>
+                                                    </c:choose>
+                                </nav>
+                            </div>
+                        </c:if>
                     </section>
                 </div>
             </main>
