@@ -312,7 +312,7 @@ public class JobCategoryDAO extends DAO {
                 SET status = ?,
                     updated_at = GETDATE()
                 WHERE job_category_id = ?
-                  AND status = ?
+                  AND LOWER(LTRIM(RTRIM(status))) = LOWER(?)
                 """;
 
         try (PreparedStatement ps = connection.prepareStatement(sql)) {

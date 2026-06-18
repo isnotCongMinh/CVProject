@@ -145,18 +145,14 @@
                                     <col class="job-category-col-name">
                                     <col class="job-category-col-description">
                                     <col class="job-category-col-status">
-                                    <col class="job-category-col-created-at">
-                                    <col class="job-category-col-updated-at">
                                     <col class="job-category-col-actions">
                                 </colgroup>
                                 <thead>
                                     <tr>
                                         <th class="job-category-index-column">STT</th>
-                                        <th>Tên danh mục nghề nghiệp</th>
+                                        <th class="job-category-name-column">Tên danh mục nghề nghiệp</th>
                                         <th class="job-category-description-column">Mô tả</th>
-                                        <th>Trạng thái</th>
-                                        <th>Ngày tạo</th>
-                                        <th>Ngày cập nhật</th>
+                                        <th class="job-category-status-column">Trạng thái</th>
                                         <th class="job-category-action-column">Hành động</th>
                                     </tr>
                                 </thead>
@@ -164,14 +160,14 @@
                                     <c:choose>
                                         <c:when test="${loadFailed}">
                                             <tr>
-                                                <td colspan="7" class="job-category-empty-cell text-center text-danger">
+                                                <td colspan="5" class="job-category-empty-cell text-center text-danger">
                                                     Không thể tải dữ liệu danh mục nghề nghiệp.
                                                 </td>
                                             </tr>
                                         </c:when>
                                         <c:when test="${empty jobCategories}">
                                             <tr>
-                                                <td colspan="7" class="job-category-empty-cell">
+                                                <td colspan="5" class="job-category-empty-cell">
                                                     <div class="job-category-empty-state">
                                                         <span class="job-category-empty-icon">
                                                             <i class="bi bi-tags"></i>
@@ -203,7 +199,7 @@
                                                     <td class="job-category-index">
                                                         <c:out value="${startItem + loop.index}" />
                                                     </td>
-                                                    <td>
+                                                    <td class="job-category-name-column">
                                                         <div class="job-category-name">
                                                             <c:choose>
                                                                 <c:when test="${not empty category.name}">
@@ -226,59 +222,67 @@
                                                             </c:otherwise>
                                                         </c:choose>
                                                     </td>
-                                                    <td>
+                                                    <td class="job-category-status-column">
                                                         <c:choose>
                                                             <c:when test="${category.status.value == 'active'}">
-                                                                <span class="job-category-status is-active">Đang hoạt động</span>
+                                                                <div class="job-category-status-control">
+                                                                    <button type="button"
+                                                                            class="job-category-status-switch is-active"
+                                                                            role="switch"
+                                                                            aria-checked="true"
+                                                                            aria-label="Ngừng hoạt động danh mục ${fn:escapeXml(category.name)}"
+                                                                            title="Ngừng hoạt động danh mục"
+                                                                            data-category-id="${fn:escapeXml(category.jobCategoryId)}"
+                                                                            data-category-name="${fn:escapeXml(category.name)}"
+                                                                            data-bs-toggle="modal"
+                                                                            data-bs-target="#deleteCategoryModal">
+                                                                        <span class="job-category-status-switch-thumb"
+                                                                              aria-hidden="true"></span>
+                                                                    </button>
+                                                                    <span class="job-category-status-label is-active">
+                                                                        Đang hoạt động
+                                                                    </span>
+                                                                </div>
                                                             </c:when>
                                                             <c:when test="${category.status.value == 'inactive'}">
-                                                                <span class="job-category-status is-inactive">Ngừng hoạt động</span>
+                                                                <div class="job-category-status-control">
+                                                                    <button type="button"
+                                                                            class="job-category-status-switch is-inactive"
+                                                                            role="switch"
+                                                                            aria-checked="false"
+                                                                            aria-label="Kích hoạt lại danh mục ${fn:escapeXml(category.name)}"
+                                                                            title="Kích hoạt lại danh mục"
+                                                                            data-category-id="${fn:escapeXml(category.jobCategoryId)}"
+                                                                            data-category-name="${fn:escapeXml(category.name)}"
+                                                                            data-bs-toggle="modal"
+                                                                            data-bs-target="#activateCategoryModal">
+                                                                        <span class="job-category-status-switch-thumb"
+                                                                              aria-hidden="true"></span>
+                                                                    </button>
+                                                                    <span class="job-category-status-label is-inactive">
+                                                                        Ngừng hoạt động
+                                                                    </span>
+                                                                </div>
                                                             </c:when>
                                                             <c:otherwise>
                                                                 <span class="job-category-status is-neutral">Chưa xác định</span>
                                                             </c:otherwise>
                                                         </c:choose>
                                                     </td>
-                                                    <td class="job-category-date">
-                                                        <c:out value="${createdAtTexts[category.jobCategoryId]}" />
-                                                    </td>
-                                                    <td class="job-category-date">
-                                                        <c:out value="${updatedAtTexts[category.jobCategoryId]}" />
-                                                    </td>
                                                     <td class="job-category-action-column">
                                                         <div class="job-category-row-actions">
                                                             <a href="${detailUrl}"
-                                                               class="job-category-action-btn is-detail"
-                                                               title="Xem chi tiết">
-                                                                <span>Chi tiết</span>
+                                                               class="job-category-action-btn is-detail is-icon-only"
+                                                               title="Xem chi tiết"
+                                                               aria-label="Xem chi tiết danh mục nghề nghiệp">
+                                                                <i class="bi bi-eye" aria-hidden="true"></i>
                                                             </a>
                                                             <a href="${editUrl}"
-                                                               class="job-category-action-btn is-edit"
-                                                               title="Sửa danh mục">
-                                                                <span>Sửa</span>
+                                                               class="job-category-action-btn is-edit is-icon-only"
+                                                               title="Sửa"
+                                                               aria-label="Sửa danh mục nghề nghiệp">
+                                                                <i class="bi bi-pencil-square" aria-hidden="true"></i>
                                                             </a>
-                                                            <c:if test="${category.status.value == 'active'}">
-                                                                <button type="button"
-                                                                        class="job-category-action-btn is-delete"
-                                                                        data-category-id="${fn:escapeXml(category.jobCategoryId)}"
-                                                                        data-category-name="${fn:escapeXml(category.name)}"
-                                                                        data-bs-toggle="modal"
-                                                                        data-bs-target="#deleteCategoryModal"
-                                                                        title="Ngừng hoạt động danh mục">
-                                                                    <span>Ngừng hoạt động</span>
-                                                                </button>
-                                                            </c:if>
-                                                            <c:if test="${category.status.value == 'inactive'}">
-                                                                <button type="button"
-                                                                        class="job-category-action-btn is-activate"
-                                                                        data-category-id="${fn:escapeXml(category.jobCategoryId)}"
-                                                                        data-category-name="${fn:escapeXml(category.name)}"
-                                                                        data-bs-toggle="modal"
-                                                                        data-bs-target="#activateCategoryModal"
-                                                                        title="Kích hoạt lại danh mục">
-                                                                    <span>Kích hoạt lại</span>
-                                                                </button>
-                                                            </c:if>
                                                         </div>
                                                     </td>
                                                 </tr>
@@ -395,10 +399,10 @@
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
                     </div>
                     <div class="modal-body">
-                        <p>Bạn có chắc chắn muốn ngừng hoạt động danh mục nghề nghiệp này không?</p>
+                        <p>Bạn có chắc chắn muốn ngừng hoạt động danh mục này không?</p>
                         <div class="job-category-confirm-note">
                             <i class="bi bi-info-circle"></i>
-                            <span>Danh mục sẽ ngừng hoạt động và bản ghi vẫn được giữ trong cơ sở dữ liệu.</span>
+                            <span>Các kỹ năng thuộc danh mục sẽ tạm thời không thể được chọn trong CV và tin tuyển dụng mới.</span>
                         </div>
                     </div>
                     <div class="modal-footer">

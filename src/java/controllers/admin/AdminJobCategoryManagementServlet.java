@@ -281,7 +281,6 @@ public class AdminJobCategoryManagementServlet extends HttpServlet {
         String jobCategoryId = trimToNull(request.getParameter("jobCategoryId"));
         String skillId = trimToNull(request.getParameter("skillId"));
         String name = normalizeText(request.getParameter("skillName"));
-        SkillStatus skillStatus = parseSkillStatus(request.getParameter("skillStatus"));
 
         JobCategory category = getCategoryOrRedirect(jobCategoryId, request, response);
         if (category == null) {
@@ -296,15 +295,8 @@ public class AdminJobCategoryManagementServlet extends HttpServlet {
                         + "&error=skill-not-found");
                 return;
             }
-            if (skillStatus == SkillStatus.ACTIVE
-                    && existingSkill.getStatus() != SkillStatus.ACTIVE
-                    && category.getStatus() != JobCategoryStatus.ACTIVE) {
-                response.sendRedirect(detailUrl(request, jobCategoryId)
-                        + "&error=category-inactive-activate-skill");
-                return;
-            }
 
-            Map<String, String> errors = validateSkill(name, skillStatus);
+            Map<String, String> errors = validateSkillName(name);
             if (!errors.containsKey("name")
                     && skillDAO.existsByNameExceptId(name, skillId)) {
                 errors.put("name", "Kỹ năng này đã tồn tại trong hệ thống.");
@@ -312,7 +304,8 @@ public class AdminJobCategoryManagementServlet extends HttpServlet {
 
             if (!errors.isEmpty()) {
                 prepareSkillForm(request, "edit", skillId, name,
-                        skillStatus == null ? "" : skillStatus.getValue(), errors);
+                        existingSkill.getStatus() == null
+                                ? "" : existingSkill.getStatus().getValue(), errors);
                 forwardDetail(request, response, category);
                 return;
             }
@@ -321,7 +314,6 @@ public class AdminJobCategoryManagementServlet extends HttpServlet {
             skill.setSkillId(skillId);
             skill.setJobCategoryId(jobCategoryId);
             skill.setName(name);
-            skill.setStatus(skillStatus);
 
             if (!skillDAO.updateSkill(skill)) {
                 response.sendRedirect(detailUrl(request, jobCategoryId)
@@ -334,8 +326,7 @@ public class AdminJobCategoryManagementServlet extends HttpServlet {
             request.setAttribute("skillFormError",
                     "Không thể cập nhật kỹ năng. Vui lòng thử lại.");
             prepareSkillForm(request, "edit", skillId, name,
-                    skillStatus == null ? "" : skillStatus.getValue(),
-                    validateSkill(name, skillStatus));
+                    "", validateSkillName(name));
             forwardDetail(request, response, category);
         }
     }
@@ -358,10 +349,9 @@ public class AdminJobCategoryManagementServlet extends HttpServlet {
                         + "&error=skill-not-found");
                 return;
             }
-            if (targetStatus == SkillStatus.ACTIVE
-                    && category.getStatus() != JobCategoryStatus.ACTIVE) {
+            if (category.getStatus() != JobCategoryStatus.ACTIVE) {
                 response.sendRedirect(detailUrl(request, jobCategoryId)
-                        + "&error=category-inactive-activate-skill");
+                        + "&error=category-inactive-change-skill-status");
                 return;
             }
 
@@ -499,12 +489,6 @@ public class AdminJobCategoryManagementServlet extends HttpServlet {
                 return;
             }
 
-            if (new SkillDAO().hasActiveSkillsByCategoryId(jobCategoryId)) {
-                response.sendRedirect(managementUrl(request)
-                        + "?error=category-has-active-skills");
-                return;
-            }
-
             if (!dao.softDelete(jobCategoryId)) {
                 response.sendRedirect(managementUrl(request) + "?error=not-found");
                 return;
@@ -573,16 +557,16 @@ public class AdminJobCategoryManagementServlet extends HttpServlet {
             JobCategory category) throws ServletException, IOException {
         List<Skill> skills = new SkillDAO()
                 .getListSkillByJobCategoryId(category.getJobCategoryId());
-        long activeSkillCount = skills.stream()
-                .filter(skill -> skill.getStatus() == SkillStatus.ACTIVE)
-                .count();
-        long inactiveSkillCount = skills.stream()
-                .filter(skill -> skill.getStatus() == SkillStatus.INACTIVE)
-                .count();
+        boolean categoryActive = category.getStatus() == JobCategoryStatus.ACTIVE;
+        long activeSkillCount = categoryActive
+                ? skills.stream()
+                        .filter(skill -> skill.getStatus() == SkillStatus.ACTIVE)
+                        .count()
+                : 0;
+        long inactiveSkillCount = skills.size() - activeSkillCount;
         applyDetailFlashMessage(request);
         request.setAttribute("category", category);
-        request.setAttribute("categoryActive",
-                category.getStatus() == JobCategoryStatus.ACTIVE);
+        request.setAttribute("categoryActive", categoryActive);
         request.setAttribute("categoryCreatedAtText", formatDateTime(category.getCreatedAt()));
         request.setAttribute("categoryUpdatedAtText", formatDateTime(category.getUpdatedAt()));
         request.setAttribute("skills", skills);
@@ -606,14 +590,6 @@ public class AdminJobCategoryManagementServlet extends HttpServlet {
         request.setAttribute("skillFieldErrors", errors);
     }
 
-    private Map<String, String> validateSkill(String name, SkillStatus skillStatus) {
-        Map<String, String> errors = validateSkillName(name);
-        if (skillStatus == null) {
-            errors.put("status", "Trạng thái kỹ năng không hợp lệ.");
-        }
-        return errors;
-    }
-
     private Map<String, String> validateSkillName(String name) {
         Map<String, String> errors = new LinkedHashMap<>();
         if (name == null || name.isBlank()) {
@@ -622,17 +598,6 @@ public class AdminJobCategoryManagementServlet extends HttpServlet {
             errors.put("name", "Tên kỹ năng không được vượt quá 255 ký tự.");
         }
         return errors;
-    }
-
-    private SkillStatus parseSkillStatus(String value) {
-        String normalized = normalizeText(value);
-        if (SkillStatus.ACTIVE.getValue().equalsIgnoreCase(normalized)) {
-            return SkillStatus.ACTIVE;
-        }
-        if (SkillStatus.INACTIVE.getValue().equalsIgnoreCase(normalized)) {
-            return SkillStatus.INACTIVE;
-        }
-        return null;
     }
 
     private boolean belongsToCategory(Skill skill, String jobCategoryId) {
@@ -667,10 +632,11 @@ public class AdminJobCategoryManagementServlet extends HttpServlet {
             request.setAttribute("errorMessage",
                     "Không thể thêm kỹ năng vì danh mục nghề nghiệp đang ngừng "
                     + "hoạt động. Vui lòng kích hoạt lại danh mục trước.");
-        } else if ("category-inactive-activate-skill".equals(error)) {
+        } else if ("category-inactive-activate-skill".equals(error)
+                || "category-inactive-change-skill-status".equals(error)) {
             request.setAttribute("errorMessage",
-                    "Không thể kích hoạt kỹ năng vì danh mục nghề nghiệp đang "
-                    + "ngừng hoạt động. Vui lòng kích hoạt lại danh mục trước.");
+                    "Hãy kích hoạt lại danh mục nghề nghiệp trước khi thay đổi "
+                    + "trạng thái kỹ năng.");
         } else if ("skill-operation-failed".equals(error)) {
             request.setAttribute("errorMessage",
                     "Không thể thực hiện thao tác với kỹ năng. Vui lòng thử lại.");
@@ -721,12 +687,14 @@ public class AdminJobCategoryManagementServlet extends HttpServlet {
             request.setAttribute("successMessage", "Đã cập nhật danh mục nghề nghiệp thành công.");
         } else if ("deleted".equals(result)) {
             request.setAttribute("successMessage",
-                    "Đã chuyển danh mục nghề nghiệp sang trạng thái ngừng hoạt động.");
+                    "Đã chuyển danh mục nghề nghiệp sang trạng thái ngừng hoạt động. "
+                    + "Các kỹ năng thuộc danh mục tạm thời không thể được sử dụng.");
         } else if ("already-inactive".equals(result)) {
             request.setAttribute("infoMessage", "Danh mục nghề nghiệp này đã ngừng hoạt động.");
         } else if ("activated".equals(result)) {
             request.setAttribute("successMessage",
-                    "Kích hoạt lại danh mục nghề nghiệp thành công.");
+                    "Đã kích hoạt lại danh mục nghề nghiệp. "
+                    + "Trạng thái riêng của các kỹ năng đã được áp dụng trở lại.");
         } else if ("already-active".equals(result)) {
             request.setAttribute("infoMessage", "Danh mục nghề nghiệp này đang hoạt động.");
         }
@@ -742,11 +710,6 @@ public class AdminJobCategoryManagementServlet extends HttpServlet {
             request.setAttribute("errorMessage", "Thao tác không hợp lệ.");
         } else if ("invalid-status".equals(error)) {
             request.setAttribute("errorMessage", "Trạng thái danh mục nghề nghiệp không hợp lệ.");
-        } else if ("category-has-active-skills".equals(error)) {
-            request.setAttribute("errorMessage",
-                    "Không thể ngừng hoạt động danh mục nghề nghiệp vì vẫn còn "
-                    + "kỹ năng đang hoạt động. Vui lòng ngừng hoạt động toàn bộ "
-                    + "kỹ năng trong danh mục trước.");
         }
     }
 

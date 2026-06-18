@@ -1,6 +1,7 @@
 package dal.skill;
 
 import dal.DAO;
+import enums.JobCategoryStatus;
 import enums.SkillStatus;
 import java.sql.*;
 import java.util.ArrayList;
@@ -57,27 +58,6 @@ public class SkillDAO extends DAO {
         }
 
         return skillList;
-    }
-
-    public boolean hasActiveSkillsByCategoryId(String jobCategoryId) {
-        String sql = """
-                SELECT COUNT(*)
-                FROM tb_skills
-                WHERE job_category_id = ?
-                  AND LOWER(status) = ?
-                """;
-
-        try (PreparedStatement ps = connection.prepareStatement(sql)) {
-            ps.setString(1, jobCategoryId);
-            ps.setString(2, SkillStatus.ACTIVE.getValue());
-            try (ResultSet rs = ps.executeQuery()) {
-                return rs.next() && rs.getInt(1) > 0;
-            }
-        } catch (SQLException e) {
-            status = e.getMessage();
-            throw new IllegalArgumentException(
-                    "Không thể kiểm tra kỹ năng đang hoạt động.", e);
-        }
     }
 
     public Skill getSkillById(String skillId) {
@@ -155,7 +135,6 @@ public class SkillDAO extends DAO {
         String sql = """
                 UPDATE tb_skills
                 SET name = ?,
-                    status = ?,
                     updated_at = GETDATE()
                 WHERE skill_id = ?
                   AND job_category_id = ?
@@ -163,9 +142,8 @@ public class SkillDAO extends DAO {
 
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setString(1, skill.getName());
-            ps.setString(2, skill.getStatus().getValue());
-            ps.setString(3, skill.getSkillId());
-            ps.setString(4, skill.getJobCategoryId());
+            ps.setString(2, skill.getSkillId());
+            ps.setString(3, skill.getJobCategoryId());
             return ps.executeUpdate() == 1;
         } catch (SQLException e) {
             status = e.getMessage();
@@ -271,12 +249,23 @@ public class SkillDAO extends DAO {
         try {
             List<Skill> skillList = new ArrayList<>();
             String sql = """
-                         SELECT * 
-                         FROM tb_skills
-                         WHERE LOWER(status) = ?
+                         SELECT s.skill_id,
+                                s.job_category_id,
+                                s.name,
+                                s.status,
+                                s.icon_url,
+                                s.created_at,
+                                s.updated_at
+                         FROM tb_skills s
+                         INNER JOIN tb_job_categories jc
+                             ON jc.job_category_id = s.job_category_id
+                         WHERE LOWER(LTRIM(RTRIM(s.status))) = LOWER(?)
+                           AND LOWER(LTRIM(RTRIM(jc.status))) = LOWER(?)
+                         ORDER BY s.name
                          """;
             PreparedStatement ps = this.connection.prepareStatement(sql);
             ps.setString(1, SkillStatus.ACTIVE.getValue());
+            ps.setString(2, JobCategoryStatus.ACTIVE.getValue());
             ResultSet rs = ps.executeQuery();
             while (rs.next()) {
                 Skill skill = new Skill();
@@ -365,10 +354,14 @@ public class SkillDAO extends DAO {
     List<Skill> list = new ArrayList<>();
 
     String sql = """
-        SELECT skill_id,
-               name
-        FROM tb_skills
-        WHERE LOWER(status) = ?
+        SELECT s.skill_id,
+               s.name
+        FROM tb_skills s
+        INNER JOIN tb_job_categories jc
+            ON jc.job_category_id = s.job_category_id
+        WHERE LOWER(LTRIM(RTRIM(s.status))) = LOWER(?)
+          AND LOWER(LTRIM(RTRIM(jc.status))) = LOWER(?)
+        ORDER BY s.name
         """;
 
     try {
@@ -376,6 +369,7 @@ public class SkillDAO extends DAO {
         PreparedStatement st =
                 connection.prepareStatement(sql);
         st.setString(1, SkillStatus.ACTIVE.getValue());
+        st.setString(2, JobCategoryStatus.ACTIVE.getValue());
 
         ResultSet rs =
                 st.executeQuery();
@@ -402,6 +396,48 @@ public class SkillDAO extends DAO {
 
     return list;
 }
+
+    public List<Skill> getSkillsForJobEdit(String jobId) {
+        List<Skill> list = new ArrayList<>();
+        String sql = """
+                SELECT s.skill_id,
+                       s.name
+                FROM tb_skills s
+                INNER JOIN tb_job_categories jc
+                    ON jc.job_category_id = s.job_category_id
+                WHERE (
+                        LOWER(LTRIM(RTRIM(s.status))) = LOWER(?)
+                    AND LOWER(LTRIM(RTRIM(jc.status))) = LOWER(?)
+                )
+                   OR EXISTS (
+                        SELECT 1
+                        FROM tb_job_skill js
+                        WHERE js.job_id = ?
+                          AND js.skill_id = s.skill_id
+                   )
+                ORDER BY s.name
+                """;
+
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, SkillStatus.ACTIVE.getValue());
+            ps.setString(2, JobCategoryStatus.ACTIVE.getValue());
+            ps.setString(3, jobId);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    Skill skill = new Skill();
+                    skill.setSkillId(rs.getString("skill_id"));
+                    skill.setName(rs.getString("name"));
+                    list.add(skill);
+                }
+            }
+        } catch (SQLException e) {
+            status = e.getMessage();
+            throw new IllegalArgumentException(
+                    "Không thể tải danh sách kỹ năng để cập nhật tin tuyển dụng.", e);
+        }
+        return list;
+    }
 
 
     public static void main(String[] args) {
