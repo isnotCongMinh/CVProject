@@ -446,7 +446,7 @@ loadFormData(request, jobId);
 
     request.setAttribute(
             "skills",
-            skillDAO.getAllSkills()
+            skillDAO.getSkillsForJobEdit(jobId)
     );
 
     request.setAttribute(
