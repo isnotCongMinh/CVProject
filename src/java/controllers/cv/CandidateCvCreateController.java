@@ -41,12 +41,13 @@ import model.cv.Project;
 import model.cv.Reference;
 import model.cv.WorkExperience;
 import utils.UploadFileUtils;
+import static utils.UploadFileUtils.MAX_FILE_SIZE;
 
 @WebServlet(urlPatterns = {"/create-cv"})
 @MultipartConfig(
-        fileSizeThreshold = 1024 * 1024 * 2, // 2MB 
-        maxFileSize = 1024 * 1024 * 10, // 10MB 
-        maxRequestSize = 1024 * 1024 * 15 // 15MB 
+        fileSizeThreshold = 1024 * 1024 * 2,
+        maxFileSize = MAX_FILE_SIZE,
+        maxRequestSize = 10 * MAX_FILE_SIZE
 )
 public class CandidateCvCreateController extends HttpServlet {
 
@@ -346,6 +347,10 @@ public class CandidateCvCreateController extends HttpServlet {
                 request.setAttribute("href", request.getContextPath() + "/cv");
 
             }
+        } catch (IllegalArgumentException ie) {
+            System.err.println("Error: " + ie.getMessage());
+            request.setAttribute("type", "error");
+            request.setAttribute("mess", ie.getMessage());
         } catch (Exception e) {
             System.err.println("Error: " + e.getMessage());
             request.setAttribute("type", "error");

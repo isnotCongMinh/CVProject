@@ -39,12 +39,13 @@ import model.cv.Project;
 import model.cv.Reference;
 import model.cv.WorkExperience;
 import utils.UploadFileUtils;
+import static utils.UploadFileUtils.MAX_FILE_SIZE;
 
 @WebServlet(urlPatterns = {"/update-cv"})
 @MultipartConfig(
         fileSizeThreshold = 1024 * 1024 * 2,
-        maxFileSize = 1024 * 1024 * 10,
-        maxRequestSize = 1024 * 1024 * 15
+        maxFileSize = MAX_FILE_SIZE,
+        maxRequestSize = 10 * MAX_FILE_SIZE
 )
 public class CandidateCvUpdateController extends HttpServlet {
 
@@ -111,6 +112,10 @@ public class CandidateCvUpdateController extends HttpServlet {
             request.setAttribute("workExperienceList", workExperienceList);
             request.setAttribute("skillList", skillList);
             request.setAttribute("skills", skills);
+        } catch (IllegalArgumentException ie) {
+            System.err.println("Error: " + ie.getMessage());
+            request.setAttribute("type", "error");
+            request.setAttribute("mess", ie.getMessage());
         } catch (Exception e) {
             System.err.println("Error: " + e.getMessage());
             request.setAttribute("type", "error");
@@ -191,6 +196,10 @@ public class CandidateCvUpdateController extends HttpServlet {
                 createCv(request, id, candidate);
             }
 
+        } catch (IllegalArgumentException ie) {
+            System.err.println("Error: " + ie.getMessage());
+            request.setAttribute("type", "error");
+            request.setAttribute("mess", ie.getMessage());
         } catch (Exception e) {
             System.err.println("Error: " + e.getMessage());
             request.setAttribute("type", "error");
