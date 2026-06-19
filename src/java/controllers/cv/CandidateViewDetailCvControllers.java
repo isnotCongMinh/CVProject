@@ -50,7 +50,8 @@ public class CandidateViewDetailCvControllers extends HttpServlet {
 
             User user = (User) request.getSession().getAttribute("user");
             if (user == null || user.getRole() == null
-                    || !user.getRole().getValue().equalsIgnoreCase("candidate")) {
+                    || (!user.getRole().getValue().equalsIgnoreCase("candidate")
+                    && !user.getRole().getValue().equalsIgnoreCase("recruiter"))) {
                 request.setAttribute("type", "error" );
                 request.setAttribute("mess", "Bạn không có quyền truy cập vào trang này.");
                 request.setAttribute("href", request.getContextPath() + "/logout");
@@ -59,10 +60,21 @@ public class CandidateViewDetailCvControllers extends HttpServlet {
             
             CvDAO cvDAO = new CvDAO();
             Cv cv = cvDAO.getDetailCv(id);
-            CandidateDAO candidateDAO = new CandidateDAO();
-            Candidate candidate = candidateDAO.getCandidateDetailByUserId(user.getUserId());
-            if (cv == null || candidate == null || candidate.getCandidateId() == null
-                    || !candidate.getCandidateId().equals(cv.getCandidateId())) {
+            boolean isCandidateOwner = false;
+            if (user.getRole().getValue().equalsIgnoreCase("candidate")) {
+                CandidateDAO candidateDAO = new CandidateDAO();
+                Candidate candidate = candidateDAO.getCandidateDetailByUserId(user.getUserId());
+                isCandidateOwner = candidate != null
+                        && candidate.getCandidateId() != null
+                        && candidate.getCandidateId().equals(cv == null ? null : cv.getCandidateId());
+            }
+
+            boolean isRecruiterViewingPublicCv = user.getRole().getValue().equalsIgnoreCase("recruiter")
+                    && cv != null
+                    && cv.getStatus() != null
+                    && "public".equalsIgnoreCase(cv.getStatus().getValue());
+
+            if (cv == null || (!isCandidateOwner && !isRecruiterViewingPublicCv)) {
                 request.setAttribute("type", "error" );
                 request.setAttribute("mess", "CV không tồn tại hoặc bạn không có quyền xem CV này.");
                 return;

@@ -7,6 +7,7 @@
 <c:set var="isRecruiterProfilePage" value="${pageContext.request.requestURI.contains('/recruiter/profile')}" />
 <c:set var="isRecruiterJobPage" value="${pageContext.request.requestURI.contains('job') || pageContext.request.requestURI.contains('/recruiter/detail-job') || pageContext.request.requestURI.contains('/createjob')}" />
 <c:set var="isRecruiterCompanyPage" value="${pageContext.request.requestURI.contains('company')}" />
+<c:set var="isRecruiterCvPage" value="${pageContext.request.requestURI.contains('/recruiter/find-cv')}" />
 
 <c:choose>
     <c:when test="${not empty sidebarAvatarUrl and (fn:startsWith(sidebarAvatarUrl, 'http://') or fn:startsWith(sidebarAvatarUrl, 'https://'))}">
@@ -412,11 +413,11 @@
          Quản lý cộng đồng
      </span>
  </a>
-         <a href="${pageContext.request.contextPath}/"
-            class="nav-link ${pageContext.request.requestURI.contains('1') ? 'active' : ''}">
+         <a href="${pageContext.request.contextPath}/recruiter/find-cv"
+            class="nav-link ${isRecruiterCvPage ? 'active' : ''}">
              <i class="bi bi-box-seam"></i>
              <span class="menu-text">
-                Danh sách CV
+                Tìm CV
              </span>
          </a>
          <a href="${pageContext.request.contextPath}/"

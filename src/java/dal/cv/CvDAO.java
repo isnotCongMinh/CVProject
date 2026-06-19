@@ -199,6 +199,146 @@ public class CvDAO extends DAO {
         return cvs;
     }
 
+    public int countPublicCvForRecruiter(String keyword, String categoryId) {
+        int total = 0;
+        try {
+            String sql = """
+                SELECT COUNT(*) AS total
+                FROM tb_cv cv
+                WHERE LOWER(cv.status) = ?
+                """;
+
+            if (keyword != null && !keyword.isBlank()) {
+                sql += " AND cv.full_name LIKE ? ";
+            }
+
+            if (categoryId != null && !categoryId.isBlank()) {
+                sql += """
+                    AND EXISTS (
+                        SELECT 1
+                        FROM tb_cv_skill cvs
+                        INNER JOIN tb_skills s ON s.skill_id = cvs.skill_id
+                        WHERE cvs.cv_id = cv.cv_id
+                          AND s.job_category_id = ?
+                    )
+                    """;
+            }
+
+            PreparedStatement ps = this.connection.prepareStatement(sql);
+            int index = 1;
+            ps.setString(index++, CvStatus.PUBLIC.getValue());
+
+            if (keyword != null && !keyword.isBlank()) {
+                ps.setString(index++, "%" + keyword.trim() + "%");
+            }
+
+            if (categoryId != null && !categoryId.isBlank()) {
+                ps.setString(index++, categoryId.trim());
+            }
+
+            ResultSet rs = ps.executeQuery();
+            if (rs.next()) {
+                total = rs.getInt("total");
+            }
+
+            rs.close();
+            ps.close();
+        } catch (Exception e) {
+            this.status = e.getMessage();
+            e.printStackTrace();
+            throw new IllegalArgumentException("Hệ thống lỗi vui lòng thực hiện sau.");
+        }
+
+        return total;
+    }
+
+    public List<Cv> getPublicCvForRecruiter(String keyword, String categoryId, int page, int pageSize) {
+        int offset = (page - 1) * pageSize;
+        List<Cv> cvs = new ArrayList<>();
+
+        try {
+            String sql = """
+                SELECT cv.*
+                FROM tb_cv cv
+                WHERE LOWER(cv.status) = ?
+                """;
+
+            if (keyword != null && !keyword.isBlank()) {
+                sql += " AND cv.full_name LIKE ? ";
+            }
+
+            if (categoryId != null && !categoryId.isBlank()) {
+                sql += """
+                    AND EXISTS (
+                        SELECT 1
+                        FROM tb_cv_skill cvs
+                        INNER JOIN tb_skills s ON s.skill_id = cvs.skill_id
+                        WHERE cvs.cv_id = cv.cv_id
+                          AND s.job_category_id = ?
+                    )
+                    """;
+            }
+
+            sql += """
+                ORDER BY cv.updated_at DESC
+                OFFSET ? ROWS
+                FETCH NEXT ? ROWS ONLY
+                """;
+
+            PreparedStatement ps = this.connection.prepareStatement(sql);
+            int index = 1;
+            ps.setString(index++, CvStatus.PUBLIC.getValue());
+
+            if (keyword != null && !keyword.isBlank()) {
+                ps.setString(index++, "%" + keyword.trim() + "%");
+            }
+
+            if (categoryId != null && !categoryId.isBlank()) {
+                ps.setString(index++, categoryId.trim());
+            }
+
+            ps.setInt(index++, offset);
+            ps.setInt(index++, pageSize);
+
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+                Cv cv = new Cv();
+                cv.setAddress(rs.getString("address"));
+                cv.setAvatarUrl(rs.getString("avatar_url"));
+                cv.setCandidateId(rs.getString("candidate_id"));
+                cv.setCareerObjective(rs.getString("career_objective"));
+                Timestamp createdAt = rs.getTimestamp("created_at");
+                Timestamp updatedAt = rs.getTimestamp("updated_at");
+                Timestamp dateOfBirth = rs.getTimestamp("date_of_birth");
+                cv.setCreatedAt(createdAt != null ? createdAt.toLocalDateTime() : null);
+                cv.setUpdatedAt(updatedAt != null ? updatedAt.toLocalDateTime() : null);
+                cv.setDateOfBirth(dateOfBirth != null ? dateOfBirth.toLocalDateTime() : null);
+                cv.setCvId(rs.getString("cv_id"));
+                cv.setEmail(rs.getString("email"));
+                cv.setFullName(rs.getString("full_name"));
+                cv.setGender(rs.getBoolean("gender"));
+                cv.setHobby(rs.getString("hobby"));
+                cv.setPhoneNumber(rs.getString("phone_number"));
+                cv.setWebsite(rs.getString("website"));
+                String status = rs.getString("status");
+                if (status != null) {
+                    cv.setStatus(CvStatus.valueOf(status.toUpperCase()));
+                }
+                cv.setExpectedJobTitle(rs.getString("expected_job_title"));
+                cvs.add(cv);
+            }
+
+            rs.close();
+            ps.close();
+        } catch (Exception e) {
+            this.status = e.getMessage();
+            e.printStackTrace();
+            throw new IllegalArgumentException("Hệ thống lỗi vui lòng thực hiện sau.");
+        }
+
+        return cvs;
+    }
+
     public Cv getDetailCv(String id) {
         Cv cv = null;
         try {
