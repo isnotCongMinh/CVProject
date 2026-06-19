@@ -1,0 +1,48 @@
+package utils;
+
+import dal.job.JobDAO;
+import enums.Role;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
+import java.time.LocalDateTime;
+import model.Company;
+import model.User;
+
+public final class RecruiterJobAccessUtils {
+
+    private RecruiterJobAccessUtils() {
+    }
+
+    public static User getAuthenticatedRecruiter(HttpServletRequest request) {
+        HttpSession session = request.getSession(false);
+        if (session == null || !(session.getAttribute("user") instanceof User)) {
+            return null;
+        }
+
+        User user = (User) session.getAttribute("user");
+        return user.getRole() == Role.RECRUITER ? user : null;
+    }
+
+    public static boolean canManageJob(HttpServletRequest request,
+            JobDAO jobDAO, String jobId, User recruiter) {
+        HttpSession session = request.getSession(false);
+        String companyId = "";
+        if (session != null && session.getAttribute("company") instanceof Company) {
+            Company company = (Company) session.getAttribute("company");
+            companyId = company.getCompanyId();
+        }
+        return jobDAO.canRecruiterManageJob(
+                jobId, recruiter.getUserId(), companyId);
+    }
+
+    public static boolean hasActiveProMembership(User recruiter) {
+        if (recruiter == null
+                || recruiter.getMembershipLevel() == null
+                || !"pro".equalsIgnoreCase(recruiter.getMembershipLevel().trim())) {
+            return false;
+        }
+
+        return recruiter.getMembershipExpiredAt() == null
+                || recruiter.getMembershipExpiredAt().isAfter(LocalDateTime.now());
+    }
+}

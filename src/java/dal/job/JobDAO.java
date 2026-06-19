@@ -443,6 +443,29 @@ public class JobDAO extends DAO {
         return total;
     }
 
+    public boolean canRecruiterManageJob(String jobId, String userId,
+            String companyId) {
+        String sql = """
+                SELECT COUNT(*)
+                FROM tb_jobs
+                WHERE job_id = ?
+                  AND (user_created = ? OR company_id = ?)
+                """;
+
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, jobId);
+            ps.setString(2, userId == null ? "" : userId);
+            ps.setString(3, companyId == null ? "" : companyId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() && rs.getInt(1) > 0;
+            }
+        } catch (SQLException e) {
+            status = e.getMessage();
+            throw new IllegalArgumentException(
+                    "Không thể kiểm tra quyền quản lý tin tuyển dụng.", e);
+        }
+    }
+
     
     
     

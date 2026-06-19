@@ -331,6 +331,38 @@ public class SkillDAO extends DAO {
         }
     }
 
+    public List<Skill> getSkillsByCvApplyId(String cvApplyId) {
+        List<Skill> skills = new ArrayList<>();
+        String sql = """
+                SELECT s.skill_id,
+                       s.job_category_id,
+                       s.name,
+                       s.status,
+                       s.icon_url,
+                       s.created_at,
+                       s.updated_at
+                FROM tb_cv_apply_skill cas
+                INNER JOIN tb_skills s
+                    ON s.skill_id = cas.skill_id
+                WHERE cas.cv_apply_id = ?
+                ORDER BY s.name ASC, s.skill_id ASC
+                """;
+
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, cvApplyId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    skills.add(mapSkill(rs));
+                }
+            }
+        } catch (SQLException e) {
+            status = e.getMessage();
+            throw new IllegalArgumentException(
+                    "Không thể tải kỹ năng trong CV ứng tuyển.", e);
+        }
+        return skills;
+    }
+
     public void deleteCvSkillByCvId(String id) {
         try {
             String sql = """

@@ -273,6 +273,15 @@
                                 </p>
 
                             </div>
+                            <c:url var="jobApplicationsUrl" value="/recruiter/job-applications">
+                                <c:param name="jobId" value="${job.jobId}" />
+                            </c:url>
+                            <a href="${jobApplicationsUrl}"
+                               class="btn btn-primary">
+                                <i class="bi bi-file-earmark-person me-2"></i>
+                                Xem danh sách CV ứng tuyển
+                                (<c:out value="${applicationCount}" />)
+                            </a>
                         </div>
 
                     </div>
