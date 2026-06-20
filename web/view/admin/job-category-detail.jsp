@@ -216,6 +216,8 @@
                                                                     aria-label="Sửa kỹ năng"
                                                                     data-skill-id="${fn:escapeXml(skill.skillId)}"
                                                                     data-skill-name="${fn:escapeXml(skill.name)}"
+                                                                    data-category-id="${fn:escapeXml(skill.jobCategoryId)}"
+                                                                    data-category-name="${fn:escapeXml(category.name)}"
                                                                     data-bs-toggle="modal"
                                                                     data-bs-target="#editSkillModal">
                                                                 <i class="bi bi-pencil-square" aria-hidden="true"></i>
@@ -249,6 +251,7 @@
             <div class="modal-dialog modal-dialog-centered">
                 <div class="modal-content job-category-skill-modal">
                     <form action="${pageContext.request.contextPath}/admin/job-category-management"
+                          id="editSkillForm"
                           method="post" novalidate>
                         <input type="hidden" name="action" value="createSkill">
                         <input type="hidden" name="jobCategoryId"
@@ -313,11 +316,15 @@
                                value="${fn:escapeXml(category.jobCategoryId)}">
                         <input type="hidden" id="editSkillId" name="skillId"
                                value="${skillFormMode == 'edit' ? fn:escapeXml(skillIdValue) : ''}">
+                        <input type="hidden" id="editSkillOriginalCategoryId"
+                               value="${fn:escapeXml(category.jobCategoryId)}">
+                        <input type="hidden" id="editSkillOriginalCategoryName"
+                               value="${fn:escapeXml(category.name)}">
 
                         <div class="modal-header">
                             <div>
                                 <h2 class="modal-title" id="editSkillModalLabel">Sửa kỹ năng</h2>
-                                <p>Cập nhật tên kỹ năng.</p>
+                                <p>Cập nhật tên hoặc chuyển kỹ năng sang danh mục khác.</p>
                             </div>
                             <button type="button" class="btn-close"
                                     data-bs-dismiss="modal" aria-label="Đóng"></button>
@@ -344,6 +351,34 @@
                                 <c:if test="${skillFormMode == 'edit' && not empty skillFieldErrors.name}">
                                     <div class="invalid-feedback">
                                         <c:out value="${skillFieldErrors.name}" />
+                                    </div>
+                                </c:if>
+                            </div>
+
+                            <div class="job-category-field">
+                                <label for="editSkillCategory" class="form-label">
+                                    Danh mục nghề nghiệp <span class="job-category-required">*</span>
+                                </label>
+                                <select id="editSkillCategory"
+                                        name="targetCategoryId"
+                                        class="form-select ${skillFormMode == 'edit' && not empty skillFieldErrors.category ? 'is-invalid' : ''}">
+                                    <c:forEach items="${manageableCategories}" var="availableCategory">
+                                        <option value="${fn:escapeXml(availableCategory.jobCategoryId)}"
+                                                data-category-name="${fn:escapeXml(availableCategory.name)}"
+                                                ${(skillFormMode == 'edit'
+                                                   ? skillCategoryIdValue
+                                                   : category.jobCategoryId) == availableCategory.jobCategoryId
+                                                  ? 'selected' : ''}>
+                                            <c:out value="${availableCategory.name}" />
+                                            <c:if test="${availableCategory.status.value == 'inactive'}">
+                                                — Ngừng hoạt động
+                                            </c:if>
+                                        </option>
+                                    </c:forEach>
+                                </select>
+                                <c:if test="${skillFormMode == 'edit' && not empty skillFieldErrors.category}">
+                                    <div class="invalid-feedback">
+                                        <c:out value="${skillFieldErrors.category}" />
                                     </div>
                                 </c:if>
                             </div>
@@ -477,13 +512,196 @@
             </div>
         </div>
 
+        <div class="modal fade" id="confirmMoveEditedSkillModal" tabindex="-1"
+             aria-labelledby="confirmMoveEditedSkillModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content job-category-confirm-modal">
+                    <div class="modal-header">
+                        <div>
+                            <h2 class="modal-title" id="confirmMoveEditedSkillModalLabel">
+                                Xác nhận chuyển kỹ năng
+                            </h2>
+                            <p id="confirmMoveEditedSkillName"
+                               class="job-category-confirm-name"></p>
+                        </div>
+                        <button type="button" class="btn-close"
+                                data-bs-dismiss="modal" aria-label="Đóng"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p>
+                            Bạn có chắc chắn muốn chuyển kỹ năng
+                            “<strong id="confirmMoveEditedSkillText"></strong>”
+                            từ “<strong id="confirmMoveEditedSourceCategory"></strong>”
+                            sang “<strong id="confirmMoveEditedTargetCategory"></strong>” không?
+                        </p>
+                        <div class="job-category-confirm-note">
+                            <i class="bi bi-info-circle"></i>
+                            <span>Các CV, tin tuyển dụng và hồ sơ ứng tuyển đã sử dụng kỹ năng này vẫn được giữ nguyên.</span>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="job-category-secondary-btn"
+                                data-bs-dismiss="modal">Hủy</button>
+                        <button type="button" id="confirmMoveEditedSkillButton"
+                                class="job-category-primary-btn">
+                            <i class="bi bi-arrow-left-right"></i>
+                            <span>Chuyển kỹ năng</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <c:if test="${showSkillResolutionModal}">
+            <div class="modal fade" id="resolveExistingSkillModal" tabindex="-1"
+                 aria-labelledby="resolveExistingSkillModalLabel" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content job-category-confirm-modal">
+                        <div class="modal-header">
+                            <div>
+                                <h2 class="modal-title" id="resolveExistingSkillModalLabel">
+                                    <c:choose>
+                                        <c:when test="${pendingSkillResolution.type == 'restore'}">
+                                            Khôi phục kỹ năng
+                                        </c:when>
+                                        <c:when test="${pendingSkillResolution.type == 'restoreMove'}">
+                                            Khôi phục và chuyển kỹ năng
+                                        </c:when>
+                                        <c:otherwise>Chuyển kỹ năng</c:otherwise>
+                                    </c:choose>
+                                </h2>
+                                <p class="job-category-confirm-name">
+                                    <c:out value="${pendingSkillResolution.skillName}" />
+                                </p>
+                            </div>
+                            <button type="button" class="btn-close"
+                                    data-bs-dismiss="modal" aria-label="Đóng"></button>
+                        </div>
+                        <div class="modal-body">
+                            <c:choose>
+                                <c:when test="${pendingSkillResolution.type == 'restore'}">
+                                    <p>
+                                        Kỹ năng “<strong><c:out value="${pendingSkillResolution.skillName}" /></strong>”
+                                        đã từng tồn tại nhưng đang bị xóa khỏi danh sách.
+                                    </p>
+                                    <p>Bạn có muốn khôi phục kỹ năng này không?</p>
+                                </c:when>
+                                <c:when test="${pendingSkillResolution.type == 'restoreMove'}">
+                                    <p>
+                                        Kỹ năng “<strong><c:out value="${pendingSkillResolution.skillName}" /></strong>”
+                                        đã từng tồn tại trong danh mục
+                                        “<strong><c:out value="${pendingSkillResolution.sourceCategoryName}" /></strong>”
+                                        nhưng hiện đang bị xóa khỏi danh sách.
+                                    </p>
+                                    <p>
+                                        Bạn có muốn khôi phục và chuyển kỹ năng này sang
+                                        “<strong><c:out value="${pendingSkillResolution.targetCategoryName}" /></strong>” không?
+                                    </p>
+                                </c:when>
+                                <c:otherwise>
+                                    <p>
+                                        Kỹ năng “<strong><c:out value="${pendingSkillResolution.skillName}" /></strong>”
+                                        đã tồn tại trong danh mục
+                                        “<strong><c:out value="${pendingSkillResolution.sourceCategoryName}" /></strong>”.
+                                    </p>
+                                    <p>
+                                        Bạn có muốn chuyển kỹ năng này sang
+                                        “<strong><c:out value="${pendingSkillResolution.targetCategoryName}" /></strong>” không?
+                                    </p>
+                                </c:otherwise>
+                            </c:choose>
+                            <div class="job-category-confirm-note">
+                                <i class="bi bi-info-circle"></i>
+                                <span>Các CV, tin tuyển dụng và hồ sơ ứng tuyển đã sử dụng kỹ năng này vẫn được giữ nguyên.</span>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="job-category-secondary-btn"
+                                    data-bs-dismiss="modal">Hủy</button>
+                            <form action="${pageContext.request.contextPath}/admin/job-category-management"
+                                  method="post">
+                                <input type="hidden" name="action"
+                                       value="resolveExistingSkill">
+                                <input type="hidden" name="resolutionToken"
+                                       value="${fn:escapeXml(pendingSkillResolution.token)}">
+                                <button type="submit" class="job-category-primary-btn">
+                                    <i class="bi bi-arrow-counterclockwise"></i>
+                                    <span>
+                                        <c:choose>
+                                            <c:when test="${pendingSkillResolution.type == 'restore'}">
+                                                Khôi phục kỹ năng
+                                            </c:when>
+                                            <c:when test="${pendingSkillResolution.type == 'restoreMove'}">
+                                                Khôi phục và chuyển
+                                            </c:when>
+                                            <c:otherwise>Chuyển kỹ năng</c:otherwise>
+                                        </c:choose>
+                                    </span>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </c:if>
+
         <script>
             document.querySelectorAll('.js-edit-skill').forEach(function (button) {
                 button.addEventListener('click', function () {
                     document.getElementById('editSkillId').value = button.dataset.skillId || '';
                     document.getElementById('editSkillName').value = button.dataset.skillName || '';
+                    document.getElementById('editSkillCategory').value =
+                            button.dataset.categoryId || '';
+                    document.getElementById('editSkillOriginalCategoryId').value =
+                            button.dataset.categoryId || '';
+                    document.getElementById('editSkillOriginalCategoryName').value =
+                            button.dataset.categoryName || '';
                 });
             });
+
+            const editSkillForm = document.getElementById('editSkillForm');
+            const editSkillCategory = document.getElementById('editSkillCategory');
+            const confirmEditedMoveModalElement =
+                    document.getElementById('confirmMoveEditedSkillModal');
+            let editMoveConfirmed = false;
+            editSkillForm.addEventListener('submit', function (event) {
+                const originalCategoryId =
+                        document.getElementById('editSkillOriginalCategoryId').value;
+                const targetCategoryId = editSkillCategory.value;
+                if (editMoveConfirmed || !targetCategoryId
+                        || targetCategoryId === originalCategoryId) {
+                    return;
+                }
+
+                event.preventDefault();
+                const targetOption =
+                        editSkillCategory.options[editSkillCategory.selectedIndex];
+                document.getElementById('confirmMoveEditedSkillText').textContent =
+                        document.getElementById('editSkillName').value.trim();
+                document.getElementById('confirmMoveEditedSourceCategory').textContent =
+                        document.getElementById('editSkillOriginalCategoryName').value;
+                document.getElementById('confirmMoveEditedTargetCategory').textContent =
+                        targetOption ? targetOption.dataset.categoryName || targetOption.textContent.trim() : '';
+                bootstrap.Modal.getOrCreateInstance(
+                        confirmEditedMoveModalElement).show();
+            });
+
+            document.getElementById('confirmMoveEditedSkillButton')
+                    .addEventListener('click', function () {
+                        editMoveConfirmed = true;
+                        bootstrap.Modal.getOrCreateInstance(
+                                confirmEditedMoveModalElement).hide();
+                        editSkillForm.requestSubmit();
+                    });
+
+            confirmEditedMoveModalElement.addEventListener(
+                    'hidden.bs.modal', function () {
+                        if (!editMoveConfirmed) {
+                            editSkillCategory.value =
+                                    document.getElementById(
+                                            'editSkillOriginalCategoryId').value;
+                        }
+                    });
 
             document.querySelectorAll('.js-deactivate-skill').forEach(function (button) {
                 button.addEventListener('click', function () {
@@ -519,6 +737,15 @@
             <c:if test="${skillFormMode == 'edit'}">
                 bootstrap.Modal.getOrCreateInstance(
                         document.getElementById('editSkillModal')).show();
+            </c:if>
+            <c:if test="${showSkillResolutionModal}">
+                bootstrap.Modal.getOrCreateInstance(
+                        document.getElementById('resolveExistingSkillModal')).show();
+                if (window.history && window.history.replaceState) {
+                    const currentUrl = new URL(window.location.href);
+                    currentUrl.searchParams.delete('confirm');
+                    window.history.replaceState({}, document.title, currentUrl.toString());
+                }
             </c:if>
         </script>
     </body>
