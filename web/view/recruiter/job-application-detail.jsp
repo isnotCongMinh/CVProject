@@ -21,16 +21,16 @@
             <main class="main-content">
                 <div class="job-applications-page">
                     <c:set var="candidateAvatarSrc" value="" />
-                    <c:if test="${not empty cvApply.avatarUrl}">
+                    <c:if test="${not empty displayAvatarUrl}">
                         <c:choose>
-                            <c:when test="${fn:startsWith(cvApply.avatarUrl, 'http://') or fn:startsWith(cvApply.avatarUrl, 'https://')}">
-                                <c:set var="candidateAvatarSrc" value="${cvApply.avatarUrl}" />
+                            <c:when test="${fn:startsWith(displayAvatarUrl, 'http://') or fn:startsWith(displayAvatarUrl, 'https://')}">
+                                <c:set var="candidateAvatarSrc" value="${displayAvatarUrl}" />
                             </c:when>
-                            <c:when test="${fn:startsWith(cvApply.avatarUrl, '/')}">
-                                <c:set var="candidateAvatarSrc" value="${pageContext.request.contextPath}${cvApply.avatarUrl}" />
+                            <c:when test="${fn:startsWith(displayAvatarUrl, '/')}">
+                                <c:set var="candidateAvatarSrc" value="${pageContext.request.contextPath}${displayAvatarUrl}" />
                             </c:when>
                             <c:otherwise>
-                                <c:set var="candidateAvatarSrc" value="${pageContext.request.contextPath}/${cvApply.avatarUrl}" />
+                                <c:set var="candidateAvatarSrc" value="${pageContext.request.contextPath}/${displayAvatarUrl}" />
                             </c:otherwise>
                         </c:choose>
                     </c:if>
@@ -75,7 +75,7 @@
                                     </c:choose>
                                 </div>
                                 <p class="job-application-detail-position">
-                                    <c:out value="${empty cvApply.expectedJobTitle ? 'Chưa cập nhật vị trí mong muốn' : cvApply.expectedJobTitle}" />
+                                    <c:out value="${empty displayExpectedJobTitle ? 'Chưa cập nhật vị trí mong muốn' : displayExpectedJobTitle}" />
                                 </p>
                             </div>
                         </div>
@@ -89,6 +89,157 @@
                         </a>
                     </header>
 
+                    <c:choose>
+                        <c:when test="${isUploadedCv}">
+                            <div class="uploaded-cv-detail-layout">
+                                <div class="uploaded-cv-primary-grid">
+                                    <section class="job-application-side-card uploaded-cv-candidate-card">
+                                        <h2>Thông tin ứng viên</h2>
+                                        <dl class="job-application-info-list">
+                                            <div>
+                                                <dt class="uploaded-cv-info-label">Họ và tên</dt>
+                                                <dd><c:out value="${empty cvApply.fullName ? '--' : cvApply.fullName}" /></dd>
+                                            </div>
+                                            <div>
+                                                <dt class="uploaded-cv-info-label">Vị trí mong muốn</dt>
+                                                <dd><c:out value="${empty displayExpectedJobTitle ? '--' : displayExpectedJobTitle}" /></dd>
+                                            </div>
+                                            <div>
+                                                <dt class="uploaded-cv-info-label">Ngày sinh</dt>
+                                                <dd>
+                                                    <c:choose>
+                                                        <c:when test="${not empty cvApply.dateOfBirth}">
+                                                            ${cvApply.dateOfBirth.format(dateFormatter)}
+                                                        </c:when>
+                                                        <c:otherwise>--</c:otherwise>
+                                                    </c:choose>
+                                                </dd>
+                                            </div>
+                                            <div>
+                                                <dt class="uploaded-cv-info-label">Giới tính</dt>
+                                                <dd>
+                                                    <c:choose>
+                                                        <c:when test="${empty cvApply.gender}">--</c:when>
+                                                        <c:when test="${cvApply.gender}">Nam</c:when>
+                                                        <c:otherwise>Nữ</c:otherwise>
+                                                    </c:choose>
+                                                </dd>
+                                            </div>
+                                            <div>
+                                                <dt class="uploaded-cv-info-label">Số điện thoại</dt>
+                                                <dd><c:out value="${empty cvApply.phoneNumber ? '--' : cvApply.phoneNumber}" /></dd>
+                                            </div>
+                                            <div>
+                                                <dt class="uploaded-cv-info-label">Email</dt>
+                                                <dd>
+                                                    <c:choose>
+                                                        <c:when test="${not empty cvApply.email}">
+                                                            <span><c:out value="${cvApply.email}" /></span>
+                                                        </c:when>
+                                                        <c:otherwise>--</c:otherwise>
+                                                    </c:choose>
+                                                </dd>
+                                            </div>
+                                            <div>
+                                                <dt class="uploaded-cv-info-label">Địa chỉ</dt>
+                                                <dd><c:out value="${empty displayAddress ? '--' : displayAddress}" /></dd>
+                                            </div>
+                                            <div>
+                                                <dt class="uploaded-cv-info-label">Website</dt>
+                                                <dd>
+                                                    <c:choose>
+                                                        <c:when test="${not empty websiteHref}">
+                                                            <a href="${fn:escapeXml(websiteHref)}"
+                                                               target="_blank"
+                                                               rel="noopener noreferrer">
+                                                                <c:out value="${displayWebsite}" />
+                                                            </a>
+                                                        </c:when>
+                                                        <c:when test="${not empty displayWebsite}">
+                                                            <c:out value="${displayWebsite}" />
+                                                        </c:when>
+                                                        <c:otherwise>--</c:otherwise>
+                                                    </c:choose>
+                                                </dd>
+                                            </div>
+                                        </dl>
+                                    </section>
+
+                                    <section class="job-application-side-card uploaded-cv-attachment-card">
+                                        <h2>CV đính kèm</h2>
+                                        <div class="uploaded-cv-attachment-content">
+                                            <span class="uploaded-cv-file-icon" aria-hidden="true">
+                                                <i class="bi bi-file-earmark-text"></i>
+                                            </span>
+                                            <strong>
+                                                CV ứng tuyển của
+                                                <c:out value="${empty cvApply.fullName ? 'ứng viên' : cvApply.fullName}" />
+                                            </strong>
+                                            <c:choose>
+                                                <c:when test="${not empty attachmentHref}">
+                                                    <a href="${fn:escapeXml(attachmentHref)}"
+                                                       class="job-application-attachment"
+                                                       target="_blank"
+                                                       rel="noopener noreferrer">
+                                                        <i class="bi bi-box-arrow-up-right"></i>
+                                                        <span>Xem CV đính kèm</span>
+                                                    </a>
+                                                </c:when>
+                                                <c:otherwise>
+                                                    <p class="job-application-attachment-missing">
+                                                        Không tìm thấy tệp CV đính kèm.
+                                                    </p>
+                                                </c:otherwise>
+                                            </c:choose>
+                                        </div>
+                                    </section>
+                                </div>
+
+                                <section class="job-application-section uploaded-cv-ai-card">
+                                    <div class="uploaded-cv-ai-header">
+                                        <div>
+                                            <h2>
+                                                <i class="bi bi-stars"></i>
+                                                Phân tích AI CV Matching
+                                            </h2>
+                                            <p class="job-application-ai-description">
+                                                Kết quả phân tích nội dung CV và mức độ phù hợp với tin tuyển dụng.
+                                            </p>
+                                        </div>
+                                        <div class="uploaded-cv-ai-score">
+                                            <span class="uploaded-cv-ai-score-label">Điểm phù hợp</span>
+                                            <c:choose>
+                                                <c:when test="${hasMatchingScore}">
+                                                    <strong class="job-application-score">
+                                                        <fmt:formatNumber value="${cvApply.score}" maxFractionDigits="0" />%
+                                                    </strong>
+                                                </c:when>
+                                                <c:otherwise>
+                                                    <strong class="job-application-score-empty">Chưa phân tích</strong>
+                                                </c:otherwise>
+                                            </c:choose>
+                                        </div>
+                                    </div>
+
+                                    <div class="job-application-ai-empty">
+                                        <strong>Chưa có dữ liệu phân tích AI CV Matching.</strong>
+                                        <p>Kết quả phân tích sẽ được hiển thị sau khi tính năng AI Matching được thực hiện.</p>
+                                    </div>
+
+                                    <div class="uploaded-cv-ai-actions">
+                                        <button type="button"
+                                                class="job-applications-ai-disabled"
+                                                disabled
+                                                aria-disabled="true"
+                                                title="Nâng cấp tài khoản Pro để sử dụng tính năng AI CV Matching.">
+                                            <i class="bi bi-lock-fill"></i>
+                                            <span>AI Matching</span>
+                                        </button>
+                                    </div>
+                                </section>
+                            </div>
+                        </c:when>
+                        <c:otherwise>
                     <div class="job-application-detail-grid">
                         <div class="job-application-detail-main">
                             <section class="job-application-section">
@@ -386,7 +537,7 @@
                                     </div>
                                     <div>
                                         <dt>Vị trí mong muốn</dt>
-                                        <dd><c:out value="${empty cvApply.expectedJobTitle ? '--' : cvApply.expectedJobTitle}" /></dd>
+                                        <dd><c:out value="${empty displayExpectedJobTitle ? '--' : displayExpectedJobTitle}" /></dd>
                                     </div>
                                     <div>
                                         <dt>Ngày sinh</dt>
@@ -428,7 +579,7 @@
                                     </div>
                                     <div>
                                         <dt>Địa chỉ</dt>
-                                        <dd><c:out value="${empty cvApply.address ? '--' : cvApply.address}" /></dd>
+                                        <dd><c:out value="${empty displayAddress ? '--' : displayAddress}" /></dd>
                                     </div>
                                     <div>
                                         <dt>Website</dt>
@@ -438,11 +589,11 @@
                                                     <a href="${fn:escapeXml(websiteHref)}"
                                                        target="_blank"
                                                        rel="noopener noreferrer">
-                                                        <c:out value="${cvApply.website}" />
+                                                        <c:out value="${displayWebsite}" />
                                                     </a>
                                                 </c:when>
-                                                <c:when test="${not empty cvApply.website}">
-                                                    <c:out value="${cvApply.website}" />
+                                                <c:when test="${not empty displayWebsite}">
+                                                    <c:out value="${displayWebsite}" />
                                                 </c:when>
                                                 <c:otherwise>--</c:otherwise>
                                             </c:choose>
@@ -454,7 +605,7 @@
                             <section class="job-application-side-card">
                                 <h2>Điểm phù hợp</h2>
                                 <c:choose>
-                                    <c:when test="${not empty cvApply.score}">
+                                    <c:when test="${hasMatchingScore}">
                                         <div class="job-application-score">
                                             <fmt:formatNumber value="${cvApply.score}" maxFractionDigits="0" />%
                                         </div>
@@ -489,6 +640,8 @@
                             </c:if>
                         </aside>
                     </div>
+                        </c:otherwise>
+                    </c:choose>
                 </div>
             </main>
         </div>
