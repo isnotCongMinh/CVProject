@@ -1,3 +1,4 @@
+
 /* ========== COMMON ========== */
 body { background: #f1f5f9; font-family: 'Rubik', sans-serif; }
 
@@ -42,6 +43,26 @@ body { background: #f1f5f9; font-family: 'Rubik', sans-serif; }
     border-color: #4f46e5;
     background: white;
     box-shadow: 0 0 0 3px rgba(79,70,229,.1);
+}
+.status-tab{
+    display:inline-flex !important;
+    align-items:center !important;
+    gap:6px !important;
+    padding:10px 16px !important;
+    border-radius:12px !important;
+    text-decoration:none !important;
+}
+
+.status-tab.tab-all{
+    background:#4f46e5 !important;
+    color:#fff !important;
+    border-color:#4f46e5 !important;
+}
+
+.status-tab.tab-approve{
+    background:#10b981 !important;
+    color:#fff !important;
+    border-color:#10b981 !important;
 }
 .btn-create {
     background: #4f46e5;

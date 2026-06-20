@@ -22,16 +22,15 @@
                 <div class="page-content job-category-management-page">
                     <div class="job-category-page-head job-category-page-head-with-action">
                         <div>
-                            <h1>
-                                Danh sách kỹ năng -
+                            <h1>Chi tiết danh mục nghề nghiệp</h1>
+                            <p>
                                 <c:choose>
                                     <c:when test="${not empty category.name}">
                                         <c:out value="${category.name}" />
                                     </c:when>
                                     <c:otherwise>Chưa cập nhật</c:otherwise>
                                 </c:choose>
-                            </h1>
-                            <p>Các kỹ năng đang thuộc danh mục nghề nghiệp này</p>
+                            </p>
                         </div>
                         <div class="job-category-page-actions">
                             <a href="${pageContext.request.contextPath}/admin/job-category-management"
@@ -42,15 +41,51 @@
                         </div>
                     </div>
 
+                    <c:if test="${not empty successMessage}">
+                        <div class="alert alert-success job-category-alert" role="alert">
+                            <i class="bi bi-check-circle"></i>
+                            <c:out value="${successMessage}" />
+                        </div>
+                    </c:if>
+                    <c:if test="${not empty errorMessage}">
+                        <div class="alert alert-danger job-category-alert" role="alert">
+                            <i class="bi bi-exclamation-circle"></i>
+                            <c:out value="${errorMessage}" />
+                        </div>
+                    </c:if>
+                    <c:if test="${not empty infoMessage}">
+                        <div class="alert alert-info job-category-alert" role="alert">
+                            <i class="bi bi-info-circle"></i>
+                            <c:out value="${infoMessage}" />
+                        </div>
+                    </c:if>
+
                     <section class="job-category-table-card job-category-skills-card">
-                        <div class="job-category-table-head">
+                        <div class="job-category-table-head job-category-skill-head">
                             <div>
                                 <h2>Danh sách kỹ năng</h2>
                                 <p>Các kỹ năng thuộc danh mục nghề nghiệp này</p>
                             </div>
-                            <span class="job-category-count">
-                                <c:out value="${fn:length(skills)}" /> kỹ năng
-                            </span>
+                            <div class="job-category-skill-head-actions">
+                                <div class="job-category-skill-stats">
+                                    <span class="job-category-skill-stat is-total">
+                                        <c:out value="${totalSkillCount}" /> kỹ năng
+                                    </span>
+                                    <span class="job-category-skill-stat is-active">
+                                        <c:out value="${activeSkillCount}" /> đang hoạt động
+                                    </span>
+                                    <span class="job-category-skill-stat is-inactive">
+                                        <c:out value="${inactiveSkillCount}" /> ngừng hoạt động
+                                    </span>
+                                </div>
+                                <button type="button"
+                                        class="job-category-primary-btn job-category-add-skill-btn"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#createSkillModal">
+                                    <i class="bi bi-plus-lg"></i>
+                                    <span>Thêm kỹ năng</span>
+                                </button>
+                            </div>
                         </div>
 
                         <div class="table-responsive">
@@ -62,24 +97,34 @@
                                         <th>Trạng thái</th>
                                         <th>Ngày tạo</th>
                                         <th>Ngày cập nhật</th>
+                                        <th class="job-category-action-column">Hành động</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     <c:choose>
                                         <c:when test="${empty skills}">
                                             <tr>
-                                                <td colspan="5" class="job-category-empty-cell">
+                                                <td colspan="6" class="job-category-empty-cell">
                                                     <div class="job-category-empty-state">
                                                         <span class="job-category-empty-icon">
                                                             <i class="bi bi-tools"></i>
                                                         </span>
                                                         <strong>Danh mục nghề nghiệp này chưa có kỹ năng nào.</strong>
+                                                        <button type="button"
+                                                                class="job-category-primary-btn job-category-empty-action"
+                                                                data-bs-toggle="modal"
+                                                                data-bs-target="#createSkillModal">
+                                                            <i class="bi bi-plus-lg"></i>
+                                                            <span>Thêm kỹ năng đầu tiên</span>
+                                                        </button>
                                                     </div>
                                                 </td>
                                             </tr>
                                         </c:when>
                                         <c:otherwise>
                                             <c:forEach items="${skills}" var="skill" varStatus="loop">
+                                                <c:set var="skillStatusValue"
+                                                       value="${fn:toLowerCase(skill.status.value)}" />
                                                 <tr>
                                                     <td class="job-category-index">
                                                         <c:out value="${loop.index + 1}" />
@@ -92,13 +137,65 @@
                                                             <c:otherwise>Chưa cập nhật</c:otherwise>
                                                         </c:choose>
                                                     </td>
-                                                    <td>
+                                                    <td class="job-category-skill-status-column">
                                                         <c:choose>
-                                                            <c:when test="${skill.status.value == 'active'}">
-                                                                <span class="job-category-status is-active">Đang hoạt động</span>
+                                                            <c:when test="${not categoryActive}">
+                                                                <div class="job-category-status-control is-disabled"
+                                                                     title="Kỹ năng tạm thời không thể sử dụng vì danh mục nghề nghiệp đang ngừng hoạt động.">
+                                                                    <button type="button"
+                                                                            class="job-category-status-switch is-inactive"
+                                                                            role="switch"
+                                                                            aria-checked="false"
+                                                                            aria-disabled="true"
+                                                                            aria-label="Kỹ năng ${fn:escapeXml(skill.name)} tạm ngừng theo danh mục"
+                                                                            disabled>
+                                                                        <span class="job-category-status-switch-thumb"
+                                                                              aria-hidden="true"></span>
+                                                                    </button>
+                                                                    <span class="job-category-status-label is-suspended">
+                                                                        Tạm ngừng theo danh mục
+                                                                    </span>
+                                                                </div>
                                                             </c:when>
-                                                            <c:when test="${skill.status.value == 'inactive'}">
-                                                                <span class="job-category-status is-inactive">Ngừng hoạt động</span>
+                                                            <c:when test="${skillStatusValue == 'active'}">
+                                                                <div class="job-category-status-control">
+                                                                    <button type="button"
+                                                                            class="job-category-status-switch is-active js-deactivate-skill"
+                                                                            role="switch"
+                                                                            aria-checked="true"
+                                                                            aria-label="Ngừng hoạt động kỹ năng ${fn:escapeXml(skill.name)}"
+                                                                            title="Ngừng hoạt động kỹ năng"
+                                                                            data-skill-id="${fn:escapeXml(skill.skillId)}"
+                                                                            data-skill-name="${fn:escapeXml(skill.name)}"
+                                                                            data-bs-toggle="modal"
+                                                                            data-bs-target="#deactivateSkillModal">
+                                                                        <span class="job-category-status-switch-thumb"
+                                                                              aria-hidden="true"></span>
+                                                                    </button>
+                                                                    <span class="job-category-status-label is-active">
+                                                                        Đang hoạt động
+                                                                    </span>
+                                                                </div>
+                                                            </c:when>
+                                                            <c:when test="${skillStatusValue == 'inactive'}">
+                                                                <div class="job-category-status-control">
+                                                                    <button type="button"
+                                                                            class="job-category-status-switch is-inactive js-activate-skill"
+                                                                            role="switch"
+                                                                            aria-checked="false"
+                                                                            aria-label="Kích hoạt lại kỹ năng ${fn:escapeXml(skill.name)}"
+                                                                            title="Kích hoạt lại kỹ năng"
+                                                                            data-skill-id="${fn:escapeXml(skill.skillId)}"
+                                                                            data-skill-name="${fn:escapeXml(skill.name)}"
+                                                                            data-bs-toggle="modal"
+                                                                            data-bs-target="#activateSkillModal">
+                                                                        <span class="job-category-status-switch-thumb"
+                                                                              aria-hidden="true"></span>
+                                                                    </button>
+                                                                    <span class="job-category-status-label is-inactive">
+                                                                        Ngừng hoạt động
+                                                                    </span>
+                                                                </div>
                                                             </c:when>
                                                             <c:otherwise>
                                                                 <span class="job-category-status is-neutral">Chưa xác định</span>
@@ -111,6 +208,30 @@
                                                     <td class="job-category-date">
                                                         <c:out value="${skillUpdatedAtTexts[skill.skillId]}" />
                                                     </td>
+                                                    <td class="job-category-action-column">
+                                                        <div class="job-category-row-actions">
+                                                            <button type="button"
+                                                                    class="job-category-action-btn is-edit is-icon-only js-edit-skill"
+                                                                    title="Sửa kỹ năng"
+                                                                    aria-label="Sửa kỹ năng"
+                                                                    data-skill-id="${fn:escapeXml(skill.skillId)}"
+                                                                    data-skill-name="${fn:escapeXml(skill.name)}"
+                                                                    data-bs-toggle="modal"
+                                                                    data-bs-target="#editSkillModal">
+                                                                <i class="bi bi-pencil-square" aria-hidden="true"></i>
+                                                            </button>
+                                                            <button type="button"
+                                                                    class="job-category-action-btn is-delete is-icon-only js-delete-skill"
+                                                                    title="Xóa kỹ năng"
+                                                                    aria-label="Xóa kỹ năng"
+                                                                    data-skill-id="${fn:escapeXml(skill.skillId)}"
+                                                                    data-skill-name="${fn:escapeXml(skill.name)}"
+                                                                    data-bs-toggle="modal"
+                                                                    data-bs-target="#deleteSkillModal">
+                                                                <i class="bi bi-trash3" aria-hidden="true"></i>
+                                                            </button>
+                                                        </div>
+                                                    </td>
                                                 </tr>
                                             </c:forEach>
                                         </c:otherwise>
@@ -122,5 +243,283 @@
                 </div>
             </main>
         </div>
+
+        <div class="modal fade" id="createSkillModal" tabindex="-1"
+             aria-labelledby="createSkillModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content job-category-skill-modal">
+                    <form action="${pageContext.request.contextPath}/admin/job-category-management"
+                          method="post" novalidate>
+                        <input type="hidden" name="action" value="createSkill">
+                        <input type="hidden" name="jobCategoryId"
+                               value="${fn:escapeXml(category.jobCategoryId)}">
+
+                        <div class="modal-header">
+                            <div>
+                                <h2 class="modal-title" id="createSkillModalLabel">Thêm kỹ năng</h2>
+                                <p>Thêm kỹ năng vào danh mục <c:out value="${category.name}" />.</p>
+                            </div>
+                            <button type="button" class="btn-close"
+                                    data-bs-dismiss="modal" aria-label="Đóng"></button>
+                        </div>
+                        <div class="modal-body job-category-skill-form">
+                            <c:if test="${skillFormMode == 'create' && not empty skillFormError}">
+                                <div class="alert alert-danger job-category-alert" role="alert">
+                                    <i class="bi bi-exclamation-circle"></i>
+                                    <c:out value="${skillFormError}" />
+                                </div>
+                            </c:if>
+
+                            <div class="job-category-field">
+                                <label for="createSkillName" class="form-label">
+                                    Tên kỹ năng <span class="job-category-required">*</span>
+                                </label>
+                                <input type="text"
+                                       id="createSkillName"
+                                       name="skillName"
+                                       maxlength="255"
+                                       autocomplete="off"
+                                       value="${skillFormMode == 'create' ? fn:escapeXml(skillNameValue) : ''}"
+                                       class="form-control ${skillFormMode == 'create' && not empty skillFieldErrors.name ? 'is-invalid' : ''}"
+                                       placeholder="Ví dụ: Java">
+                                <c:if test="${skillFormMode == 'create' && not empty skillFieldErrors.name}">
+                                    <div class="invalid-feedback">
+                                        <c:out value="${skillFieldErrors.name}" />
+                                    </div>
+                                </c:if>
+                            </div>
+                        </div>
+                        <div class="modal-footer job-category-skill-modal-actions">
+                            <button type="button" class="job-category-secondary-btn"
+                                    data-bs-dismiss="modal">Hủy</button>
+                            <button type="submit" class="job-category-primary-btn">
+                                <i class="bi bi-plus-lg"></i>
+                                <span>Thêm kỹ năng</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal fade" id="editSkillModal" tabindex="-1"
+             aria-labelledby="editSkillModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content job-category-skill-modal">
+                    <form action="${pageContext.request.contextPath}/admin/job-category-management"
+                          method="post" novalidate>
+                        <input type="hidden" name="action" value="updateSkill">
+                        <input type="hidden" name="jobCategoryId"
+                               value="${fn:escapeXml(category.jobCategoryId)}">
+                        <input type="hidden" id="editSkillId" name="skillId"
+                               value="${skillFormMode == 'edit' ? fn:escapeXml(skillIdValue) : ''}">
+
+                        <div class="modal-header">
+                            <div>
+                                <h2 class="modal-title" id="editSkillModalLabel">Sửa kỹ năng</h2>
+                                <p>Cập nhật tên kỹ năng.</p>
+                            </div>
+                            <button type="button" class="btn-close"
+                                    data-bs-dismiss="modal" aria-label="Đóng"></button>
+                        </div>
+                        <div class="modal-body job-category-skill-form">
+                            <c:if test="${skillFormMode == 'edit' && not empty skillFormError}">
+                                <div class="alert alert-danger job-category-alert" role="alert">
+                                    <i class="bi bi-exclamation-circle"></i>
+                                    <c:out value="${skillFormError}" />
+                                </div>
+                            </c:if>
+
+                            <div class="job-category-field">
+                                <label for="editSkillName" class="form-label">
+                                    Tên kỹ năng <span class="job-category-required">*</span>
+                                </label>
+                                <input type="text"
+                                       id="editSkillName"
+                                       name="skillName"
+                                       maxlength="255"
+                                       autocomplete="off"
+                                       value="${skillFormMode == 'edit' ? fn:escapeXml(skillNameValue) : ''}"
+                                       class="form-control ${skillFormMode == 'edit' && not empty skillFieldErrors.name ? 'is-invalid' : ''}">
+                                <c:if test="${skillFormMode == 'edit' && not empty skillFieldErrors.name}">
+                                    <div class="invalid-feedback">
+                                        <c:out value="${skillFieldErrors.name}" />
+                                    </div>
+                                </c:if>
+                            </div>
+                        </div>
+                        <div class="modal-footer job-category-skill-modal-actions">
+                            <button type="button" class="job-category-secondary-btn"
+                                    data-bs-dismiss="modal">Hủy</button>
+                            <button type="submit" class="job-category-primary-btn">
+                                <i class="bi bi-check2-circle"></i>
+                                <span>Lưu thay đổi</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal fade" id="deactivateSkillModal" tabindex="-1"
+             aria-labelledby="deactivateSkillModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content job-category-confirm-modal">
+                    <div class="modal-header">
+                        <div>
+                            <h2 class="modal-title" id="deactivateSkillModalLabel">
+                                Ngừng hoạt động kỹ năng
+                            </h2>
+                            <p id="deactivateSkillName" class="job-category-confirm-name"></p>
+                        </div>
+                        <button type="button" class="btn-close"
+                                data-bs-dismiss="modal" aria-label="Đóng"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p>Bạn có chắc chắn muốn ngừng hoạt động kỹ năng này không?</p>
+                        <div class="job-category-confirm-note">
+                            <i class="bi bi-info-circle"></i>
+                            <span>Kỹ năng vẫn được giữ lại trong CV và tin tuyển dụng cũ.</span>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="job-category-secondary-btn"
+                                data-bs-dismiss="modal">Hủy</button>
+                        <form action="${pageContext.request.contextPath}/admin/job-category-management"
+                              method="post">
+                            <input type="hidden" name="action" value="deactivateSkill">
+                            <input type="hidden" name="jobCategoryId"
+                                   value="${fn:escapeXml(category.jobCategoryId)}">
+                            <input type="hidden" id="deactivateSkillId" name="skillId">
+                            <button type="submit" class="job-category-danger-btn">
+                                <i class="bi bi-pause-circle"></i>
+                                <span>Ngừng hoạt động</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal fade" id="activateSkillModal" tabindex="-1"
+             aria-labelledby="activateSkillModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content job-category-confirm-modal">
+                    <div class="modal-header">
+                        <div>
+                            <h2 class="modal-title" id="activateSkillModalLabel">
+                                Kích hoạt lại kỹ năng
+                            </h2>
+                            <p id="activateSkillName" class="job-category-confirm-name"></p>
+                        </div>
+                        <button type="button" class="btn-close"
+                                data-bs-dismiss="modal" aria-label="Đóng"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p>Bạn có chắc chắn muốn kích hoạt lại kỹ năng này không?</p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="job-category-secondary-btn"
+                                data-bs-dismiss="modal">Hủy</button>
+                        <form action="${pageContext.request.contextPath}/admin/job-category-management"
+                              method="post">
+                            <input type="hidden" name="action" value="activateSkill">
+                            <input type="hidden" name="jobCategoryId"
+                                   value="${fn:escapeXml(category.jobCategoryId)}">
+                            <input type="hidden" id="activateSkillId" name="skillId">
+                            <button type="submit" class="btn btn-success">
+                                <i class="bi bi-arrow-counterclockwise"></i>
+                                <span>Kích hoạt lại</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal fade" id="deleteSkillModal" tabindex="-1"
+             aria-labelledby="deleteSkillModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content job-category-confirm-modal">
+                    <div class="modal-header">
+                        <div>
+                            <h2 class="modal-title" id="deleteSkillModalLabel">
+                                Xóa kỹ năng
+                            </h2>
+                            <p id="deleteSkillName" class="job-category-confirm-name"></p>
+                        </div>
+                        <button type="button" class="btn-close"
+                                data-bs-dismiss="modal" aria-label="Đóng"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p>Bạn có chắc chắn muốn xóa kỹ năng này khỏi danh sách quản lý không?</p>
+                        <div class="job-category-confirm-note">
+                            <i class="bi bi-info-circle"></i>
+                            <span>Dữ liệu sẽ được ẩn khỏi hệ thống quản lý nhưng các CV và tin tuyển dụng cũ đã sử dụng kỹ năng này vẫn được giữ nguyên.</span>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="job-category-secondary-btn"
+                                data-bs-dismiss="modal">Hủy</button>
+                        <form action="${pageContext.request.contextPath}/admin/job-category-management"
+                              method="post">
+                            <input type="hidden" name="action" value="deleteSkill">
+                            <input type="hidden" name="jobCategoryId"
+                                   value="${fn:escapeXml(category.jobCategoryId)}">
+                            <input type="hidden" id="deleteSkillId" name="skillId">
+                            <button type="submit" class="job-category-danger-btn">
+                                <i class="bi bi-trash3"></i>
+                                <span>Xóa khỏi danh sách</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            document.querySelectorAll('.js-edit-skill').forEach(function (button) {
+                button.addEventListener('click', function () {
+                    document.getElementById('editSkillId').value = button.dataset.skillId || '';
+                    document.getElementById('editSkillName').value = button.dataset.skillName || '';
+                });
+            });
+
+            document.querySelectorAll('.js-deactivate-skill').forEach(function (button) {
+                button.addEventListener('click', function () {
+                    document.getElementById('deactivateSkillId').value =
+                            button.dataset.skillId || '';
+                    document.getElementById('deactivateSkillName').textContent =
+                            button.dataset.skillName || '';
+                });
+            });
+
+            document.querySelectorAll('.js-activate-skill').forEach(function (button) {
+                button.addEventListener('click', function () {
+                    document.getElementById('activateSkillId').value =
+                            button.dataset.skillId || '';
+                    document.getElementById('activateSkillName').textContent =
+                            button.dataset.skillName || '';
+                });
+            });
+
+            document.querySelectorAll('.js-delete-skill').forEach(function (button) {
+                button.addEventListener('click', function () {
+                    document.getElementById('deleteSkillId').value =
+                            button.dataset.skillId || '';
+                    document.getElementById('deleteSkillName').textContent =
+                            button.dataset.skillName || '';
+                });
+            });
+
+            <c:if test="${skillFormMode == 'create'}">
+                bootstrap.Modal.getOrCreateInstance(
+                        document.getElementById('createSkillModal')).show();
+            </c:if>
+            <c:if test="${skillFormMode == 'edit'}">
+                bootstrap.Modal.getOrCreateInstance(
+                        document.getElementById('editSkillModal')).show();
+            </c:if>
+        </script>
     </body>
 </html>

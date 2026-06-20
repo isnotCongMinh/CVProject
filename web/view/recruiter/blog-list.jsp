@@ -27,6 +27,44 @@
                     <h5><i class="bi bi-journals text-primary me-2"></i>Bài đăng</h5>
                     <p>Xem và quản lý bài đăng cộng đồng</p>
                 </div>
+                <div class="dropdown me-2">
+                    <button class="btn btn-light position-relative shadow-sm"
+                            type="button"
+                            data-bs-toggle="dropdown"
+                            data-bs-auto-close="outside"
+                            title="Thong bao">
+                        <i class="bi bi-bell"></i>
+                        <c:if test="${blogUnreadNotifications > 0}">
+                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                                ${blogUnreadNotifications}
+                            </span>
+                        </c:if>
+                    </button>
+                    <div class="dropdown-menu dropdown-menu-end shadow border-0 p-2"
+                         style="min-width:320px;border-radius:14px">
+                        <div class="fw-semibold px-2 py-2">Thong bao</div>
+                        <c:choose>
+                            <c:when test="${empty blogNotifications}">
+                                <div class="text-muted px-2 py-3" style="font-size:13px">
+                                    Chua co thong bao nao.
+                                </div>
+                            </c:when>
+                            <c:otherwise>
+                                <c:forEach items="${blogNotifications}" var="noti">
+                                    <a class="dropdown-item rounded-3 py-2 ${noti.isRead ? '' : 'fw-semibold bg-light'}"
+                                       href="${pageContext.request.contextPath}/notification/read?id=${noti.id}">
+                                        <div class="fw-semibold" style="font-size:13px">
+                                            <c:out value="${noti.title}"/>
+                                        </div>
+                                        <div class="text-muted" style="font-size:12px;white-space:normal">
+                                            <c:out value="${noti.message}"/>
+                                        </div>
+                                    </a>
+                                </c:forEach>
+                            </c:otherwise>
+                        </c:choose>
+                    </div>
+                </div>
                 <a href="${pageContext.request.contextPath}/recruiter/blog/form" class="btn-create">
                     <i class="bi bi-plus-lg"></i> Tạo bài mới
                 </a>
@@ -146,6 +184,27 @@
                             </tbody>
                         </table>
                     </div>
+                    <c:if test="${totalPages > 1}">
+                        <nav class="mt-5 d-flex justify-content-center">
+                            <ul class="pagination">
+                                <li class="page-item ${currentPage <= 1 ? 'disabled' : ''}">
+                                    <a class="page-link" href="${pageContext.request.contextPath}/recruiter/blog?mine=1&page=${currentPage-1}&keyword=${fn:escapeXml(param.keyword)}&sort=${param.sort}">
+                                        <i class="bi bi-chevron-left"></i>
+                                    </a>
+                                </li>
+                                <c:forEach begin="1" end="${totalPages}" var="p">
+                                    <li class="page-item ${p eq currentPage ? 'active' : ''}">
+                                        <a class="page-link" href="${pageContext.request.contextPath}/recruiter/blog?mine=1&page=${p}&keyword=${fn:escapeXml(param.keyword)}&sort=${param.sort}">${p}</a>
+                                    </li>
+                                </c:forEach>
+                                <li class="page-item ${currentPage >= totalPages ? 'disabled' : ''}">
+                                    <a class="page-link" href="${pageContext.request.contextPath}/recruiter/blog?mine=1&page=${currentPage+1}&keyword=${fn:escapeXml(param.keyword)}&sort=${param.sort}">
+                                        <i class="bi bi-chevron-right"></i>
+                                    </a>
+                                </li>
+                            </ul>
+                        </nav>
+                    </c:if>
                 </c:when>
 
                 <%-- Tab "Tất cả" → card grid --%>

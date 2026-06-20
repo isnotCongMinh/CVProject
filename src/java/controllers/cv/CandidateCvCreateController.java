@@ -41,12 +41,13 @@ import model.cv.Project;
 import model.cv.Reference;
 import model.cv.WorkExperience;
 import utils.UploadFileUtils;
+import static utils.UploadFileUtils.MAX_FILE_SIZE;
 
 @WebServlet(urlPatterns = {"/create-cv"})
 @MultipartConfig(
-        fileSizeThreshold = 1024 * 1024 * 2, // 2MB 
-        maxFileSize = 1024 * 1024 * 10, // 10MB 
-        maxRequestSize = 1024 * 1024 * 15 // 15MB 
+        fileSizeThreshold = 1024 * 1024 * 2,
+        maxFileSize = MAX_FILE_SIZE,
+        maxRequestSize = 10 * MAX_FILE_SIZE
 )
 public class CandidateCvCreateController extends HttpServlet {
 
@@ -55,10 +56,6 @@ public class CandidateCvCreateController extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        if (request.getServletPath().equals("/creat-cv")) {
-            response.sendRedirect(request.getContextPath() + "/create-cv");
-            return;
-        }
 
         try {
             SkillDAO skillDAO = new SkillDAO();
@@ -87,10 +84,9 @@ public class CandidateCvCreateController extends HttpServlet {
                 String userId = user.getUserId();
                 CandidateDAO candidateDAO = new CandidateDAO();
                 Candidate candidate = candidateDAO.getCandidateByUserId(userId);
-                String candidateId = candidate.getCandidateId();
 
                 Part avatars = request.getPart("avatar");
-                // Gọi hàm upload từ class CloudinaryUtils của bạn
+                
                 Path avatarUpload = UploadFileUtils.uploadImage(avatars);
                 String url = avatarUpload == null
                         ? null
@@ -155,7 +151,7 @@ public class CandidateCvCreateController extends HttpServlet {
                 String idCv = UUID.randomUUID().toString();
                 Cv cv = new Cv();
                 cv.setCvId(idCv);
-                cv.setCandidateId(candidateId);
+                cv.setCandidateId(candidate.getCandidateId());
                 cv.setFullName(fullName);
                 cv.setExpectedJobTitle(jobTitle);
                 cv.setAvatarUrl(imageUrl);
@@ -186,10 +182,10 @@ public class CandidateCvCreateController extends HttpServlet {
                     c.setSkillId(skillIds[i].trim());
                     cvSkills.add(c);
                 }
-                if (cvSkills.size() > 0) {
+                
                     SkillDAO skillDAO = new SkillDAO();
                     skillDAO.createListSkill(cvSkills);
-                }
+                
 
                 List<Certificate> certificate = new ArrayList<>();
                 String[] certificateNames = getParameterValues(request, "certificateNames");
@@ -206,8 +202,10 @@ public class CandidateCvCreateController extends HttpServlet {
                     c.setIssueDate(parseDate(certificateIssueDates[i]));
                     certificate.add(c);
                 }
+               
                 CertificateDAO certificateDAO = new CertificateDAO();
                 certificateDAO.createListCertificate(certificate);
+                
 
                 List<Award> awards = new ArrayList<>();
                 String[] awardNames = getParameterValues(request, "awardNames");
@@ -224,6 +222,7 @@ public class CandidateCvCreateController extends HttpServlet {
                     c.setIssueDate(parseDate(awardIssueDates[i]));
                     awards.add(c);
                 }
+                
                 AwardDAO awardDAO = new AwardDAO();
                 awardDAO.createListAward(awards);
 
@@ -348,6 +347,10 @@ public class CandidateCvCreateController extends HttpServlet {
                 request.setAttribute("href", request.getContextPath() + "/cv");
 
             }
+        } catch (IllegalArgumentException ie) {
+            System.err.println("Error: " + ie.getMessage());
+            request.setAttribute("type", "error");
+            request.setAttribute("mess", ie.getMessage());
         } catch (Exception e) {
             System.err.println("Error: " + e.getMessage());
             request.setAttribute("type", "error");

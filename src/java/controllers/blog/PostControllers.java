@@ -3,20 +3,25 @@ package controllers.blog;
 import dal.blog.CommentDAO;
 import dal.blog.PostAttachmentDAO;
 import dal.blog.PostDAO;
-import model.Comment;
-import model.Post;
-import model.User;
+import dal.NotificationDAO;
+import enums.PostStatus;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.MultipartConfig;
 import jakarta.servlet.annotation.WebServlet;
-import jakarta.servlet.http.*;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
+import jakarta.servlet.http.Part;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
+import model.Comment;
+import model.Post;
 import model.PostAttachment;
+import model.User;
 
 @MultipartConfig(
         maxFileSize = 5 * 1024 * 1024,
@@ -38,6 +43,7 @@ public class PostControllers extends HttpServlet {
     private final PostDAO postDAO = new PostDAO();
     private final CommentDAO commentDAO = new CommentDAO();
     private final PostAttachmentDAO attachmentDAO = new PostAttachmentDAO();
+    private final NotificationDAO notificationDAO = new NotificationDAO();
     private static final String UPLOAD_DIR = "uploads/posts";
 
     @Override
@@ -46,45 +52,16 @@ public class PostControllers extends HttpServlet {
         String uri = req.getRequestURI();
 
         if (uri.endsWith("/blog")) {
-    int page     = parseIntParam(req.getParameter("page"), 1);
-    int pageSize = 10;
-    String keyword = req.getParameter("keyword");
-    String sort    = req.getParameter("sort");
-    List<Post> posts = postDAO.getPublicPostsWithPage(page, pageSize, keyword, sort);
-    int total        = postDAO.getTotalPublicPostCount(keyword);
-    int totalPages   = (int) Math.ceil((double) total / pageSize);
-    req.setAttribute("posts", posts);
-    req.setAttribute("currentPage", page);
-    req.setAttribute("totalPages", totalPages);
-    req.getRequestDispatcher("/view/Blogs/blog.jsp").forward(req, resp);
-} else if (uri.endsWith("/blog/detail")) {
-            String postId = req.getParameter("postId");
-            if (postId == null) { resp.sendRedirect(req.getContextPath() + "/blog"); return; }
-            Post post = postDAO.getPostById(postId);
-            List<Comment> comments = commentDAO.getCommentsByPostId(postId);
-            int commentCount = commentDAO.countByPostId(postId);
-            req.setAttribute("post", post);
-            req.setAttribute("comments", comments);
-            req.setAttribute("commentCount", commentCount);
-            req.getRequestDispatcher("/view/Blogs/post-detail.jsp").forward(req, resp);
-
+            handleList(req, resp);
+        } else if (uri.endsWith("/blog/detail")) {
+            handleDetail(req, resp);
         } else if (uri.endsWith("/blog/edit")) {
-            String postId = req.getParameter("postId");
-            if (postId == null) { resp.sendRedirect(req.getContextPath() + "/blog"); return; }
-            Post post = postDAO.getPostById(postId);
-            if (post == null) { resp.sendRedirect(req.getContextPath() + "/blog"); return; }
-            String userId = getSessionUserId(req);
-            User sessionUser = getSessionUser(req);
-            if (userId == null || (!post.getUserCreated().getUserId().equals(userId)
-                    && !sessionUser.getRole().name().equals("SYSTEM_ADMIN"))) {
-                resp.sendRedirect(req.getContextPath() + "/blog"); return;
-            }
-            List<PostAttachment> attachments = attachmentDAO.getByPostId(postId);
-            req.setAttribute("post", post);
-            req.setAttribute("existingAttachments", attachments);
-            req.getRequestDispatcher("/view/Blogs/post-form.jsp").forward(req, resp);
-
+            handleEdit(req, resp);
         } else if (uri.endsWith("/blog/new") || uri.endsWith("/blog/create")) {
+            if (getSessionUser(req) == null) {
+                resp.sendRedirect(req.getContextPath() + "/login");
+                return;
+            }
             req.getRequestDispatcher("/view/Blogs/post-form.jsp").forward(req, resp);
         }
     }
@@ -95,14 +72,17 @@ public class PostControllers extends HttpServlet {
         req.setCharacterEncoding("UTF-8");
         String uri = req.getRequestURI();
         String userId = getSessionUserId(req);
-        if (userId == null) { resp.sendRedirect(req.getContextPath() + "/login"); return; }
+        if (userId == null) {
+            resp.sendRedirect(req.getContextPath() + "/login");
+            return;
+        }
 
         if (uri.endsWith("/blog/create")) {
             handleCreatePost(req, resp, userId);
         } else if (uri.endsWith("/blog/update")) {
             handleUpdatePost(req, resp, userId);
         } else if (uri.endsWith("/blog/delete")) {
-            handleDeletePost(req, resp, userId);
+            handleDeletePost(req, resp);
         } else if (uri.endsWith("/blog/comment/create")) {
             handleCreateComment(req, resp, userId);
         } else if (uri.endsWith("/blog/comment/delete")) {
@@ -110,37 +90,123 @@ public class PostControllers extends HttpServlet {
         }
     }
 
-    // ===== HANDLERS =====
+    private void handleList(HttpServletRequest req, HttpServletResponse resp)
+            throws ServletException, IOException {
+        int page = parseIntParam(req.getParameter("page"), 1);
+        int pageSize = 10;
+        String keyword = req.getParameter("keyword");
+        String sort = req.getParameter("sort");
+        String mine = req.getParameter("mine");
+        User sessionUser = getSessionUser(req);
+        setNotificationAttributes(req, sessionUser);
 
-   private void handleCreatePost(HttpServletRequest req, HttpServletResponse resp, String userId)
-        throws IOException, ServletException {
-    String title   = getPartAsString(req, "title");
-    String content = getPartAsString(req, "content");
-    String back    = getPartAsString(req, "back"); // ← thêm dòng này
-    // ... validate ...
-    String postId = UUID.randomUUID().toString();
-    boolean ok = postDAO.createPost(postId, userId, title.trim(), content.trim());
-    if (ok) {
-        saveFileAttachments(req, postId);
-        saveUrlAttachments(req, postId);
+        List<Post> posts;
+        int total;
+        if ("1".equals(mine) && sessionUser != null) {
+            posts = postDAO.getPostsByUserIdWithPage(sessionUser.getUserId(), page, pageSize, keyword, sort);
+            total = postDAO.countPostsByUserId(sessionUser.getUserId(), keyword);
+        } else {
+            mine = null;
+            posts = postDAO.getPublicPostsWithPage(page, pageSize, keyword, sort);
+            total = postDAO.getTotalPublicPostCount(keyword);
+        }
+
+        int totalPages = (int) Math.ceil((double) total / pageSize);
+        req.setAttribute("posts", posts);
+        req.setAttribute("currentPage", page);
+        req.setAttribute("totalPages", totalPages);
+        req.setAttribute("mine", mine);
+        req.getRequestDispatcher("/view/Blogs/blog.jsp").forward(req, resp);
     }
-    // ← sửa redirect
-    String redirectUrl = (back != null && !back.isBlank()) ? back : "/blog";
-    resp.sendRedirect(req.getContextPath() + redirectUrl + (ok ? "" : "?error=create_failed"));
-}
+
+    private void handleDetail(HttpServletRequest req, HttpServletResponse resp)
+            throws ServletException, IOException {
+        String postId = req.getParameter("postId");
+        if (postId == null) {
+            resp.sendRedirect(req.getContextPath() + "/blog");
+            return;
+        }
+
+        Post post = postDAO.getPostById(postId);
+        if (!canViewPost(post, getSessionUser(req))) {
+            resp.sendRedirect(req.getContextPath() + "/blog");
+            return;
+        }
+
+        List<Comment> comments = commentDAO.getCommentsByPostId(postId);
+        int commentCount = commentDAO.countByPostId(postId);
+        req.setAttribute("post", post);
+        req.setAttribute("comments", comments);
+        req.setAttribute("commentCount", commentCount);
+        req.getRequestDispatcher("/view/Blogs/post-detail.jsp").forward(req, resp);
+    }
+
+    private void handleEdit(HttpServletRequest req, HttpServletResponse resp)
+            throws ServletException, IOException {
+        String postId = req.getParameter("postId");
+        if (postId == null) {
+            resp.sendRedirect(req.getContextPath() + "/blog");
+            return;
+        }
+
+        Post post = postDAO.getPostById(postId);
+        if (!canManagePost(post, getSessionUser(req))) {
+            resp.sendRedirect(req.getContextPath() + "/blog");
+            return;
+        }
+
+        List<PostAttachment> attachments = attachmentDAO.getByPostId(postId);
+        req.setAttribute("post", post);
+        req.setAttribute("existingAttachments", attachments);
+        req.getRequestDispatcher("/view/Blogs/post-form.jsp").forward(req, resp);
+    }
+
+    private void handleCreatePost(HttpServletRequest req, HttpServletResponse resp, String userId)
+            throws IOException, ServletException {
+        String title = getPartAsString(req, "title");
+        String content = getPartAsString(req, "content");
+        String back = getPartAsString(req, "back");
+        if (isBlank(title) || isBlank(content)) {
+            req.setAttribute("error", "Vui long nhap day du thong tin!");
+            req.getRequestDispatcher("/view/Blogs/post-form.jsp").forward(req, resp);
+            return;
+        }
+
+        String postId = UUID.randomUUID().toString();
+        boolean ok = postDAO.createPost(postId, userId, title.trim(), content.trim());
+        if (ok) {
+            saveFileAttachments(req, postId);
+            saveUrlAttachments(req, postId);
+        }
+
+        String redirectUrl = !isBlank(back) ? back : "/blog";
+        resp.sendRedirect(req.getContextPath() + redirectUrl + (ok ? "" : "?error=create_failed"));
+    }
 
     private void handleUpdatePost(HttpServletRequest req, HttpServletResponse resp, String userId)
             throws IOException, ServletException {
-        String postId  = getPartAsString(req, "postId");
-        String title   = getPartAsString(req, "title");
+        String postId = getPartAsString(req, "postId");
+        String title = getPartAsString(req, "title");
         String content = getPartAsString(req, "content");
-        String back    = getPartAsString(req, "back");
-        if (postId == null || title == null || title.trim().isEmpty()
-                || content == null || content.trim().isEmpty()) {
-            req.setAttribute("error", "Vui lòng nhập đầy đủ thông tin!");
-            req.getRequestDispatcher("/view/Blogs/post-form.jsp").forward(req, resp); return;
+        String back = getPartAsString(req, "back");
+        String redirectUrl = !isBlank(back) ? back : "/blog";
+
+        if (isBlank(postId) || isBlank(title) || isBlank(content)) {
+            req.setAttribute("error", "Vui long nhap day du thong tin!");
+            req.getRequestDispatcher("/view/Blogs/post-form.jsp").forward(req, resp);
+            return;
         }
-        boolean ok = postDAO.updatePost(postId, title.trim(), content.trim(), userId);
+
+        User sessionUser = getSessionUser(req);
+        Post existing = postDAO.getPostById(postId);
+        if (!canManagePost(existing, sessionUser)) {
+            resp.sendRedirect(req.getContextPath() + redirectUrl + "?error=unauthorized");
+            return;
+        }
+
+        boolean ok = isAdmin(sessionUser)
+                ? postDAO.updatePostAdmin(postId, title.trim(), content.trim())
+                : postDAO.updatePost(postId, title.trim(), content.trim(), userId);
         if (ok) {
             List<String> keepIds = new ArrayList<>();
             for (Part part : req.getParts()) {
@@ -156,47 +222,95 @@ public class PostControllers extends HttpServlet {
             saveFileAttachments(req, postId);
             saveUrlAttachments(req, postId);
         }
-        String redirectUrl = (back != null && !back.isBlank()) ? back : "/blog";
-        resp.sendRedirect(req.getContextPath() + redirectUrl);
+        if (ok && isAdmin(sessionUser)) {
+            notifyPostOwner(existing, sessionUser, "BLOG_UPDATED_BY_ADMIN", "Bai viet da duoc cap nhat",
+                    "Admin da cap nhat noi dung bai viet cua ban.", "/blog/detail?postId=" + postId);
+        }
+        resp.sendRedirect(req.getContextPath() + redirectUrl + (ok ? "" : "?error=update_failed"));
     }
 
-    private void handleDeletePost(HttpServletRequest req, HttpServletResponse resp, String userId)
+    private void handleDeletePost(HttpServletRequest req, HttpServletResponse resp)
             throws IOException {
         String postId = req.getParameter("postId");
-        String back   = req.getParameter("back");
-        if (postId == null) { resp.sendRedirect(req.getContextPath() + "/blog?error=invalid"); return; }
-        commentDAO.deleteAllByPostId(postId);
-        boolean ok = postDAO.deletePost(postId);
-        String redirectUrl = (back != null && !back.isBlank()) ? back : "/blog";
+        String back = req.getParameter("back");
+        String redirectUrl = !isBlank(back) ? back : "/blog";
+        if (isBlank(postId)) {
+            resp.sendRedirect(req.getContextPath() + redirectUrl + "?error=invalid");
+            return;
+        }
+
+        Post post = postDAO.getPostById(postId);
+        User sessionUser = getSessionUser(req);
+        boolean ok = canManagePost(post, sessionUser) && postDAO.deletePost(postId);
+        if (ok && isAdmin(sessionUser)) {
+            notifyPostOwner(post, sessionUser, "BLOG_DELETED", "Bai viet da bi xoa",
+                    "Admin da xoa bai viet cua ban.", "/blog?mine=1");
+        }
         resp.sendRedirect(req.getContextPath() + redirectUrl + (ok ? "" : "?error=unauthorized"));
     }
 
     private void handleCreateComment(HttpServletRequest req, HttpServletResponse resp, String userId)
             throws IOException {
-        String postId  = req.getParameter("postId");
+        String postId = req.getParameter("postId");
         String content = req.getParameter("content");
-        if (postId == null || content == null || content.trim().isEmpty()) {
-            resp.sendRedirect(req.getContextPath() + "/blog?error=invalid"); return;
+        String back = req.getParameter("back");
+        String redirectUrl = !isBlank(back) ? back : "/blog/detail?postId=" + postId;
+        Post post = postDAO.getPostById(postId);
+        if (isBlank(postId) || isBlank(content) || !canViewPost(post, getSessionUser(req))) {
+            resp.sendRedirect(req.getContextPath() + "/blog?error=invalid");
+            return;
         }
+
         String commentId = UUID.randomUUID().toString();
         boolean ok = commentDAO.createComment(commentId, postId, userId, content.trim());
-        resp.sendRedirect(req.getContextPath() + "/blog/detail?postId=" + postId
-                + (ok ? "" : "&error=comment_failed"));
+        if (ok && post.getUserCreated() != null
+                && post.getUserCreated().getUserId() != null
+                && !post.getUserCreated().getUserId().equals(userId)) {
+            notificationDAO.createNotification(
+                    post.getUserCreated().getUserId(),
+                    userId,
+                    "BLOG_COMMENT",
+                    "Có bình luận mới",
+                    "Bạn có 1 bình luận mới trong bài viết.",
+                    "/blog/detail?postId=" + postId
+            );
+        }
+        resp.sendRedirect(req.getContextPath() + redirectUrl
+                + (ok ? "" : appendError(redirectUrl, "comment_failed")));
     }
 
     private void handleDeleteComment(HttpServletRequest req, HttpServletResponse resp, String userId)
             throws IOException {
         String commentId = req.getParameter("commentId");
-        String postId    = req.getParameter("postId");
-        if (commentId == null || postId == null) {
-            resp.sendRedirect(req.getContextPath() + "/blog?error=invalid"); return;
+        String postId = req.getParameter("postId");
+        String back = req.getParameter("back");
+        String redirectUrl = !isBlank(back) ? back : "/blog/detail?postId=" + postId;
+        if (isBlank(commentId) || isBlank(postId)) {
+            resp.sendRedirect(req.getContextPath() + "/blog?error=invalid");
+            return;
         }
-        boolean ok = commentDAO.deleteComment(commentId, userId);
-        resp.sendRedirect(req.getContextPath() + "/blog/detail?postId=" + postId
-                + (ok ? "" : "&error=unauthorized"));
-    }
 
-    // ===== HELPERS =====
+        Comment comment = commentDAO.getCommentById(commentId);
+        Post post = postDAO.getPostById(postId);
+        User sessionUser = getSessionUser(req);
+        boolean ok = canDeleteComment(comment, post, sessionUser)
+                && postId.equals(comment.getPostId())
+                && commentDAO.deleteComment(commentId);
+        if (ok && isAdmin(sessionUser)
+                && comment.getUserCreated() != null
+                && !comment.getUserCreated().equals(sessionUser.getUserId())) {
+            notificationDAO.createNotification(
+                    comment.getUserCreated(),
+                    sessionUser.getUserId(),
+                    "BLOG_COMMENT_ADMIN",
+                    "Binh luan da bi xoa",
+                    "Admin da xoa binh luan cua ban tren mot bai viet.",
+                    "/blog/detail?postId=" + postId
+            );
+        }
+        resp.sendRedirect(req.getContextPath() + redirectUrl
+                + (ok ? "" : appendError(redirectUrl, "unauthorized")));
+    }
 
     private String getSessionUserId(HttpServletRequest req) {
         User u = getSessionUser(req);
@@ -208,6 +322,62 @@ public class PostControllers extends HttpServlet {
         if (session == null) return null;
         Object user = session.getAttribute("user");
         return (user instanceof User) ? (User) user : null;
+    }
+
+    private boolean canViewPost(Post post, User user) {
+        if (post == null) return false;
+        if (post.getStatus() == PostStatus.APPROVE) return true;
+        return canManagePost(post, user);
+    }
+
+    private boolean canManagePost(Post post, User user) {
+        if (post == null || user == null) return false;
+        if (isAdmin(user)) return true;
+        return post.getUserCreated() != null
+                && user.getUserId() != null
+                && user.getUserId().equals(post.getUserCreated().getUserId());
+    }
+
+    private boolean canDeleteComment(Comment comment, Post post, User user) {
+        if (comment == null || post == null || user == null) return false;
+        if (isAdmin(user)) return true;
+        if (user.getUserId() != null && user.getUserId().equals(comment.getUserCreated())) return true;
+        return post.getUserCreated() != null
+                && user.getUserId() != null
+                && user.getUserId().equals(post.getUserCreated().getUserId());
+    }
+
+    private boolean isAdmin(User user) {
+        return user != null
+                && user.getRole() != null
+                && user.getRole().name().equals("SYSTEM_ADMIN");
+    }
+
+    private void notifyPostOwner(Post post, User sender, String type, String title,
+            String message, String actionUrl) {
+        if (post == null || post.getUserCreated() == null
+                || post.getUserCreated().getUserId() == null || sender == null) {
+            return;
+        }
+        if (post.getUserCreated().getUserId().equals(sender.getUserId())) {
+            return;
+        }
+        notificationDAO.createNotification(
+                post.getUserCreated().getUserId(),
+                sender.getUserId(),
+                type,
+                title,
+                message,
+                actionUrl
+        );
+    }
+
+    private void setNotificationAttributes(HttpServletRequest req, User user) {
+        if (user == null || user.getUserId() == null) return;
+        req.setAttribute("blogNotifications",
+                notificationDAO.getLatestByUserId(user.getUserId(), 5));
+        req.setAttribute("blogUnreadNotifications",
+                notificationDAO.countUnreadByUserId(user.getUserId()));
     }
 
     private void saveFileAttachments(HttpServletRequest req, String postId)
@@ -252,7 +422,19 @@ public class PostControllers extends HttpServlet {
         }
     }
 
+    private boolean isBlank(String val) {
+        return val == null || val.trim().isEmpty();
+    }
+
+    private String appendError(String redirectUrl, String error) {
+        return (redirectUrl.contains("?") ? "&" : "?") + "error=" + error;
+    }
+
     private int parseIntParam(String val, int defaultVal) {
-        try { return Integer.parseInt(val); } catch (Exception e) { return defaultVal; }
+        try {
+            return Math.max(1, Integer.parseInt(val));
+        } catch (Exception e) {
+            return defaultVal;
+        }
     }
 }

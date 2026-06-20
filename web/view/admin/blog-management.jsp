@@ -61,11 +61,11 @@
                         <a href="${pageContext.request.contextPath}/admin/blog?keyword=${fn:escapeXml(param.keyword)}&sort=${param.sort}"
                            class="status-tab ${empty param.status ? 'tab-all' : ''}">Tất cả</a>
                         <a href="${pageContext.request.contextPath}/admin/blog?status=pending&keyword=${fn:escapeXml(param.keyword)}&sort=${param.sort}"
-                           class="status-tab ${param.status eq 'pending' ? 'tab-pending' : ''}">⏳ Chờ duyệt</a>
+                           class="status-tab ${param.status eq 'pending' ? 'tab-pending' : ''}"> Chờ duyệt</a>
                         <a href="${pageContext.request.contextPath}/admin/blog?status=approve&keyword=${fn:escapeXml(param.keyword)}&sort=${param.sort}"
-                           class="status-tab ${param.status eq 'approve' ? 'tab-approve' : ''}">✅ Đã duyệt</a>
+                           class="status-tab ${param.status eq 'approve' ? 'tab-approve' : ''}"> Đã duyệt</a>
                         <a href="${pageContext.request.contextPath}/admin/blog?status=reject&keyword=${fn:escapeXml(param.keyword)}&sort=${param.sort}"
-                           class="status-tab ${param.status eq 'reject' ? 'tab-reject' : ''}">❌ Từ chối</a>
+                           class="status-tab ${param.status eq 'reject' ? 'tab-reject' : ''}"> Từ chối</a>
                     </div>
 
                     <%-- Filter bar --%>
@@ -206,7 +206,7 @@
             <input type="hidden" name="postId" id="rejectPostId">
             <input type="hidden" name="back" value="/admin/blog?status=${fn:escapeXml(param.status)}&keyword=${fn:escapeXml(param.keyword)}&sort=${param.sort}">
         </form>
-        <form id="deleteForm" action="${pageContext.request.contextPath}/blog/delete" method="post" style="display:none">
+        <form id="deleteForm" action="${pageContext.request.contextPath}/admin/blog" method="post" style="display:none">
             <input type="hidden" name="postId" id="deletePostId">
             <input type="hidden" name="back" value="/admin/blog?status=${fn:escapeXml(param.status)}&keyword=${fn:escapeXml(param.keyword)}&sort=${param.sort}">
         </form>

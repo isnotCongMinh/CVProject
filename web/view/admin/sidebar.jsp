@@ -3,7 +3,6 @@
 <%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 
 <c:set var="contextPath" value="${pageContext.request.contextPath}" />
-<c:set var="isAdminJobCategoryPage" value="${pageContext.request.requestURI.contains('/admin/job-category-management')}" />
 <c:set var="sidebarUser" value="${adminUser}" />
 <c:if test="${empty sidebarUser}">
     <c:set var="sidebarUser" value="${profileUser}" />
@@ -122,7 +121,7 @@
     <!-- MENU -->
     <div class="sidebar-menu">
         <a href="${pageContext.request.contextPath}/admin/list-job"
-           class="nav-link ${not isAdminJobCategoryPage and pageContext.request.requestURI.contains('job') ? 'active' : ''}">
+           class="nav-link ${activeMenu ne 'job-category-management' and pageContext.request.requestURI.contains('job') ? 'active' : ''}">
             <i class="bi bi-briefcase"></i>
             <span class="menu-text">
                 Quản lý tin tuyển dụng
@@ -151,7 +150,7 @@
            
         
        
-        <a href="${pageContext.request.contextPath}/recruiter/blog"
+        <a href="${pageContext.request.contextPath}/admin/blog"
     class="nav-link ${pageContext.request.requestURI.contains('/admin/blog') ? 'active' : ''}">
      <i class="bi bi-people"></i>
      <span class="menu-text">
@@ -159,8 +158,8 @@
      </span>
  </a>
          <a href="${pageContext.request.contextPath}/admin/job-category-management"
-            class="nav-link ${isAdminJobCategoryPage ? 'active' : ''}">
-             <i class="bi bi-tags"></i>
+            class="nav-link ${activeMenu eq 'job-category-management' ? 'active' : ''}">
+             <i class="bi bi-grid"></i>
              <span class="menu-text">
                  Quản lý danh mục nghề nghiệp
              </span>
@@ -178,16 +177,7 @@
              <span class="menu-text">
                  Lịch sử mua gói
              </span>
-         </a>
-         <a href="${pageContext.request.contextPath}/"
-            class="nav-link ${pageContext.request.requestURI.contains('1') ? 'active' : ''}">
-             <i class="bi bi-grid"></i>
-             <span class="menu-text">
-                 Quản lý danh mục
-             </span>
-         </a>
-        
-
+         </a>        
     </div>
 
     <!-- FOOTER -->
