@@ -31,6 +31,7 @@ public class RecruiterJobDetailController extends HttpServlet {
                 request.setAttribute("href", request.getContextPath() + "/recruiter/job-list");
             }
             JobDAO jobDao = new JobDAO();
+            jobDao.updateExpiredJobs();
             Job job = jobDao.getJobDetail(id);
             
             SkillDAO skillDAO = new SkillDAO();

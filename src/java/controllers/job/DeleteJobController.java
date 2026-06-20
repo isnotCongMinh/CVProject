@@ -6,6 +6,7 @@
 package controllers.job;
 
 import dal.job.JobDAO;
+import enums.CompanyStatus;
 import java.io.IOException;
 import java.io.PrintWriter;
 import jakarta.servlet.ServletException;
@@ -13,6 +14,7 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import model.Company;
 
 /**
  *
@@ -62,7 +64,26 @@ public class DeleteJobController extends HttpServlet {
 
         JobDAO dao =
                 new JobDAO();
+Company company =
+        (Company) request.getSession()
+                .getAttribute("company");
 
+if(company.getStatus() == CompanyStatus.LOCKED){
+
+    request.setAttribute(
+            "type",
+            "error");
+
+    request.setAttribute(
+            "mess",
+            "Công ty của bạn đang bị khóa. Bạn không thể xóa tuyển dụng.");
+
+    request.getRequestDispatcher(
+            "/view/public/notify.jsp")
+            .forward(request,response);
+
+    return;
+}
         boolean success =
                 dao.deleteJob(jobId);
 

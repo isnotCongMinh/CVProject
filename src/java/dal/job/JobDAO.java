@@ -823,4 +823,32 @@ public class JobDAO extends DAO {
 
         return false;
     }
+    public void updateExpiredJobs() {
+
+    String sql = """
+        UPDATE tb_jobs
+        SET status = ?
+        WHERE status = ?
+        AND CAST(expired_at AS DATE) < CAST(GETDATE() AS DATE)
+        """;
+
+    try {
+
+        PreparedStatement st =
+                connection.prepareStatement(sql);
+
+        st.setString(
+                1,
+                JobStatus.EXPIRED.name());
+
+        st.setString(
+                2,
+                JobStatus.APPROVE.name());
+
+        st.executeUpdate();
+
+    } catch (Exception e) {
+        e.printStackTrace();
+    }
+}
 }
