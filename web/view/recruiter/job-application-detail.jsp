@@ -61,7 +61,7 @@
                                     </h1>
                                     <c:choose>
                                         <c:when test="${cvApply.status.value == 'pending'}">
-                                            <span class="job-applications-badge is-pending">Đã ứng tuyển</span>
+                                            <span class="job-applications-badge is-pending">Chờ duyệt</span>
                                         </c:when>
                                         <c:when test="${cvApply.status.value == 'approve'}">
                                             <span class="job-applications-badge is-approved">Đã duyệt</span>
@@ -77,9 +77,6 @@
                                 <p class="job-application-detail-position">
                                     <c:out value="${empty cvApply.expectedJobTitle ? 'Chưa cập nhật vị trí mong muốn' : cvApply.expectedJobTitle}" />
                                 </p>
-                                <p class="job-application-detail-job">
-                                    Ứng tuyển vào: <c:out value="${job.title}" />
-                                </p>
                             </div>
                         </div>
 
@@ -88,7 +85,7 @@
                         </c:url>
                         <a href="${applicationListUrl}" class="job-applications-back">
                             <i class="bi bi-arrow-left"></i>
-                            <span>Quay lại danh sách CV ứng tuyển</span>
+                            <span>Quay lại</span>
                         </a>
                     </header>
 
@@ -421,9 +418,9 @@
                                         <dd>
                                             <c:choose>
                                                 <c:when test="${not empty cvApply.email}">
-                                                    <a href="mailto:${fn:escapeXml(cvApply.email)}">
+                                                    <span>
                                                         <c:out value="${cvApply.email}" />
-                                                    </a>
+                                                    </span>
                                                 </c:when>
                                                 <c:otherwise>--</c:otherwise>
                                             </c:choose>
@@ -455,63 +452,6 @@
                             </section>
 
                             <section class="job-application-side-card">
-                                <h2>Thông tin ứng tuyển</h2>
-                                <dl class="job-application-info-list">
-                                    <div>
-                                        <dt>Tin tuyển dụng</dt>
-                                        <dd><c:out value="${job.title}" /></dd>
-                                    </div>
-                                    <div>
-                                        <dt>Ngày ứng tuyển</dt>
-                                        <dd>
-                                            <c:choose>
-                                                <c:when test="${not empty cvApply.applyAt}">
-                                                    ${cvApply.applyAt.format(dateTimeFormatter)}
-                                                </c:when>
-                                                <c:otherwise>--</c:otherwise>
-                                            </c:choose>
-                                        </dd>
-                                    </div>
-                                    <div>
-                                        <dt>Trạng thái xem</dt>
-                                        <dd><span class="job-applications-badge is-read">Đã xem</span></dd>
-                                    </div>
-                                    <div>
-                                        <dt>Trạng thái hồ sơ</dt>
-                                        <dd>
-                                            <c:choose>
-                                                <c:when test="${cvApply.status.value == 'pending'}">
-                                                    <span class="job-applications-badge is-pending">Đã ứng tuyển</span>
-                                                </c:when>
-                                                <c:when test="${cvApply.status.value == 'approve'}">
-                                                    <span class="job-applications-badge is-approved">Đã duyệt</span>
-                                                </c:when>
-                                                <c:when test="${cvApply.status.value == 'reject'}">
-                                                    <span class="job-applications-badge is-rejected">Từ chối</span>
-                                                </c:when>
-                                                <c:otherwise>
-                                                    <span class="job-applications-badge is-read">Chưa xác định</span>
-                                                </c:otherwise>
-                                            </c:choose>
-                                        </dd>
-                                    </div>
-                                </dl>
-                            </section>
-
-                            <c:if test="${not empty attachmentHref}">
-                                <section class="job-application-side-card">
-                                    <h2>CV đính kèm</h2>
-                                    <a href="${fn:escapeXml(attachmentHref)}"
-                                       class="job-application-attachment"
-                                       target="_blank"
-                                       rel="noopener noreferrer">
-                                        <i class="bi bi-file-earmark-pdf"></i>
-                                        <span>Xem CV đính kèm</span>
-                                    </a>
-                                </section>
-                            </c:if>
-
-                            <section class="job-application-side-card">
                                 <h2>Điểm phù hợp</h2>
                                 <c:choose>
                                     <c:when test="${not empty cvApply.score}">
@@ -534,6 +474,19 @@
                                     </c:otherwise>
                                 </c:choose>
                             </section>
+
+                            <c:if test="${not empty attachmentHref}">
+                                <section class="job-application-side-card">
+                                    <h2>CV đính kèm</h2>
+                                    <a href="${fn:escapeXml(attachmentHref)}"
+                                       class="job-application-attachment"
+                                       target="_blank"
+                                       rel="noopener noreferrer">
+                                        <i class="bi bi-file-earmark-pdf"></i>
+                                        <span>Xem CV đính kèm</span>
+                                    </a>
+                                </section>
+                            </c:if>
                         </aside>
                     </div>
                 </div>

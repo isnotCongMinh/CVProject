@@ -26,7 +26,7 @@
                 background: #f8fafc;
                 overflow-x: hidden;
             }
-            
+
             /* WRAPPER */
             .admin-wrapper {
                 display: flex;
@@ -184,7 +184,7 @@
                 line-height: 1.8;
                 white-space: pre-line;
             }
-            
+
             .sidebar-menu .nav-link.active {
                 background: #eff6ff;
                 color: #2563eb;
@@ -268,10 +268,6 @@
 
                                     </c:choose>
                                 </div>
-                                <p class="text-muted mb-0">
-                                    Mã JD: ${job.jobId}
-                                </p>
-
                             </div>
                             <c:url var="jobApplicationsUrl" value="/recruiter/job-applications">
                                 <c:param name="jobId" value="${job.jobId}" />
@@ -286,34 +282,34 @@
 
                     </div>
 
-                                <c:if test="${job.status.getValue().equalsIgnoreCase('reject')}">
-                                <div class="card border-0 shadow-sm mb-4 reject-card">
-                                    <div class="card-body p-4">
-                                        <div class="d-flex align-items-start">
-                                            <!-- Icon -->
-                                            <div class="reject-icon me-3">
-                                                <i class="bi bi-x-circle-fill"></i>
-                                            </div>
-                                            <!-- Content -->
-                                            <div class="flex-grow-1">
-                                                <h5 class="mb-2 text-danger fw-bold">
-                                                    Lý do từ chối
-                                                </h5>
-
-                                                <div class="reject-reason-box">
-                                                    <div class="text-secondary">
-                                                        ${empty job.rejectReason
-                                                          ? 'Chưa có lý do cụ thể'
-                                                          : job.rejectReason}
-                                                    </div>
-                                                </div>
-                                            </div>
-
-                                        </div>
-
+                    <c:if test="${job.status.getValue().equalsIgnoreCase('reject')}">
+                        <div class="card border-0 shadow-sm mb-4 reject-card">
+                            <div class="card-body p-4">
+                                <div class="d-flex align-items-start">
+                                    <!-- Icon -->
+                                    <div class="reject-icon me-3">
+                                        <i class="bi bi-x-circle-fill"></i>
                                     </div>
+                                    <!-- Content -->
+                                    <div class="flex-grow-1">
+                                        <h5 class="mb-2 text-danger fw-bold">
+                                            Lý do từ chối
+                                        </h5>
+
+                                        <div class="reject-reason-box">
+                                            <div class="text-secondary">
+                                                ${empty job.rejectReason
+                                                  ? 'Chưa có lý do cụ thể'
+                                                  : job.rejectReason}
+                                            </div>
+                                        </div>
+                                    </div>
+
                                 </div>
-                            </c:if>
+
+                            </div>
+                        </div>
+                    </c:if>
                     <div class="row g-4">
 
                         <!-- LEFT -->

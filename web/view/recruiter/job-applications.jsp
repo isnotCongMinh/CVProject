@@ -31,7 +31,7 @@
                         </c:url>
                         <a href="${jobDetailUrl}" class="job-applications-back">
                             <i class="bi bi-arrow-left"></i>
-                            <span>Quay lại chi tiết tin tuyển dụng</span>
+                            <span>Quay lại</span>
                         </a>
                     </header>
 
