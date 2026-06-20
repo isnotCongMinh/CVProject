@@ -159,7 +159,7 @@
  </a>
          <a href="${pageContext.request.contextPath}/admin/job-category-management"
             class="nav-link ${activeMenu eq 'job-category-management' ? 'active' : ''}">
-             <i class="bi bi-tags"></i>
+             <i class="bi bi-grid"></i>
              <span class="menu-text">
                  Quản lý danh mục nghề nghiệp
              </span>
@@ -177,16 +177,7 @@
              <span class="menu-text">
                  Lịch sử mua gói
              </span>
-         </a>
-         <a href="${pageContext.request.contextPath}/"
-            class="nav-link ${pageContext.request.requestURI.contains('1') ? 'active' : ''}">
-             <i class="bi bi-grid"></i>
-             <span class="menu-text">
-                 Quản lý danh mục
-             </span>
-         </a>
-        
-
+         </a>        
     </div>
 
     <!-- FOOTER -->

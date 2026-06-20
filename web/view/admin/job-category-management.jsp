@@ -235,7 +235,7 @@
                                                                             data-category-id="${fn:escapeXml(category.jobCategoryId)}"
                                                                             data-category-name="${fn:escapeXml(category.name)}"
                                                                             data-bs-toggle="modal"
-                                                                            data-bs-target="#deleteCategoryModal">
+                                                                            data-bs-target="#deactivateCategoryModal">
                                                                         <span class="job-category-status-switch-thumb"
                                                                               aria-hidden="true"></span>
                                                                     </button>
@@ -283,6 +283,16 @@
                                                                aria-label="Sửa danh mục nghề nghiệp">
                                                                 <i class="bi bi-pencil-square" aria-hidden="true"></i>
                                                             </a>
+                                                            <button type="button"
+                                                                    class="job-category-action-btn is-delete is-icon-only js-delete-category"
+                                                                    title="Xóa danh mục nghề nghiệp"
+                                                                    aria-label="Xóa danh mục nghề nghiệp"
+                                                                    data-category-id="${fn:escapeXml(category.jobCategoryId)}"
+                                                                    data-category-name="${fn:escapeXml(category.name)}"
+                                                                    data-bs-toggle="modal"
+                                                                    data-bs-target="#deleteCategoryModal">
+                                                                <i class="bi bi-trash3" aria-hidden="true"></i>
+                                                            </button>
                                                         </div>
                                                     </td>
                                                 </tr>
@@ -385,16 +395,16 @@
             </main>
         </div>
 
-        <div class="modal fade" id="deleteCategoryModal" tabindex="-1"
-             aria-labelledby="deleteCategoryModalLabel" aria-hidden="true">
+        <div class="modal fade" id="deactivateCategoryModal" tabindex="-1"
+             aria-labelledby="deactivateCategoryModalLabel" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered">
                 <div class="modal-content job-category-confirm-modal">
                     <div class="modal-header">
                         <div>
-                            <h2 class="modal-title" id="deleteCategoryModalLabel">
+                            <h2 class="modal-title" id="deactivateCategoryModalLabel">
                                 Ngừng hoạt động danh mục nghề nghiệp
                             </h2>
-                            <p id="deleteCategoryName" class="job-category-confirm-name"></p>
+                            <p id="deactivateCategoryName" class="job-category-confirm-name"></p>
                         </div>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
                     </div>
@@ -409,8 +419,12 @@
                         <button type="button" class="btn btn-light" data-bs-dismiss="modal">Hủy</button>
                         <form action="${pageContext.request.contextPath}/admin/job-category-management"
                               method="post" class="m-0">
-                            <input type="hidden" name="action" value="delete">
-                            <input type="hidden" name="jobCategoryId" id="deleteJobCategoryId">
+                            <input type="hidden" name="action" value="deactivate">
+                            <input type="hidden" name="jobCategoryId" id="deactivateJobCategoryId">
+                            <input type="hidden" name="keyword" value="${fn:escapeXml(keywordParam)}">
+                            <input type="hidden" name="status" value="${fn:escapeXml(statusParam)}">
+                            <input type="hidden" name="sort" value="${fn:escapeXml(sortParam)}">
+                            <input type="hidden" name="page" value="${currentPage}">
                             <button type="submit" class="btn btn-danger">
                                 Ngừng hoạt động
                             </button>
@@ -442,6 +456,10 @@
                               method="post" class="m-0">
                             <input type="hidden" name="action" value="activate">
                             <input type="hidden" name="jobCategoryId" id="activateJobCategoryId">
+                            <input type="hidden" name="keyword" value="${fn:escapeXml(keywordParam)}">
+                            <input type="hidden" name="status" value="${fn:escapeXml(statusParam)}">
+                            <input type="hidden" name="sort" value="${fn:escapeXml(sortParam)}">
+                            <input type="hidden" name="page" value="${currentPage}">
                             <button type="submit" class="btn btn-success">Kích hoạt lại</button>
                         </form>
                     </div>
@@ -449,17 +467,65 @@
             </div>
         </div>
 
+        <div class="modal fade" id="deleteCategoryModal" tabindex="-1"
+             aria-labelledby="deleteCategoryModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content job-category-confirm-modal">
+                    <div class="modal-header">
+                        <div>
+                            <h2 class="modal-title" id="deleteCategoryModalLabel">
+                                Xóa danh mục nghề nghiệp
+                            </h2>
+                            <p id="deleteCategoryName" class="job-category-confirm-name"></p>
+                        </div>
+                        <button type="button" class="btn-close"
+                                data-bs-dismiss="modal" aria-label="Đóng"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p>Bạn có chắc chắn muốn xóa danh mục nghề nghiệp này khỏi danh sách quản lý không?</p>
+                        <div class="job-category-confirm-note">
+                            <i class="bi bi-info-circle"></i>
+                            <span>Danh mục và các kỹ năng bên trong sẽ không còn khả dụng để lựa chọn cho CV hoặc tin tuyển dụng mới. Dữ liệu lịch sử vẫn được giữ nguyên.</span>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-light"
+                                data-bs-dismiss="modal">Hủy</button>
+                        <form action="${pageContext.request.contextPath}/admin/job-category-management"
+                              method="post" class="m-0">
+                            <input type="hidden" name="action" value="delete">
+                            <input type="hidden" name="jobCategoryId" id="deleteJobCategoryId">
+                            <input type="hidden" name="keyword" value="${fn:escapeXml(keywordParam)}">
+                            <input type="hidden" name="status" value="${fn:escapeXml(statusParam)}">
+                            <input type="hidden" name="sort" value="${fn:escapeXml(sortParam)}">
+                            <input type="hidden" name="page" value="${currentPage}">
+                            <button type="submit" class="btn btn-danger">
+                                <i class="bi bi-trash3"></i>
+                                Xóa khỏi danh sách
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <script>
-            document.getElementById('deleteCategoryModal').addEventListener('show.bs.modal', function (event) {
+            document.getElementById('deactivateCategoryModal').addEventListener('show.bs.modal', function (event) {
                 const trigger = event.relatedTarget;
-                document.getElementById('deleteJobCategoryId').value = trigger.dataset.categoryId || '';
-                document.getElementById('deleteCategoryName').textContent = trigger.dataset.categoryName || '';
+                document.getElementById('deactivateJobCategoryId').value = trigger.dataset.categoryId || '';
+                document.getElementById('deactivateCategoryName').textContent = trigger.dataset.categoryName || '';
             });
 
             document.getElementById('activateCategoryModal').addEventListener('show.bs.modal', function (event) {
                 const trigger = event.relatedTarget;
                 document.getElementById('activateJobCategoryId').value = trigger.dataset.categoryId || '';
                 document.getElementById('activateCategoryName').textContent = trigger.dataset.categoryName || '';
+            });
+
+            document.getElementById('deleteCategoryModal').addEventListener('show.bs.modal', function (event) {
+                const trigger = event.relatedTarget;
+                document.getElementById('deleteJobCategoryId').value = trigger.dataset.categoryId || '';
+                document.getElementById('deleteCategoryName').textContent = trigger.dataset.categoryName || '';
             });
 
             document.querySelectorAll('.js-job-category-auto-submit').forEach(function (select) {

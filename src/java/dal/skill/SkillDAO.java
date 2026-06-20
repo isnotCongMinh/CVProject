@@ -25,11 +25,14 @@ public class SkillDAO extends DAO {
                        updated_at
                 FROM tb_skills
                 WHERE job_category_id = ?
+                  AND LOWER(LTRIM(RTRIM(status))) IN (LOWER(?), LOWER(?))
                 ORDER BY created_at DESC, skill_id ASC
                 """;
 
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setString(1, jobCategoryId);
+            ps.setString(2, SkillStatus.ACTIVE.getValue());
+            ps.setString(3, SkillStatus.INACTIVE.getValue());
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     Skill skill = new Skill();
@@ -138,12 +141,15 @@ public class SkillDAO extends DAO {
                     updated_at = GETDATE()
                 WHERE skill_id = ?
                   AND job_category_id = ?
+                  AND LOWER(LTRIM(RTRIM(status))) IN (LOWER(?), LOWER(?))
                 """;
 
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setString(1, skill.getName());
             ps.setString(2, skill.getSkillId());
             ps.setString(3, skill.getJobCategoryId());
+            ps.setString(4, SkillStatus.ACTIVE.getValue());
+            ps.setString(5, SkillStatus.INACTIVE.getValue());
             return ps.executeUpdate() == 1;
         } catch (SQLException e) {
             status = e.getMessage();
@@ -153,22 +159,54 @@ public class SkillDAO extends DAO {
 
     public boolean updateSkillStatus(String skillId, String jobCategoryId,
             SkillStatus skillStatus) {
+        if (skillStatus != SkillStatus.ACTIVE
+                && skillStatus != SkillStatus.INACTIVE) {
+            throw new IllegalArgumentException("Trạng thái đích không hợp lệ.");
+        }
+
+        SkillStatus currentStatus = skillStatus == SkillStatus.ACTIVE
+                ? SkillStatus.INACTIVE : SkillStatus.ACTIVE;
         String sql = """
                 UPDATE tb_skills
                 SET status = ?,
                     updated_at = GETDATE()
                 WHERE skill_id = ?
                   AND job_category_id = ?
+                  AND LOWER(LTRIM(RTRIM(status))) = LOWER(?)
                 """;
 
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setString(1, skillStatus.getValue());
             ps.setString(2, skillId);
             ps.setString(3, jobCategoryId);
+            ps.setString(4, currentStatus.getValue());
             return ps.executeUpdate() == 1;
         } catch (SQLException e) {
             status = e.getMessage();
             throw new IllegalArgumentException("Không thể cập nhật trạng thái kỹ năng.", e);
+        }
+    }
+
+    public boolean softDeleteSkill(String skillId, String jobCategoryId) {
+        String sql = """
+                UPDATE tb_skills
+                SET status = ?,
+                    updated_at = GETDATE()
+                WHERE skill_id = ?
+                  AND job_category_id = ?
+                  AND LOWER(LTRIM(RTRIM(status))) IN (LOWER(?), LOWER(?))
+                """;
+
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, SkillStatus.DELETED.getValue());
+            ps.setString(2, skillId);
+            ps.setString(3, jobCategoryId);
+            ps.setString(4, SkillStatus.ACTIVE.getValue());
+            ps.setString(5, SkillStatus.INACTIVE.getValue());
+            return ps.executeUpdate() == 1;
+        } catch (SQLException e) {
+            status = e.getMessage();
+            throw new IllegalArgumentException("Không thể xóa kỹ năng.", e);
         }
     }
 

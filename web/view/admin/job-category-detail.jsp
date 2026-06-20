@@ -78,28 +78,13 @@
                                         <c:out value="${inactiveSkillCount}" /> ngừng hoạt động
                                     </span>
                                 </div>
-                                <c:choose>
-                                    <c:when test="${categoryActive}">
-                                        <button type="button"
-                                                class="job-category-primary-btn job-category-add-skill-btn"
-                                                data-bs-toggle="modal"
-                                                data-bs-target="#createSkillModal">
-                                            <i class="bi bi-plus-lg"></i>
-                                            <span>Thêm kỹ năng</span>
-                                        </button>
-                                    </c:when>
-                                    <c:otherwise>
-                                        <span class="job-category-disabled-control"
-                                              title="Không thể thêm kỹ năng khi danh mục nghề nghiệp đang ngừng hoạt động.">
-                                            <button type="button"
-                                                    class="job-category-primary-btn job-category-add-skill-btn"
-                                                    disabled>
-                                                <i class="bi bi-plus-lg"></i>
-                                                <span>Thêm kỹ năng</span>
-                                            </button>
-                                        </span>
-                                    </c:otherwise>
-                                </c:choose>
+                                <button type="button"
+                                        class="job-category-primary-btn job-category-add-skill-btn"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#createSkillModal">
+                                    <i class="bi bi-plus-lg"></i>
+                                    <span>Thêm kỹ năng</span>
+                                </button>
                             </div>
                         </div>
 
@@ -125,28 +110,13 @@
                                                             <i class="bi bi-tools"></i>
                                                         </span>
                                                         <strong>Danh mục nghề nghiệp này chưa có kỹ năng nào.</strong>
-                                                        <c:choose>
-                                                            <c:when test="${categoryActive}">
-                                                                <button type="button"
-                                                                        class="job-category-primary-btn job-category-empty-action"
-                                                                        data-bs-toggle="modal"
-                                                                        data-bs-target="#createSkillModal">
-                                                                    <i class="bi bi-plus-lg"></i>
-                                                                    <span>Thêm kỹ năng đầu tiên</span>
-                                                                </button>
-                                                            </c:when>
-                                                            <c:otherwise>
-                                                                <span class="job-category-disabled-control"
-                                                                      title="Không thể thêm kỹ năng khi danh mục nghề nghiệp đang ngừng hoạt động.">
-                                                                    <button type="button"
-                                                                            class="job-category-primary-btn job-category-empty-action"
-                                                                            disabled>
-                                                                        <i class="bi bi-plus-lg"></i>
-                                                                        <span>Thêm kỹ năng đầu tiên</span>
-                                                                    </button>
-                                                                </span>
-                                                            </c:otherwise>
-                                                        </c:choose>
+                                                        <button type="button"
+                                                                class="job-category-primary-btn job-category-empty-action"
+                                                                data-bs-toggle="modal"
+                                                                data-bs-target="#createSkillModal">
+                                                            <i class="bi bi-plus-lg"></i>
+                                                            <span>Thêm kỹ năng đầu tiên</span>
+                                                        </button>
                                                     </div>
                                                 </td>
                                             </tr>
@@ -167,19 +137,65 @@
                                                             <c:otherwise>Chưa cập nhật</c:otherwise>
                                                         </c:choose>
                                                     </td>
-                                                    <td>
+                                                    <td class="job-category-skill-status-column">
                                                         <c:choose>
-                                                            <c:when test="${categoryActive && skillStatusValue == 'active'}">
-                                                                <span class="job-category-status is-active">Đang hoạt động</span>
+                                                            <c:when test="${not categoryActive}">
+                                                                <div class="job-category-status-control is-disabled"
+                                                                     title="Kỹ năng tạm thời không thể sử dụng vì danh mục nghề nghiệp đang ngừng hoạt động.">
+                                                                    <button type="button"
+                                                                            class="job-category-status-switch is-inactive"
+                                                                            role="switch"
+                                                                            aria-checked="false"
+                                                                            aria-disabled="true"
+                                                                            aria-label="Kỹ năng ${fn:escapeXml(skill.name)} tạm ngừng theo danh mục"
+                                                                            disabled>
+                                                                        <span class="job-category-status-switch-thumb"
+                                                                              aria-hidden="true"></span>
+                                                                    </button>
+                                                                    <span class="job-category-status-label is-suspended">
+                                                                        Tạm ngừng theo danh mục
+                                                                    </span>
+                                                                </div>
                                                             </c:when>
-                                                            <c:when test="${not categoryActive && skillStatusValue == 'active'}">
-                                                                <span class="job-category-status is-suspended"
-                                                                      title="Kỹ năng này đang hoạt động nhưng tạm thời không thể sử dụng vì danh mục nghề nghiệp đang ngừng hoạt động.">
-                                                                    Tạm ngừng theo danh mục
-                                                                </span>
+                                                            <c:when test="${skillStatusValue == 'active'}">
+                                                                <div class="job-category-status-control">
+                                                                    <button type="button"
+                                                                            class="job-category-status-switch is-active js-deactivate-skill"
+                                                                            role="switch"
+                                                                            aria-checked="true"
+                                                                            aria-label="Ngừng hoạt động kỹ năng ${fn:escapeXml(skill.name)}"
+                                                                            title="Ngừng hoạt động kỹ năng"
+                                                                            data-skill-id="${fn:escapeXml(skill.skillId)}"
+                                                                            data-skill-name="${fn:escapeXml(skill.name)}"
+                                                                            data-bs-toggle="modal"
+                                                                            data-bs-target="#deactivateSkillModal">
+                                                                        <span class="job-category-status-switch-thumb"
+                                                                              aria-hidden="true"></span>
+                                                                    </button>
+                                                                    <span class="job-category-status-label is-active">
+                                                                        Đang hoạt động
+                                                                    </span>
+                                                                </div>
                                                             </c:when>
                                                             <c:when test="${skillStatusValue == 'inactive'}">
-                                                                <span class="job-category-status is-inactive">Ngừng hoạt động</span>
+                                                                <div class="job-category-status-control">
+                                                                    <button type="button"
+                                                                            class="job-category-status-switch is-inactive js-activate-skill"
+                                                                            role="switch"
+                                                                            aria-checked="false"
+                                                                            aria-label="Kích hoạt lại kỹ năng ${fn:escapeXml(skill.name)}"
+                                                                            title="Kích hoạt lại kỹ năng"
+                                                                            data-skill-id="${fn:escapeXml(skill.skillId)}"
+                                                                            data-skill-name="${fn:escapeXml(skill.name)}"
+                                                                            data-bs-toggle="modal"
+                                                                            data-bs-target="#activateSkillModal">
+                                                                        <span class="job-category-status-switch-thumb"
+                                                                              aria-hidden="true"></span>
+                                                                    </button>
+                                                                    <span class="job-category-status-label is-inactive">
+                                                                        Ngừng hoạt động
+                                                                    </span>
+                                                                </div>
                                                             </c:when>
                                                             <c:otherwise>
                                                                 <span class="job-category-status is-neutral">Chưa xác định</span>
@@ -195,59 +211,25 @@
                                                     <td class="job-category-action-column">
                                                         <div class="job-category-row-actions">
                                                             <button type="button"
-                                                                    class="job-category-action-btn is-edit js-edit-skill"
+                                                                    class="job-category-action-btn is-edit is-icon-only js-edit-skill"
+                                                                    title="Sửa kỹ năng"
+                                                                    aria-label="Sửa kỹ năng"
                                                                     data-skill-id="${fn:escapeXml(skill.skillId)}"
                                                                     data-skill-name="${fn:escapeXml(skill.name)}"
                                                                     data-bs-toggle="modal"
                                                                     data-bs-target="#editSkillModal">
-                                                                <span>Sửa</span>
+                                                                <i class="bi bi-pencil-square" aria-hidden="true"></i>
                                                             </button>
-                                                            <c:choose>
-                                                                <c:when test="${categoryActive}">
-                                                                    <c:if test="${skillStatusValue == 'active'}">
-                                                                        <button type="button"
-                                                                                class="job-category-action-btn is-delete js-deactivate-skill"
-                                                                                data-skill-id="${fn:escapeXml(skill.skillId)}"
-                                                                                data-skill-name="${fn:escapeXml(skill.name)}"
-                                                                                data-bs-toggle="modal"
-                                                                                data-bs-target="#deactivateSkillModal">
-                                                                            <span>Ngừng hoạt động</span>
-                                                                        </button>
-                                                                    </c:if>
-                                                                    <c:if test="${skillStatusValue == 'inactive'}">
-                                                                        <button type="button"
-                                                                                class="job-category-action-btn is-activate js-activate-skill"
-                                                                                data-skill-id="${fn:escapeXml(skill.skillId)}"
-                                                                                data-skill-name="${fn:escapeXml(skill.name)}"
-                                                                                data-bs-toggle="modal"
-                                                                                data-bs-target="#activateSkillModal">
-                                                                            <span>Kích hoạt lại</span>
-                                                                        </button>
-                                                                    </c:if>
-                                                                </c:when>
-                                                                <c:otherwise>
-                                                                    <span class="job-category-disabled-control"
-                                                                          title="Hãy kích hoạt lại danh mục nghề nghiệp trước khi thay đổi trạng thái kỹ năng.">
-                                                                        <c:choose>
-                                                                            <c:when test="${skillStatusValue == 'active'}">
-                                                                                <button type="button"
-                                                                                        class="job-category-action-btn is-delete is-disabled"
-                                                                                        disabled>
-                                                                                    <span>Ngừng hoạt động</span>
-                                                                                </button>
-                                                                            </c:when>
-                                                                            <c:otherwise>
-                                                                            <button type="button"
-                                                                                    class="job-category-action-btn is-activate is-disabled"
-                                                                                    disabled>
-                                                                                <i class="bi bi-arrow-counterclockwise"></i>
-                                                                                <span>Kích hoạt lại</span>
-                                                                            </button>
-                                                                            </c:otherwise>
-                                                                        </c:choose>
-                                                                    </span>
-                                                                </c:otherwise>
-                                                            </c:choose>
+                                                            <button type="button"
+                                                                    class="job-category-action-btn is-delete is-icon-only js-delete-skill"
+                                                                    title="Xóa kỹ năng"
+                                                                    aria-label="Xóa kỹ năng"
+                                                                    data-skill-id="${fn:escapeXml(skill.skillId)}"
+                                                                    data-skill-name="${fn:escapeXml(skill.name)}"
+                                                                    data-bs-toggle="modal"
+                                                                    data-bs-target="#deleteSkillModal">
+                                                                <i class="bi bi-trash3" aria-hidden="true"></i>
+                                                            </button>
                                                         </div>
                                                     </td>
                                                 </tr>
@@ -335,7 +317,7 @@
                         <div class="modal-header">
                             <div>
                                 <h2 class="modal-title" id="editSkillModalLabel">Sửa kỹ năng</h2>
-                                <p>Cập nhật tên và trạng thái kỹ năng.</p>
+                                <p>Cập nhật tên kỹ năng.</p>
                             </div>
                             <button type="button" class="btn-close"
                                     data-bs-dismiss="modal" aria-label="Đóng"></button>
@@ -455,6 +437,46 @@
             </div>
         </div>
 
+        <div class="modal fade" id="deleteSkillModal" tabindex="-1"
+             aria-labelledby="deleteSkillModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content job-category-confirm-modal">
+                    <div class="modal-header">
+                        <div>
+                            <h2 class="modal-title" id="deleteSkillModalLabel">
+                                Xóa kỹ năng
+                            </h2>
+                            <p id="deleteSkillName" class="job-category-confirm-name"></p>
+                        </div>
+                        <button type="button" class="btn-close"
+                                data-bs-dismiss="modal" aria-label="Đóng"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p>Bạn có chắc chắn muốn xóa kỹ năng này khỏi danh sách quản lý không?</p>
+                        <div class="job-category-confirm-note">
+                            <i class="bi bi-info-circle"></i>
+                            <span>Dữ liệu sẽ được ẩn khỏi hệ thống quản lý nhưng các CV và tin tuyển dụng cũ đã sử dụng kỹ năng này vẫn được giữ nguyên.</span>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="job-category-secondary-btn"
+                                data-bs-dismiss="modal">Hủy</button>
+                        <form action="${pageContext.request.contextPath}/admin/job-category-management"
+                              method="post">
+                            <input type="hidden" name="action" value="deleteSkill">
+                            <input type="hidden" name="jobCategoryId"
+                                   value="${fn:escapeXml(category.jobCategoryId)}">
+                            <input type="hidden" id="deleteSkillId" name="skillId">
+                            <button type="submit" class="job-category-danger-btn">
+                                <i class="bi bi-trash3"></i>
+                                <span>Xóa khỏi danh sách</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <script>
             document.querySelectorAll('.js-edit-skill').forEach(function (button) {
                 button.addEventListener('click', function () {
@@ -477,6 +499,15 @@
                     document.getElementById('activateSkillId').value =
                             button.dataset.skillId || '';
                     document.getElementById('activateSkillName').textContent =
+                            button.dataset.skillName || '';
+                });
+            });
+
+            document.querySelectorAll('.js-delete-skill').forEach(function (button) {
+                button.addEventListener('click', function () {
+                    document.getElementById('deleteSkillId').value =
+                            button.dataset.skillId || '';
+                    document.getElementById('deleteSkillName').textContent =
                             button.dataset.skillName || '';
                 });
             });

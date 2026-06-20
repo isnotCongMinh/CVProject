@@ -541,6 +541,18 @@
     border-color: #15803d;
 }
 
+.job-category-status-switch:disabled {
+    background: #eef2f7;
+    border-color: #dbe3ec;
+    cursor: not-allowed;
+    opacity: .72;
+}
+
+.job-category-status-switch.is-active:disabled {
+    background: #86dba3;
+    border-color: #75cc94;
+}
+
 .job-category-status-switch:focus-visible {
     box-shadow: 0 0 0 3px rgba(37, 99, 235, .2);
     outline: none;
@@ -575,6 +587,14 @@
     color: #dc2626;
 }
 
+.job-category-status-label.is-suspended {
+    color: #ffc107;
+}
+
+.job-category-status-control.is-disabled {
+    cursor: not-allowed;
+}
+
 .job-category-date {
     color: #475569 !important;
     white-space: nowrap;
@@ -584,6 +604,7 @@
     align-items: flex-start;
     display: inline-flex;
     flex-wrap: nowrap;
+    gap: 8px;
     width: max-content;
 }
 
@@ -597,7 +618,8 @@
     white-space: nowrap;
 }
 
-.job-category-list-table .job-category-action-btn.is-icon-only {
+.job-category-list-table .job-category-action-btn.is-icon-only,
+.job-category-skill-table .job-category-action-btn.is-icon-only {
     border-radius: 10px;
     flex: 0 0 36px;
     font-size: 16px;
@@ -608,7 +630,8 @@
     width: 36px;
 }
 
-.job-category-list-table .job-category-action-btn.is-icon-only i {
+.job-category-list-table .job-category-action-btn.is-icon-only i,
+.job-category-skill-table .job-category-action-btn.is-icon-only i {
     font-size: 16px;
     line-height: 1;
 }
@@ -942,6 +965,15 @@
 
 .job-category-skills-card {
     margin-top: 0;
+}
+
+.job-category-skill-table th:nth-child(3),
+.job-category-skill-table td:nth-child(3) {
+    text-align: center;
+}
+
+.job-category-skill-status-column .job-category-status-control {
+    margin-inline: auto;
 }
 
 .job-category-skill-head {
