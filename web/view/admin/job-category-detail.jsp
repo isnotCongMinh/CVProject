@@ -427,7 +427,6 @@
                                    value="${fn:escapeXml(category.jobCategoryId)}">
                             <input type="hidden" id="deactivateSkillId" name="skillId">
                             <button type="submit" class="job-category-danger-btn">
-                                <i class="bi bi-pause-circle"></i>
                                 <span>Ngừng hoạt động</span>
                             </button>
                         </form>
@@ -463,7 +462,6 @@
                                    value="${fn:escapeXml(category.jobCategoryId)}">
                             <input type="hidden" id="activateSkillId" name="skillId">
                             <button type="submit" class="btn btn-success">
-                                <i class="bi bi-arrow-counterclockwise"></i>
                                 <span>Kích hoạt lại</span>
                             </button>
                         </form>
