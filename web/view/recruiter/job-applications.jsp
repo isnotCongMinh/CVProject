@@ -181,6 +181,42 @@
                                                            aria-label="Xem chi tiết CV ứng tuyển">
                                                             <i class="bi bi-eye"></i>
                                                         </a>
+                                                            <c:if test="${application.status.value == 'pending'}">
+
+       <form action="${pageContext.request.contextPath}/recruiter/approve-application"
+      method="post"
+      style="display:inline;">
+
+    <input type="hidden"
+           name="cvId"
+           value="${application.cvId}">
+
+    <input type="hidden"
+           name="jobId"
+           value="${job.jobId}">
+
+    <button type="submit"
+            class="btn btn-success btn-sm">
+
+        <i class="bi bi-check-lg"></i>
+
+    </button>
+
+</form>
+
+        <!-- Reject -->
+
+        <!-- Reject -->
+<button type="button"
+        class="btn btn-danger btn-sm"
+        data-bs-toggle="modal"
+        data-bs-target="#rejectModal"
+        data-cvid="${application.cvId}">
+    <i class="bi bi-x-lg"></i>
+</button>
+    
+
+    </c:if>
                                                     </td>
                                                 </tr>
                                             </c:forEach>
@@ -192,8 +228,80 @@
                     </section>
                 </div>
             </main>
+                                    <div class="modal fade"
+     id="rejectModal"
+     tabindex="-1">
+
+    <div class="modal-dialog">
+
+        <form method="post"
+              action="${pageContext.request.contextPath}/recruiter/reject-application">
+
+            <div class="modal-content">
+
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        Từ chối hồ sơ
+                    </h5>
+                </div>
+
+                <div class="modal-body">
+
+                    <input type="hidden"
+                           id="rejectCvId"
+                           name="cvId">
+<input type="hidden"
+       name="jobId"
+       value="${job.jobId}">
+                    <label>Lý do từ chối</label>
+
+                    <textarea
+                        class="form-control"
+                        name="reason"
+                        rows="4"
+                        required></textarea>
+
+                </div>
+
+                <div class="modal-footer">
+
+                    <button type="button"
+                            class="btn btn-secondary"
+                            data-bs-dismiss="modal">
+                        Hủy
+                    </button>
+
+                    <button type="submit"
+                            class="btn btn-danger">
+                        Từ chối
+                    </button>
+
+                </div>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
         </div>
 
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"></script>
+        <script>
+document
+    .getElementById('rejectModal')
+    .addEventListener('show.bs.modal', function (event) {
+
+        const button = event.relatedTarget;
+
+        const cvId =
+                button.getAttribute('data-cvid');
+
+        document.getElementById(
+                'rejectCvId'
+        ).value = cvId;
+    });
+</script>
     </body>
 </html>

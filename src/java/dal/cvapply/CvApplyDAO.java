@@ -296,4 +296,105 @@ public class CvApplyDAO extends DAO {
     private String getApplyStatusValue(ApplyStatus status) {
         return status == null ? null : status.getValue();
     }
+    public boolean updateStatus(
+        String cvId,
+        ApplyStatus status,
+        String reason) {
+
+    String sql = """
+        UPDATE tb_cv_apply
+        SET status = ?,
+            reject_reason = ?
+        WHERE cv_id = ?
+        """;
+
+    try {
+
+        PreparedStatement st =
+                connection.prepareStatement(sql);
+
+        st.setString(
+                1,
+                status.getValue());
+
+        st.setString(
+                2,
+                reason);
+
+        st.setString(
+                3,
+                cvId);
+
+        return st.executeUpdate() > 0;
+
+    } catch (Exception e) {
+
+        e.printStackTrace();
+    }
+
+    return false;
+}
+    public boolean rejectApplication(
+        String cvId,
+        String reason) {
+
+    String sql = """
+        UPDATE tb_cv_apply
+        SET status = ?,
+            reject_reason = ?
+        WHERE cv_id = ?
+        """;
+
+    try {
+
+        PreparedStatement st =
+                connection.prepareStatement(sql);
+
+        st.setString(
+                1,
+                ApplyStatus.REJECT.getValue());
+
+        st.setString(2, reason);
+
+        st.setString(3, cvId);
+
+        return st.executeUpdate() > 0;
+
+    } catch (Exception e) {
+
+        e.printStackTrace();
+    }
+
+    return false;
+}
+    public boolean approveApplication(
+        String cvId) {
+
+    String sql = """
+        UPDATE tb_cv_apply
+        SET status = ?,
+            reject_reason = NULL
+        WHERE cv_id = ?
+        """;
+
+    try {
+
+        PreparedStatement st =
+                connection.prepareStatement(sql);
+
+        st.setString(
+                1,
+                ApplyStatus.APPROVE.getValue());
+
+        st.setString(2, cvId);
+
+        return st.executeUpdate() > 0;
+
+    } catch (Exception e) {
+
+        e.printStackTrace();
+    }
+
+    return false;
+}
 }
