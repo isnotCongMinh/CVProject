@@ -23,15 +23,41 @@ public class PackageManagementServlet extends HttpServlet {
         String feature = request.getParameter("feature");
         String status = request.getParameter("status");
         String sort = request.getParameter("sort");
-        List<AiPackage> packages
-                = packageDAO.searchPackages(
-                        keyword,
-                        feature,
-                        status,
-                        sort
-                );
+        int page = 1;
+        int pageSize = 5;
+
+        try {
+            String pageParam = request.getParameter("page");
+            if (pageParam != null && !pageParam.isBlank()) {
+                page = Integer.parseInt(pageParam);
+            }
+        } catch (Exception e) {
+            page = 1;
+        }
+
+        int totalItems = packageDAO.countPackages(keyword, feature, status);
+        int totalPages = (int) Math.ceil((double) totalItems / pageSize);
+
+        if (page < 1) {
+            page = 1;
+        }
+
+        if (totalPages > 0 && page > totalPages) {
+            page = totalPages;
+        }
+
+        List<AiPackage> packages = packageDAO.searchPackages(
+                keyword,
+                feature,
+                status,
+                sort,
+                page,
+                pageSize
+        );
 
         request.setAttribute("packages", packages);
+        request.setAttribute("currentPage", page);
+        request.setAttribute("totalPages", totalPages);
 
         request.getRequestDispatcher(
                 "/view/admin/package-management.jsp")

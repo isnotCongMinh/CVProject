@@ -387,4 +387,196 @@ public class PaymentDAO extends DBContext {
         return list;
     }
 
+    public int countPackageHistory(String keyword, String role, String status) {
+
+        StringBuilder sql = new StringBuilder("""
+        SELECT COUNT(*)
+        FROM tb_payments pay
+        JOIN tb_users u ON pay.user_id = u.user_id
+        JOIN tb_ai_packages p ON pay.package_id = p.package_id
+        WHERE 1=1
+    """);
+
+        List<Object> params = new ArrayList<>();
+
+        if (keyword != null && !keyword.trim().isEmpty()) {
+            sql.append("""
+            AND (
+                u.full_name LIKE ?
+                OR u.email LIKE ?
+                OR p.name LIKE ?
+                OR pay.payment_id LIKE ?
+            )
+        """);
+
+            String kw = "%" + keyword.trim() + "%";
+            params.add(kw);
+            params.add(kw);
+            params.add(kw);
+            params.add(kw);
+        }
+
+        if (role != null && !role.trim().isEmpty()) {
+            sql.append(" AND u.role = ? ");
+            params.add(role.toUpperCase());
+        }
+
+        if (status != null && !status.trim().isEmpty()) {
+            sql.append(" AND pay.status = ? ");
+            params.add(status.toUpperCase());
+        }
+
+        try (PreparedStatement ps = connection.prepareStatement(sql.toString())) {
+
+            for (int i = 0; i < params.size(); i++) {
+                ps.setObject(i + 1, params.get(i));
+            }
+
+            ResultSet rs = ps.executeQuery();
+
+            if (rs.next()) {
+                return rs.getInt(1);
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return 0;
+    }
+
+    public List<Payment> searchPackageHistory(
+            String keyword,
+            String role,
+            String status,
+            String sort,
+            int page,
+            int pageSize) {
+
+        List<Payment> list = new ArrayList<>();
+
+        StringBuilder sql = new StringBuilder("""
+        SELECT 
+            pay.payment_id,
+            pay.user_id,
+            u.full_name,
+            u.email,
+            u.role,
+            pay.package_id,
+            p.name AS package_name,
+            pay.amount,
+            pay.payment_method,
+            pay.transaction_code,
+            pay.status,
+            pay.created_at,
+            pay.paid_at
+        FROM tb_payments pay
+        JOIN tb_users u ON pay.user_id = u.user_id
+        JOIN tb_ai_packages p ON pay.package_id = p.package_id
+        WHERE 1=1
+    """);
+
+        List<Object> params = new ArrayList<>();
+
+        if (keyword != null && !keyword.trim().isEmpty()) {
+            sql.append("""
+            AND (
+                u.full_name LIKE ?
+                OR u.email LIKE ?
+                OR p.name LIKE ?
+                OR pay.payment_id LIKE ?
+            )
+        """);
+
+            String kw = "%" + keyword.trim() + "%";
+            params.add(kw);
+            params.add(kw);
+            params.add(kw);
+            params.add(kw);
+        }
+
+        if (role != null && !role.trim().isEmpty()) {
+            sql.append(" AND u.role = ? ");
+            params.add(role.toUpperCase());
+        }
+
+        if (status != null && !status.trim().isEmpty()) {
+            sql.append(" AND pay.status = ? ");
+            params.add(status.toUpperCase());
+        }
+
+        if (sort == null || sort.isBlank()) {
+            sort = "newest";
+        }
+
+        switch (sort) {
+            case "oldest":
+                sql.append(" ORDER BY pay.created_at ASC ");
+                break;
+            case "amountAsc":
+                sql.append(" ORDER BY pay.amount ASC ");
+                break;
+            case "amountDesc":
+                sql.append(" ORDER BY pay.amount DESC ");
+                break;
+            case "nameAsc":
+                sql.append(" ORDER BY u.full_name ASC ");
+                break;
+            case "nameDesc":
+                sql.append(" ORDER BY u.full_name DESC ");
+                break;
+            default:
+                sql.append(" ORDER BY pay.created_at DESC ");
+                break;
+        }
+
+        sql.append(" OFFSET ? ROWS FETCH NEXT ? ROWS ONLY ");
+
+        try (PreparedStatement ps = connection.prepareStatement(sql.toString())) {
+
+            int index = 1;
+
+            for (Object param : params) {
+                ps.setObject(index++, param);
+            }
+
+            ps.setInt(index++, (page - 1) * pageSize);
+            ps.setInt(index, pageSize);
+
+            ResultSet rs = ps.executeQuery();
+
+            while (rs.next()) {
+                Payment p = new Payment();
+
+                p.setPaymentId(rs.getString("payment_id"));
+                p.setUserId(rs.getString("user_id"));
+                p.setPackageId(rs.getString("package_id"));
+                p.setAmount(rs.getFloat("amount"));
+                p.setPaymentMethod(rs.getString("payment_method"));
+                p.setTransactionCode(rs.getString("transaction_code"));
+                p.setStatus(rs.getString("status"));
+
+                p.setUserFullName(rs.getString("full_name"));
+                p.setUserEmail(rs.getString("email"));
+                p.setUserRole(rs.getString("role"));
+                p.setPackageName(rs.getString("package_name"));
+
+                if (rs.getTimestamp("created_at") != null) {
+                    p.setCreatedAt(rs.getTimestamp("created_at").toLocalDateTime());
+                }
+
+                if (rs.getTimestamp("paid_at") != null) {
+                    p.setPaidAt(rs.getTimestamp("paid_at").toLocalDateTime());
+                }
+
+                list.add(p);
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return list;
+    }
+
 }

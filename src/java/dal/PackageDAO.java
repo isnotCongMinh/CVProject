@@ -430,4 +430,132 @@ public class PackageDAO extends DBContext {
         return list;
     }
 
+    public int countPackages(String keyword, String feature, String status) {
+
+        StringBuilder sql = new StringBuilder("""
+        SELECT COUNT(*)
+        FROM tb_ai_packages
+        WHERE 1=1
+    """);
+
+        List<Object> params = new ArrayList<>();
+
+        if (keyword != null && !keyword.trim().isEmpty()) {
+            sql.append(" AND name LIKE ? ");
+            params.add("%" + keyword.trim() + "%");
+        }
+
+        if (feature != null && !feature.trim().isEmpty()) {
+            sql.append(" AND features = ? ");
+            params.add(feature.toLowerCase());
+        }
+
+        if (status != null && !status.trim().isEmpty()) {
+            sql.append(" AND status = ? ");
+            params.add(status.toLowerCase());
+        }
+
+        try (PreparedStatement ps = connection.prepareStatement(sql.toString())) {
+
+            for (int i = 0; i < params.size(); i++) {
+                ps.setObject(i + 1, params.get(i));
+            }
+
+            ResultSet rs = ps.executeQuery();
+
+            if (rs.next()) {
+                return rs.getInt(1);
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return 0;
+    }
+
+    public List<AiPackage> searchPackages(
+            String keyword,
+            String feature,
+            String status,
+            String sort,
+            int page,
+            int pageSize) {
+
+        List<AiPackage> list = new ArrayList<>();
+
+        StringBuilder sql = new StringBuilder("""
+        SELECT *
+        FROM tb_ai_packages
+        WHERE 1=1
+    """);
+
+        List<Object> params = new ArrayList<>();
+
+        if (keyword != null && !keyword.trim().isEmpty()) {
+            sql.append(" AND name LIKE ? ");
+            params.add("%" + keyword.trim() + "%");
+        }
+
+        if (feature != null && !feature.trim().isEmpty()) {
+            sql.append(" AND features = ? ");
+            params.add(feature.toLowerCase());
+        }
+
+        if (status != null && !status.trim().isEmpty()) {
+            sql.append(" AND status = ? ");
+            params.add(status.toLowerCase());
+        }
+
+        if (sort == null || sort.isEmpty()) {
+            sort = "newest";
+        }
+
+        switch (sort) {
+            case "oldest":
+                sql.append(" ORDER BY created_at ASC ");
+                break;
+            case "nameAsc":
+                sql.append(" ORDER BY name ASC ");
+                break;
+            case "nameDesc":
+                sql.append(" ORDER BY name DESC ");
+                break;
+            case "priceAsc":
+                sql.append(" ORDER BY price ASC ");
+                break;
+            case "priceDesc":
+                sql.append(" ORDER BY price DESC ");
+                break;
+            default:
+                sql.append(" ORDER BY created_at DESC ");
+                break;
+        }
+
+        sql.append(" OFFSET ? ROWS FETCH NEXT ? ROWS ONLY ");
+
+        try (PreparedStatement ps = connection.prepareStatement(sql.toString())) {
+
+            int index = 1;
+
+            for (Object param : params) {
+                ps.setObject(index++, param);
+            }
+
+            ps.setInt(index++, (page - 1) * pageSize);
+            ps.setInt(index, pageSize);
+
+            ResultSet rs = ps.executeQuery();
+
+            while (rs.next()) {
+                list.add(mapPackage(rs));
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return list;
+    }
+
 }

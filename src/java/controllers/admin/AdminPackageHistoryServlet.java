@@ -25,11 +25,51 @@ public class AdminPackageHistoryServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+        String keyword = request.getParameter("keyword");
+        String role = request.getParameter("role");
+        String status = request.getParameter("status");
+        String sort = request.getParameter("sort");
+
+        if (sort == null || sort.isBlank()) {
+            sort = "newest";
+        }
+
+        int page = 1;
+        int pageSize = 5;
+
+        try {
+            String pageParam = request.getParameter("page");
+            if (pageParam != null && !pageParam.isBlank()) {
+                page = Integer.parseInt(pageParam);
+            }
+        } catch (Exception e) {
+            page = 1;
+        }
+
         PaymentDAO dao = new PaymentDAO();
 
-        List<Payment> histories = dao.getPackageHistory();
+        int totalItems = dao.countPackageHistory(keyword, role, status);
+        int totalPages = (int) Math.ceil((double) totalItems / pageSize);
+
+        if (page < 1) {
+            page = 1;
+        }
+        if (totalPages > 0 && page > totalPages) {
+            page = totalPages;
+        }
+
+        List<Payment> histories = dao.searchPackageHistory(
+                keyword,
+                role,
+                status,
+                sort,
+                page,
+                pageSize
+        );
 
         request.setAttribute("histories", histories);
+        request.setAttribute("currentPage", page);
+        request.setAttribute("totalPages", totalPages);
 
         request.getRequestDispatcher("/view/admin/package-history.jsp")
                 .forward(request, response);
