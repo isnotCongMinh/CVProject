@@ -107,6 +107,7 @@ public class CvApplyDAO extends DAO {
                        avatar_url,
                        score,
                        is_reading,
+                       apply_type,
                        status,
                        apply_at
                 FROM tb_cv_apply
@@ -215,6 +216,24 @@ public class CvApplyDAO extends DAO {
         }
     }
 
+    public boolean updateScore(String cvApplyId, double score) {
+        String sql = """
+                UPDATE tb_cv_apply
+                SET score = ?
+                WHERE cv_id = ?
+                """;
+
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setDouble(1, score);
+            ps.setString(2, cvApplyId);
+            return ps.executeUpdate() == 1;
+        } catch (SQLException e) {
+            status = e.getMessage();
+            throw new IllegalArgumentException(
+                    "Không thể cập nhật điểm phù hợp của CV ứng tuyển.", e);
+        }
+    }
+
     private CvApply mapListItem(ResultSet rs) throws SQLException {
         CvApply application = new CvApply();
         application.setCvId(rs.getString("cv_id"));
@@ -229,6 +248,7 @@ public class CvApplyDAO extends DAO {
 
         boolean reading = rs.getBoolean("is_reading");
         application.setIsReading(rs.wasNull() ? null : reading);
+        application.setApplyType(parseApplyType(rs.getString("apply_type")));
         application.setStatus(parseApplyStatus(rs.getString("status")));
 
         Timestamp applyAt = rs.getTimestamp("apply_at");

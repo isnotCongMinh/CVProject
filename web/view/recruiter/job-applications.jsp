@@ -35,6 +35,32 @@
                         </a>
                     </header>
 
+                    <c:if test="${param.matchingStatus == 'success'}">
+                        <div class="alert alert-success job-applications-alert" role="alert">
+                            Đã phân tích <c:out value="${param.matched}" /> CV tạo trên hệ thống.
+                            <c:if test="${param.skipped > 0}">
+                                Đã bỏ qua <c:out value="${param.skipped}" /> CV đính kèm.
+                            </c:if>
+                        </div>
+                    </c:if>
+                    <c:if test="${param.matchingStatus == 'partial'}">
+                        <div class="alert alert-warning job-applications-alert" role="alert">
+                            Đã phân tích <c:out value="${param.matched}" /> CV,
+                            bỏ qua <c:out value="${param.skipped}" /> CV đính kèm và có
+                            <c:out value="${param.failed}" /> CV xử lý không thành công.
+                        </div>
+                    </c:if>
+                    <c:if test="${param.matchingStatus == 'pro-required'}">
+                        <div class="alert alert-warning job-applications-alert" role="alert">
+                            Tính năng AI CV Matching chỉ dành cho tài khoản Recruiter Pro còn hiệu lực.
+                        </div>
+                    </c:if>
+                    <c:if test="${param.matchingStatus == 'error'}">
+                        <div class="alert alert-danger job-applications-alert" role="alert">
+                            Không thể chạy AI CV Matching lúc này. Vui lòng thử lại sau.
+                        </div>
+                    </c:if>
+
                     <section class="job-applications-card">
                         <div class="job-applications-card-head">
                             <div>
@@ -52,13 +78,18 @@
                                 </div>
                                 <c:choose>
                                     <c:when test="${recruiterHasPro}">
-                                        <button type="button"
-                                                class="job-applications-ai-action"
-                                                title="AI CV Matching cho toàn bộ hồ sơ ứng tuyển"
-                                                aria-label="AI CV Matching cho toàn bộ hồ sơ ứng tuyển">
-                                            <i class="bi bi-stars"></i>
-                                            <span>AI Matching</span>
-                                        </button>
+                                        <form method="post"
+                                              class="job-applications-ai-form"
+                                              action="${pageContext.request.contextPath}/recruiter/run-ai-matching">
+                                            <input type="hidden" name="jobId" value="<c:out value='${job.jobId}' />">
+                                            <button type="submit"
+                                                    class="job-applications-ai-action"
+                                                    title="AI CV Matching cho toàn bộ hồ sơ ứng tuyển"
+                                                    aria-label="AI CV Matching cho toàn bộ hồ sơ ứng tuyển">
+                                                <i class="bi bi-stars"></i>
+                                                <span>AI Matching</span>
+                                            </button>
+                                        </form>
                                     </c:when>
                                     <c:otherwise>
                                         <span class="job-applications-ai-tooltip"
@@ -157,11 +188,20 @@
                                                     </td>
                                                     <td>
                                                         <c:choose>
-                                                            <c:when test="${recruiterHasPro
-                                                                            and not empty application.score
-                                                                            and application.score > 0}">
-                                                                <span class="job-applications-score">
-                                                                    <fmt:formatNumber value="${application.score}" maxFractionDigits="0" />%
+                                                            <c:when test="${application.score != null}">
+                                                                <c:choose>
+                                                                    <c:when test="${application.score < 50}">
+                                                                        <c:set var="applicationScoreClass" value="match-score-low" />
+                                                                    </c:when>
+                                                                    <c:when test="${application.score <= 75}">
+                                                                        <c:set var="applicationScoreClass" value="match-score-medium" />
+                                                                    </c:when>
+                                                                    <c:otherwise>
+                                                                        <c:set var="applicationScoreClass" value="match-score-high" />
+                                                                    </c:otherwise>
+                                                                </c:choose>
+                                                                <span class="job-applications-score ${applicationScoreClass}">
+                                                                    <fmt:formatNumber value="${application.score}" maxFractionDigits="1" />%
                                                                 </span>
                                                             </c:when>
                                                             <c:otherwise>

@@ -272,9 +272,20 @@
 }
 
 .job-applications-score {
-    color: #15803d;
     font-size: 15px;
     font-weight: 800;
+}
+
+.match-score-low {
+    color: #dc2626;
+}
+
+.match-score-medium {
+    color: #d97706;
+}
+
+.match-score-high {
+    color: #16a34a;
 }
 
 .job-applications-score-empty {
@@ -291,6 +302,14 @@
 
 .job-applications-ai-tooltip {
     display: inline-flex;
+}
+
+.job-applications-ai-form {
+    margin: 0;
+}
+
+.job-applications-alert {
+    margin: 0 0 18px;
 }
 
 .job-applications-ai-action {
@@ -683,7 +702,6 @@
 }
 
 .job-application-score {
-    color: #15803d;
     font-size: 34px;
     font-weight: 850;
     line-height: 1;
@@ -890,6 +908,94 @@
     margin: 6px 0 0;
 }
 
+.job-application-ai-result-header {
+    align-items: flex-start;
+    display: flex;
+    gap: 20px;
+    justify-content: space-between;
+}
+
+.job-application-ai-result-header .job-application-ai-description {
+    margin-bottom: 18px;
+}
+
+.job-application-ai-breakdown {
+    display: grid;
+    gap: 10px;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    margin-bottom: 18px;
+}
+
+.job-application-ai-breakdown > div {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 12px;
+}
+
+.job-application-ai-breakdown span,
+.job-application-ai-breakdown strong {
+    display: block;
+}
+
+.job-application-ai-breakdown span {
+    color: #64748b;
+    font-size: 12px;
+    margin-bottom: 5px;
+}
+
+.job-application-ai-breakdown strong {
+    color: #0f172a;
+    font-size: 14px;
+}
+
+.job-application-ai-details {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.job-application-ai-details > div {
+    border-top: 1px solid #e2e8f0;
+    padding-top: 12px;
+}
+
+.job-application-ai-details h3 {
+    color: #334155;
+    font-size: 13px;
+    font-weight: 750;
+    margin: 0 0 6px;
+}
+
+.job-application-ai-details p {
+    color: #475569;
+    font-size: 13px;
+    line-height: 1.65;
+    margin: 0;
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+}
+
+.job-application-ai-detail-wide {
+    grid-column: 1 / -1;
+}
+
+.job-application-ai-overview {
+    font-weight: 750;
+}
+
+.job-application-ai-details .job-application-ai-overview.match-score-low {
+    color: #dc2626;
+}
+
+.job-application-ai-details .job-application-ai-overview.match-score-medium {
+    color: #d97706;
+}
+
+.job-application-ai-details .job-application-ai-overview.match-score-high {
+    color: #16a34a;
+}
+
 .job-application-attachment-missing {
     background: #f8fafc;
     border: 1px dashed #cbd5e1;
@@ -918,6 +1024,10 @@
 
     .job-application-detail-grid {
         grid-template-columns: 1fr;
+    }
+
+    .job-application-ai-breakdown {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
     .uploaded-cv-primary-grid {
@@ -965,6 +1075,20 @@
 
     .job-application-detail-title-row h1 {
         font-size: 23px;
+    }
+
+    .job-application-ai-result-header {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .job-application-ai-breakdown,
+    .job-application-ai-details {
+        grid-template-columns: 1fr;
+    }
+
+    .job-application-ai-detail-wide {
+        grid-column: auto;
     }
 
     .job-application-item-head,

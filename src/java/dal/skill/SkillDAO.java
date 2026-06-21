@@ -499,6 +499,38 @@ public class SkillDAO extends DAO {
         return skills;
     }
 
+    public List<Skill> getJobSkills(String jobId) {
+        List<Skill> skills = new ArrayList<>();
+        String sql = """
+                SELECT s.skill_id,
+                       s.job_category_id,
+                       s.name,
+                       s.status,
+                       s.icon_url,
+                       s.created_at,
+                       s.updated_at
+                FROM tb_job_skill js
+                INNER JOIN tb_skills s
+                    ON s.skill_id = js.skill_id
+                WHERE js.job_id = ?
+                ORDER BY s.name ASC, s.skill_id ASC
+                """;
+
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, jobId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    skills.add(mapSkill(rs));
+                }
+            }
+        } catch (SQLException e) {
+            status = e.getMessage();
+            throw new IllegalArgumentException(
+                    "Không thể tải kỹ năng yêu cầu của tin tuyển dụng.", e);
+        }
+        return skills;
+    }
+
     public void deleteCvSkillByCvId(String id) {
         try {
             String sql = """
