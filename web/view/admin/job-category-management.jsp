@@ -485,7 +485,7 @@
                         <p>Bạn có chắc chắn muốn xóa danh mục nghề nghiệp này khỏi danh sách quản lý không?</p>
                         <div class="job-category-confirm-note">
                             <i class="bi bi-info-circle"></i>
-                            <span>Danh mục và các kỹ năng bên trong sẽ không còn khả dụng để lựa chọn cho CV hoặc tin tuyển dụng mới. Dữ liệu lịch sử vẫn được giữ nguyên.</span>
+                            <span>Danh mục và các kỹ năng bên trong sẽ bị ẩn và không còn khả dụng để lựa chọn cho CV hoặc tin tuyển dụng mới.</span>
                         </div>
                     </div>
                     <div class="modal-footer">

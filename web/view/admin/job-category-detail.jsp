@@ -488,7 +488,7 @@
                         <p>Bạn có chắc chắn muốn xóa kỹ năng này khỏi danh sách quản lý không?</p>
                         <div class="job-category-confirm-note">
                             <i class="bi bi-info-circle"></i>
-                            <span>Dữ liệu sẽ được ẩn khỏi hệ thống quản lý nhưng các CV và tin tuyển dụng cũ đã sử dụng kỹ năng này vẫn được giữ nguyên.</span>
+                            <span>Dữ liệu sẽ được ẩn khỏi hệ thống quản lý và không còn khả dụng để lựa chọn cho CV hoặc tin tuyển dụng mới. các CV và tin tuyển dụng cũ đã sử dụng kỹ năng này vẫn được giữ nguyên.</span>
                         </div>
                     </div>
                     <div class="modal-footer">
