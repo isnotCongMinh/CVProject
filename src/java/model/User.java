@@ -4,6 +4,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import enums.Role;
 import enums.UserStatus;
+import java.time.format.DateTimeFormatter;
 
 public class User {
 
@@ -41,7 +42,7 @@ public class User {
     private String membershipLevel;
     private LocalDateTime membershipExpiredAt;
     private LocalDateTime membershipUpdatedAt;
-    
+
     private String address;
 
     public User() {
@@ -78,9 +79,7 @@ public class User {
     public void setAddress(String address) {
         this.address = address;
     }
-    
-    
-    
+
     public String getMembershipLevel() {
         return membershipLevel;
     }
@@ -104,9 +103,7 @@ public class User {
     public void setMembershipUpdatedAt(LocalDateTime membershipUpdatedAt) {
         this.membershipUpdatedAt = membershipUpdatedAt;
     }
-    
-    
-    
+
     public String getUserId() {
         return userId;
     }
@@ -241,6 +238,26 @@ public class User {
 
     public void setLastLoginAtDisplay(String lastLoginAtDisplay) {
         this.lastLoginAtDisplay = lastLoginAtDisplay;
+    }
+
+    public String getMembershipUpdatedAtText() {
+        if (membershipUpdatedAt == null) {
+            return "";
+        }
+
+        return membershipUpdatedAt.format(
+                DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")
+        );
+    }
+
+    public String getMembershipExpiredAtText() {
+        if (membershipExpiredAt == null) {
+            return "";
+        }
+
+        return membershipExpiredAt.format(
+                DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")
+        );
     }
 
 }

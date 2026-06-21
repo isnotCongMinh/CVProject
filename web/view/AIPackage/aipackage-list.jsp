@@ -67,6 +67,41 @@
 
         </section>
 
+        <c:if test="${not empty sessionScope.user}">
+            <section class="py-4 bg-light border-bottom">
+                <div class="container">
+
+                    <div class="card border-0 shadow-sm rounded-4">
+                        <div class="card-body">
+
+                            <h5 class="fw-bold mb-2">
+                                Gói hiện tại:
+                                <span class="badge bg-primary fs-6">
+                                    ${sessionScope.user.membershipLevel}
+                                </span>
+                            </h5>
+
+                            <c:if test="${sessionScope.user.membershipLevel ne 'FREE'}">
+                                <div class="text-muted">
+                                    <i class="bi bi-calendar-check"></i>
+                                    Ngày đăng ký:
+                                    ${sessionScope.user.membershipUpdatedAtText}
+
+                                    <span class="mx-2">|</span>
+
+                                    <i class="bi bi-calendar-x"></i>
+                                    Ngày hết hạn:
+                                    ${sessionScope.user.membershipExpiredAtText}
+                                </div>
+                            </c:if>
+
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+        </c:if>
+
         <!-- Package List -->
 
         <section class="py-5">
@@ -103,7 +138,7 @@
 
                                     <div class="d-grid">
 
-                                        <a href="#"
+                                        <a href="${pageContext.request.contextPath}/payment/vnpay/create?packageId=${p.packageId}"
                                            class="btn btn-primary">
 
                                             <i class="bi bi-lightning-charge-fill"></i>
@@ -138,6 +173,6 @@
             </div>
 
         </section>
-
+        <jsp:include page="/view/public/notify.jsp"/>
     </body>
 </html>
