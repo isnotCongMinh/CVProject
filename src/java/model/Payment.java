@@ -8,11 +8,16 @@ public class Payment {
     private String userId;
     private String packageId;
     private float amount;
-    private String paymentMethod;  
+    private String paymentMethod;
     private String transactionCode;
-    private String status;         
+    private String status;
     private LocalDateTime createdAt;
     private LocalDateTime paidAt;
+
+    private String userFullName;
+    private String userEmail;
+    private String userRole;
+    private String packageName;
 
     public Payment() {
     }
@@ -29,8 +34,38 @@ public class Payment {
         this.paidAt = paidAt;
     }
 
-    
-    
+    public String getUserFullName() {
+        return userFullName;
+    }
+
+    public void setUserFullName(String userFullName) {
+        this.userFullName = userFullName;
+    }
+
+    public String getUserEmail() {
+        return userEmail;
+    }
+
+    public void setUserEmail(String userEmail) {
+        this.userEmail = userEmail;
+    }
+
+    public String getUserRole() {
+        return userRole;
+    }
+
+    public void setUserRole(String userRole) {
+        this.userRole = userRole;
+    }
+
+    public String getPackageName() {
+        return packageName;
+    }
+
+    public void setPackageName(String packageName) {
+        this.packageName = packageName;
+    }
+
     public String getPaymentId() {
         return paymentId;
     }
@@ -102,7 +137,5 @@ public class Payment {
     public void setPaidAt(LocalDateTime paidAt) {
         this.paidAt = paidAt;
     }
-    
-    
-    
+
 }

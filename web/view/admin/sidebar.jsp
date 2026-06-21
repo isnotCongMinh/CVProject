@@ -171,8 +171,8 @@
                  Quản lý gói đăng ký
              </span>
          </a>
-         <a href="${pageContext.request.contextPath}/"
-            class="nav-link ${pageContext.request.requestURI.contains('1') ? 'active' : ''}">
+         <a href="${pageContext.request.contextPath}/admin/package-history"
+            class="nav-link ${pageContext.request.requestURI.contains('/admin/package-history') ? 'active' : ''}">
              <i class="bi bi-clock-history"></i>
              <span class="menu-text">
                  Lịch sử mua gói

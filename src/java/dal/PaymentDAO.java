@@ -2,6 +2,8 @@ package dal;
 
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.util.ArrayList;
+import java.util.List;
 import model.Payment;
 
 public class PaymentDAO extends DBContext {
@@ -323,6 +325,66 @@ public class PaymentDAO extends DBContext {
         }
 
         return null;
+    }
+
+    public List<Payment> getPackageHistory() {
+        List<Payment> list = new ArrayList<>();
+
+        String sql = """
+        SELECT 
+            pay.payment_id,
+            pay.user_id,
+            u.full_name,
+            u.email,
+            u.role,
+            pay.package_id,
+            p.name AS package_name,
+            pay.amount,
+            pay.payment_method,
+            pay.transaction_code,
+            pay.status,
+            pay.created_at,
+            pay.paid_at
+        FROM tb_payments pay
+        JOIN tb_users u ON pay.user_id = u.user_id
+        JOIN tb_ai_packages p ON pay.package_id = p.package_id
+        ORDER BY pay.created_at DESC
+    """;
+
+        try (PreparedStatement ps = connection.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
+
+            while (rs.next()) {
+                Payment p = new Payment();
+
+                p.setPaymentId(rs.getString("payment_id"));
+                p.setUserId(rs.getString("user_id"));
+                p.setPackageId(rs.getString("package_id"));
+                p.setAmount(rs.getFloat("amount"));
+                p.setPaymentMethod(rs.getString("payment_method"));
+                p.setTransactionCode(rs.getString("transaction_code"));
+                p.setStatus(rs.getString("status"));
+
+                p.setUserFullName(rs.getString("full_name"));
+                p.setUserEmail(rs.getString("email"));
+                p.setUserRole(rs.getString("role"));
+                p.setPackageName(rs.getString("package_name"));
+
+                if (rs.getTimestamp("created_at") != null) {
+                    p.setCreatedAt(rs.getTimestamp("created_at").toLocalDateTime());
+                }
+
+                if (rs.getTimestamp("paid_at") != null) {
+                    p.setPaidAt(rs.getTimestamp("paid_at").toLocalDateTime());
+                }
+
+                list.add(p);
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return list;
     }
 
 }
