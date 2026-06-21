@@ -107,6 +107,11 @@
                                             </form>
                                         </c:if>
 
+                                        <a href="${pageContext.request.contextPath}/admin/blog/form?postId=${post.postId}"
+                                           class="btn-icon btn-icon-edit" title="Chỉnh sửa">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+
                                         <%-- Delete --%>
                                         <button class="btn-icon btn-icon-del" title="Xóa"
                                                 onclick="confirmDelete('${post.postId}')">
@@ -154,6 +159,37 @@
                                 <strong>${commentCount}</strong>&nbsp;Bình luận
                             </div>
 
+                            <div class="cmt-form-wrap">
+                                <div class="post-avatar" style="flex-shrink:0">
+                                    <c:choose>
+                                        <c:when test="${not empty sessionScope.user.avatarUrl}">
+                                            <img src="${pageContext.request.contextPath}/${sessionScope.user.avatarUrl}"
+                                                 alt="avatar"
+                                                 style="width:100%;height:100%;object-fit:cover;border-radius:50%;">
+                                        </c:when>
+                                        <c:when test="${not empty sessionScope.user.fullName}">
+                                            ${fn:toUpperCase(fn:substring(sessionScope.user.fullName,0,1))}
+                                        </c:when>
+                                        <c:otherwise>A</c:otherwise>
+                                    </c:choose>
+                                </div>
+                                <form action="${pageContext.request.contextPath}/blog/comment/create"
+                                      method="post" class="cmt-form" id="cmt-form">
+                                    <input type="hidden" name="postId" value="${post.postId}">
+                                    <input type="hidden" name="back" value="/admin/blog/detail?postId=${post.postId}">
+                                    <textarea id="cmt-input" name="content" class="cmt-input"
+                                              placeholder="Viết bình luận..."
+                                              maxlength="1000" rows="1"
+                                              oninput="autoResize(this)" required></textarea>
+                                    <div class="cmt-form-footer">
+                                        <span class="cmt-char" id="cmt-char">0 / 1000</span>
+                                        <button type="submit" class="btn-cmt-submit" id="cmt-submit">
+                                            <i class="bi bi-send me-1"></i> Gửi
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+
                             <hr class="form-divider mx-4">
 
                             <div class="cmt-list">
@@ -169,6 +205,11 @@
                                             <div class="cmt-item" id="cmt-${cmt.commentId}">
                                                 <div class="post-avatar" style="flex-shrink:0;align-self:flex-start">
                                                     <c:choose>
+                                                        <c:when test="${not empty cmt.user.avatarUrl}">
+                                                            <img src="${pageContext.request.contextPath}/${cmt.user.avatarUrl}"
+                                                                 alt="avatar"
+                                                                 style="width:100%;height:100%;object-fit:cover;border-radius:50%;">
+                                                        </c:when>
                                                         <c:when test="${not empty cmt.user.fullName}">
                                                             ${fn:toUpperCase(fn:substring(cmt.user.fullName,0,1))}
                                                         </c:when>

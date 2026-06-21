@@ -26,7 +26,7 @@ public class CvApply {
     private String attachmentUrl;
     private LocalDateTime applyAt;
     private LocalDateTime dateOfBirth;
-
+    private String rejectReason;
 
     public CvApply() {
     }
@@ -213,4 +213,11 @@ public class CvApply {
     public void setDateOfBirth(LocalDateTime dateOfBirth) {
         this.dateOfBirth = dateOfBirth;
     }
+    public String getRejectReason() {
+    return rejectReason;
+}
+
+public void setRejectReason(String rejectReason) {
+    this.rejectReason = rejectReason;
+}
 }

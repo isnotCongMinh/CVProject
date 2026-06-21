@@ -32,7 +32,8 @@ import model.User;
 public class AdminJobCategoryManagementServlet extends HttpServlet {
 
     private static final String LIST_VIEW = "/view/admin/job-category-management.jsp";
-    private static final String FORM_VIEW = "/view/admin/job-category-form.jsp";
+    // job-category-form.jsp is retained for reference, but create/edit are
+    // rendered as modals inside LIST_VIEW.
     private static final String DETAIL_VIEW = "/view/admin/job-category-detail.jsp";
     private static final String ACTIVE_MENU = "job-category-management";
     private static final int PAGE_SIZE = 5;
@@ -198,7 +199,9 @@ public class AdminJobCategoryManagementServlet extends HttpServlet {
     private void showCreateForm(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         prepareForm(request, false, null, "", "", Collections.emptyMap());
-        request.getRequestDispatcher(FORM_VIEW).forward(request, response);
+        request.setAttribute("showCreateCategoryModal", true);
+        request.setAttribute("createCategoryRouteMode", true);
+        showList(request, response);
     }
 
     private void showEditForm(HttpServletRequest request, HttpServletResponse response)
@@ -218,7 +221,9 @@ public class AdminJobCategoryManagementServlet extends HttpServlet {
 
             prepareForm(request, true, jobCategoryId, category.getName(),
                     category.getDescription(), Collections.emptyMap());
-            request.getRequestDispatcher(FORM_VIEW).forward(request, response);
+            request.setAttribute("showEditCategoryModal", true);
+            request.setAttribute("editCategoryRouteMode", true);
+            showList(request, response);
         } catch (RuntimeException e) {
             response.sendRedirect(managementUrl(request) + "?error=load-failed");
         }
@@ -592,7 +597,8 @@ public class AdminJobCategoryManagementServlet extends HttpServlet {
 
             if (!errors.isEmpty()) {
                 prepareForm(request, false, null, name, description, errors);
-                request.getRequestDispatcher(FORM_VIEW).forward(request, response);
+                request.setAttribute("showCreateCategoryModal", true);
+                showList(request, response);
                 return;
             }
 
@@ -610,7 +616,8 @@ public class AdminJobCategoryManagementServlet extends HttpServlet {
             request.setAttribute("formError",
                     "Không thể thêm danh mục nghề nghiệp. Vui lòng thử lại.");
             prepareForm(request, false, null, name, description, errors);
-            request.getRequestDispatcher(FORM_VIEW).forward(request, response);
+            request.setAttribute("showCreateCategoryModal", true);
+            showList(request, response);
         }
     }
 
@@ -641,7 +648,8 @@ public class AdminJobCategoryManagementServlet extends HttpServlet {
 
             if (!errors.isEmpty()) {
                 prepareForm(request, true, jobCategoryId, name, description, errors);
-                request.getRequestDispatcher(FORM_VIEW).forward(request, response);
+                request.setAttribute("showEditCategoryModal", true);
+                showList(request, response);
                 return;
             }
 
@@ -659,7 +667,8 @@ public class AdminJobCategoryManagementServlet extends HttpServlet {
             request.setAttribute("formError",
                     "Không thể cập nhật danh mục nghề nghiệp. Vui lòng thử lại.");
             prepareForm(request, true, jobCategoryId, name, description, errors);
-            request.getRequestDispatcher(FORM_VIEW).forward(request, response);
+            request.setAttribute("showEditCategoryModal", true);
+            showList(request, response);
         }
     }
 

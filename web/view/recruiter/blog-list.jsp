@@ -29,8 +29,9 @@
                 </div>
                 <div class="dropdown me-2">
                     <button class="btn btn-light position-relative shadow-sm"
+                            id="recruiterBlogNotificationBtn"
                             type="button"
-                            data-bs-toggle="dropdown"
+                            data-notification-toggle="dropdown"
                             data-bs-auto-close="outside"
                             title="Thong bao">
                         <i class="bi bi-bell"></i>
@@ -41,6 +42,7 @@
                         </c:if>
                     </button>
                     <div class="dropdown-menu dropdown-menu-end shadow border-0 p-2"
+                         id="recruiterBlogNotificationMenu"
                          style="min-width:320px;border-radius:14px">
                         <div class="fw-semibold px-2 py-2">Thong bao</div>
                         <c:choose>
@@ -309,6 +311,26 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script>
 <script>
+document.addEventListener('DOMContentLoaded', function () {
+    const btn = document.getElementById('recruiterBlogNotificationBtn');
+    const menu = document.getElementById('recruiterBlogNotificationMenu');
+    if (!btn || !menu) return;
+    btn.addEventListener('click', function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        if (window.bootstrap && window.bootstrap.Dropdown) {
+            window.bootstrap.Dropdown.getOrCreateInstance(btn).toggle();
+            return;
+        }
+        menu.classList.toggle('show');
+    });
+    document.addEventListener('click', function (event) {
+        if (!menu.classList.contains('show')) return;
+        if (menu.contains(event.target) || btn.contains(event.target)) return;
+        menu.classList.remove('show');
+    });
+});
+
 function confirmDelete(postId) {
     Swal.fire({
         icon: 'warning', title: 'Xoá bài đăng?',

@@ -272,8 +272,11 @@ public class PostControllers extends HttpServlet {
                     "BLOG_COMMENT",
                     "Có bình luận mới",
                     "Bạn có 1 bình luận mới trong bài viết.",
-                    "/blog/detail?postId=" + postId
+                    getBlogDetailUrlForUser(post.getUserCreated().getUserId(), postId)
             );
+        }
+        if (ok) {
+            notifyAdminsOfComment(post, userId);
         }
         resp.sendRedirect(req.getContextPath() + redirectUrl
                 + (ok ? "" : appendError(redirectUrl, "comment_failed")));
@@ -305,7 +308,7 @@ public class PostControllers extends HttpServlet {
                     "BLOG_COMMENT_ADMIN",
                     "Binh luan da bi xoa",
                     "Admin da xoa binh luan cua ban tren mot bai viet.",
-                    "/blog/detail?postId=" + postId
+                    getBlogDetailUrlForUser(comment.getUserCreated(), postId)
             );
         }
         resp.sendRedirect(req.getContextPath() + redirectUrl
@@ -370,6 +373,35 @@ public class PostControllers extends HttpServlet {
                 message,
                 actionUrl
         );
+    }
+
+    private void notifyAdminsOfComment(Post post, String commenterId) {
+        if (post == null || commenterId == null) return;
+        String ownerId = post.getUserCreated() != null ? post.getUserCreated().getUserId() : null;
+        for (String adminId : notificationDAO.getSystemAdminUserIds()) {
+            if (adminId == null || adminId.equals(commenterId)) continue;
+            if (adminId.equals(ownerId)) continue;
+            notificationDAO.createNotification(
+                    adminId,
+                    commenterId,
+                    "BLOG_COMMENT_ADMIN",
+                    "Co binh luan moi",
+                    "Co 1 binh luan moi trong quan ly cong dong.",
+                    "/admin/blog/detail?postId=" + post.getPostId()
+            );
+        }
+    }
+
+    private String getBlogDetailUrlForUser(String userId, String postId) {
+        String role = notificationDAO.getUserRoleName(userId);
+        String normalizedRole = role == null ? "" : role.trim().toUpperCase();
+        if ("SYSTEM_ADMIN".equals(normalizedRole)) {
+            return "/admin/blog/detail?postId=" + postId;
+        }
+        if ("RECRUITER".equals(normalizedRole)) {
+            return "/recruiter/blog/detail?postId=" + postId;
+        }
+        return "/blog/detail?postId=" + postId;
     }
 
     private void setNotificationAttributes(HttpServletRequest req, User user) {

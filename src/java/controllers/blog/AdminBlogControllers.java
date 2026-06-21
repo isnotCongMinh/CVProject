@@ -1,6 +1,7 @@
 package controllers.blog;
 
 import dal.blog.CommentDAO;
+import dal.blog.PostAttachmentDAO;
 import dal.blog.PostDAO;
 import dal.NotificationDAO;
 import jakarta.servlet.ServletException;
@@ -8,10 +9,14 @@ import jakarta.servlet.annotation.MultipartConfig;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.*;
+import java.io.File;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 import model.Comment;
 import model.Post;
+import model.PostAttachment;
 import model.User;
 
 @MultipartConfig(
@@ -21,6 +26,7 @@ import model.User;
 @WebServlet(urlPatterns = {
     "/admin/blog",
     "/admin/blog/detail",
+    "/admin/blog/form",
     "/blog/approve",
     "/blog/reject"
 })
@@ -28,7 +34,9 @@ public class AdminBlogControllers extends HttpServlet {
 
     private final PostDAO postDAO = new PostDAO();
     private final CommentDAO commentDAO = new CommentDAO();
+    private final PostAttachmentDAO attachmentDAO = new PostAttachmentDAO();
     private final NotificationDAO notificationDAO = new NotificationDAO();
+    private static final String UPLOAD_DIR = "uploads/posts";
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
@@ -40,7 +48,14 @@ public class AdminBlogControllers extends HttpServlet {
             String statusFilter = req.getParameter("status");
             String keyword      = req.getParameter("keyword");
             String sort         = req.getParameter("sort");
-            List<Post> posts = postDAO.getAllPostsWithFilter(statusFilter, keyword, sort);
+            String mine         = req.getParameter("mine");
+            User admin          = getSessionUser(req);
+            if ("1".equals(mine)) {
+                statusFilter = null;
+            }
+            String ownerId      = "1".equals(mine) && admin != null ? admin.getUserId() : null;
+            List<Post> posts = postDAO.getAllPostsWithFilter(statusFilter, keyword, sort, ownerId);
+            setNotificationAttributes(req, admin);
             req.setAttribute("posts", posts);
             req.getRequestDispatcher("/view/admin/blog-management.jsp").forward(req, resp);
 
@@ -55,6 +70,16 @@ public class AdminBlogControllers extends HttpServlet {
             req.setAttribute("comments", comments);
             req.setAttribute("commentCount", commentCount);
             req.getRequestDispatcher("/view/admin/blog-detail.jsp").forward(req, resp);
+        } else if (uri.endsWith("/admin/blog/form")) {
+            String postId = req.getParameter("postId");
+            if (postId != null && !postId.isBlank()) {
+                Post post = postDAO.getPostById(postId);
+                if (post == null) { resp.sendRedirect(req.getContextPath() + "/admin/blog"); return; }
+                List<PostAttachment> attachments = attachmentDAO.getByPostId(postId);
+                req.setAttribute("post", post);
+                req.setAttribute("existingAttachments", attachments);
+            }
+            req.getRequestDispatcher("/view/admin/blog-form.jsp").forward(req, resp);
         }
     }
 
@@ -64,6 +89,12 @@ public class AdminBlogControllers extends HttpServlet {
         User admin = getSessionUser(req);
         if (!isAdmin(admin)) { resp.sendRedirect(req.getContextPath() + "/login"); return; }
         String uri    = req.getRequestURI();
+
+        if (uri.endsWith("/admin/blog/form")) {
+            handleSavePost(req, resp, admin);
+            return;
+        }
+
         String postId = req.getParameter("postId");
         String back   = req.getParameter("back");
         String redirectUrl = (back != null && !back.isBlank()) ? back : "/admin/blog";
@@ -87,6 +118,58 @@ public class AdminBlogControllers extends HttpServlet {
             }
         }
         resp.sendRedirect(req.getContextPath() + redirectUrl);
+    }
+
+    private void handleSavePost(HttpServletRequest req, HttpServletResponse resp, User admin)
+            throws ServletException, IOException {
+        String postId = getPartAsString(req, "postId");
+        String title = getPartAsString(req, "title");
+        String content = getPartAsString(req, "content");
+
+        if (title == null || title.trim().isEmpty()
+                || content == null || content.trim().isEmpty()) {
+            req.setAttribute("error", "Vui long nhap day du thong tin!");
+            req.getRequestDispatcher("/view/admin/blog-form.jsp").forward(req, resp);
+            return;
+        }
+
+        boolean ok;
+        String savedPostId;
+        Post originalPost = null;
+        if (postId != null && !postId.isBlank()) {
+            savedPostId = postId;
+            originalPost = postDAO.getPostById(savedPostId);
+            ok = postDAO.updatePostAdmin(savedPostId, title.trim(), content.trim());
+            if (ok) {
+                List<String> keepIds = new ArrayList<>();
+                for (Part part : req.getParts()) {
+                    if (part.getName().equals("keepAttachmentIds")) {
+                        try (var is = part.getInputStream()) {
+                            String id = new String(is.readAllBytes(),
+                                    java.nio.charset.StandardCharsets.UTF_8).trim();
+                            if (!id.isEmpty()) keepIds.add(id);
+                        }
+                    }
+                }
+                attachmentDAO.deleteExcept(savedPostId, keepIds);
+            }
+        } else {
+            savedPostId = UUID.randomUUID().toString();
+            ok = postDAO.createPost(savedPostId, admin.getUserId(), title.trim(), content.trim());
+        }
+
+        if (ok) {
+            saveFileAttachments(req, savedPostId);
+            saveUrlAttachments(req, savedPostId);
+            postDAO.approvePost(savedPostId);
+            if (originalPost != null) {
+                notifyPostOwner(originalPost, admin, "BLOG_UPDATED", "Bai viet da duoc cap nhat",
+                        "Admin da cap nhat bai viet cua ban.", "/blog/detail?postId=" + savedPostId);
+            }
+            resp.sendRedirect(req.getContextPath() + "/admin/blog/detail?postId=" + savedPostId);
+        } else {
+            resp.sendRedirect(req.getContextPath() + "/admin/blog?error=save_failed");
+        }
     }
 
     private boolean isAdmin(HttpServletRequest req) {
@@ -123,5 +206,55 @@ public class AdminBlogControllers extends HttpServlet {
                 message,
                 actionUrl
         );
+    }
+
+    private void setNotificationAttributes(HttpServletRequest req, User user) {
+        if (user == null || user.getUserId() == null) return;
+        req.setAttribute("blogNotifications",
+                notificationDAO.getLatestByUserId(user.getUserId(), 5));
+        req.setAttribute("blogUnreadNotifications",
+                notificationDAO.countUnreadByUserId(user.getUserId()));
+    }
+
+    private String getPartAsString(HttpServletRequest req, String fieldName)
+            throws IOException, ServletException {
+        Part part = req.getPart(fieldName);
+        if (part == null) return null;
+        try (var is = part.getInputStream()) {
+            return new String(is.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        }
+    }
+
+    private void saveFileAttachments(HttpServletRequest req, String postId)
+            throws IOException, ServletException {
+        String uploadPath = getServletContext().getRealPath(UPLOAD_DIR);
+        File uploadDir = new File(uploadPath);
+        if (!uploadDir.exists()) uploadDir.mkdirs();
+        int count = 0;
+        for (Part part : req.getParts()) {
+            if (!part.getName().equals("attachments") || part.getSize() == 0 || count >= 5) continue;
+            String fileName = part.getSubmittedFileName();
+            if (fileName == null || fileName.isEmpty()) continue;
+            String ext = fileName.contains(".") ? fileName.substring(fileName.lastIndexOf('.')) : "";
+            String uniqueName = UUID.randomUUID().toString() + ext;
+            part.write(uploadPath + File.separator + uniqueName);
+            attachmentDAO.save(postId, "/" + UPLOAD_DIR + "/" + uniqueName);
+            count++;
+        }
+    }
+
+    private void saveUrlAttachments(HttpServletRequest req, String postId)
+            throws IOException, ServletException {
+        int count = 0;
+        for (Part part : req.getParts()) {
+            if (!part.getName().equals("attachmentUrls")) continue;
+            try (var is = part.getInputStream()) {
+                String url = new String(is.readAllBytes(),
+                        java.nio.charset.StandardCharsets.UTF_8).trim();
+                if (url.isEmpty() || count >= 5) continue;
+                attachmentDAO.save(postId, url);
+                count++;
+            }
+        }
     }
 }
