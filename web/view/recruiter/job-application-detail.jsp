@@ -226,16 +226,6 @@
                                         <p>Kết quả phân tích sẽ được hiển thị sau khi tính năng AI Matching được thực hiện.</p>
                                     </div>
 
-                                    <div class="uploaded-cv-ai-actions">
-                                        <button type="button"
-                                                class="job-applications-ai-disabled"
-                                                disabled
-                                                aria-disabled="true"
-                                                title="Nâng cấp tài khoản Pro để sử dụng tính năng AI CV Matching.">
-                                            <i class="bi bi-lock-fill"></i>
-                                            <span>AI Matching</span>
-                                        </button>
-                                    </div>
                                 </section>
                             </div>
                         </c:when>
