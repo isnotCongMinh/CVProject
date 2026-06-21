@@ -9,6 +9,7 @@
         <title>Chi tiết CV - ${cv.fullName}</title>
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+        <link rel="stylesheet" href="${pageContext.request.contextPath}/css/user-content.css">
         <style>
             body {
                 background: #f8fafc;
@@ -135,8 +136,8 @@
                                 <div class="card-body text-center p-4">
                                     <img src="${empty cv.avatarUrl ? 'https://cdn-icons-png.flaticon.com/512/3135/3135715.png' : cv.avatarUrl}" 
                                          class="rounded-circle avatar-lg shadow-sm mb-3">
-                                    <h3 class="fw-bold mb-1">${cv.fullName}</h3>
-                                    <p class="text-blue fw-medium mb-3">${cv.expectedJobTitle}</p>
+                                    <h3 class="fw-bold mb-1 user-content"><c:out value="${cv.fullName}"/></h3>
+                                    <p class="text-blue fw-medium mb-3 user-content"><c:out value="${cv.expectedJobTitle}"/></p>
                                     <span class="badge rounded-pill ${cv.status.value == 'public' ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger'} px-3 py-2">
                                         ${cv.status.value == 'public' ? 'Công khai' : 'Riêng tư'}
                                     </span>
@@ -225,7 +226,7 @@
                             <div class="card cv-card shadow-sm">
                                 <div class="card-body p-4">
                                     <h6 class="fw-bold mb-2 text-uppercase"><i class="bi bi-heart me-2 text-blue"></i>Sở thích</h6>
-                                    <p class="mb-0 text-secondary small">${cv.hobby}</p>
+                                    <p class="mb-0 text-secondary small user-content"><c:out value="${cv.hobby}"/></p>
                                 </div>
                             </div>
                         </div>
@@ -235,7 +236,7 @@
                                 <div class="section-title">
                                     <i class="bi bi-person-badge text-blue"></i> Mục tiêu nghề nghiệp
                                 </div>
-                                <p class="mb-0 lh-lg">${cv.careerObjective}</p>
+                                <p class="mb-0 lh-lg user-content"><c:out value="${cv.careerObjective}"/></p>
                             </div>
 
                             <div class="card cv-card shadow-sm p-4 mb-4">
@@ -249,7 +250,7 @@
                                             <span class="badge bg-light text-dark border">${exp.dateStart.format(formatter)} - ${empty exp.dateEnd ? 'Hiện tại' : exp.dateEnd.format(formatter)}</span>
                                         </div>
                                         <div class="text-blue fw-semibold mb-2">${exp.companyName}</div>
-                                        <p class="text-secondary small mb-0">${exp.description}</p>
+                                        <p class="text-secondary small mb-0 user-content"><c:out value="${exp.description}"/></p>
                                     </div>
                                 </c:forEach>
                             </div>
@@ -265,7 +266,7 @@
                                             <span class="badge bg-light text-dark border">${edu.dateStart.format(formatter)} - ${edu.dateEnd.format(formatter)}</span>
                                         </div>
                                         <div class="text-blue fw-semibold mb-2">${edu.schoolName}</div>
-                                        <p class="text-secondary small mb-0">${edu.description}</p>
+                                        <p class="text-secondary small mb-0 user-content"><c:out value="${edu.description}"/></p>
                                     </div>
                                 </c:forEach>
                             </div>
@@ -281,7 +282,7 @@
                                             <small class="text-secondary">${proj.dateStart.format(formatter)} - ${proj.dateEnd.format(formatter)}</small>
                                         </div>
                                         <div class="mb-2"><span class="badge bg-primary-subtle text-primary">Vị trí: ${proj.position}</span></div>
-                                        <p class="text-secondary small">${proj.description}</p>
+                                        <p class="text-secondary small user-content"><c:out value="${proj.description}"/></p>
                                     </div>
                                 </c:forEach>
                             </div>
@@ -294,7 +295,7 @@
                                     <c:forEach var="ref" items="${referenceList}">
                                         <div class="col-md-6 mb-3">
                                             <div class="p-3 border rounded-3 bg-light">
-                                                <div class="fw-bold">${ref.name}</div>
+                                                <div class="fw-bold user-content"><c:out value="${ref.name}"/></div>
                                             </div>
                                         </div>
                                     </c:forEach>

@@ -11,6 +11,7 @@
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
         <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css"
               rel="stylesheet">
+        <link href="${pageContext.request.contextPath}/css/user-content.css" rel="stylesheet">
         <style>
             /* ===== LAYOUT ===== */
             body {
@@ -860,7 +861,7 @@
                                                      onerror="this.parentElement.innerHTML='<i class=\'bi bi-building\' style=\'font-size:22px;color:#9ca3af;\'></i>'">
                                             </div>
                                             <div class="job-info">
-                                                <p class="job-title">${job.title}</p>
+                                                <p class="job-title user-content"><c:out value="${job.title}"/></p>
                                                 <p class="company-name">
                                                     <i class="bi bi-building me-1"
                                                        style="font-size:11px;"></i>
@@ -871,7 +872,7 @@
 
                                         <div class="job-tags">
                                             <span class="job-tag">
-                                                <i class="bi bi-geo-alt-fill"></i>${job.location}
+                                                <i class="bi bi-geo-alt-fill"></i><span class="user-content-inline"><c:out value="${job.location}"/></span>
                                             </span>
                                             <span class="job-tag">
                                                 <i

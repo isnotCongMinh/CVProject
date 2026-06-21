@@ -18,6 +18,7 @@
     <!-- Bootstrap Icons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css"
           rel="stylesheet">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/user-content.css">
 
 </head>
 
@@ -261,12 +262,8 @@
 
                             </div>
 
-                            <div class="text-secondary"
-                                 style="line-height: 1.9;">
-
-                                ${company.description}
-
-                            </div>
+                            <div class="text-secondary user-content"
+                                 style="line-height: 1.9;"><c:out value="${company.description}"/></div>
 
                         </section>
 
