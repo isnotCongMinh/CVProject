@@ -65,7 +65,6 @@
                         <div class="job-applications-card-head">
                             <div>
                                 <h2>Hồ sơ đã ứng tuyển</h2>
-                                <p>Danh sách được sắp xếp theo thời gian ứng tuyển mới nhất.</p>
                             </div>
                             <div class="job-applications-card-tools">
                                 <div class="job-applications-summary">
@@ -76,6 +75,26 @@
                                         <c:out value="${applicationSummary.unread}" /> chưa xem
                                     </span>
                                 </div>
+                                <label class="job-applications-sort-control">
+                                    <i class="bi bi-sort-down job-applications-sort-icon"></i>
+                                    <select id="jobApplicationScoreSort"
+                                            class="job-applications-sort-select"
+                                            aria-label="Sắp xếp danh sách CV ứng tuyển">
+                                        <option value="newest"
+                                                ${scoreSort == 'newest' ? 'selected' : ''}>
+                                            Mới ứng tuyển gần đây
+                                        </option>
+                                        <option value="desc"
+                                                ${scoreSort == 'desc' ? 'selected' : ''}>
+                                            Điểm phù hợp cao đến thấp
+                                        </option>
+                                        <option value="asc"
+                                                ${scoreSort == 'asc' ? 'selected' : ''}>
+                                            Điểm phù hợp thấp đến cao
+                                        </option>
+                                    </select>
+                                    <i class="bi bi-chevron-down job-applications-sort-chevron"></i>
+                                </label>
                                 <c:choose>
                                     <c:when test="${recruiterHasPro}">
                                         <form method="post"
@@ -206,7 +225,7 @@
                                                             </c:when>
                                                             <c:otherwise>
                                                                 <span class="job-applications-score-empty">
-                                                                    Chưa phân tích
+                                                                    Chưa chấm
                                                                 </span>
                                                             </c:otherwise>
                                                         </c:choose>
@@ -329,6 +348,15 @@
 
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"></script>
         <script>
+const scoreSortSelect = document.getElementById('jobApplicationScoreSort');
+if (scoreSortSelect) {
+    scoreSortSelect.addEventListener('change', function () {
+        const url = new URL(window.location.href);
+        url.searchParams.set('scoreSort', this.value);
+        window.location.assign(url.toString());
+    });
+}
+
 document
     .getElementById('rejectModal')
     .addEventListener('show.bs.modal', function (event) {

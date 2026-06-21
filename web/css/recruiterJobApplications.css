@@ -111,6 +111,50 @@
     color: #475569;
 }
 
+.job-applications-sort-control {
+    align-items: center;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    display: inline-flex;
+    min-height: 38px;
+    min-width: 240px;
+    position: relative;
+}
+
+.job-applications-sort-icon {
+    color: #64748b;
+    left: 11px;
+    pointer-events: none;
+    position: absolute;
+}
+
+.job-applications-sort-select {
+    appearance: none;
+    background: transparent;
+    border: 0;
+    color: #334155;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 700;
+    min-height: 38px;
+    outline: none;
+    padding: 8px 34px 8px 34px;
+    width: 100%;
+}
+
+.job-applications-sort-control:focus-within {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, .1);
+}
+
+.job-applications-sort-chevron {
+    color: #64748b;
+    pointer-events: none;
+    position: absolute;
+    right: 11px;
+}
+
 .job-applications-table {
     min-width: 980px;
     table-layout: fixed;
@@ -1022,6 +1066,10 @@
         width: 100%;
     }
 
+    .job-applications-sort-control {
+        min-width: 230px;
+    }
+
     .job-application-detail-grid {
         grid-template-columns: 1fr;
     }
@@ -1059,6 +1107,10 @@
 
     .job-applications-back {
         justify-content: center;
+        width: 100%;
+    }
+
+    .job-applications-sort-control {
         width: 100%;
     }
 
