@@ -61,31 +61,101 @@
                     </c:if>
 
                     <section class="job-category-table-card job-category-skills-card">
-                        <div class="job-category-table-head job-category-skill-head">
-                            <div>
-                                <h2>Danh sách kỹ năng</h2>
-                                <p>Các kỹ năng thuộc danh mục nghề nghiệp này</p>
-                            </div>
-                            <div class="job-category-skill-head-actions">
-                                <div class="job-category-skill-stats">
-                                    <span class="job-category-skill-stat is-total">
-                                        <c:out value="${totalSkillCount}" /> kỹ năng
-                                    </span>
-                                    <span class="job-category-skill-stat is-active">
-                                        <c:out value="${activeSkillCount}" /> đang hoạt động
-                                    </span>
-                                    <span class="job-category-skill-stat is-inactive">
-                                        <c:out value="${inactiveSkillCount}" /> ngừng hoạt động
-                                    </span>
+                        <div class="job-category-table-head">
+                            <div class="skill-card-header">
+                                <div class="skill-card-title-section">
+                                    <h2>Danh sách kỹ năng</h2>
+                                    <p>Các kỹ năng thuộc danh mục nghề nghiệp này</p>
                                 </div>
-                                <button type="button"
-                                        class="job-category-primary-btn job-category-add-skill-btn"
-                                        data-bs-toggle="modal"
-                                        data-bs-target="#createSkillModal">
-                                    <i class="bi bi-plus-lg"></i>
-                                    <span>Thêm kỹ năng</span>
-                                </button>
+                                <div class="skill-card-actions">
+                                    <div class="job-category-skill-stats">
+                                        <span class="job-category-skill-stat is-total">
+                                            <c:out value="${totalSkillCount}" /> kỹ năng
+                                        </span>
+                                        <span class="job-category-skill-stat is-active">
+                                            <c:out value="${activeSkillCount}" /> đang hoạt động
+                                        </span>
+                                        <span class="job-category-skill-stat is-inactive">
+                                            <c:out value="${inactiveSkillCount}" /> ngừng hoạt động
+                                        </span>
+                                    </div>
+                                    <button type="button"
+                                            class="job-category-primary-btn job-category-add-skill-btn"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#createSkillModal">
+                                        <i class="bi bi-plus-lg"></i>
+                                        <span>Thêm kỹ năng</span>
+                                    </button>
+                                </div>
                             </div>
+
+                            <form action="${pageContext.request.contextPath}/admin/job-category-management"
+                                  method="get"
+                                  class="skill-filter-row">
+                                <input type="hidden" name="action" value="detail">
+                                <input type="hidden" name="id"
+                                       value="${fn:escapeXml(category.jobCategoryId)}">
+
+                                <div class="job-category-search-control skill-filter-search">
+                                    <i class="bi bi-search job-category-control-icon"></i>
+                                    <input type="text"
+                                           name="skillKeyword"
+                                           value="${fn:escapeXml(skillKeywordParam)}"
+                                           placeholder="Tìm kiếm theo tên kỹ năng..."
+                                           aria-label="Tìm kiếm theo tên kỹ năng">
+                                </div>
+
+                                <label class="job-category-select-control skill-filter-status">
+                                    <i class="bi bi-funnel job-category-control-icon"></i>
+                                    <select name="skillStatus"
+                                            class="job-category-filter-select"
+                                            aria-label="Trạng thái kỹ năng">
+                                        <option value="all" ${skillStatusParam == 'all' ? 'selected' : ''}>
+                                            Tất cả trạng thái
+                                        </option>
+                                        <option value="active" ${skillStatusParam == 'active' ? 'selected' : ''}>
+                                            Đang hoạt động
+                                        </option>
+                                        <option value="inactive" ${skillStatusParam == 'inactive' ? 'selected' : ''}>
+                                            Ngừng hoạt động
+                                        </option>
+                                    </select>
+                                    <i class="bi bi-chevron-down job-category-select-chevron"></i>
+                                </label>
+
+                                <label class="job-category-select-control skill-filter-sort">
+                                    <i class="bi bi-sort-down job-category-control-icon"></i>
+                                    <select name="skillSort"
+                                            class="job-category-filter-select"
+                                            aria-label="Sắp xếp kỹ năng">
+                                        <option value="newest" ${skillSortParam == 'newest' ? 'selected' : ''}>
+                                            Mới tạo gần đây
+                                        </option>
+                                        <option value="oldest" ${skillSortParam == 'oldest' ? 'selected' : ''}>
+                                            Cũ nhất
+                                        </option>
+                                        <option value="updated_desc" ${skillSortParam == 'updated_desc' ? 'selected' : ''}>
+                                            Mới cập nhật gần đây
+                                        </option>
+                                        <option value="updated_asc" ${skillSortParam == 'updated_asc' ? 'selected' : ''}>
+                                            Cũ cập nhật nhất
+                                        </option>
+                                        <option value="name_asc" ${skillSortParam == 'name_asc' ? 'selected' : ''}>
+                                            Tên A-Z
+                                        </option>
+                                        <option value="name_desc" ${skillSortParam == 'name_desc' ? 'selected' : ''}>
+                                            Tên Z-A
+                                        </option>
+                                    </select>
+                                    <i class="bi bi-chevron-down job-category-select-chevron"></i>
+                                </label>
+
+                                <button type="submit"
+                                        class="job-category-filter-submit skill-filter-submit">
+                                    <i class="bi bi-search"></i>
+                                    <span>Tìm kiếm</span>
+                                </button>
+                            </form>
                         </div>
 
                         <div class="table-responsive">
@@ -109,14 +179,21 @@
                                                         <span class="job-category-empty-icon">
                                                             <i class="bi bi-tools"></i>
                                                         </span>
-                                                        <strong>Danh mục nghề nghiệp này chưa có kỹ năng nào.</strong>
-                                                        <button type="button"
-                                                                class="job-category-primary-btn job-category-empty-action"
-                                                                data-bs-toggle="modal"
-                                                                data-bs-target="#createSkillModal">
-                                                            <i class="bi bi-plus-lg"></i>
-                                                            <span>Thêm kỹ năng đầu tiên</span>
-                                                        </button>
+                                                        <c:choose>
+                                                            <c:when test="${hasSkillFilters}">
+                                                                <strong>Không tìm thấy kỹ năng phù hợp.</strong>
+                                                            </c:when>
+                                                            <c:otherwise>
+                                                                <strong>Danh mục nghề nghiệp này chưa có kỹ năng nào.</strong>
+                                                                <button type="button"
+                                                                        class="job-category-primary-btn job-category-empty-action"
+                                                                        data-bs-toggle="modal"
+                                                                        data-bs-target="#createSkillModal">
+                                                                    <i class="bi bi-plus-lg"></i>
+                                                                    <span>Thêm kỹ năng đầu tiên</span>
+                                                                </button>
+                                                            </c:otherwise>
+                                                        </c:choose>
                                                     </div>
                                                 </td>
                                             </tr>

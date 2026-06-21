@@ -14,8 +14,14 @@ import model.cvapply.CvApplySkill;
 public class SkillDAO extends DAO {
 
     public List<Skill> getListSkillByJobCategoryId(String jobCategoryId) {
+        return getListSkillByJobCategoryId(
+                jobCategoryId, null, null, "newest");
+    }
+
+    public List<Skill> getListSkillByJobCategoryId(String jobCategoryId,
+            String keyword, SkillStatus filterStatus, String sortOption) {
         List<Skill> skillList = new ArrayList<>();
-        String sql = """
+        StringBuilder sql = new StringBuilder("""
                 SELECT skill_id,
                        job_category_id,
                        name,
@@ -26,33 +32,31 @@ public class SkillDAO extends DAO {
                 FROM tb_skills
                 WHERE job_category_id = ?
                   AND LOWER(LTRIM(RTRIM(status))) IN (LOWER(?), LOWER(?))
-                ORDER BY created_at DESC, skill_id ASC
-                """;
+                """);
+        List<String> parameters = new ArrayList<>();
+        parameters.add(jobCategoryId);
+        parameters.add(SkillStatus.ACTIVE.getValue());
+        parameters.add(SkillStatus.INACTIVE.getValue());
 
-        try (PreparedStatement ps = connection.prepareStatement(sql)) {
-            ps.setString(1, jobCategoryId);
-            ps.setString(2, SkillStatus.ACTIVE.getValue());
-            ps.setString(3, SkillStatus.INACTIVE.getValue());
+        if (keyword != null && !keyword.isBlank()) {
+            sql.append(" AND LOWER(name) LIKE LOWER(?)");
+            parameters.add("%" + keyword.trim() + "%");
+        }
+
+        if (filterStatus != null) {
+            sql.append(" AND LOWER(LTRIM(RTRIM(status))) = LOWER(?)");
+            parameters.add(filterStatus.getValue());
+        }
+
+        sql.append(resolveCategorySkillOrderBy(sortOption));
+
+        try (PreparedStatement ps = connection.prepareStatement(sql.toString())) {
+            for (int i = 0; i < parameters.size(); i++) {
+                ps.setString(i + 1, parameters.get(i));
+            }
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
-                    Skill skill = new Skill();
-                    skill.setSkillId(rs.getString("skill_id"));
-                    skill.setJobCategoryId(rs.getString("job_category_id"));
-                    skill.setName(rs.getString("name"));
-                    skill.setIconUrl(rs.getString("icon_url"));
-
-                    skill.setStatus(parseSkillStatus(rs.getString("status")));
-
-                    Timestamp createdAt = rs.getTimestamp("created_at");
-                    if (createdAt != null) {
-                        skill.setCreatedAt(createdAt.toLocalDateTime());
-                    }
-
-                    Timestamp updatedAt = rs.getTimestamp("updated_at");
-                    if (updatedAt != null) {
-                        skill.setUpdatedAt(updatedAt.toLocalDateTime());
-                    }
-                    skillList.add(skill);
+                    skillList.add(mapSkill(rs));
                 }
             }
         } catch (SQLException e) {
@@ -61,6 +65,29 @@ public class SkillDAO extends DAO {
         }
 
         return skillList;
+    }
+
+    private String resolveCategorySkillOrderBy(String sortOption) {
+        if ("oldest".equals(sortOption)) {
+            return " ORDER BY CASE WHEN created_at IS NULL THEN 1 ELSE 0 END, "
+                    + "created_at ASC, skill_id ASC";
+        }
+        if ("updated_desc".equals(sortOption)) {
+            return " ORDER BY CASE WHEN updated_at IS NULL THEN 1 ELSE 0 END, "
+                    + "updated_at DESC, skill_id ASC";
+        }
+        if ("updated_asc".equals(sortOption)) {
+            return " ORDER BY CASE WHEN updated_at IS NULL THEN 1 ELSE 0 END, "
+                    + "updated_at ASC, skill_id ASC";
+        }
+        if ("name_asc".equals(sortOption)) {
+            return " ORDER BY LOWER(name) ASC, skill_id ASC";
+        }
+        if ("name_desc".equals(sortOption)) {
+            return " ORDER BY LOWER(name) DESC, skill_id ASC";
+        }
+        return " ORDER BY CASE WHEN created_at IS NULL THEN 1 ELSE 0 END, "
+                + "created_at DESC, skill_id ASC";
     }
 
     public Skill getSkillById(String skillId) {

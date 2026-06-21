@@ -20,6 +20,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import model.JobCategory;
@@ -759,17 +760,31 @@ public class AdminJobCategoryManagementServlet extends HttpServlet {
 
     private void forwardDetail(HttpServletRequest request, HttpServletResponse response,
             JobCategory category) throws ServletException, IOException {
-        List<Skill> skills = new SkillDAO()
+        String skillKeyword = normalizeOptionalText(
+                request.getParameter("skillKeyword"));
+        SkillStatus skillStatusFilter = parseSkillStatusFilter(
+                request.getParameter("skillStatus"));
+        String skillSort = normalizeSkillSort(
+                request.getParameter("skillSort"));
+        boolean hasSkillFilters = skillKeyword != null
+                || skillStatusFilter != null
+                || !"newest".equals(skillSort);
+
+        SkillDAO skillDAO = new SkillDAO();
+        List<Skill> allSkills = skillDAO
                 .getListSkillByJobCategoryId(category.getJobCategoryId());
+        List<Skill> skills = skillDAO.getListSkillByJobCategoryId(
+                category.getJobCategoryId(), skillKeyword,
+                skillStatusFilter, skillSort);
         List<JobCategory> manageableCategories = new JobCategoryDAO()
                 .getListJobCategory(null, null, "created_desc");
         boolean categoryActive = category.getStatus() == JobCategoryStatus.ACTIVE;
-        long activeSkillCount = categoryActive
-                ? skills.stream()
-                        .filter(skill -> skill.getStatus() == SkillStatus.ACTIVE)
-                        .count()
-                : 0;
-        long inactiveSkillCount = skills.size() - activeSkillCount;
+        long activeSkillCount = allSkills.stream()
+                .filter(skill -> skill.getStatus() == SkillStatus.ACTIVE)
+                .count();
+        long inactiveSkillCount = allSkills.stream()
+                .filter(skill -> skill.getStatus() == SkillStatus.INACTIVE)
+                .count();
         applyDetailFlashMessage(request);
         applyDetailSessionFlash(request);
         applyPendingSkillResolution(request, category);
@@ -780,9 +795,16 @@ public class AdminJobCategoryManagementServlet extends HttpServlet {
         request.setAttribute("categoryUpdatedAtText", formatDateTime(category.getUpdatedAt()));
         request.setAttribute("skills", skills);
         request.setAttribute("skillCount", skills.size());
-        request.setAttribute("totalSkillCount", skills.size());
+        request.setAttribute("totalSkillCount", allSkills.size());
         request.setAttribute("activeSkillCount", activeSkillCount);
         request.setAttribute("inactiveSkillCount", inactiveSkillCount);
+        request.setAttribute("skillKeywordParam",
+                skillKeyword == null ? "" : skillKeyword);
+        request.setAttribute("skillStatusParam",
+                skillStatusFilter == null
+                        ? "all" : skillStatusFilter.getValue());
+        request.setAttribute("skillSortParam", skillSort);
+        request.setAttribute("hasSkillFilters", hasSkillFilters);
         request.setAttribute("skillCreatedAtTexts", buildSkillDateMap(skills, true));
         request.setAttribute("skillUpdatedAtTexts", buildSkillDateMap(skills, false));
         request.getRequestDispatcher(DETAIL_VIEW).forward(request, response);
@@ -1052,6 +1074,29 @@ public class AdminJobCategoryManagementServlet extends HttpServlet {
             return JobCategoryStatus.INACTIVE;
         }
         return null;
+    }
+
+    private SkillStatus parseSkillStatusFilter(String value) {
+        String normalized = normalizeText(value).toLowerCase(Locale.ROOT);
+        if (SkillStatus.ACTIVE.getValue().equals(normalized)) {
+            return SkillStatus.ACTIVE;
+        }
+        if (SkillStatus.INACTIVE.getValue().equals(normalized)) {
+            return SkillStatus.INACTIVE;
+        }
+        return null;
+    }
+
+    private String normalizeSkillSort(String value) {
+        String normalized = normalizeText(value);
+        if ("oldest".equals(normalized)
+                || "updated_desc".equals(normalized)
+                || "updated_asc".equals(normalized)
+                || "name_asc".equals(normalized)
+                || "name_desc".equals(normalized)) {
+            return normalized;
+        }
+        return "newest";
     }
 
     private String normalizeSort(String value) {
