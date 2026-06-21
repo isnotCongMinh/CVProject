@@ -100,7 +100,7 @@
                                     <i class="bi bi-search job-category-control-icon"></i>
                                     <input type="text"
                                            name="skillKeyword"
-                                           value="${fn:escapeXml(skillKeywordParam)}"
+                                           value="${fn:escapeXml(skillKeyword)}"
                                            placeholder="Tìm kiếm theo tên kỹ năng..."
                                            aria-label="Tìm kiếm theo tên kỹ năng">
                                 </div>
@@ -108,15 +108,15 @@
                                 <label class="job-category-select-control skill-filter-status">
                                     <i class="bi bi-funnel job-category-control-icon"></i>
                                     <select name="skillStatus"
-                                            class="job-category-filter-select"
+                                            class="job-category-filter-select js-job-category-auto-submit"
                                             aria-label="Trạng thái kỹ năng">
-                                        <option value="all" ${skillStatusParam == 'all' ? 'selected' : ''}>
+                                        <option value="all" ${skillStatus == 'all' ? 'selected' : ''}>
                                             Tất cả trạng thái
                                         </option>
-                                        <option value="active" ${skillStatusParam == 'active' ? 'selected' : ''}>
+                                        <option value="active" ${skillStatus == 'active' ? 'selected' : ''}>
                                             Đang hoạt động
                                         </option>
-                                        <option value="inactive" ${skillStatusParam == 'inactive' ? 'selected' : ''}>
+                                        <option value="inactive" ${skillStatus == 'inactive' ? 'selected' : ''}>
                                             Ngừng hoạt động
                                         </option>
                                     </select>
@@ -126,25 +126,19 @@
                                 <label class="job-category-select-control skill-filter-sort">
                                     <i class="bi bi-sort-down job-category-control-icon"></i>
                                     <select name="skillSort"
-                                            class="job-category-filter-select"
+                                            class="job-category-filter-select js-job-category-auto-submit"
                                             aria-label="Sắp xếp kỹ năng">
-                                        <option value="newest" ${skillSortParam == 'newest' ? 'selected' : ''}>
+                                        <option value="newest" ${skillSort == 'newest' ? 'selected' : ''}>
                                             Mới tạo gần đây
                                         </option>
-                                        <option value="oldest" ${skillSortParam == 'oldest' ? 'selected' : ''}>
+                                        <option value="oldest" ${skillSort == 'oldest' ? 'selected' : ''}>
                                             Cũ nhất
                                         </option>
-                                        <option value="updated_desc" ${skillSortParam == 'updated_desc' ? 'selected' : ''}>
+                                        <option value="updated_desc" ${skillSort == 'updated_desc' ? 'selected' : ''}>
                                             Mới cập nhật gần đây
                                         </option>
-                                        <option value="updated_asc" ${skillSortParam == 'updated_asc' ? 'selected' : ''}>
+                                        <option value="updated_asc" ${skillSort == 'updated_asc' ? 'selected' : ''}>
                                             Cũ cập nhật nhất
-                                        </option>
-                                        <option value="name_asc" ${skillSortParam == 'name_asc' ? 'selected' : ''}>
-                                            Tên A-Z
-                                        </option>
-                                        <option value="name_desc" ${skillSortParam == 'name_desc' ? 'selected' : ''}>
-                                            Tên Z-A
                                         </option>
                                     </select>
                                     <i class="bi bi-chevron-down job-category-select-chevron"></i>
@@ -721,6 +715,12 @@
         </c:if>
 
         <script>
+            document.querySelectorAll('.js-job-category-auto-submit').forEach(function (select) {
+                select.addEventListener('change', function () {
+                    this.form.submit();
+                });
+            });
+
             document.querySelectorAll('.js-edit-skill').forEach(function (button) {
                 button.addEventListener('click', function () {
                     document.getElementById('editSkillId').value = button.dataset.skillId || '';

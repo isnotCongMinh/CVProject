@@ -762,12 +762,12 @@ public class AdminJobCategoryManagementServlet extends HttpServlet {
             JobCategory category) throws ServletException, IOException {
         String skillKeyword = normalizeOptionalText(
                 request.getParameter("skillKeyword"));
-        SkillStatus skillStatusFilter = parseSkillStatusFilter(
+        String skillStatus = normalizeSkillStatus(
                 request.getParameter("skillStatus"));
         String skillSort = normalizeSkillSort(
                 request.getParameter("skillSort"));
         boolean hasSkillFilters = skillKeyword != null
-                || skillStatusFilter != null
+                || !"all".equals(skillStatus)
                 || !"newest".equals(skillSort);
 
         SkillDAO skillDAO = new SkillDAO();
@@ -775,7 +775,7 @@ public class AdminJobCategoryManagementServlet extends HttpServlet {
                 .getListSkillByJobCategoryId(category.getJobCategoryId());
         List<Skill> skills = skillDAO.getListSkillByJobCategoryId(
                 category.getJobCategoryId(), skillKeyword,
-                skillStatusFilter, skillSort);
+                skillStatus, skillSort);
         List<JobCategory> manageableCategories = new JobCategoryDAO()
                 .getListJobCategory(null, null, "created_desc");
         boolean categoryActive = category.getStatus() == JobCategoryStatus.ACTIVE;
@@ -798,12 +798,10 @@ public class AdminJobCategoryManagementServlet extends HttpServlet {
         request.setAttribute("totalSkillCount", allSkills.size());
         request.setAttribute("activeSkillCount", activeSkillCount);
         request.setAttribute("inactiveSkillCount", inactiveSkillCount);
-        request.setAttribute("skillKeywordParam",
+        request.setAttribute("skillKeyword",
                 skillKeyword == null ? "" : skillKeyword);
-        request.setAttribute("skillStatusParam",
-                skillStatusFilter == null
-                        ? "all" : skillStatusFilter.getValue());
-        request.setAttribute("skillSortParam", skillSort);
+        request.setAttribute("skillStatus", skillStatus);
+        request.setAttribute("skillSort", skillSort);
         request.setAttribute("hasSkillFilters", hasSkillFilters);
         request.setAttribute("skillCreatedAtTexts", buildSkillDateMap(skills, true));
         request.setAttribute("skillUpdatedAtTexts", buildSkillDateMap(skills, false));
@@ -1076,24 +1074,22 @@ public class AdminJobCategoryManagementServlet extends HttpServlet {
         return null;
     }
 
-    private SkillStatus parseSkillStatusFilter(String value) {
+    private String normalizeSkillStatus(String value) {
         String normalized = normalizeText(value).toLowerCase(Locale.ROOT);
         if (SkillStatus.ACTIVE.getValue().equals(normalized)) {
-            return SkillStatus.ACTIVE;
+            return SkillStatus.ACTIVE.getValue();
         }
         if (SkillStatus.INACTIVE.getValue().equals(normalized)) {
-            return SkillStatus.INACTIVE;
+            return SkillStatus.INACTIVE.getValue();
         }
-        return null;
+        return "all";
     }
 
     private String normalizeSkillSort(String value) {
         String normalized = normalizeText(value);
         if ("oldest".equals(normalized)
                 || "updated_desc".equals(normalized)
-                || "updated_asc".equals(normalized)
-                || "name_asc".equals(normalized)
-                || "name_desc".equals(normalized)) {
+                || "updated_asc".equals(normalized)) {
             return normalized;
         }
         return "newest";

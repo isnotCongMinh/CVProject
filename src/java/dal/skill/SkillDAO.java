@@ -15,11 +15,11 @@ public class SkillDAO extends DAO {
 
     public List<Skill> getListSkillByJobCategoryId(String jobCategoryId) {
         return getListSkillByJobCategoryId(
-                jobCategoryId, null, null, "newest");
+                jobCategoryId, null, "all", "newest");
     }
 
     public List<Skill> getListSkillByJobCategoryId(String jobCategoryId,
-            String keyword, SkillStatus filterStatus, String sortOption) {
+            String keyword, String statusFilter, String sortOption) {
         List<Skill> skillList = new ArrayList<>();
         StringBuilder sql = new StringBuilder("""
                 SELECT skill_id,
@@ -31,21 +31,25 @@ public class SkillDAO extends DAO {
                        updated_at
                 FROM tb_skills
                 WHERE job_category_id = ?
-                  AND LOWER(LTRIM(RTRIM(status))) IN (LOWER(?), LOWER(?))
                 """);
         List<String> parameters = new ArrayList<>();
         parameters.add(jobCategoryId);
-        parameters.add(SkillStatus.ACTIVE.getValue());
-        parameters.add(SkillStatus.INACTIVE.getValue());
 
         if (keyword != null && !keyword.isBlank()) {
             sql.append(" AND LOWER(name) LIKE LOWER(?)");
             parameters.add("%" + keyword.trim() + "%");
         }
 
-        if (filterStatus != null) {
+        if (SkillStatus.ACTIVE.getValue().equals(statusFilter)
+                || SkillStatus.INACTIVE.getValue().equals(statusFilter)) {
             sql.append(" AND LOWER(LTRIM(RTRIM(status))) = LOWER(?)");
-            parameters.add(filterStatus.getValue());
+            parameters.add(statusFilter);
+        } else {
+            sql.append("""
+                     AND LOWER(LTRIM(RTRIM(status))) IN (LOWER(?), LOWER(?))
+                    """);
+            parameters.add(SkillStatus.ACTIVE.getValue());
+            parameters.add(SkillStatus.INACTIVE.getValue());
         }
 
         sql.append(resolveCategorySkillOrderBy(sortOption));
@@ -69,25 +73,15 @@ public class SkillDAO extends DAO {
 
     private String resolveCategorySkillOrderBy(String sortOption) {
         if ("oldest".equals(sortOption)) {
-            return " ORDER BY CASE WHEN created_at IS NULL THEN 1 ELSE 0 END, "
-                    + "created_at ASC, skill_id ASC";
+            return " ORDER BY created_at ASC, skill_id ASC";
         }
         if ("updated_desc".equals(sortOption)) {
-            return " ORDER BY CASE WHEN updated_at IS NULL THEN 1 ELSE 0 END, "
-                    + "updated_at DESC, skill_id ASC";
+            return " ORDER BY updated_at DESC, skill_id ASC";
         }
         if ("updated_asc".equals(sortOption)) {
-            return " ORDER BY CASE WHEN updated_at IS NULL THEN 1 ELSE 0 END, "
-                    + "updated_at ASC, skill_id ASC";
+            return " ORDER BY updated_at ASC, skill_id ASC";
         }
-        if ("name_asc".equals(sortOption)) {
-            return " ORDER BY LOWER(name) ASC, skill_id ASC";
-        }
-        if ("name_desc".equals(sortOption)) {
-            return " ORDER BY LOWER(name) DESC, skill_id ASC";
-        }
-        return " ORDER BY CASE WHEN created_at IS NULL THEN 1 ELSE 0 END, "
-                + "created_at DESC, skill_id ASC";
+        return " ORDER BY created_at DESC, skill_id ASC";
     }
 
     public Skill getSkillById(String skillId) {
