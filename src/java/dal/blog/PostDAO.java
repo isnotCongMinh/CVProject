@@ -117,10 +117,15 @@ public class PostDAO extends DAO {
 
     // ── ADMIN ────────────────────────────────────────────────────────────────
     public List<Post> getAllPostsWithFilter(String statusFilter, String keyword, String sort) {
+        return getAllPostsWithFilter(statusFilter, keyword, sort, null);
+    }
+
+    public List<Post> getAllPostsWithFilter(String statusFilter, String keyword, String sort, String userId) {
         List<Post> list = new ArrayList<>();
         String order = "oldest".equals(sort) ? "ASC" : "DESC";
         boolean hasStatus  = statusFilter != null && !statusFilter.isBlank();
         boolean hasKeyword = keyword != null && !keyword.isBlank();
+        boolean hasUser    = userId != null && !userId.isBlank();
         String sql = """
             SELECT p.*, u.user_id, u.full_name, u.avatar_url
             FROM tb_posts p
@@ -129,6 +134,7 @@ public class PostDAO extends DAO {
             """
             + (hasStatus  ? " AND p.status = ?"                         : "")
             + (hasKeyword ? " AND (p.title LIKE ? OR p.content LIKE ?)" : "")
+            + (hasUser    ? " AND p.user_created = ?"                    : "")
             + " ORDER BY p.created_at " + order;
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
             int idx = 1;
@@ -137,6 +143,7 @@ public class PostDAO extends DAO {
                 String kw = "%" + keyword.trim() + "%";
                 ps.setString(idx++, kw); ps.setString(idx++, kw);
             }
+            if (hasUser) ps.setString(idx++, userId);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) list.add(mapRow(rs));
             }

@@ -111,6 +111,7 @@ public class RecruiterBlogControllers extends HttpServlet {
 
     private void handleDetail(HttpServletRequest req, HttpServletResponse resp, User sessionUser)
             throws ServletException, IOException {
+        setNotificationAttributes(req, sessionUser);
         String postId = req.getParameter("postId");
         if (postId == null) {
             resp.sendRedirect(req.getContextPath() + "/recruiter/blog");
@@ -133,6 +134,7 @@ public class RecruiterBlogControllers extends HttpServlet {
 
     private void handleForm(HttpServletRequest req, HttpServletResponse resp, User sessionUser)
             throws ServletException, IOException {
+        setNotificationAttributes(req, sessionUser);
         String postId = req.getParameter("postId");
         if (postId != null) {
             Post post = postDAO.getPostById(postId);

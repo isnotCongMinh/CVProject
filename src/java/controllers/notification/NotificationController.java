@@ -25,11 +25,42 @@ public class NotificationController extends HttpServlet {
         }
 
         long notificationId = parseLong(req.getParameter("id"), -1);
-        String actionUrl = notificationDAO.markAsReadAndGetActionUrl(notificationId, user.getUserId());
+        String actionUrl = notificationId > 0
+                ? notificationDAO.markAsReadAndGetActionUrl(notificationId, user.getUserId())
+                : null;
         if (actionUrl == null || actionUrl.isBlank() || !actionUrl.startsWith("/")) {
-            actionUrl = "/blog";
+            actionUrl = getDefaultUrl(user);
         }
+        actionUrl = normalizeBlogActionUrl(actionUrl, user);
         resp.sendRedirect(req.getContextPath() + actionUrl);
+    }
+
+    private String getDefaultUrl(User user) {
+        if (user != null && user.getRole() != null) {
+            String role = user.getRole().name();
+            if ("SYSTEM_ADMIN".equals(role)) return "/admin/blog";
+            if ("RECRUITER".equals(role)) return "/recruiter/blog";
+        }
+        return "/blog";
+    }
+
+    private String normalizeBlogActionUrl(String actionUrl, User user) {
+        if (actionUrl == null || user == null || user.getRole() == null) {
+            return actionUrl;
+        }
+        if (!actionUrl.startsWith("/blog/detail")) {
+            return actionUrl;
+        }
+
+        String suffix = actionUrl.substring("/blog/detail".length());
+        String role = user.getRole().name();
+        if ("SYSTEM_ADMIN".equals(role)) {
+            return "/admin/blog/detail" + suffix;
+        }
+        if ("RECRUITER".equals(role)) {
+            return "/recruiter/blog/detail" + suffix;
+        }
+        return actionUrl;
     }
 
     private User getSessionUser(HttpServletRequest req) {

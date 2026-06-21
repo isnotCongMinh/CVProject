@@ -153,7 +153,20 @@
                             <c:when test="${not empty sessionScope.user}">
                                 <div class="cmt-form-wrap">
                                     <div class="post-avatar" style="flex-shrink:0">
-                                        ${fn:toUpperCase(fn:substring(sessionScope.user.userId, 0, 1))}
+                                        <c:choose>
+                                            <c:when test="${not empty sessionScope.user.avatarUrl}">
+                                                <img src="${pageContext.request.contextPath}/${sessionScope.user.avatarUrl}"
+                                                     alt="avatar"
+                                                     style="width:100%;height:100%;object-fit:cover;border-radius:50%;">
+                                            </c:when>
+                                            <c:when test="${not empty sessionScope.user.fullName}">
+                                                ${fn:toUpperCase(fn:substring(sessionScope.user.fullName,0,1))}
+                                            </c:when>
+                                            <c:when test="${not empty sessionScope.user.userId}">
+                                                ${fn:toUpperCase(fn:substring(sessionScope.user.userId,0,1))}
+                                            </c:when>
+                                            <c:otherwise>U</c:otherwise>
+                                        </c:choose>
                                     </div>
                                     <form action="${pageContext.request.contextPath}/blog/comment/create"
                                           method="post" class="cmt-form" id="cmt-form">
@@ -201,17 +214,17 @@
                                             <div class="post-avatar" style="flex-shrink:0;align-self:flex-start">
                                                 <c:choose>
                                                     <c:when test="${not empty cmt.user.avatarUrl}">
-                                                       <img src="${pageContext.request.contextPath}/${post.userCreated.avatarUrl}"
+                                                       <img src="${pageContext.request.contextPath}/${cmt.user.avatarUrl}"
                                                      alt="avatar"
                                                      style="width:100%;height:100%;object-fit:cover;border-radius:50%;">
                                                     </c:when>
-                                                       <c:when test="${not empty cmt.user.fullName}">
-                                                ${fn:toUpperCase(fn:substring(post.userCreated.fullName,0,1))}
-                                            </c:when>
+                                                    <c:when test="${not empty cmt.user.fullName}">
+                                                        ${fn:toUpperCase(fn:substring(cmt.user.fullName,0,1))}
+                                                    </c:when>
                                                     <c:otherwise>U</c:otherwise>
                                                 </c:choose>
                                             </div>
-                                           
+
                                             <div class="cmt-bubble">
                                                 <div class="cmt-meta">
                                                     <span class="cmt-author">
