@@ -19,6 +19,7 @@
         <!-- Font Awesome -->
         <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
               rel="stylesheet">
+        <link href="${pageContext.request.contextPath}/css/user-content.css" rel="stylesheet">
 
         <style>
 
@@ -282,13 +283,27 @@
 
                     </div>
 
-                    <c:if test="${job.status.getValue().equalsIgnoreCase('reject')}">
-                        <div class="card border-0 shadow-sm mb-4 reject-card">
-                            <div class="card-body p-4">
-                                <div class="d-flex align-items-start">
-                                    <!-- Icon -->
-                                    <div class="reject-icon me-3">
-                                        <i class="bi bi-x-circle-fill"></i>
+                                <c:if test="${job.status.getValue().equalsIgnoreCase('reject')}">
+                                <div class="card border-0 shadow-sm mb-4 reject-card">
+                                    <div class="card-body p-4">
+                                        <div class="d-flex align-items-start">
+                                            <!-- Icon -->
+                                            <div class="reject-icon me-3">
+                                                <i class="bi bi-x-circle-fill"></i>
+                                            </div>
+                                            <!-- Content -->
+                                            <div class="flex-grow-1">
+                                                <h5 class="mb-2 text-danger fw-bold">
+                                                    Lý do từ chối
+                                                </h5>
+
+                                                <div class="reject-reason-box">
+                                                    <div class="text-secondary user-content"><c:out value="${empty job.rejectReason ? 'Chưa có lý do cụ thể' : job.rejectReason}"/></div>
+                                                </div>
+                                            </div>
+
+                                        </div>
+
                                     </div>
                                     <!-- Content -->
                                     <div class="flex-grow-1">
@@ -340,9 +355,7 @@
                                         Mô tả công việc
                                     </h5>
 
-                                    <div class="job-content">
-                                        ${job.description}
-                                    </div>
+                                    <div class="job-content user-content"><c:out value="${job.description}"/></div>
 
                                 </div>
 
@@ -357,9 +370,7 @@
                                         Yêu cầu ứng viên
                                     </h5>
 
-                                    <div class="job-content">
-                                        ${job.requirements}
-                                    </div>
+                                    <div class="job-content user-content"><c:out value="${job.requirements}"/></div>
 
                                 </div>
 
@@ -374,9 +385,7 @@
                                         Quyền lợi
                                     </h5>
 
-                                    <div class="job-content">
-                                        ${job.benefits}
-                                    </div>
+                                    <div class="job-content user-content"><c:out value="${job.benefits}"/></div>
 
                                 </div>
 

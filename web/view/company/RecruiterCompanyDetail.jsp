@@ -36,9 +36,10 @@
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css"
               rel="stylesheet">
 
-        <!-- Bootstrap Icons -->
-        <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.css"
-              rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.css"
+          rel="stylesheet">
+    <link rel="stylesheet" href="${contextPath}/css/user-content.css">
 
         <style>
 
@@ -504,19 +505,11 @@
                                         <!-- Company Name -->
                                         <div class="col-md-6">
 
-                                            <div class="info-item">
+                            <div class="description-box">
 
                                                 <i class="bi bi-building"></i>
 
-                                                <div>
-
-                                                    <div class="info-label">
-                                                        Tên công ty
-                                                    </div>
-
-                                                    <div class="info-value">
-                                                        ${company.companyName}
-                                                    </div>
+                                    <c:when test="${not empty company.description}"><div class="user-content"><c:out value="${company.description}"/></div></c:when>
 
                                                 </div>
 
@@ -718,4 +711,3 @@
 
     </body>
 </html>
-
