@@ -74,25 +74,31 @@
                                     <div class="col-md-3">
 
                                         <select name="status"
-                                                class="form-select">
+                                                class="form-select"
+                                                onchange="this.form.submit()">
 
-                                            <option value="">
+                                            <option value=""
+                                                    ${empty param.status ? 'selected' : ''}>
                                                 Tất cả trạng thái
                                             </option>
 
-                                            <option value="PENDING">
+                                            <option value="PENDING"
+                                                    ${param.status == 'PENDING' ? 'selected' : ''}>
                                                 Đang chờ xét duyệt
                                             </option>
 
-                                            <option value="APPROVED">
+                                            <option value="APPROVED"
+                                                    ${param.status == 'APPROVED' ? 'selected' : ''}>
                                                 Đã chấp nhận
                                             </option>
 
-                                            <option value="REJECTED">
+                                            <option value="REJECTED"
+                                                    ${param.status == 'REJECTED' ? 'selected' : ''}>
                                                 Đã từ chối
                                             </option>
 
-                                            <option value="LOCKED">
+                                            <option value="LOCKED"
+                                                    ${param.status == 'LOCKED' ? 'selected' : ''}>
                                                 Đã khóa
                                             </option>
 
@@ -102,21 +108,26 @@
 
                                     <div class="col-md-3">
                                         <select name="sort"
-                                                class="form-select">
+                                                class="form-select"
+                                                onchange="this.form.submit()">
 
-                                            <option value="newest">
+                                            <option value="newest"
+                                                    ${param.sort == 'newest' ? 'selected' : ''}>
                                                 Ngày tạo mới nhất
                                             </option>
 
-                                            <option value="oldest">
+                                            <option value="oldest"
+                                                    ${param.sort == 'oldest' ? 'selected' : ''}>
                                                 Ngày tạo cũ nhất
                                             </option>
 
-                                            <option value="nameAsc">
+                                            <option value="nameAsc"
+                                                    ${param.sort == 'nameAsc' ? 'selected' : ''}>
                                                 Tên A-Z
                                             </option>
 
-                                            <option value="nameDesc">
+                                            <option value="nameDesc"
+                                                    ${param.sort == 'nameDesc' ? 'selected' : ''}>
                                                 Tên Z-A
                                             </option>
 

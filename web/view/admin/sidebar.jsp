@@ -164,8 +164,8 @@
                  Quản lý danh mục nghề nghiệp
              </span>
          </a>
-         <a href="${pageContext.request.contextPath}/"
-            class="nav-link ${pageContext.request.requestURI.contains('1') ? 'active' : ''}">
+         <a href="${pageContext.request.contextPath}/admin/packages"
+            class="nav-link ${pageContext.request.requestURI.contains('/admin/packages') ? 'active' : ''}">
              <i class="bi bi-box-seam"></i>
              <span class="menu-text">
                  Quản lý gói đăng ký
