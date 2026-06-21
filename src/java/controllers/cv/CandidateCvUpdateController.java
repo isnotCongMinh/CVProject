@@ -237,6 +237,7 @@ public class CandidateCvUpdateController extends HttpServlet {
 
     private void createCv(HttpServletRequest request, String cvId, Candidate candidate)
             throws ServletException, IOException {
+        
         Part avatars = request.getPart("avatar");
 
         Path avatarUpload = UploadFileUtils.uploadImage(avatars);

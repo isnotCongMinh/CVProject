@@ -106,15 +106,15 @@ public class UploadFileUtils {
     }
 
     public static Path uploadImage(Part attachment) {
-        if (attachment == null
-                || attachment.getSize() == 0) {
+        //check file
+        if (attachment == null || attachment.getSize() == 0) {
             return null;
         }
         if (!FileUtils.isImage(attachment)) {
             throw new IllegalArgumentException("Định dạng file không được hỗ trợ");
         }
         if (attachment.getSize() > MAX_IMAGE_SIZE) {
-            throw new IllegalArgumentException("Kích thước ảnh khong được vượt quá " + MAX_IMAGE_SIZE / 1024/ 1024 + "mb");
+            throw new IllegalArgumentException("Kích thước ảnh không được vượt quá " + MAX_IMAGE_SIZE / 1024/ 1024 + "mb");
         }
         String originalFileName = FileUtils.getSubmittedFileName(attachment);
         Path targetDir = resolveSourceUploadRoot();
