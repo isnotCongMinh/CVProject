@@ -25,11 +25,13 @@
                             <h1>Quản lý danh mục nghề nghiệp</h1>
                             <p>Quản lý các nhóm nghề nghiệp trong hệ thống</p>
                         </div>
-                        <a href="${pageContext.request.contextPath}/admin/job-category-management?action=create"
-                           class="job-category-primary-btn">
+                        <button type="button"
+                                class="job-category-primary-btn"
+                                data-bs-toggle="modal"
+                                data-bs-target="#createCategoryModal">
                             <i class="bi bi-plus-lg"></i>
                             <span>Thêm danh mục nghề nghiệp</span>
-                        </a>
+                        </button>
                     </div>
 
                     <c:if test="${not empty successMessage}">
@@ -395,6 +397,86 @@
             </main>
         </div>
 
+        <div class="modal fade" id="createCategoryModal" tabindex="-1"
+             aria-labelledby="createCategoryModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered job-category-create-modal-dialog">
+                <div class="modal-content job-category-skill-modal job-category-create-modal">
+                    <form action="${pageContext.request.contextPath}/admin/job-category-management"
+                          method="post" novalidate>
+                        <input type="hidden" name="action" value="create">
+                        <input type="hidden" name="keyword" value="${fn:escapeXml(keywordParam)}">
+                        <input type="hidden" name="status" value="${fn:escapeXml(statusParam)}">
+                        <input type="hidden" name="sort" value="${fn:escapeXml(sortParam)}">
+                        <input type="hidden" name="page" value="${currentPage}">
+
+                        <div class="modal-header">
+                            <div>
+                                <h2 class="modal-title" id="createCategoryModalLabel">
+                                    Thêm danh mục nghề nghiệp
+                                </h2>
+                                <p>Tạo nhóm nghề nghiệp mới cho hệ thống.</p>
+                            </div>
+                            <button type="button" class="btn-close"
+                                    data-bs-dismiss="modal" aria-label="Đóng"></button>
+                        </div>
+
+                        <div class="modal-body job-category-skill-form">
+                            <c:if test="${not empty formError}">
+                                <div class="alert alert-danger job-category-alert" role="alert">
+                                    <i class="bi bi-exclamation-circle"></i>
+                                    <c:out value="${formError}" />
+                                </div>
+                            </c:if>
+
+                            <div class="job-category-field">
+                                <label for="createCategoryName" class="form-label">
+                                    Tên danh mục nghề nghiệp
+                                    <span class="job-category-required">*</span>
+                                </label>
+                                <input type="text"
+                                       id="createCategoryName"
+                                       name="name"
+                                       value="${fn:escapeXml(nameValue)}"
+                                       maxlength="255"
+                                       required
+                                       autocomplete="off"
+                                       class="form-control ${not empty fieldErrors.name ? 'is-invalid' : ''}"
+                                       placeholder="Ví dụ: Phát triển phần mềm">
+                                <c:if test="${not empty fieldErrors.name}">
+                                    <div class="invalid-feedback">
+                                        <c:out value="${fieldErrors.name}" />
+                                    </div>
+                                </c:if>
+                                <div class="form-text">
+                                    Tối đa 255 ký tự và không được trùng với danh mục đã có.
+                                </div>
+                            </div>
+
+                            <div class="job-category-field">
+                                <label for="createCategoryDescription" class="form-label">
+                                    Mô tả
+                                </label>
+                                <textarea id="createCategoryDescription"
+                                          name="description"
+                                          rows="5"
+                                          class="form-control"
+                                          placeholder="Mô tả ngắn về nhóm nghề nghiệp này"><c:out value="${descriptionValue}" /></textarea>
+                            </div>
+                        </div>
+
+                        <div class="modal-footer job-category-skill-modal-actions">
+                            <button type="button" class="job-category-secondary-btn"
+                                    data-bs-dismiss="modal">Hủy</button>
+                            <button type="submit" class="job-category-primary-btn">
+                                <i class="bi bi-plus-lg"></i>
+                                <span>Thêm danh mục</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
         <div class="modal fade" id="deactivateCategoryModal" tabindex="-1"
              aria-labelledby="deactivateCategoryModalLabel" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered">
@@ -485,7 +567,7 @@
                         <p>Bạn có chắc chắn muốn xóa danh mục nghề nghiệp này khỏi danh sách quản lý không?</p>
                         <div class="job-category-confirm-note">
                             <i class="bi bi-info-circle"></i>
-                            <span>Danh mục và các kỹ năng bên trong sẽ không còn khả dụng để lựa chọn cho CV hoặc tin tuyển dụng mới. Dữ liệu lịch sử vẫn được giữ nguyên.</span>
+                            <span>Danh mục và các kỹ năng bên trong sẽ bị ẩn và không còn khả dụng để lựa chọn cho CV hoặc tin tuyển dụng mới.</span>
                         </div>
                     </div>
                     <div class="modal-footer">
@@ -510,6 +592,22 @@
         </div>
 
         <script>
+            const createCategoryModalElement =
+                    document.getElementById('createCategoryModal');
+
+            createCategoryModalElement.addEventListener('shown.bs.modal', function () {
+                document.getElementById('createCategoryName').focus();
+            });
+
+            <c:if test="${createCategoryRouteMode}">
+                createCategoryModalElement.addEventListener('hidden.bs.modal', function () {
+                    window.history.replaceState(
+                            {},
+                            document.title,
+                            '${pageContext.request.contextPath}/admin/job-category-management');
+                });
+            </c:if>
+
             document.getElementById('deactivateCategoryModal').addEventListener('show.bs.modal', function (event) {
                 const trigger = event.relatedTarget;
                 document.getElementById('deactivateJobCategoryId').value = trigger.dataset.categoryId || '';
@@ -541,6 +639,10 @@
                     document.getElementById('jobCategoryFilterForm').submit();
                 });
             }
+
+            <c:if test="${showCreateCategoryModal}">
+                bootstrap.Modal.getOrCreateInstance(createCategoryModalElement).show();
+            </c:if>
         </script>
     </body>
 </html>

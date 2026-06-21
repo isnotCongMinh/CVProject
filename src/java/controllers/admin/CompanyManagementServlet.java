@@ -73,14 +73,42 @@ public class CompanyManagementServlet extends HttpServlet {
             keyword = "";
         }
 
+        int page = 1;
+        int pageSize = 5;
+
+        try {
+            String pageParam = request.getParameter("page");
+            if (pageParam != null && !pageParam.isBlank()) {
+                page = Integer.parseInt(pageParam);
+            }
+        } catch (Exception e) {
+            page = 1;
+        }
+
+        int totalItems = companyDAO.countCompanies(keyword, status);
+        int totalPages = (int) Math.ceil((double) totalItems / pageSize);
+
+        if (page < 1) {
+            page = 1;
+        }
+
+        if (totalPages > 0 && page > totalPages) {
+            page = totalPages;
+        }
+
         request.setAttribute(
                 "companies",
                 companyDAO.searchCompanies(
                         keyword,
                         status,
-                        sort
+                        sort,
+                        page,
+                        pageSize
                 )
         );
+
+        request.setAttribute("currentPage", page);
+        request.setAttribute("totalPages", totalPages);
 
         request.getRequestDispatcher(
                 "/view/admin/company-management.jsp"
@@ -170,7 +198,7 @@ public class CompanyManagementServlet extends HttpServlet {
 
             if (!success) {
                 throw new RuntimeException(
-                        "Cannot create resubmit token"
+                        "Không thể tạo token"
                 );
             }
             String link

@@ -192,7 +192,7 @@ public class CandidateJobDetailController extends HttpServlet {
 
             CvApply cvApply = new CvApply();
             cvApply.setCvId(UUID.randomUUID().toString());
-            cvApply.setScore(0F);
+            cvApply.setScore(null);
             cvApply.setIsReading(false);
             cvApply.setStatus(ApplyStatus.PENDING);
             cvApply.setApplyAt(LocalDateTime.now());

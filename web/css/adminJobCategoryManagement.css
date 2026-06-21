@@ -976,20 +976,63 @@
     margin-inline: auto;
 }
 
-.job-category-skill-head {
+.skill-card-header {
     align-items: center;
     display: flex;
-    gap: 20px;
+    flex-wrap: wrap;
+    gap: 16px;
     justify-content: space-between;
 }
 
-.job-category-skill-head-actions {
+.skill-card-title-section {
+    display: flex;
+    flex: 1 1 260px;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.skill-card-title-section h2,
+.skill-card-title-section p {
+    margin: 0;
+}
+
+.skill-card-actions {
     align-items: center;
     display: flex;
-    flex-shrink: 0;
     flex-wrap: wrap;
-    gap: 12px;
+    gap: 10px;
     justify-content: flex-end;
+}
+
+.skill-filter-row {
+    align-items: center;
+    border-top: 1px solid #e2e8f0;
+    display: flex;
+    gap: 12px;
+    margin-top: 18px;
+    padding-top: 18px;
+    width: 100%;
+}
+
+.skill-filter-search {
+    flex: 1 1 320px;
+    min-width: 320px;
+}
+
+.skill-filter-status {
+    flex: 0 0 210px;
+    width: 210px;
+}
+
+.skill-filter-sort {
+    flex: 0 0 230px;
+    width: 230px;
+}
+
+.skill-filter-submit {
+    flex: 0 0 140px;
+    min-width: 140px;
 }
 
 .job-category-skill-stats {
@@ -1074,6 +1117,14 @@
     justify-content: flex-end;
 }
 
+.job-category-create-modal-dialog {
+    max-width: 620px;
+}
+
+.job-category-create-modal .job-category-field textarea.form-control {
+    min-height: 130px;
+}
+
 .job-category-confirm-modal .modal-footer form {
     margin: 0;
 }
@@ -1099,9 +1150,28 @@
         grid-column: 1 / -1;
     }
 
-    .job-category-skill-head {
+    .skill-card-header {
         align-items: flex-start;
-        flex-direction: column;
+    }
+
+    .skill-card-actions {
+        justify-content: flex-start;
+        width: 100%;
+    }
+
+    .skill-filter-row {
+        flex-wrap: wrap;
+    }
+
+    .skill-filter-search {
+        flex-basis: 100%;
+        min-width: 100%;
+    }
+
+    .skill-filter-status,
+    .skill-filter-sort {
+        flex: 1 1 210px;
+        width: auto;
     }
 
 }
@@ -1152,18 +1222,35 @@
         flex-direction: column;
     }
 
-    .job-category-skill-head-actions,
+    .skill-card-actions,
     .job-category-skill-modal-actions {
         align-items: stretch;
-        flex-direction: column;
         width: 100%;
+    }
+
+    .skill-card-actions {
+        justify-content: flex-start;
     }
 
     .job-category-skill-stats {
         width: 100%;
     }
 
-    .job-category-skill-head-actions > .job-category-disabled-control,
+    .skill-filter-row {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .skill-filter-search,
+    .skill-filter-status,
+    .skill-filter-sort,
+    .skill-filter-submit {
+        flex-basis: auto;
+        min-width: 0;
+        width: 100%;
+    }
+
+    .skill-card-actions > .job-category-disabled-control,
     .job-category-empty-state > .job-category-disabled-control {
         width: 100%;
     }

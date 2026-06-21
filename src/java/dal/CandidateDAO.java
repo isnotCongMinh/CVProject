@@ -74,6 +74,24 @@ public class CandidateDAO extends DBContext {
         return null;
     }
 
+    public Candidate getCandidateById(String candidateId) {
+        String sql = """
+                     SELECT *
+                     FROM tb_candidates
+                     WHERE candidate_id = ?
+                     """;
+
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, candidateId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? mapCandidate(rs) : null;
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
+
     // CREATE OR UPDATE CANDIDATE PROFILE BY USER ID
     public boolean saveCandidateProfile(String userId, String jobTitle, Float yearsOfExperience,
             String aboutMe, String linkedinUrl, String githubUrl, String portfolioUrl) {
@@ -225,6 +243,7 @@ public class CandidateDAO extends DBContext {
         user.setEmail(rs.getString("email"));
         user.setPhoneNumber(rs.getString("phone_number"));
         user.setAvatarUrl(rs.getString("avatar_url"));
+        user.setAddress(rs.getString("address"));
         String status = rs.getString("status");
         if (status != null) {
             user.setStatus(UserStatus.valueOf(status.toUpperCase()));

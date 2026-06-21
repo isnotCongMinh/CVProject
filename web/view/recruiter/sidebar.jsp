@@ -420,7 +420,7 @@
                 Tìm CV
              </span>
          </a>
-         <a href="${pageContext.request.contextPath}/"
+         <a href="${pageContext.request.contextPath}/packages"
             class="nav-link ${pageContext.request.requestURI.contains('1') ? 'active' : ''}">
              <i class="bi bi-clock-history"></i>
              <span class="menu-text">
