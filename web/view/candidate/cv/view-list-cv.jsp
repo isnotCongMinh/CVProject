@@ -56,7 +56,7 @@
                     <div class="col-lg-6">
 
                         <input type="text" class="form-control rounded-3" name="keyword"
-                               value="${param.keyword}" placeholder="Tìm kiếm theo tên hoặc vị trí mong muốn">
+                               value="${param.keyword}" placeholder="Tìm kiếm theo vị trí mong muốn">
 
                     </div>
 
