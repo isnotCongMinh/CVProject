@@ -210,8 +210,19 @@
                                             <span class="uploaded-cv-ai-score-label">Điểm phù hợp</span>
                                             <c:choose>
                                                 <c:when test="${hasMatchingScore}">
-                                                    <strong class="job-application-score">
-                                                        <fmt:formatNumber value="${cvApply.score}" maxFractionDigits="0" />%
+                                                    <c:choose>
+                                                        <c:when test="${matchResult.totalScore < 50}">
+                                                            <c:set var="uploadedScoreClass" value="match-score-low" />
+                                                        </c:when>
+                                                        <c:when test="${matchResult.totalScore <= 75}">
+                                                            <c:set var="uploadedScoreClass" value="match-score-medium" />
+                                                        </c:when>
+                                                        <c:otherwise>
+                                                            <c:set var="uploadedScoreClass" value="match-score-high" />
+                                                        </c:otherwise>
+                                                    </c:choose>
+                                                    <strong class="job-application-score ${uploadedScoreClass}">
+                                                        <fmt:formatNumber value="${matchResult.totalScore}" maxFractionDigits="1" />%
                                                     </strong>
                                                 </c:when>
                                                 <c:otherwise>
@@ -232,6 +243,93 @@
                         <c:otherwise>
                     <div class="job-application-detail-grid">
                         <div class="job-application-detail-main">
+                            <section class="job-application-section job-application-ai-result-card">
+                                <div class="job-application-ai-result-header">
+                                    <div>
+                                        <h2><i class="bi bi-stars"></i>Phân tích AI CV Matching</h2>
+                                        <p class="job-application-ai-description">
+                                            Kết quả chấm điểm rule-based theo dữ liệu CV và yêu cầu của tin tuyển dụng.
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <c:choose>
+                                    <c:when test="${matchResult == null or matchResult.totalScore == null}">
+                                        <div class="job-application-ai-empty">
+                                            <strong>Chưa có dữ liệu phân tích AI CV Matching.</strong>
+                                            <p>Hãy chạy AI Matching từ trang danh sách CV ứng tuyển của tin tuyển dụng.</p>
+                                        </div>
+                                    </c:when>
+                                    <c:otherwise>
+                                        <div class="job-application-ai-breakdown">
+                                            <div>
+                                                <span>Kỹ năng</span>
+                                                <strong><fmt:formatNumber value="${matchResult.skillScore}" maxFractionDigits="1" /> / 40</strong>
+                                            </div>
+                                            <div>
+                                                <span>Kinh nghiệm</span>
+                                                <strong><fmt:formatNumber value="${matchResult.experienceScore}" maxFractionDigits="1" /> / 20</strong>
+                                            </div>
+                                            <div>
+                                                <span>Dự án</span>
+                                                <strong><fmt:formatNumber value="${matchResult.projectScore}" maxFractionDigits="1" /> / 20</strong>
+                                            </div>
+                                            <div>
+                                                <span>Học vấn</span>
+                                                <strong><fmt:formatNumber value="${matchResult.educationScore}" maxFractionDigits="1" /> / 10</strong>
+                                            </div>
+                                            <div>
+                                                <span>Ngôn ngữ / yếu tố phụ</span>
+                                                <strong><fmt:formatNumber value="${matchResult.languageScore}" maxFractionDigits="1" /> / 10</strong>
+                                            </div>
+                                        </div>
+
+                                        <div class="job-application-ai-details">
+                                            <div>
+                                                <h3>Kỹ năng phù hợp</h3>
+                                                <p><c:out value="${empty matchResult.matchedSkills ? 'Không có' : matchResult.matchedSkills}" /></p>
+                                            </div>
+                                            <div>
+                                                <h3>Kỹ năng còn thiếu</h3>
+                                                <p><c:out value="${empty matchResult.missingSkills ? 'Không có' : matchResult.missingSkills}" /></p>
+                                            </div>
+                                            <div>
+                                                <h3>Điểm mạnh</h3>
+                                                <p><c:out value="${matchResult.strengths}" /></p>
+                                            </div>
+                                            <div>
+                                                <h3>Điểm yếu</h3>
+                                                <p><c:out value="${matchResult.weaknesses}" /></p>
+                                            </div>
+                                            <div class="job-application-ai-detail-wide">
+                                                <h3>Nhận xét</h3>
+                                                <p><c:out value="${matchResult.aiSummary}" /></p>
+                                            </div>
+                                            <div class="job-application-ai-detail-wide">
+                                                <c:choose>
+                                                    <c:when test="${matchResult.totalScore < 50}">
+                                                        <c:set var="overviewScoreClass" value="match-score-low" />
+                                                        <c:set var="overviewText" value="Phù hợp thấp - Cần cân nhắc kỹ" />
+                                                    </c:when>
+                                                    <c:when test="${matchResult.totalScore <= 75}">
+                                                        <c:set var="overviewScoreClass" value="match-score-medium" />
+                                                        <c:set var="overviewText" value="Phù hợp trung bình - Có thể xem xét" />
+                                                    </c:when>
+                                                    <c:otherwise>
+                                                        <c:set var="overviewScoreClass" value="match-score-high" />
+                                                        <c:set var="overviewText" value="Phù hợp cao - Ưu tiên xem xét" />
+                                                    </c:otherwise>
+                                                </c:choose>
+                                                <h3>Tổng quan</h3>
+                                                <p class="job-application-ai-overview ${overviewScoreClass}">
+                                                    <c:out value="${overviewText}" />
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </c:otherwise>
+                                </c:choose>
+                            </section>
+
                             <section class="job-application-section">
                                 <h2><i class="bi bi-bullseye"></i>Mục tiêu nghề nghiệp</h2>
                                 <c:choose>
@@ -596,22 +694,23 @@
                                 <h2>Điểm phù hợp</h2>
                                 <c:choose>
                                     <c:when test="${hasMatchingScore}">
-                                        <div class="job-application-score">
-                                            <fmt:formatNumber value="${cvApply.score}" maxFractionDigits="0" />%
+                                        <c:choose>
+                                            <c:when test="${matchResult.totalScore < 50}">
+                                                <c:set var="detailScoreClass" value="match-score-low" />
+                                            </c:when>
+                                            <c:when test="${matchResult.totalScore <= 75}">
+                                                <c:set var="detailScoreClass" value="match-score-medium" />
+                                            </c:when>
+                                            <c:otherwise>
+                                                <c:set var="detailScoreClass" value="match-score-high" />
+                                            </c:otherwise>
+                                        </c:choose>
+                                        <div class="job-application-score ${detailScoreClass}">
+                                            <fmt:formatNumber value="${matchResult.totalScore}" maxFractionDigits="1" />%
                                         </div>
                                     </c:when>
                                     <c:otherwise>
                                         <p class="job-application-score-empty">Chưa phân tích</p>
-                                        <button type="button"
-                                                class="job-applications-ai-disabled"
-                                                disabled
-                                                aria-disabled="true"
-                                                title="${isProRecruiter
-                                                         ? 'Tính năng AI CV Matching chưa được triển khai trong màn hình này.'
-                                                         : 'Nâng cấp tài khoản Pro để sử dụng tính năng AI CV Matching.'}">
-                                            <i class="bi bi-lock-fill"></i>
-                                            <span>AI Matching</span>
-                                        </button>
                                     </c:otherwise>
                                 </c:choose>
                             </section>

@@ -10,6 +10,7 @@ import dal.cvapply.ProjectApplyDAO;
 import dal.cvapply.ReferenceApplyDAO;
 import dal.cvapply.WorkExperienceApplyDAO;
 import dal.job.JobDAO;
+import dal.matching.CvMatchResultDAO;
 import dal.skill.SkillDAO;
 import enums.ApplyType;
 import jakarta.servlet.ServletException;
@@ -23,6 +24,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import model.Candidate;
+import model.CvMatchResult;
 import model.Job;
 import model.Skill;
 import model.User;
@@ -81,6 +83,8 @@ public class RecruiterJobApplicationDetailController extends HttpServlet {
 
             boolean isUploadedCv
                     = application.getApplyType() == ApplyType.ATTACHED_CV;
+            CvMatchResult matchResult = new CvMatchResultDAO()
+                    .getByCvApplyId(cvApplyId);
 
             List<Skill> skills = Collections.emptyList();
             List<WorkExperienceApply> workExperiences = Collections.emptyList();
@@ -138,11 +142,9 @@ public class RecruiterJobApplicationDetailController extends HttpServlet {
             request.setAttribute("displayExpectedJobTitle", displayExpectedJobTitle);
             request.setAttribute("displayAddress", displayAddress);
             request.setAttribute("displayWebsite", displayWebsite);
-            // Attached applications are initialized with score 0 before AI matching exists.
             request.setAttribute("hasMatchingScore",
-                    application.getScore() != null
-                    && (!isUploadedCv
-                    || Float.compare(application.getScore(), 0F) != 0));
+                    matchResult != null && matchResult.getTotalScore() != null);
+            request.setAttribute("matchResult", matchResult);
             request.setAttribute("skills", skills);
             request.setAttribute("workExperiences", workExperiences);
             request.setAttribute("educations", educations);
