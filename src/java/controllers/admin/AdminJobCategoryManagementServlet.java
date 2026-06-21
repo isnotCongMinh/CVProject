@@ -32,6 +32,8 @@ import model.User;
 public class AdminJobCategoryManagementServlet extends HttpServlet {
 
     private static final String LIST_VIEW = "/view/admin/job-category-management.jsp";
+    // The standalone form remains in use for category editing.
+    // Category creation is rendered as a modal inside LIST_VIEW.
     private static final String FORM_VIEW = "/view/admin/job-category-form.jsp";
     private static final String DETAIL_VIEW = "/view/admin/job-category-detail.jsp";
     private static final String ACTIVE_MENU = "job-category-management";
@@ -198,7 +200,9 @@ public class AdminJobCategoryManagementServlet extends HttpServlet {
     private void showCreateForm(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         prepareForm(request, false, null, "", "", Collections.emptyMap());
-        request.getRequestDispatcher(FORM_VIEW).forward(request, response);
+        request.setAttribute("showCreateCategoryModal", true);
+        request.setAttribute("createCategoryRouteMode", true);
+        showList(request, response);
     }
 
     private void showEditForm(HttpServletRequest request, HttpServletResponse response)
@@ -592,7 +596,8 @@ public class AdminJobCategoryManagementServlet extends HttpServlet {
 
             if (!errors.isEmpty()) {
                 prepareForm(request, false, null, name, description, errors);
-                request.getRequestDispatcher(FORM_VIEW).forward(request, response);
+                request.setAttribute("showCreateCategoryModal", true);
+                showList(request, response);
                 return;
             }
 
@@ -610,7 +615,8 @@ public class AdminJobCategoryManagementServlet extends HttpServlet {
             request.setAttribute("formError",
                     "Không thể thêm danh mục nghề nghiệp. Vui lòng thử lại.");
             prepareForm(request, false, null, name, description, errors);
-            request.getRequestDispatcher(FORM_VIEW).forward(request, response);
+            request.setAttribute("showCreateCategoryModal", true);
+            showList(request, response);
         }
     }
 

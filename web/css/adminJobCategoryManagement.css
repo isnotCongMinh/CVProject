@@ -1117,6 +1117,14 @@
     justify-content: flex-end;
 }
 
+.job-category-create-modal-dialog {
+    max-width: 620px;
+}
+
+.job-category-create-modal .job-category-field textarea.form-control {
+    min-height: 130px;
+}
+
 .job-category-confirm-modal .modal-footer form {
     margin: 0;
 }
