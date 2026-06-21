@@ -268,7 +268,7 @@
                             
                             <li>
                                 <a class="dropdown-item rounded-3"
-                                   href="${pageContext.request.contextPath}/">
+                                   href="${pageContext.request.contextPath}/packages">
 
                                     <i class="bi bi-boxes me-2"></i>
                                     Danh sách gói dịch vụ

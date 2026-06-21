@@ -3,7 +3,6 @@
 <%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 
 <c:set var="contextPath" value="${pageContext.request.contextPath}" />
-<c:set var="isAdminJobCategoryPage" value="${pageContext.request.requestURI.contains('/admin/job-category-management')}" />
 <c:set var="sidebarUser" value="${adminUser}" />
 <c:if test="${empty sidebarUser}">
     <c:set var="sidebarUser" value="${profileUser}" />
@@ -122,7 +121,7 @@
     <!-- MENU -->
     <div class="sidebar-menu">
         <a href="${pageContext.request.contextPath}/admin/list-job"
-           class="nav-link ${not isAdminJobCategoryPage and pageContext.request.requestURI.contains('job') ? 'active' : ''}">
+           class="nav-link ${activeMenu ne 'job-category-management' and pageContext.request.requestURI.contains('job') ? 'active' : ''}">
             <i class="bi bi-briefcase"></i>
             <span class="menu-text">
                 Quản lý tin tuyển dụng
@@ -159,35 +158,26 @@
      </span>
  </a>
          <a href="${pageContext.request.contextPath}/admin/job-category-management"
-            class="nav-link ${isAdminJobCategoryPage ? 'active' : ''}">
-             <i class="bi bi-tags"></i>
+            class="nav-link ${activeMenu eq 'job-category-management' ? 'active' : ''}">
+             <i class="bi bi-grid"></i>
              <span class="menu-text">
                  Quản lý danh mục nghề nghiệp
              </span>
          </a>
-         <a href="${pageContext.request.contextPath}/"
-            class="nav-link ${pageContext.request.requestURI.contains('1') ? 'active' : ''}">
+         <a href="${pageContext.request.contextPath}/admin/packages"
+            class="nav-link ${pageContext.request.requestURI.contains('/admin/packages') ? 'active' : ''}">
              <i class="bi bi-box-seam"></i>
              <span class="menu-text">
                  Quản lý gói đăng ký
              </span>
          </a>
-         <a href="${pageContext.request.contextPath}/"
-            class="nav-link ${pageContext.request.requestURI.contains('1') ? 'active' : ''}">
+         <a href="${pageContext.request.contextPath}/admin/package-history"
+            class="nav-link ${pageContext.request.requestURI.contains('/admin/package-history') ? 'active' : ''}">
              <i class="bi bi-clock-history"></i>
              <span class="menu-text">
                  Lịch sử mua gói
              </span>
-         </a>
-         <a href="${pageContext.request.contextPath}/"
-            class="nav-link ${pageContext.request.requestURI.contains('1') ? 'active' : ''}">
-             <i class="bi bi-grid"></i>
-             <span class="menu-text">
-                 Quản lý danh mục
-             </span>
-         </a>
-        
-
+         </a>        
     </div>
 
     <!-- FOOTER -->

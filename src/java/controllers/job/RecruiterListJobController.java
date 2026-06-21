@@ -62,7 +62,7 @@ public class RecruiterListJobController extends HttpServlet {
             }
 
             JobDAO jobDao = new JobDAO();
-
+            jobDao.updateExpiredJobs();
             
             // total records
             int totalJobs = jobDao.countJobs(keyword, statusFilter, userId);

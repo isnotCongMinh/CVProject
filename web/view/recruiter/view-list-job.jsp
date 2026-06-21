@@ -220,7 +220,9 @@
             <div class="main-content">
 
                 <main class="page-content">
-
+                    
+                <c:set var="locked"
+       value="${sessionScope.company.status == 'LOCKED'}"/>
                     <!-- HEADER -->
                     <div class="mb-4">
 
@@ -237,12 +239,14 @@
                     <!-- ACTION -->
                     <div class="d-flex justify-content-end mb-3">
 
-                        <a href="${pageContext.request.contextPath}/createjob"
-                           class="btn btn-primary">
+                        <c:if test="${!locked}">
+    <a href="${pageContext.request.contextPath}/createjob"
+       class="btn btn-primary">
 
-                            <i class="fa-solid fa-plus me-1"></i>
-                            Tạo job
-                        </a>
+        <i class="fa-solid fa-plus me-1"></i>
+        Tạo job
+    </a>
+</c:if>
 
                     </div>
                     <!-- FILTER -->
@@ -364,22 +368,35 @@
                                                         }
                                                     </td>
                                                     <td>
-                                                        <a href="detail-job?id=${job.jobId}"
-                                                           class="btn btn-outline-primary btn-sm">
-                                                            <i class="fa-solid fa-eye"></i>
-                                                        </a>
-                                                        <c:if test="${!job.status.getValue().equalsIgnoreCase('approve')}">
-                                                            <a href="${pageContext.request.contextPath}/edit-job?id=${job.jobId}"
-                                                               class="btn btn-outline-warning btn-sm">
-                                                                <i class="fa-solid fa-pen-to-square"></i>
-                                                            </a>  
-                                                        </c:if>
-                                                        <a href="${pageContext.request.contextPath}/delete-job?id=${job.jobId}"
-                                                           class="btn btn-outline-danger btn-sm"
-                                                           onclick="return confirm('Bạn có chắc muốn xóa công việc này không?')">
-                                                            <i class="fa-solid fa-trash"></i>
-                                                        </a>
-                                                    </td>
+
+    <!-- View luôn được phép -->
+    <a href="detail-job?id=${job.jobId}"
+       class="btn btn-outline-primary btn-sm">
+        <i class="fa-solid fa-eye"></i>
+    </a>
+
+    <!-- Chỉ hiện khi company chưa bị khóa -->
+    <c:if test="${!locked 
+              && !job.status.getValue().equalsIgnoreCase('deleted')}">
+
+    <c:if test="${!job.status.getValue().equalsIgnoreCase('approve')}">
+
+        <a href="${pageContext.request.contextPath}/edit-job?id=${job.jobId}"
+           class="btn btn-outline-warning btn-sm">
+            <i class="fa-solid fa-pen-to-square"></i>
+        </a>
+
+    </c:if>
+
+    <a href="${pageContext.request.contextPath}/delete-job?id=${job.jobId}"
+       class="btn btn-outline-danger btn-sm"
+       onclick="return confirm('Bạn có chắc muốn xóa công việc này không?')">
+        <i class="fa-solid fa-trash"></i>
+    </a>
+
+</c:if>
+
+</td>
                                                 </tr>
                                             </c:forEach>
                                         </c:otherwise>

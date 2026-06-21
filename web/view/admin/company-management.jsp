@@ -29,6 +29,31 @@
                 white-space:nowrap;
             }
 
+            .custom-pagination {
+                gap: 12px;
+            }
+
+            .custom-pagination .page-link {
+                border: none;
+                background: #e5e7eb;
+                color: #0f172a;
+                border-radius: 10px;
+                padding: 12px 18px;
+                font-size: 18px;
+                min-width: 52px;
+                text-align: center;
+            }
+
+            .custom-pagination .page-item.active .page-link {
+                background: #3b82f6;
+                color: white;
+            }
+
+            .custom-pagination .page-item.disabled .page-link {
+                opacity: 0.5;
+                pointer-events: none;
+            }
+
         </style>
 
     </head>
@@ -74,25 +99,31 @@
                                     <div class="col-md-3">
 
                                         <select name="status"
-                                                class="form-select">
+                                                class="form-select"
+                                                onchange="this.form.submit()">
 
-                                            <option value="">
+                                            <option value=""
+                                                    ${empty param.status ? 'selected' : ''}>
                                                 Tất cả trạng thái
                                             </option>
 
-                                            <option value="PENDING">
+                                            <option value="PENDING"
+                                                    ${param.status == 'PENDING' ? 'selected' : ''}>
                                                 Đang chờ xét duyệt
                                             </option>
 
-                                            <option value="APPROVED">
+                                            <option value="APPROVED"
+                                                    ${param.status == 'APPROVED' ? 'selected' : ''}>
                                                 Đã chấp nhận
                                             </option>
 
-                                            <option value="REJECTED">
+                                            <option value="REJECTED"
+                                                    ${param.status == 'REJECTED' ? 'selected' : ''}>
                                                 Đã từ chối
                                             </option>
 
-                                            <option value="LOCKED">
+                                            <option value="LOCKED"
+                                                    ${param.status == 'LOCKED' ? 'selected' : ''}>
                                                 Đã khóa
                                             </option>
 
@@ -102,21 +133,26 @@
 
                                     <div class="col-md-3">
                                         <select name="sort"
-                                                class="form-select">
+                                                class="form-select"
+                                                onchange="this.form.submit()">
 
-                                            <option value="newest">
+                                            <option value="newest"
+                                                    ${param.sort == 'newest' ? 'selected' : ''}>
                                                 Ngày tạo mới nhất
                                             </option>
 
-                                            <option value="oldest">
+                                            <option value="oldest"
+                                                    ${param.sort == 'oldest' ? 'selected' : ''}>
                                                 Ngày tạo cũ nhất
                                             </option>
 
-                                            <option value="nameAsc">
+                                            <option value="nameAsc"
+                                                    ${param.sort == 'nameAsc' ? 'selected' : ''}>
                                                 Tên A-Z
                                             </option>
 
-                                            <option value="nameDesc">
+                                            <option value="nameDesc"
+                                                    ${param.sort == 'nameDesc' ? 'selected' : ''}>
                                                 Tên Z-A
                                             </option>
 
@@ -329,7 +365,36 @@
                         </div>
 
                     </div>
+                    <c:if test="${totalPages > 1}">
+                        <nav class="mt-4">
+                            <ul class="pagination custom-pagination justify-content-center">
 
+                                <li class="page-item ${currentPage == 1 ? 'disabled' : ''}">
+                                    <a class="page-link"
+                                       href="${pageContext.request.contextPath}/admin/company-management?page=${currentPage - 1}&keyword=${param.keyword}&status=${param.status}&sort=${param.sort}">
+                                        Trước
+                                    </a>
+                                </li>
+
+                                <c:forEach begin="1" end="${totalPages}" var="i">
+                                    <li class="page-item ${i == currentPage ? 'active' : ''}">
+                                        <a class="page-link"
+                                           href="${pageContext.request.contextPath}/admin/company-management?page=${i}&keyword=${param.keyword}&status=${param.status}&sort=${param.sort}">
+                                            ${i}
+                                        </a>
+                                    </li>
+                                </c:forEach>
+
+                                <li class="page-item ${currentPage == totalPages ? 'disabled' : ''}">
+                                    <a class="page-link"
+                                       href="${pageContext.request.contextPath}/admin/company-management?page=${currentPage + 1}&keyword=${param.keyword}&status=${param.status}&sort=${param.sort}">
+                                        Sau
+                                    </a>
+                                </li>
+
+                            </ul>
+                        </nav>
+                    </c:if>
                 </div>
             </main>
         </div>

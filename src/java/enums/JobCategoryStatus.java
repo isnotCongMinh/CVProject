@@ -2,7 +2,8 @@ package enums;
 
 public enum JobCategoryStatus {
     ACTIVE("active"),
-    INACTIVE("inactive");
+    INACTIVE("inactive"),
+    DELETED("deleted");
 
     private final String value;
 

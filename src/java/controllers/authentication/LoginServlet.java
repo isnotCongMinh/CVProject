@@ -201,22 +201,23 @@ public class LoginServlet extends HttpServlet {
                 }
 
                 // Công ty bị khóa
-                if (company != null
-                        && company.getStatus()
-                        == CompanyStatus.LOCKED) {
+//                if (company != null
+//                        && company.getStatus()
+//                        == CompanyStatus.LOCKED) {
+//
+//                    request.setAttribute(
+//                            "company",
+//                            company);
+//
+//                    request.getRequestDispatcher(
+//                            "/view/admin/company-banned.jsp")
+//                            .forward(
+//                                    request,
+//                                    response);
+//
+//                    return;
+//                }
 
-                    request.setAttribute(
-                            "company",
-                            company);
-
-                    request.getRequestDispatcher(
-                            "/view/admin/company-banned.jsp")
-                            .forward(
-                                    request,
-                                    response);
-
-                    return;
-                }
 
                 // APPROVED
                 response.sendRedirect(

@@ -375,5 +375,93 @@ public class EmailTemplateUtil {
 
     return wrapper("Job Rejected", content);
 }
+public static String candidateApproved(
+        String fullName,
+        String jobTitle) {
 
+    String content = """
+        <h2 style="color:#16a34a;">
+            🎉 Hồ sơ ứng tuyển đã được duyệt
+        </h2>
+
+        <p>Xin chào,
+    """
+            + fullName
+            + """
+        </p>
+
+        <p>
+            Chúc mừng! Hồ sơ ứng tuyển của bạn đã được nhà tuyển dụng xem xét và chấp thuận.
+        </p>
+
+        <div style="
+            background:#f0fdf4;
+            border-left:4px solid #16a34a;
+            padding:15px;
+            margin:20px 0;">
+
+            <strong>Vị trí:</strong><br><br>
+    """
+            + jobTitle
+            + """
+        </div>
+
+        <p>
+            Nhà tuyển dụng có thể sẽ liên hệ với bạn trong thời gian sớm nhất.
+        </p>
+        """;
+
+    return wrapper("Application Approved", content);
+}
+public static String candidateRejected(
+        String fullName,
+        String jobTitle,
+        String reason) {
+
+    String content = """
+        <h2 style="color:#dc2626;">
+            ❌ Hồ sơ ứng tuyển chưa phù hợp
+        </h2>
+
+        <p>Xin chào,
+    """
+            + fullName
+            + """
+        </p>
+
+        <p>
+            Cảm ơn bạn đã quan tâm tới vị trí tuyển dụng dưới đây.
+        </p>
+
+        <div style="
+            background:#f8fafc;
+            border-left:4px solid #2563eb;
+            padding:15px;
+            margin:20px 0;">
+
+            <strong>Vị trí:</strong><br><br>
+    """
+            + jobTitle
+            + """
+        </div>
+
+        <div style="
+            background:#fef2f2;
+            border-left:4px solid #dc2626;
+            padding:15px;
+            margin:20px 0;">
+
+            <strong>Lý do:</strong><br><br>
+    """
+            + reason
+            + """
+        </div>
+
+        <p>
+            Chúc bạn sớm tìm được công việc phù hợp.
+        </p>
+        """;
+
+    return wrapper("Application Rejected", content);
+}
 }

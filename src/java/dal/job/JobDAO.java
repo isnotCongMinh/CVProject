@@ -18,7 +18,7 @@ public class JobDAO extends DAO {
         try {
             String sql = """
                 SELECT COUNT(*) AS total
-                FROM tb_jobs j where 1 = 1
+                FROM tb_jobs j where 1 = 1 AND j.status <> 'DELETED'
                 """;
             if (userId != null && !userId.isBlank()) {
                 sql += " and j.user_created = ? ";
@@ -67,6 +67,7 @@ public class JobDAO extends DAO {
                     SELECT *
                     FROM tb_jobs j
                     where 1 = 1
+                    AND j.status <> 'DELETED'
                     """;
             if (userId != null && !userId.isBlank()) {
                 sql += " and j.user_created = ? ";
@@ -218,7 +219,7 @@ public class JobDAO extends DAO {
         try {
             String sql = """
                 SELECT COUNT(*) AS total
-                FROM tb_jobs j where 1 = 1
+                FROM tb_jobs j where 1 = 1 AND j.status <> 'DELETED'
                 """;
 
             if (userId != null && !userId.isBlank()) {
@@ -299,7 +300,7 @@ public class JobDAO extends DAO {
             String sql = """
                     SELECT *
                     FROM tb_jobs j
-                    where 1 = 1
+                    where 1 = 1 AND j.status <> 'DELETED'
                     """;
             if (userId != null && !userId.isBlank()) {
                 sql += " and j.user_created = ? ";
@@ -443,6 +444,29 @@ public class JobDAO extends DAO {
         return total;
     }
 
+    public boolean canRecruiterManageJob(String jobId, String userId,
+            String companyId) {
+        String sql = """
+                SELECT COUNT(*)
+                FROM tb_jobs
+                WHERE job_id = ?
+                  AND (user_created = ? OR company_id = ?)
+                """;
+
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, jobId);
+            ps.setString(2, userId == null ? "" : userId);
+            ps.setString(3, companyId == null ? "" : companyId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() && rs.getInt(1) > 0;
+            }
+        } catch (SQLException e) {
+            status = e.getMessage();
+            throw new IllegalArgumentException(
+                    "Không thể kiểm tra quyền quản lý tin tuyển dụng.", e);
+        }
+    }
+
     
     
     
@@ -545,53 +569,39 @@ public class JobDAO extends DAO {
         return false;
     }
 
-    public boolean deleteJob(String jobId) {
+   public boolean deleteJob(String jobId) {
 
-        try {
+    String sql = """
+        UPDATE tb_jobs
+        SET status = ?,
+            updated_at = GETDATE()
+        WHERE job_id = ?
+        """;
 
-            connection.setAutoCommit(false);
+    try {
 
-            // 1. Xóa skill
-            PreparedStatement st1
-                    = connection.prepareStatement(
-                            "DELETE FROM tb_job_skill WHERE job_id = ?");
+        PreparedStatement st =
+                connection.prepareStatement(sql);
 
-            st1.setString(1, jobId);
-            st1.executeUpdate();
+        st.setString(
+                1,
+                JobStatus.DELETED.name()
+        );
 
-            // 2. Xóa application
-            PreparedStatement st2
-                    = connection.prepareStatement(
-                            "DELETE FROM tb_cv_apply WHERE job_id = ?");
+        st.setString(
+                2,
+                jobId
+        );
 
-            st2.setString(1, jobId);
-            st2.executeUpdate();
+        return st.executeUpdate() > 0;
 
-            // 3. Xóa job
-            PreparedStatement st3
-                    = connection.prepareStatement(
-                            "DELETE FROM tb_jobs WHERE job_id = ?");
+    } catch (Exception e) {
 
-            st3.setString(1, jobId);
-
-            int result = st3.executeUpdate();
-
-            connection.commit();
-
-            return result > 0;
-
-        } catch (Exception e) {
-
-            try {
-                connection.rollback();
-            } catch (Exception ex) {
-            }
-
-            e.printStackTrace();
-        }
-
-        return false;
+        e.printStackTrace();
     }
+
+    return false;
+}
 
     public Job getJobById(String jobId) {
 
@@ -823,4 +833,32 @@ public class JobDAO extends DAO {
 
         return false;
     }
+    public void updateExpiredJobs() {
+
+    String sql = """
+        UPDATE tb_jobs
+        SET status = ?
+        WHERE status = ?
+        AND CAST(expired_at AS DATE) < CAST(GETDATE() AS DATE)
+        """;
+
+    try {
+
+        PreparedStatement st =
+                connection.prepareStatement(sql);
+
+        st.setString(
+                1,
+                JobStatus.EXPIRED.name());
+
+        st.setString(
+                2,
+                JobStatus.APPROVE.name());
+
+        st.executeUpdate();
+
+    } catch (Exception e) {
+        e.printStackTrace();
+    }
+}
 }

@@ -1,6 +1,7 @@
 package controllers.company;
 
 import dal.CompanyDAO;
+import enums.CompanyStatus;
 import enums.Role;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.MultipartConfig;
@@ -41,8 +42,8 @@ public class RecruiterUpdateCompanyServlet extends HttpServlet {
     private static final String UPDATE_COMPANY_URL = "/view/company/updateRecruiterCompany.jsp";
     private static final String LOGO_UPLOAD_PATH = "/uploads/company-logos";
     private static final long MAX_IMAGE_SIZE = 10L * 1024L * 1024L;
-    private static final String TAX_CODE_MESSAGE =
-            "Mã số thuế phải gồm 10 chữ số hoặc 10 chữ số - 3 chữ số.";
+    private static final String TAX_CODE_MESSAGE
+            = "Mã số thuế phải gồm 10 chữ số hoặc 10 chữ số - 3 chữ số.";
     private static final Set<String> ALLOWED_IMAGE_EXTENSIONS = new HashSet<>(
             Set.of("jpg", "jpeg", "png", "webp")
     );
@@ -58,7 +59,15 @@ public class RecruiterUpdateCompanyServlet extends HttpServlet {
 
         CompanyDAO companyDAO = new CompanyDAO();
         Company company = companyDAO.getCompanyByUserCreated(sessionUser.getUserId());
+        if (company != null
+                && company.getStatus() == CompanyStatus.LOCKED) {
 
+            response.sendRedirect(
+                    request.getContextPath()
+                    + "/recruiter/detail-companies");
+
+            return;
+        }
         if (company == null) {
             company = new Company();
             company.setUserCreated(sessionUser.getUserId());

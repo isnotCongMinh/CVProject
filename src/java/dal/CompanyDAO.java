@@ -919,4 +919,99 @@ public class CompanyDAO extends DBContext {
         return list;
     }
 
+    public int countCompanies(String keyword, CompanyStatus status) {
+
+        StringBuilder sql = new StringBuilder("""
+        SELECT COUNT(*)
+        FROM tb_companies
+        WHERE company_name LIKE ?
+    """);
+
+        if (status != null) {
+            sql.append(" AND status = ?");
+        }
+
+        try (PreparedStatement ps = connection.prepareStatement(sql.toString())) {
+
+            ps.setString(1, "%" + keyword + "%");
+
+            if (status != null) {
+                ps.setString(2, status.name());
+            }
+
+            ResultSet rs = ps.executeQuery();
+
+            if (rs.next()) {
+                return rs.getInt(1);
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return 0;
+    }
+
+    public List<Company> searchCompanies(
+            String keyword,
+            CompanyStatus status,
+            String sort,
+            int page,
+            int pageSize) {
+
+        List<Company> list = new ArrayList<>();
+
+        StringBuilder sql = new StringBuilder("""
+        SELECT *
+        FROM tb_companies
+        WHERE company_name LIKE ?
+    """);
+
+        if (status != null) {
+            sql.append(" AND status = ?");
+        }
+
+        switch (sort) {
+            case "oldest":
+                sql.append(" ORDER BY created_at ASC ");
+                break;
+            case "nameAsc":
+                sql.append(" ORDER BY company_name ASC ");
+                break;
+            case "nameDesc":
+                sql.append(" ORDER BY company_name DESC ");
+                break;
+            default:
+                sql.append(" ORDER BY created_at DESC ");
+                break;
+        }
+
+        sql.append(" OFFSET ? ROWS FETCH NEXT ? ROWS ONLY ");
+
+        try (PreparedStatement ps = connection.prepareStatement(sql.toString())) {
+
+            int index = 1;
+
+            ps.setString(index++, "%" + keyword + "%");
+
+            if (status != null) {
+                ps.setString(index++, status.name());
+            }
+
+            ps.setInt(index++, (page - 1) * pageSize);
+            ps.setInt(index, pageSize);
+
+            ResultSet rs = ps.executeQuery();
+
+            while (rs.next()) {
+                list.add(mapCompany(rs));
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return list;
+    }
+
 }

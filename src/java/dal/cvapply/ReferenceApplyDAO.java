@@ -2,6 +2,7 @@ package dal.cvapply;
 
 import dal.DAO;
 import java.sql.*;
+import java.util.ArrayList;
 import java.util.List;
 import model.cvapply.ReferenceApply;
 
@@ -38,5 +39,35 @@ public class ReferenceApplyDAO extends DAO {
             e.printStackTrace();
             throw new IllegalArgumentException("Hệ thống lỗi vui lòng thực hiện sau.");
         }
+    }
+
+    public List<ReferenceApply> getByCvApplyId(String cvApplyId) {
+        List<ReferenceApply> references = new ArrayList<>();
+        String sql = """
+                SELECT reference_id,
+                       cv_id,
+                       name
+                FROM tb_references_apply
+                WHERE cv_id = ?
+                ORDER BY name ASC, reference_id ASC
+                """;
+
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, cvApplyId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    ReferenceApply reference = new ReferenceApply();
+                    reference.setReferenceId(rs.getString("reference_id"));
+                    reference.setCvId(rs.getString("cv_id"));
+                    reference.setName(rs.getString("name"));
+                    references.add(reference);
+                }
+            }
+        } catch (SQLException e) {
+            status = e.getMessage();
+            throw new IllegalArgumentException(
+                    "Không thể tải người giới thiệu trong CV ứng tuyển.", e);
+        }
+        return references;
     }
 }
