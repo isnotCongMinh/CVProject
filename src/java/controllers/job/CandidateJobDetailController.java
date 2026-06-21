@@ -28,7 +28,6 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
-import java.util.Locale;
 import java.util.UUID;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.MultipartConfig;
@@ -63,12 +62,13 @@ import model.cvapply.ProjectApply;
 import model.cvapply.ReferenceApply;
 import model.cvapply.WorkExperienceApply;
 import utils.UploadFileUtils;
+import static utils.UploadFileUtils.MAX_FILE_SIZE;
 
 @WebServlet(urlPatterns = {"/job-detail"})
 @MultipartConfig(
-        fileSizeThreshold = 1024 * 1024,
-        maxFileSize = 1024 * 1024 * 10,
-        maxRequestSize = 1024 * 1024 * 12
+        fileSizeThreshold = 1024 * 1024 * 2,
+        maxFileSize = MAX_FILE_SIZE,
+        maxRequestSize = 10 * MAX_FILE_SIZE
 )
 public class CandidateJobDetailController extends HttpServlet {
 
@@ -86,7 +86,7 @@ public class CandidateJobDetailController extends HttpServlet {
             String id = request.getParameter("id");
             if (id == null || id.isBlank()) {
                 request.setAttribute("type", "error");
-                request.setAttribute("mess", "Khong tim thay job");
+                request.setAttribute("mess", "Không tìm thấy job");
                 request.setAttribute("href", request.getContextPath() + "/jobs");
                 return;
             }
@@ -94,7 +94,7 @@ public class CandidateJobDetailController extends HttpServlet {
             Job job = new JobDAO().getJobDetail(id);
             if (job == null || job.getJobId() == null) {
                 request.setAttribute("type", "error");
-                request.setAttribute("mess", "Khong tim thay job");
+                request.setAttribute("mess", "Không tìm thấy job");
                 request.setAttribute("href", request.getContextPath() + "/jobs");
                 return;
             }
@@ -109,10 +109,11 @@ public class CandidateJobDetailController extends HttpServlet {
             List<Skill> skillList = new SkillDAO().getListSkillByJobId(job.getJobId());
             List<Cv> systemCvList = new ArrayList<>();
             List<CvAttachment> attachedCvList = new ArrayList<>();
+            //check apply cv
             boolean applied = false;
             if (candidate != null) {
                 systemCvList = new CvDAO().getAllCV("", "", 1, 100, candidate.getCandidateId());
-                attachedCvList = new CvAttachmentDAO().getByCandidateId(candidate.getCandidateId());
+                attachedCvList = new CvAttachmentDAO().getListCvAttachmentByCandidateId(candidate.getCandidateId());
                 applied = new CvApplyDAO().hasApplied(job.getJobId(), candidate.getCandidateId());
             }
 
@@ -146,16 +147,17 @@ public class CandidateJobDetailController extends HttpServlet {
         User user = (User) request.getSession().getAttribute("user");
         if (user == null || user.getRole() == null || !user.getRole().getValue().equalsIgnoreCase("candidate")) {
             request.setAttribute("type", "error");
-            request.setAttribute("mess", "Ban can dang nhap bang tai khoan ung vien de ung tuyen.");
+            request.setAttribute("mess", "Bạn cần đăng nhập bằng tài khoản ứng viên để ứng tuyển.");
             request.setAttribute("href", request.getContextPath() + "/login");
             request.getRequestDispatcher(URL_FE).forward(request, response);
             return;
         }
 
+        //check candidate
         Candidate candidate = new CandidateDAO().getCandidateDetailByUserId(user.getUserId());
         if (candidate == null || candidate.getCandidateId() == null) {
             request.setAttribute("type", "error");
-            request.setAttribute("mess", "Khong tim thay thong tin ung vien.");
+            request.setAttribute("mess", "Không tìm thấy thông tin ứng viên.");
             request.getRequestDispatcher(URL_FE).forward(request, response);
             return;
         }
@@ -168,19 +170,20 @@ public class CandidateJobDetailController extends HttpServlet {
                 return;
             }
 
+            // check job expired
             if (job.getExpiredAt() != null && job.getExpiredAt().toLocalDate().isBefore(LocalDateTime.now().toLocalDate())) {
                 request.setAttribute("type", "error");
                 request.setAttribute("mess", "Tin tuyển dụng đã hết hạn nộp hồ sơ.");
                 return;
             }
 
-            String selectedCvIdAndType = request.getParameter("selectedCvId");
+            String selectedCvIdAndType = request.getParameter("selectedCvId"); 
 
-            String selectedCvId = selectedCvIdAndType.split("\\|")[0];
-            String type = selectedCvIdAndType.split("\\|")[1];
+            String selectedCvId = selectedCvIdAndType.split("\\|")[0]; 
+            String type = selectedCvIdAndType.split("\\|")[1]; 
 
             CvApplyDAO cvApplyDAO = new CvApplyDAO();
-            // check candidate apply job ??
+            // check candidate apply job 
             if (cvApplyDAO.hasApplied(jobId, candidate.getCandidateId())) {
                 request.setAttribute("type", "error");
                 request.setAttribute("mess", "Bạn đã ứng tuyển công việc này");
@@ -354,14 +357,8 @@ public class CandidateJobDetailController extends HttpServlet {
                     return;
                 }
 
-                String fileName = uploadedCv.getSubmittedFileName();
-                String extension = getExtension(fileName).toLowerCase(Locale.ROOT);
-                if (!extension.equals(".pdf") && !extension.equals(".doc") && !extension.equals(".docx")) {
-                    request.setAttribute("type", "error");
-                    request.setAttribute("mess", "Chi chấp nhận file với định dạng PDF, DOC hoặc DOCX.");
-                    return;
-                }
-                // upload file to Cloudinary
+              
+                
                 Path cvUpload = UploadFileUtils.uploadFile(uploadedCv);
                 String url = cvUpload == null
                         ? null
@@ -462,7 +459,7 @@ public class CandidateJobDetailController extends HttpServlet {
         List<Skill> skillList = new SkillDAO().getListSkillByJobId(job.getJobId());
 
         List<Cv> systemCvList = new CvDAO().getAllCV("", "", 1, 100, candidate.getCandidateId());
-        List<CvAttachment> attachedCvList = new CvAttachmentDAO().getByCandidateId(candidate.getCandidateId());
+        List<CvAttachment> attachedCvList = new CvAttachmentDAO().getListCvAttachmentByCandidateId(candidate.getCandidateId());
         boolean applied = new CvApplyDAO().hasApplied(job.getJobId(), candidate.getCandidateId());
 
         request.setAttribute("skillList", skillList);

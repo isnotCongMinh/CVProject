@@ -1,6 +1,7 @@
 package dal.skill;
 
 import dal.DAO;
+import enums.JobCategoryStatus;
 import enums.SkillStatus;
 import java.sql.*;
 import java.util.ArrayList;
@@ -24,11 +25,14 @@ public class SkillDAO extends DAO {
                        updated_at
                 FROM tb_skills
                 WHERE job_category_id = ?
+                  AND LOWER(LTRIM(RTRIM(status))) IN (LOWER(?), LOWER(?))
                 ORDER BY created_at DESC, skill_id ASC
                 """;
 
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setString(1, jobCategoryId);
+            ps.setString(2, SkillStatus.ACTIVE.getValue());
+            ps.setString(3, SkillStatus.INACTIVE.getValue());
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     Skill skill = new Skill();
@@ -59,27 +63,6 @@ public class SkillDAO extends DAO {
         return skillList;
     }
 
-    public boolean hasActiveSkillsByCategoryId(String jobCategoryId) {
-        String sql = """
-                SELECT COUNT(*)
-                FROM tb_skills
-                WHERE job_category_id = ?
-                  AND LOWER(status) = ?
-                """;
-
-        try (PreparedStatement ps = connection.prepareStatement(sql)) {
-            ps.setString(1, jobCategoryId);
-            ps.setString(2, SkillStatus.ACTIVE.getValue());
-            try (ResultSet rs = ps.executeQuery()) {
-                return rs.next() && rs.getInt(1) > 0;
-            }
-        } catch (SQLException e) {
-            status = e.getMessage();
-            throw new IllegalArgumentException(
-                    "Không thể kiểm tra kỹ năng đang hoạt động.", e);
-        }
-    }
-
     public Skill getSkillById(String skillId) {
         String sql = """
                 SELECT skill_id,
@@ -104,6 +87,33 @@ public class SkillDAO extends DAO {
         }
     }
 
+    public Skill findSkillByNormalizedNameIncludingDeleted(String name) {
+        String sql = """
+                SELECT TOP 1
+                       skill_id,
+                       job_category_id,
+                       name,
+                       status,
+                       icon_url,
+                       created_at,
+                       updated_at
+                FROM tb_skills
+                WHERE LOWER(LTRIM(RTRIM(name)))
+                      = LOWER(LTRIM(RTRIM(?)))
+                ORDER BY skill_id
+                """;
+
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, name);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? mapSkill(rs) : null;
+            }
+        } catch (SQLException e) {
+            status = e.getMessage();
+            throw new IllegalArgumentException("Không thể tìm kỹ năng theo tên.", e);
+        }
+    }
+
     public boolean existsByName(String name) {
         return existsByNameExceptId(name, null);
     }
@@ -112,14 +122,15 @@ public class SkillDAO extends DAO {
         StringBuilder sql = new StringBuilder("""
                 SELECT COUNT(*)
                 FROM tb_skills
-                WHERE LOWER(LTRIM(RTRIM(name))) = LOWER(?)
+                WHERE LOWER(LTRIM(RTRIM(name)))
+                      = LOWER(LTRIM(RTRIM(?)))
                 """);
         if (excludedSkillId != null && !excludedSkillId.isBlank()) {
             sql.append(" AND skill_id <> ?");
         }
 
         try (PreparedStatement ps = connection.prepareStatement(sql.toString())) {
-            ps.setString(1, name.trim());
+            ps.setString(1, name);
             if (excludedSkillId != null && !excludedSkillId.isBlank()) {
                 ps.setString(2, excludedSkillId);
             }
@@ -152,20 +163,27 @@ public class SkillDAO extends DAO {
     }
 
     public boolean updateSkill(Skill skill) {
+        return updateSkillNameAndCategory(
+                skill.getSkillId(), skill.getName(), skill.getJobCategoryId());
+    }
+
+    public boolean updateSkillNameAndCategory(String skillId, String name,
+            String targetCategoryId) {
         String sql = """
                 UPDATE tb_skills
                 SET name = ?,
-                    status = ?,
+                    job_category_id = ?,
                     updated_at = GETDATE()
                 WHERE skill_id = ?
-                  AND job_category_id = ?
+                  AND LOWER(LTRIM(RTRIM(status))) IN (LOWER(?), LOWER(?))
                 """;
 
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
-            ps.setString(1, skill.getName());
-            ps.setString(2, skill.getStatus().getValue());
-            ps.setString(3, skill.getSkillId());
-            ps.setString(4, skill.getJobCategoryId());
+            ps.setString(1, name);
+            ps.setString(2, targetCategoryId);
+            ps.setString(3, skillId);
+            ps.setString(4, SkillStatus.ACTIVE.getValue());
+            ps.setString(5, SkillStatus.INACTIVE.getValue());
             return ps.executeUpdate() == 1;
         } catch (SQLException e) {
             status = e.getMessage();
@@ -173,24 +191,120 @@ public class SkillDAO extends DAO {
         }
     }
 
+    public boolean moveSkillToCategory(String skillId, String targetCategoryId) {
+        String sql = """
+                UPDATE tb_skills
+                SET job_category_id = ?,
+                    updated_at = GETDATE()
+                WHERE skill_id = ?
+                  AND LOWER(LTRIM(RTRIM(status))) IN (LOWER(?), LOWER(?))
+                """;
+
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, targetCategoryId);
+            ps.setString(2, skillId);
+            ps.setString(3, SkillStatus.ACTIVE.getValue());
+            ps.setString(4, SkillStatus.INACTIVE.getValue());
+            return ps.executeUpdate() == 1;
+        } catch (SQLException e) {
+            status = e.getMessage();
+            throw new IllegalArgumentException("Không thể chuyển danh mục kỹ năng.", e);
+        }
+    }
+
+    public boolean restoreSkill(String skillId) {
+        String sql = """
+                UPDATE tb_skills
+                SET status = ?,
+                    updated_at = GETDATE()
+                WHERE skill_id = ?
+                  AND LOWER(LTRIM(RTRIM(status))) = LOWER(?)
+                """;
+
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, SkillStatus.ACTIVE.getValue());
+            ps.setString(2, skillId);
+            ps.setString(3, SkillStatus.DELETED.getValue());
+            return ps.executeUpdate() == 1;
+        } catch (SQLException e) {
+            status = e.getMessage();
+            throw new IllegalArgumentException("Không thể khôi phục kỹ năng.", e);
+        }
+    }
+
+    public boolean restoreAndMoveSkill(String skillId, String targetCategoryId) {
+        String sql = """
+                UPDATE tb_skills
+                SET job_category_id = ?,
+                    status = ?,
+                    updated_at = GETDATE()
+                WHERE skill_id = ?
+                  AND LOWER(LTRIM(RTRIM(status))) = LOWER(?)
+                """;
+
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, targetCategoryId);
+            ps.setString(2, SkillStatus.ACTIVE.getValue());
+            ps.setString(3, skillId);
+            ps.setString(4, SkillStatus.DELETED.getValue());
+            return ps.executeUpdate() == 1;
+        } catch (SQLException e) {
+            status = e.getMessage();
+            throw new IllegalArgumentException(
+                    "Không thể khôi phục và chuyển kỹ năng.", e);
+        }
+    }
+
     public boolean updateSkillStatus(String skillId, String jobCategoryId,
             SkillStatus skillStatus) {
+        if (skillStatus != SkillStatus.ACTIVE
+                && skillStatus != SkillStatus.INACTIVE) {
+            throw new IllegalArgumentException("Trạng thái đích không hợp lệ.");
+        }
+
+        SkillStatus currentStatus = skillStatus == SkillStatus.ACTIVE
+                ? SkillStatus.INACTIVE : SkillStatus.ACTIVE;
         String sql = """
                 UPDATE tb_skills
                 SET status = ?,
                     updated_at = GETDATE()
                 WHERE skill_id = ?
                   AND job_category_id = ?
+                  AND LOWER(LTRIM(RTRIM(status))) = LOWER(?)
                 """;
 
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setString(1, skillStatus.getValue());
             ps.setString(2, skillId);
             ps.setString(3, jobCategoryId);
+            ps.setString(4, currentStatus.getValue());
             return ps.executeUpdate() == 1;
         } catch (SQLException e) {
             status = e.getMessage();
             throw new IllegalArgumentException("Không thể cập nhật trạng thái kỹ năng.", e);
+        }
+    }
+
+    public boolean softDeleteSkill(String skillId, String jobCategoryId) {
+        String sql = """
+                UPDATE tb_skills
+                SET status = ?,
+                    updated_at = GETDATE()
+                WHERE skill_id = ?
+                  AND job_category_id = ?
+                  AND LOWER(LTRIM(RTRIM(status))) IN (LOWER(?), LOWER(?))
+                """;
+
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, SkillStatus.DELETED.getValue());
+            ps.setString(2, skillId);
+            ps.setString(3, jobCategoryId);
+            ps.setString(4, SkillStatus.ACTIVE.getValue());
+            ps.setString(5, SkillStatus.INACTIVE.getValue());
+            return ps.executeUpdate() == 1;
+        } catch (SQLException e) {
+            status = e.getMessage();
+            throw new IllegalArgumentException("Không thể xóa kỹ năng.", e);
         }
     }
 
@@ -271,12 +385,23 @@ public class SkillDAO extends DAO {
         try {
             List<Skill> skillList = new ArrayList<>();
             String sql = """
-                         SELECT * 
-                         FROM tb_skills
-                         WHERE LOWER(status) = ?
+                         SELECT s.skill_id,
+                                s.job_category_id,
+                                s.name,
+                                s.status,
+                                s.icon_url,
+                                s.created_at,
+                                s.updated_at
+                         FROM tb_skills s
+                         INNER JOIN tb_job_categories jc
+                             ON jc.job_category_id = s.job_category_id
+                         WHERE LOWER(LTRIM(RTRIM(s.status))) = LOWER(?)
+                           AND LOWER(LTRIM(RTRIM(jc.status))) = LOWER(?)
+                         ORDER BY s.name
                          """;
             PreparedStatement ps = this.connection.prepareStatement(sql);
             ps.setString(1, SkillStatus.ACTIVE.getValue());
+            ps.setString(2, JobCategoryStatus.ACTIVE.getValue());
             ResultSet rs = ps.executeQuery();
             while (rs.next()) {
                 Skill skill = new Skill();
@@ -342,6 +467,38 @@ public class SkillDAO extends DAO {
         }
     }
 
+    public List<Skill> getSkillsByCvApplyId(String cvApplyId) {
+        List<Skill> skills = new ArrayList<>();
+        String sql = """
+                SELECT s.skill_id,
+                       s.job_category_id,
+                       s.name,
+                       s.status,
+                       s.icon_url,
+                       s.created_at,
+                       s.updated_at
+                FROM tb_cv_apply_skill cas
+                INNER JOIN tb_skills s
+                    ON s.skill_id = cas.skill_id
+                WHERE cas.cv_apply_id = ?
+                ORDER BY s.name ASC, s.skill_id ASC
+                """;
+
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, cvApplyId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    skills.add(mapSkill(rs));
+                }
+            }
+        } catch (SQLException e) {
+            status = e.getMessage();
+            throw new IllegalArgumentException(
+                    "Không thể tải kỹ năng trong CV ứng tuyển.", e);
+        }
+        return skills;
+    }
+
     public void deleteCvSkillByCvId(String id) {
         try {
             String sql = """
@@ -365,10 +522,14 @@ public class SkillDAO extends DAO {
     List<Skill> list = new ArrayList<>();
 
     String sql = """
-        SELECT skill_id,
-               name
-        FROM tb_skills
-        WHERE LOWER(status) = ?
+        SELECT s.skill_id,
+               s.name
+        FROM tb_skills s
+        INNER JOIN tb_job_categories jc
+            ON jc.job_category_id = s.job_category_id
+        WHERE LOWER(LTRIM(RTRIM(s.status))) = LOWER(?)
+          AND LOWER(LTRIM(RTRIM(jc.status))) = LOWER(?)
+        ORDER BY s.name
         """;
 
     try {
@@ -376,6 +537,7 @@ public class SkillDAO extends DAO {
         PreparedStatement st =
                 connection.prepareStatement(sql);
         st.setString(1, SkillStatus.ACTIVE.getValue());
+        st.setString(2, JobCategoryStatus.ACTIVE.getValue());
 
         ResultSet rs =
                 st.executeQuery();
@@ -402,6 +564,48 @@ public class SkillDAO extends DAO {
 
     return list;
 }
+
+    public List<Skill> getSkillsForJobEdit(String jobId) {
+        List<Skill> list = new ArrayList<>();
+        String sql = """
+                SELECT s.skill_id,
+                       s.name
+                FROM tb_skills s
+                INNER JOIN tb_job_categories jc
+                    ON jc.job_category_id = s.job_category_id
+                WHERE (
+                        LOWER(LTRIM(RTRIM(s.status))) = LOWER(?)
+                    AND LOWER(LTRIM(RTRIM(jc.status))) = LOWER(?)
+                )
+                   OR EXISTS (
+                        SELECT 1
+                        FROM tb_job_skill js
+                        WHERE js.job_id = ?
+                          AND js.skill_id = s.skill_id
+                   )
+                ORDER BY s.name
+                """;
+
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, SkillStatus.ACTIVE.getValue());
+            ps.setString(2, JobCategoryStatus.ACTIVE.getValue());
+            ps.setString(3, jobId);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    Skill skill = new Skill();
+                    skill.setSkillId(rs.getString("skill_id"));
+                    skill.setName(rs.getString("name"));
+                    list.add(skill);
+                }
+            }
+        } catch (SQLException e) {
+            status = e.getMessage();
+            throw new IllegalArgumentException(
+                    "Không thể tải danh sách kỹ năng để cập nhật tin tuyển dụng.", e);
+        }
+        return list;
+    }
 
 
     public static void main(String[] args) {

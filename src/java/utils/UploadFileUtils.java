@@ -17,8 +17,8 @@ public class UploadFileUtils {
     
     private static int TIME_LIMIT = 2;
 
-    private static final long MAX_IMAGE_SIZE = 5 * 1024 * 1024; // 5mb
-    private static final long MAX_FILE_SIZE = 20 * 1024 * 1024; // 20mb
+    public static final long MAX_IMAGE_SIZE = 10 * 1024 * 1024; // 10mb
+    public static final long MAX_FILE_SIZE = 20 * 1024 * 1024; // 20mb
 
     private static String getPathFromUrl(String url) {
         if (url == null || url.isBlank()) {
@@ -111,10 +111,10 @@ public class UploadFileUtils {
             return null;
         }
         if (!FileUtils.isImage(attachment)) {
-            throw new RuntimeException("File type not supported");
+            throw new IllegalArgumentException("Định dạng file không được hỗ trợ");
         }
         if (attachment.getSize() > MAX_IMAGE_SIZE) {
-            throw new RuntimeException("File size exceeded");
+            throw new IllegalArgumentException("Kích thước ảnh khong được vượt quá " + MAX_IMAGE_SIZE / 1024/ 1024 + "mb");
         }
         String originalFileName = FileUtils.getSubmittedFileName(attachment);
         Path targetDir = resolveSourceUploadRoot();
@@ -132,19 +132,19 @@ public class UploadFileUtils {
                 retry++;
             }
             if (!Files.exists(uploadedFilePath)) {
-                throw new RuntimeException("Upload failed: file not found after save");
+                throw new IllegalArgumentException("Tải lên thất bại: không tìm thấy tệp sau khi lưu.");
             }
             return uploadedFilePath;
         } catch (Exception e) {
-            System.out.println("Error when upload image: " + e.getMessage());
+            System.err.println("Error when upload image: " + e.getMessage());
             if (uploadedFilePath != null) {
                 try {
                     Files.deleteIfExists(uploadedFilePath);
                 } catch (IOException ignored) {
-                    System.out.println("Error delete file when upload image by: " + e.getMessage());
+                    System.err.println("Error delete file when upload image by: " + e.getMessage());
                 }
             }
-            throw new RuntimeException(e);
+            throw new IllegalArgumentException(e);
         }
     }
 
@@ -166,16 +166,16 @@ public class UploadFileUtils {
             return uploadedPaths;
 
         } catch (Exception e) {
-            System.out.println("Error when upload multi image: " + e.getMessage());
+            System.err.println("Error when upload multi image: " + e.getMessage());
             for (Path path : uploadedPaths) {
                 try {
                     Files.deleteIfExists(path);
                 } catch (IOException ignored) {
-                    System.out.println("Error delete rollback file: "
+                    System.err.println("Error delete rollback file: "
                             + path);
                 }
             }
-            throw new RuntimeException(e);
+            throw new IllegalArgumentException(e);
         }
     }
 
@@ -185,10 +185,10 @@ public class UploadFileUtils {
             return null;
         }
         if (!FileUtils.isOfficeFile(attachment)) {
-            throw new RuntimeException("File type not supported");
+            throw new IllegalArgumentException("Định dạng file không được hỗ trợ");
         }
         if (attachment.getSize() > MAX_FILE_SIZE) {
-            throw new RuntimeException("File size exceeded");
+            throw new IllegalArgumentException("Kịch thước file không được vượt quá " + MAX_FILE_SIZE / 1024/ 1024 + "mb");
         }
         String originalFileName = FileUtils.getSubmittedFileName(attachment);
         Path targetDir = resolveSourceUploadRoot();
@@ -202,19 +202,19 @@ public class UploadFileUtils {
                 retry++;
             }
             if (!Files.exists(uploadedFilePath)) {
-                throw new RuntimeException("Upload failed: file not found after save");
+                throw new IllegalArgumentException("Tải lên thất bại: không tìm thấy tệp sau khi lưu.");
             }
             return uploadedFilePath;
         } catch (Exception e) {
-            System.out.println("Error save file by: " + e.getMessage());
+            System.err.println("Error save file by: " + e.getMessage());
             if (targetDir != null) {
                 try {
                     Files.deleteIfExists(targetDir);
                 } catch (IOException ignored) {
-                    System.out.println("Error delete file when upload file by: " + e.getMessage());
+                    System.err.println("Error delete file when upload file by: " + e.getMessage());
                 }
             }
-            throw new RuntimeException(e);
+            throw new IllegalArgumentException(e);
         }
     }
 
@@ -234,16 +234,16 @@ public class UploadFileUtils {
             return uploadedPaths;
 
         } catch (Exception e) {
-            System.out.println("Error when upload multi image: " + e.getMessage());
+            System.err.println("Error when upload multi image: " + e.getMessage());
             for (Path path : uploadedPaths) {
                 try {
                     Files.deleteIfExists(path);
                 } catch (IOException ignored) {
-                    System.out.println("Error delete rollback file: "
+                    System.err.println("Error delete rollback file: "
                             + path);
                 }
             }
-            throw new RuntimeException(e);
+            throw new IllegalArgumentException(e);
         }
     }
 
@@ -253,7 +253,7 @@ public class UploadFileUtils {
             return null;
         }
         if (attachment.getSize() > MAX_FILE_SIZE) {
-            throw new RuntimeException("File size exceeded");
+            throw new IllegalArgumentException("Kích thước file không được vượt quá " + MAX_FILE_SIZE / 1024/ 1024 + "mb");
         }
         String originalFileName = FileUtils.getSubmittedFileName(attachment);
         Path targetDir = resolveSourceUploadRoot();
@@ -267,19 +267,19 @@ public class UploadFileUtils {
                 retry++;
             }
             if (!Files.exists(uploadedFilePath)) {
-                throw new RuntimeException("Upload failed: file not found after save");
+                throw new IllegalArgumentException("Tải lên thất bại: không tìm thấy tệp sau khi lưu.");
             }
             return uploadedFilePath;
         } catch (Exception e) {
-            System.out.println("Error save file by: " + e.getMessage());
+            System.err.println("Error save file by: " + e.getMessage());
             if (targetDir != null) {
                 try {
                     Files.deleteIfExists(targetDir);
                 } catch (IOException ignored) {
-                    System.out.println("Error delete file when upload file by: " + e.getMessage());
+                    System.err.println("Error delete file when upload file by: " + e.getMessage());
                 }
             }
-            throw new RuntimeException(e);
+            throw new IllegalArgumentException(e);
         }
     }
 
@@ -299,16 +299,16 @@ public class UploadFileUtils {
             return uploadedPaths;
 
         } catch (Exception e) {
-            System.out.println("Error when upload multi image: " + e.getMessage());
+            System.err.println("Error when upload multi image: " + e.getMessage());
             for (Path path : uploadedPaths) {
                 try {
                     Files.deleteIfExists(path);
                 } catch (IOException ignored) {
-                    System.out.println("Error delete rollback file: "
+                    System.err.println("Error delete rollback file: "
                             + path);
                 }
             }
-            throw new RuntimeException(e);
+            throw new IllegalArgumentException(e);
         }
     }
 
@@ -316,7 +316,7 @@ public class UploadFileUtils {
         try {
             Files.deleteIfExists(Path.of(filePath));
         } catch (Exception e) {
-            System.out.println("Error delete file by: " + e.getMessage());
+            System.err.println("Error delete file by: " + e.getMessage());
         }
     }
 
@@ -326,7 +326,7 @@ public class UploadFileUtils {
                 Files.deleteIfExists(Path.of(filePath));
             }
         } catch (Exception e) {
-            System.out.println("Error delete file by: " + e.getMessage());
+            System.err.println("Error delete file by: " + e.getMessage());
         }
     }
 
@@ -335,7 +335,7 @@ public class UploadFileUtils {
             String filePath = getPathFromUrl(url);
             Files.deleteIfExists(Path.of(filePath));
         } catch (Exception e) {
-            System.out.println("Error delete file by: " + e.getMessage());
+            System.err.println("Error delete file by: " + e.getMessage());
         }
     }
 
@@ -347,7 +347,7 @@ public class UploadFileUtils {
             }
 
         } catch (Exception e) {
-            System.out.println("Error delete file by: " + e.getMessage());
+            System.err.println("Error delete file by: " + e.getMessage());
         }
     }
 }

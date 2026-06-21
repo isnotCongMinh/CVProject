@@ -7,6 +7,7 @@ package controllers.job;
 import dal.JobSkillDAO;
 import dal.job.JobDAO;
 import dal.skill.SkillDAO;
+import enums.CompanyStatus;
 import enums.JobExperience;
 import enums.JobLevel;
 import enums.JobSalary;
@@ -24,6 +25,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
+import model.Company;
 import model.Job;
 
 /**
@@ -81,7 +83,26 @@ public class EditJobController extends HttpServlet {
         Job job
                 = dao.getJobById(jobId);
 
+Company company =
+        (Company) request.getSession()
+                .getAttribute("company");
 
+if(company.getStatus() == CompanyStatus.LOCKED){
+
+    request.setAttribute(
+            "type",
+            "error");
+
+    request.setAttribute(
+            "mess",
+            "Công ty của bạn đang bị khóa. Bạn không thể chỉnh sửa tuyển dụng.");
+
+    request.getRequestDispatcher(
+            "/view/public/notify.jsp")
+            .forward(request,response);
+
+    return;
+}
 
 
 
@@ -446,7 +467,7 @@ loadFormData(request, jobId);
 
     request.setAttribute(
             "skills",
-            skillDAO.getAllSkills()
+            skillDAO.getSkillsForJobEdit(jobId)
     );
 
     request.setAttribute(

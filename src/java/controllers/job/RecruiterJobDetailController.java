@@ -1,5 +1,6 @@
 package controllers.job;
 
+import dal.cvapply.CvApplyDAO;
 import dal.job.JobDAO;
 import dal.skill.SkillDAO;
 import java.io.IOException;
@@ -14,6 +15,8 @@ import java.util.List;
 import java.util.stream.Collectors;
 import model.Job;
 import model.Skill;
+import model.User;
+import utils.RecruiterJobAccessUtils;
 
 @WebServlet(urlPatterns = {"/recruiter/detail-job"})
 public class RecruiterJobDetailController extends HttpServlet {
@@ -23,15 +26,37 @@ public class RecruiterJobDetailController extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+        User recruiter = RecruiterJobAccessUtils
+                .getAuthenticatedRecruiter(request);
+        if (recruiter == null) {
+            response.sendRedirect(request.getContextPath() + "/login");
+            return;
+        }
+
         try {
             String id = request.getParameter("id");
             if (id == null || id.isBlank()) {
-                request.setAttribute("type", "error" );
-                request.setAttribute("mess", "Không tìm thấy job"); 
-                request.setAttribute("href", request.getContextPath() + "/recruiter/job-list");
+                response.sendRedirect(
+                        request.getContextPath() + "/recruiter/job-list");
+                return;
             }
             JobDAO jobDao = new JobDAO();
+
+            jobDao.updateExpiredJobs();
+            if (!RecruiterJobAccessUtils.canManageJob(
+                    request, jobDao, id, recruiter)) {
+                response.sendRedirect(
+                        request.getContextPath() + "/recruiter/job-list");
+                return;
+            }
+
+
             Job job = jobDao.getJobDetail(id);
+            if (job == null) {
+                response.sendRedirect(
+                        request.getContextPath() + "/recruiter/job-list");
+                return;
+            }
             
             SkillDAO skillDAO = new SkillDAO();
             List<Skill> skillList = skillDAO.getListSkillByJobId(job.getJobId());
@@ -47,12 +72,12 @@ public class RecruiterJobDetailController extends HttpServlet {
             request.setAttribute("updatedAtFormatted", job.getUpdatedAt().format(formatter));
             request.setAttribute("job", job);
             request.setAttribute("skills", skills);
-        } catch (Exception e) {
-            System.err.println("Error: " + e.getMessage());
-            request.setAttribute("type", "error" );
-            request.setAttribute("mess", "Hệ thống lỗi, vui lòng thử lại sau.");      
-        } finally {
+            request.setAttribute("applicationCount",
+                    new CvApplyDAO().getSummaryByJobId(id).getTotal());
             request.getRequestDispatcher(URL_FE).forward(request, response);
+        } catch (Exception e) {
+            response.sendRedirect(
+                    request.getContextPath() + "/recruiter/job-list");
         }
     }
 

@@ -443,6 +443,29 @@ public class JobDAO extends DAO {
         return total;
     }
 
+    public boolean canRecruiterManageJob(String jobId, String userId,
+            String companyId) {
+        String sql = """
+                SELECT COUNT(*)
+                FROM tb_jobs
+                WHERE job_id = ?
+                  AND (user_created = ? OR company_id = ?)
+                """;
+
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, jobId);
+            ps.setString(2, userId == null ? "" : userId);
+            ps.setString(3, companyId == null ? "" : companyId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() && rs.getInt(1) > 0;
+            }
+        } catch (SQLException e) {
+            status = e.getMessage();
+            throw new IllegalArgumentException(
+                    "Không thể kiểm tra quyền quản lý tin tuyển dụng.", e);
+        }
+    }
+
     
     
     
@@ -823,4 +846,32 @@ public class JobDAO extends DAO {
 
         return false;
     }
+    public void updateExpiredJobs() {
+
+    String sql = """
+        UPDATE tb_jobs
+        SET status = ?
+        WHERE status = ?
+        AND CAST(expired_at AS DATE) < CAST(GETDATE() AS DATE)
+        """;
+
+    try {
+
+        PreparedStatement st =
+                connection.prepareStatement(sql);
+
+        st.setString(
+                1,
+                JobStatus.EXPIRED.name());
+
+        st.setString(
+                2,
+                JobStatus.APPROVE.name());
+
+        st.executeUpdate();
+
+    } catch (Exception e) {
+        e.printStackTrace();
+    }
+}
 }

@@ -11,7 +11,7 @@ import model.cv.CvAttachment;
 
 public class CvAttachmentDAO extends DAO {
 
-    public List<CvAttachment> getByCandidateId(String candidateId) {
+    public List<CvAttachment> getListCvAttachmentByCandidateId(String candidateId) {
         List<CvAttachment> attachments = new ArrayList<>();
         try {
             String sql = """
@@ -65,7 +65,14 @@ public class CvAttachmentDAO extends DAO {
         return attachment;
     }
 
-    public void create(CvAttachment attachment) {
+    public CvAttachment create(String candidateId, String url) {
+        CvAttachment attachment = new CvAttachment();
+        LocalDateTime now = LocalDateTime.now();
+        attachment.setCvAttachmentsId(java.util.UUID.randomUUID().toString());
+        attachment.setCandidateId(candidateId);
+        attachment.setUrl(url);
+        attachment.setCreatedAt(now);
+        attachment.setUpdatedAt(now);
         try {
             String sql = """
                     INSERT INTO tb_cv_attachments
@@ -85,17 +92,6 @@ public class CvAttachmentDAO extends DAO {
             e.printStackTrace();
             throw new IllegalArgumentException("He thong loi vui long thuc hien sau.");
         }
-    }
-
-    public CvAttachment create(String candidateId, String url) {
-        CvAttachment attachment = new CvAttachment();
-        LocalDateTime now = LocalDateTime.now();
-        attachment.setCvAttachmentsId(java.util.UUID.randomUUID().toString());
-        attachment.setCandidateId(candidateId);
-        attachment.setUrl(url);
-        attachment.setCreatedAt(now);
-        attachment.setUpdatedAt(now);
-        create(attachment);
         return attachment;
     }
 

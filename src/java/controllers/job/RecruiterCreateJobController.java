@@ -7,6 +7,7 @@ package controllers.job;
 import dal.JobSkillDAO;
 import dal.job.JobDAO;
 import dal.skill.SkillDAO;
+import enums.CompanyStatus;
 import enums.JobExperience;
 import enums.JobLevel;
 import enums.JobSalary;
@@ -74,7 +75,22 @@ public class RecruiterCreateJobController extends HttpServlet {
         HttpSession session = request.getSession();
 
         Company company = (Company) session.getAttribute("company");
+        if(company.getStatus() == CompanyStatus.LOCKED){
 
+    request.setAttribute(
+            "type",
+            "error");
+
+    request.setAttribute(
+            "mess",
+            "Công ty của bạn đang bị khóa. Bạn không thể đăng tuyển dụng.");
+
+    request.getRequestDispatcher(
+            "/view/public/notify.jsp")
+            .forward(request,response);
+
+    return;
+}
         request.setAttribute("company", company);
         SkillDAO skillDAO = new SkillDAO();
 

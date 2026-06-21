@@ -14,6 +14,7 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import java.time.LocalDate;
 import model.Job;
 import model.User;
 import utils.EmailTemplateUtil;
@@ -66,7 +67,16 @@ public class ApproveJobController extends HttpServlet {
 JobDAO dao = new JobDAO();
 
 Job job = dao.getJobById(jobId);
+if(job.getExpiredAt().toLocalDate()
+        .isBefore(LocalDate.now())) {
 
+    request.setAttribute(
+            "error",
+            "Tin tuyển dụng đã hết hạn, không thể duyệt.");
+
+   
+    return;
+}
 boolean success = dao.approveJob(jobId);
 if (success) {
 
