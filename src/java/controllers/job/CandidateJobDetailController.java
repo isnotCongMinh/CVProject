@@ -107,6 +107,8 @@ public class CandidateJobDetailController extends HttpServlet {
 
             Company company = new CompanyDAO().getDetailCompany(job.getCompanyId());
             List<Skill> skillList = new SkillDAO().getListSkillByJobId(job.getJobId());
+            
+            
             List<Cv> systemCvList = new ArrayList<>();
             List<CvAttachment> attachedCvList = new ArrayList<>();
             //check apply cv
@@ -177,7 +179,7 @@ public class CandidateJobDetailController extends HttpServlet {
                 return;
             }
 
-            String selectedCvIdAndType = request.getParameter("selectedCvId"); 
+            String selectedCvIdAndType = request.getParameter("selectedCvId"); // cv001|system
 
             String selectedCvId = selectedCvIdAndType.split("\\|")[0]; 
             String type = selectedCvIdAndType.split("\\|")[1]; 
@@ -196,7 +198,6 @@ public class CandidateJobDetailController extends HttpServlet {
             cvApply.setIsReading(false);
             cvApply.setStatus(ApplyStatus.PENDING);
             cvApply.setApplyAt(LocalDateTime.now());
-            boolean cvApplyCreated = false;
 
             if (type.equals("system")) {
                 Cv cv = new CvDAO().getDetailCv(selectedCvId);
@@ -337,7 +338,6 @@ public class CandidateJobDetailController extends HttpServlet {
                 WorkExperienceApplyDAO workExperienceApplyDAO = new WorkExperienceApplyDAO();
 
                 cvApplyDAO.create(cvApply);
-                cvApplyCreated = true;
 
                 skillDAO.createListSkillApply(cvApplySkills);
                 activityApplyDAO.createListActivityApply(activityApplyList);
@@ -389,10 +389,11 @@ public class CandidateJobDetailController extends HttpServlet {
                 cvApply.setDateOfBirth(user.getDateOfBirth() == null ? null : user.getDateOfBirth().atStartOfDay());
                 cvApply.setApplyType(ApplyType.ATTACHED_CV);
                 cvApply.setAttachmentUrl(uploadedAttachment.getUrl());
+                cvApplyDAO.create(cvApply);
             } else {
-                CvAttachment attachment = new CvAttachmentDAO().getByIdAndCandidateId(selectedCvId, candidate.getCandidateId());
-                if (attachment == null || attachment.getCvAttachmentsId() == null) {
-                    throw new IllegalArgumentException("CV upload khong hop le.");
+                CvAttachment fileAttachment = new CvAttachmentDAO().getByIdAndCandidateId(selectedCvId, candidate.getCandidateId());
+                if (fileAttachment == null || fileAttachment.getCvAttachmentsId() == null) {
+                    throw new IllegalArgumentException("CV upload không hợp lệ.");
                 }
                 cvApply.setJobId(jobId);
                 cvApply.setCandidateId(candidate.getCandidateId());
@@ -411,9 +412,7 @@ public class CandidateJobDetailController extends HttpServlet {
                 cvApply.setHobby(null);
                 cvApply.setDateOfBirth(user.getDateOfBirth() == null ? null : user.getDateOfBirth().atStartOfDay());
                 cvApply.setApplyType(ApplyType.ATTACHED_CV);
-                cvApply.setAttachmentUrl(attachment.getUrl());
-            }
-            if (!cvApplyCreated) {
+                cvApply.setAttachmentUrl(fileAttachment.getUrl());
                 cvApplyDAO.create(cvApply);
             }
             request.setAttribute("type", "success");
