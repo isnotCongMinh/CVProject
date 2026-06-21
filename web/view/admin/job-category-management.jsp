@@ -192,11 +192,6 @@
                                                     <c:param name="action" value="detail" />
                                                     <c:param name="id" value="${category.jobCategoryId}" />
                                                 </c:url>
-                                                <c:url var="editUrl" value="/admin/job-category-management">
-                                                    <c:param name="action" value="edit" />
-                                                    <c:param name="id" value="${category.jobCategoryId}" />
-                                                </c:url>
-
                                                 <tr>
                                                     <td class="job-category-index">
                                                         <c:out value="${startItem + loop.index}" />
@@ -279,12 +274,21 @@
                                                                aria-label="Xem chi tiết danh mục nghề nghiệp">
                                                                 <i class="bi bi-eye" aria-hidden="true"></i>
                                                             </a>
-                                                            <a href="${editUrl}"
-                                                               class="job-category-action-btn is-edit is-icon-only"
-                                                               title="Sửa"
-                                                               aria-label="Sửa danh mục nghề nghiệp">
+                                                            <button type="button"
+                                                                    class="job-category-action-btn is-edit is-icon-only js-edit-category"
+                                                                    title="Sửa"
+                                                                    aria-label="Sửa danh mục nghề nghiệp"
+                                                                    data-category-id="${fn:escapeXml(category.jobCategoryId)}"
+                                                                    data-category-name="${fn:escapeXml(category.name)}"
+                                                                    data-description-source="categoryDescriptionData-${loop.index}"
+                                                                    data-bs-toggle="modal"
+                                                                    data-bs-target="#editCategoryModal">
                                                                 <i class="bi bi-pencil-square" aria-hidden="true"></i>
-                                                            </a>
+                                                            </button>
+                                                            <textarea id="categoryDescriptionData-${loop.index}"
+                                                                      hidden
+                                                                      aria-hidden="true"
+                                                                      tabindex="-1"><c:out value="${category.description}" /></textarea>
                                                             <button type="button"
                                                                     class="job-category-action-btn is-delete is-icon-only js-delete-category"
                                                                     title="Xóa danh mục nghề nghiệp"
@@ -421,7 +425,7 @@
                         </div>
 
                         <div class="modal-body job-category-skill-form">
-                            <c:if test="${not empty formError}">
+                            <c:if test="${not editMode && not empty formError}">
                                 <div class="alert alert-danger job-category-alert" role="alert">
                                     <i class="bi bi-exclamation-circle"></i>
                                     <c:out value="${formError}" />
@@ -436,13 +440,13 @@
                                 <input type="text"
                                        id="createCategoryName"
                                        name="name"
-                                       value="${fn:escapeXml(nameValue)}"
+                                       value="${not editMode ? fn:escapeXml(nameValue) : ''}"
                                        maxlength="255"
                                        required
                                        autocomplete="off"
-                                       class="form-control ${not empty fieldErrors.name ? 'is-invalid' : ''}"
+                                       class="form-control ${not editMode && not empty fieldErrors.name ? 'is-invalid' : ''}"
                                        placeholder="Ví dụ: Phát triển phần mềm">
-                                <c:if test="${not empty fieldErrors.name}">
+                                <c:if test="${not editMode && not empty fieldErrors.name}">
                                     <div class="invalid-feedback">
                                         <c:out value="${fieldErrors.name}" />
                                     </div>
@@ -460,7 +464,7 @@
                                           name="description"
                                           rows="5"
                                           class="form-control"
-                                          placeholder="Mô tả ngắn về nhóm nghề nghiệp này"><c:out value="${descriptionValue}" /></textarea>
+                                          placeholder="Mô tả ngắn về nhóm nghề nghiệp này"><c:if test="${not editMode}"><c:out value="${descriptionValue}" /></c:if></textarea>
                             </div>
                         </div>
 
@@ -470,6 +474,88 @@
                             <button type="submit" class="job-category-primary-btn">
                                 <i class="bi bi-plus-lg"></i>
                                 <span>Thêm danh mục</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal fade" id="editCategoryModal" tabindex="-1"
+             aria-labelledby="editCategoryModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered job-category-create-modal-dialog">
+                <div class="modal-content job-category-skill-modal job-category-create-modal">
+                    <form action="${pageContext.request.contextPath}/admin/job-category-management"
+                          method="post" novalidate>
+                        <input type="hidden" name="action" value="update">
+                        <input type="hidden" name="jobCategoryId" id="editCategoryId"
+                               value="${editMode ? fn:escapeXml(jobCategoryId) : ''}">
+                        <input type="hidden" name="keyword" value="${fn:escapeXml(keywordParam)}">
+                        <input type="hidden" name="status" value="${fn:escapeXml(statusParam)}">
+                        <input type="hidden" name="sort" value="${fn:escapeXml(sortParam)}">
+                        <input type="hidden" name="page" value="${currentPage}">
+
+                        <div class="modal-header">
+                            <div>
+                                <h2 class="modal-title" id="editCategoryModalLabel">
+                                    Sửa danh mục nghề nghiệp
+                                </h2>
+                                <p>Cập nhật thông tin danh mục nghề nghiệp trong hệ thống.</p>
+                            </div>
+                            <button type="button" class="btn-close"
+                                    data-bs-dismiss="modal" aria-label="Đóng"></button>
+                        </div>
+
+                        <div class="modal-body job-category-skill-form">
+                            <c:if test="${editMode && not empty formError}">
+                                <div class="alert alert-danger job-category-alert" role="alert">
+                                    <i class="bi bi-exclamation-circle"></i>
+                                    <c:out value="${formError}" />
+                                </div>
+                            </c:if>
+
+                            <div class="job-category-field">
+                                <label for="editCategoryName" class="form-label">
+                                    Tên danh mục nghề nghiệp
+                                    <span class="job-category-required">*</span>
+                                </label>
+                                <input type="text"
+                                       id="editCategoryName"
+                                       name="name"
+                                       value="${editMode ? fn:escapeXml(nameValue) : ''}"
+                                       maxlength="255"
+                                       required
+                                       autocomplete="off"
+                                       class="form-control ${editMode && not empty fieldErrors.name ? 'is-invalid' : ''}"
+                                       placeholder="Ví dụ: Phát triển phần mềm">
+                                <c:if test="${editMode && not empty fieldErrors.name}">
+                                    <div class="invalid-feedback">
+                                        <c:out value="${fieldErrors.name}" />
+                                    </div>
+                                </c:if>
+                                <div class="form-text">
+                                    Tối đa 255 ký tự và không được trùng với danh mục đã có.
+                                </div>
+                            </div>
+
+                            <div class="job-category-field">
+                                <label for="editCategoryDescription" class="form-label">
+                                    Mô tả
+                                </label>
+                                <textarea id="editCategoryDescription"
+                                          name="description"
+                                          rows="5"
+                                          class="form-control"
+                                          placeholder="Mô tả ngắn về nhóm nghề nghiệp này"><c:if test="${editMode}"><c:out value="${descriptionValue}" /></c:if></textarea>
+                            </div>
+                        </div>
+
+                        <div class="modal-footer job-category-skill-modal-actions">
+                            <button type="button" class="job-category-secondary-btn"
+                                    data-bs-dismiss="modal">Hủy</button>
+                            <button type="submit" class="job-category-primary-btn">
+                                <i class="bi bi-check2-circle"></i>
+                                <span>Lưu thay đổi</span>
                             </button>
                         </div>
                     </form>
@@ -594,6 +680,8 @@
         <script>
             const createCategoryModalElement =
                     document.getElementById('createCategoryModal');
+            const editCategoryModalElement =
+                    document.getElementById('editCategoryModal');
 
             createCategoryModalElement.addEventListener('shown.bs.modal', function () {
                 document.getElementById('createCategoryName').focus();
@@ -601,6 +689,35 @@
 
             <c:if test="${createCategoryRouteMode}">
                 createCategoryModalElement.addEventListener('hidden.bs.modal', function () {
+                    window.history.replaceState(
+                            {},
+                            document.title,
+                            '${pageContext.request.contextPath}/admin/job-category-management');
+                });
+            </c:if>
+
+            editCategoryModalElement.addEventListener('show.bs.modal', function (event) {
+                const trigger = event.relatedTarget;
+                if (!trigger) {
+                    return;
+                }
+
+                const descriptionSource = document.getElementById(
+                        trigger.dataset.descriptionSource || '');
+                document.getElementById('editCategoryId').value =
+                        trigger.dataset.categoryId || '';
+                document.getElementById('editCategoryName').value =
+                        trigger.dataset.categoryName || '';
+                document.getElementById('editCategoryDescription').value =
+                        descriptionSource ? descriptionSource.value : '';
+            });
+
+            editCategoryModalElement.addEventListener('shown.bs.modal', function () {
+                document.getElementById('editCategoryName').focus();
+            });
+
+            <c:if test="${editCategoryRouteMode}">
+                editCategoryModalElement.addEventListener('hidden.bs.modal', function () {
                     window.history.replaceState(
                             {},
                             document.title,
@@ -642,6 +759,9 @@
 
             <c:if test="${showCreateCategoryModal}">
                 bootstrap.Modal.getOrCreateInstance(createCategoryModalElement).show();
+            </c:if>
+            <c:if test="${showEditCategoryModal}">
+                bootstrap.Modal.getOrCreateInstance(editCategoryModalElement).show();
             </c:if>
         </script>
     </body>
