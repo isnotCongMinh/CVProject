@@ -420,8 +420,8 @@
                 Tìm CV
              </span>
          </a>
-         <a href="${pageContext.request.contextPath}/packages"
-            class="nav-link ${pageContext.request.requestURI.contains('1') ? 'active' : ''}">
+         <a href="${pageContext.request.contextPath}/packagesRecruiter"
+            class="nav-link ${pageContext.request.requestURI.contains('/packagesRecruiter') ? 'active' : ''}">
              <i class="bi bi-clock-history"></i>
              <span class="menu-text">
                  Danh sách gói dịch vụ
