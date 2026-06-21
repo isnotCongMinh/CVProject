@@ -36,10 +36,9 @@
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css"
               rel="stylesheet">
 
-    <!-- Bootstrap Icons -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.css"
-          rel="stylesheet">
-    <link rel="stylesheet" href="${contextPath}/css/user-content.css">
+        <!-- Bootstrap Icons -->
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.css"
+              rel="stylesheet">
 
         <style>
 
@@ -505,11 +504,19 @@
                                         <!-- Company Name -->
                                         <div class="col-md-6">
 
-                            <div class="description-box">
+                                            <div class="info-item">
 
                                                 <i class="bi bi-building"></i>
 
-                                    <c:when test="${not empty company.description}"><div class="user-content"><c:out value="${company.description}"/></div></c:when>
+                                                <div>
+
+                                                    <div class="info-label">
+                                                        Tên công ty
+                                                    </div>
+
+                                                    <div class="info-value">
+                                                        ${company.companyName}
+                                                    </div>
 
                                                 </div>
 
@@ -671,26 +678,20 @@
                                         Giới thiệu công ty
                                     </h5>
 
-                                    <div class="">
-
+                                    <div class="description-box">
                                         <c:choose>
-
                                             <c:when test="${not empty company.description}">
-
-                                                ${company.description}
-
+                                                <div style="white-space: pre-line;">
+                                                    ${company.description}
+                                                </div>
                                             </c:when>
 
                                             <c:otherwise>
-
                                                 <span class="text-muted">
                                                     Chưa có mô tả công ty
                                                 </span>
-
                                             </c:otherwise>
-
                                         </c:choose>
-
                                     </div>
 
                                 </div>
@@ -711,3 +712,4 @@
 
     </body>
 </html>
+
