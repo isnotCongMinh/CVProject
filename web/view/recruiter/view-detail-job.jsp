@@ -19,6 +19,7 @@
         <!-- Font Awesome -->
         <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
               rel="stylesheet">
+        <link href="${pageContext.request.contextPath}/css/user-content.css" rel="stylesheet">
 
         <style>
 
@@ -292,11 +293,7 @@
                                                 </h5>
 
                                                 <div class="reject-reason-box">
-                                                    <div class="text-secondary">
-                                                        ${empty job.rejectReason
-                                                          ? 'Chưa có lý do cụ thể'
-                                                          : job.rejectReason}
-                                                    </div>
+                                                    <div class="text-secondary user-content"><c:out value="${empty job.rejectReason ? 'Chưa có lý do cụ thể' : job.rejectReason}"/></div>
                                                 </div>
                                             </div>
 
@@ -335,9 +332,7 @@
                                         Mô tả công việc
                                     </h5>
 
-                                    <div class="job-content">
-                                        ${job.description}
-                                    </div>
+                                    <div class="job-content user-content"><c:out value="${job.description}"/></div>
 
                                 </div>
 
@@ -352,9 +347,7 @@
                                         Yêu cầu ứng viên
                                     </h5>
 
-                                    <div class="job-content">
-                                        ${job.requirements}
-                                    </div>
+                                    <div class="job-content user-content"><c:out value="${job.requirements}"/></div>
 
                                 </div>
 
@@ -369,9 +362,7 @@
                                         Quyền lợi
                                     </h5>
 
-                                    <div class="job-content">
-                                        ${job.benefits}
-                                    </div>
+                                    <div class="job-content user-content"><c:out value="${job.benefits}"/></div>
 
                                 </div>
 

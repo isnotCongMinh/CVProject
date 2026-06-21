@@ -19,6 +19,7 @@
 
         <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
               rel="stylesheet">
+        <link href="${pageContext.request.contextPath}/css/user-content.css" rel="stylesheet">
 
         <style>
 
@@ -515,9 +516,7 @@
                                     </h5>
                                     <div>
                                         <c:choose>
-                                            <c:when test="${not empty company.description}">
-                                                ${company.description}
-                                            </c:when>
+                                            <c:when test="${not empty company.description}"><div class="user-content"><c:out value="${company.description}"/></div></c:when>
                                             <c:otherwise>
                                                 <span class="text-muted">
                                                     Chưa có mô tả công ty

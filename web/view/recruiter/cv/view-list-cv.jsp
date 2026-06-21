@@ -10,6 +10,7 @@
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
         <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.css" rel="stylesheet">
         <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" rel="stylesheet">
+        <link href="${pageContext.request.contextPath}/css/user-content.css" rel="stylesheet">
 
         <style>
             body {
@@ -325,8 +326,8 @@
                                                 </c:choose>
 
                                                 <div class="min-w-0">
-                                                    <div class="cv-name">${cv.fullName}</div>
-                                                    <p class="cv-title">${cv.expectedJobTitle}</p>
+                                                    <div class="cv-name user-content"><c:out value="${cv.fullName}"/></div>
+                                                    <p class="cv-title user-content"><c:out value="${cv.expectedJobTitle}"/></p>
                                                 </div>
                                             </div>
 
@@ -342,7 +343,7 @@
                                                 <i class="bi bi-geo-alt"></i>
                                                 <span>
                                                     <c:choose>
-                                                        <c:when test="${not empty cv.address}">${cv.address}</c:when>
+                                                        <c:when test="${not empty cv.address}"><span class="user-content-inline"><c:out value="${cv.address}"/></span></c:when>
                                                         <c:otherwise>Chưa cập nhật địa chỉ</c:otherwise>
                                                     </c:choose>
                                                 </span>

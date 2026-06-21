@@ -12,6 +12,7 @@
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
         <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
         <link rel="stylesheet" href="${pageContext.request.contextPath}/css/candidate-view-job.css"/>
+        <link rel="stylesheet" href="${pageContext.request.contextPath}/css/user-content.css"/>
         <style>
             .skills-container {
                 display: flex;
@@ -198,9 +199,7 @@
                                             <p class="text-muted mb-0 text-sm">Chi tiết công việc và trách nhiệm</p>
                                         </div>
                                     </div>
-                                    <div class="job-content text-secondary" style="font-size: 0.975rem; line-height: 1.8;">
-                                        ${job.description}
-                                    </div>
+                                    <div class="job-content text-secondary user-content" style="font-size: 0.975rem; line-height: 1.8;"><c:out value="${job.description}"/></div>
                                 </section>
 
                                 <section class="mb-5 border-top pt-5">
@@ -213,9 +212,7 @@
                                             <p class="text-muted mb-0 text-sm">Kỹ năng và kinh nghiệm cần có</p>
                                         </div>
                                     </div>
-                                    <div class="job-content text-secondary" style="font-size: 0.975rem; line-height: 1.8;">
-                                        ${job.requirements}
-                                    </div>
+                                    <div class="job-content text-secondary user-content" style="font-size: 0.975rem; line-height: 1.8;"><c:out value="${job.requirements}"/></div>
                                 </section>
 
                                 <section class="mb-5 border-top pt-5">
@@ -228,9 +225,7 @@
                                             <p class="text-muted mb-0 text-sm">Chế độ đãi ngộ và phúc lợi</p>
                                         </div>
                                     </div>
-                                    <div class="job-content text-secondary" style="font-size: 0.975rem; line-height: 1.8;">
-                                        ${job.benefits}
-                                    </div>
+                                    <div class="job-content text-secondary user-content" style="font-size: 0.975rem; line-height: 1.8;"><c:out value="${job.benefits}"/></div>
                                 </section>
 
 
