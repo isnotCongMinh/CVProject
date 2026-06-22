@@ -678,26 +678,20 @@
                                         Giới thiệu công ty
                                     </h5>
 
-                                    <div class="">
-
+                                    <div class="description-box">
                                         <c:choose>
-
                                             <c:when test="${not empty company.description}">
-
-                                                ${company.description}
-
+                                                <div style="white-space: pre-line;">
+                                                    ${company.description}
+                                                </div>
                                             </c:when>
 
                                             <c:otherwise>
-
                                                 <span class="text-muted">
                                                     Chưa có mô tả công ty
                                                 </span>
-
                                             </c:otherwise>
-
                                         </c:choose>
-
                                     </div>
 
                                 </div>

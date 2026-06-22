@@ -51,7 +51,27 @@ public class PaymentServlet extends HttpServlet {
                 return;
             }
 
-            
+            String currentLevel = user.getMembershipLevel();
+
+            if (currentLevel != null
+                    && currentLevel.equalsIgnoreCase(pack.getName())) {
+
+                request.setAttribute("type", "warning");
+                request.setAttribute("mess", "Bạn đang sử dụng gói này rồi, không thể đăng ký lại.");
+
+                if (user.getRole().name().equalsIgnoreCase("RECRUITER")) {
+                    request.setAttribute("href", request.getContextPath() + "/packagesRecruiter");
+                    request.getRequestDispatcher("/packagesRecruiter")
+                            .forward(request, response);
+                } else {
+                    request.setAttribute("href", request.getContextPath() + "/packages");
+                    request.getRequestDispatcher("/packages")
+                            .forward(request, response);
+                }
+
+                return;
+            }
+
             PaymentDAO paymentDAO = new PaymentDAO();
 
             Payment payment = paymentDAO.getPendingPayment(user.getUserId(), pack.getPackageId());

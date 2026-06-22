@@ -66,8 +66,56 @@ public class NotificationDAO extends DAO {
         return 0;
     }
 
+    public List<String> getSystemAdminUserIds() {
+        List<String> ids = new ArrayList<>();
+        String sql = "SELECT user_id FROM tb_users WHERE LOWER(role) = 'system_admin'";
+        try (PreparedStatement ps = connection.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                ids.add(rs.getString("user_id"));
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return ids;
+    }
+
+    public String getUserRoleName(String userId) {
+        if (userId == null || userId.isBlank()) return null;
+        String sql = "SELECT role FROM tb_users WHERE user_id = ?";
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, userId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getString("role");
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return null;
+    }
+
     public String markAsReadAndGetActionUrl(long notificationId, String userId) {
         String actionUrl = null;
+        int updated = 0;
+
+        String updateSql = """
+            UPDATE tb_notifications
+            SET is_read = 1
+            WHERE id = ? AND user_id = ?
+            """;
+        try (PreparedStatement ps = connection.prepareStatement(updateSql)) {
+            ps.setLong(1, notificationId);
+            ps.setString(2, userId);
+            updated = ps.executeUpdate();
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return null;
+        }
+
+        if (updated <= 0) return null;
+
         String selectSql = """
             SELECT action_url
             FROM tb_notifications
@@ -84,17 +132,6 @@ public class NotificationDAO extends DAO {
         } catch (SQLException e) {
             e.printStackTrace();
             return null;
-        }
-
-        if (actionUrl == null) return null;
-
-        String updateSql = "UPDATE tb_notifications SET is_read = 1 WHERE id = ? AND user_id = ?";
-        try (PreparedStatement ps = connection.prepareStatement(updateSql)) {
-            ps.setLong(1, notificationId);
-            ps.setString(2, userId);
-            ps.executeUpdate();
-        } catch (SQLException e) {
-            e.printStackTrace();
         }
         return actionUrl;
     }

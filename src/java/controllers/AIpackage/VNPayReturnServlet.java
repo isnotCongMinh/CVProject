@@ -3,6 +3,7 @@ package controllers.AIpackage;
 import config.VNPaySecure;
 import dal.PackageDAO;
 import dal.PaymentDAO;
+import dal.UserDAO;
 import java.io.IOException;
 import java.io.PrintWriter;
 import jakarta.servlet.ServletException;
@@ -10,7 +11,9 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 import model.Payment;
+import model.User;
 
 @WebServlet(name = "VNPayReturnServlet", urlPatterns = {"/payment/vnpay/return"})
 public class VNPayReturnServlet extends HttpServlet {
@@ -61,19 +64,23 @@ public class VNPayReturnServlet extends HttpServlet {
             // =========================
             // 5. CHECK IDEMPOTENT
             // =========================
+            String role = dao.getUserRoleByPaymentId(txnRef);
+
+            String packagePage = request.getContextPath() + "/packages";
+
+            if ("RECRUITER".equalsIgnoreCase(role)) {
+                packagePage = request.getContextPath() + "/packagesRecruiter";
+            }
+
             if ("SUCCESS".equalsIgnoreCase(payment.getStatus())) {
-                response.sendRedirect(request.getContextPath() + "/payment/success");
+                response.sendRedirect(packagePage);
                 return;
             }
 
-            // =========================
-            // 6. PROCESS RESULT
-            // =========================
             if ("00".equals(responseCode)) {
 
-                // SUCCESS
                 dao.updatePaymentSuccess(txnRef, transactionNo);
-                String role = dao.getUserRoleByPaymentId(txnRef);
+
                 if ("CANDIDATE".equalsIgnoreCase(role)) {
                     dao.insertCandidatePackage(txnRef);
                 } else if ("RECRUITER".equalsIgnoreCase(role)) {
@@ -81,24 +88,38 @@ public class VNPayReturnServlet extends HttpServlet {
                 }
 
                 dao.updateUserMembership(txnRef);
+                HttpSession session = request.getSession(false);
+
+                if (session != null && session.getAttribute("user") != null) {
+                    User oldUser = (User) session.getAttribute("user");
+
+                    UserDAO userDAO = new UserDAO();
+                    User updatedUser = userDAO.getUserById(oldUser.getUserId());
+
+                    session.setAttribute("user", updatedUser);
+                }
 
                 request.setAttribute("type", "success");
                 request.setAttribute("mess", "Nâng cấp gói thành công!");
-                request.setAttribute("href", request.getContextPath() + "/packages");
+                request.setAttribute("href", packagePage);
 
-                request.getRequestDispatcher("/packages")
-                        .forward(request, response);
             } else {
 
-                // FAILED
                 dao.updatePaymentFailed(txnRef);
 
                 request.setAttribute("type", "error");
                 request.setAttribute("mess", "Thanh toán thất bại!");
-                request.setAttribute("href", request.getContextPath() + "/packages");
+                request.setAttribute("href", packagePage);
+            }
 
+            if ("CANDIDATE".equalsIgnoreCase(role)) {
                 request.getRequestDispatcher("/packages")
                         .forward(request, response);
+            } else if ("RECRUITER".equalsIgnoreCase(role)) {
+                request.getRequestDispatcher("/packagesRecruiter")
+                        .forward(request, response);
+            } else {
+                response.sendRedirect(request.getContextPath());
             }
 
         } catch (Exception e) {

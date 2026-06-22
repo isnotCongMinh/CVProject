@@ -136,6 +136,11 @@
                             <div class="cmt-form-wrap">
                                 <div class="post-avatar" style="flex-shrink:0">
                                     <c:choose>
+                                        <c:when test="${not empty sessionScope.user.avatarUrl}">
+                                            <img src="${pageContext.request.contextPath}/${sessionScope.user.avatarUrl}"
+                                                 alt="avatar"
+                                                 style="width:100%;height:100%;object-fit:cover;border-radius:50%;">
+                                        </c:when>
                                         <c:when test="${not empty sessionScope.user.fullName}">
                                             ${fn:toUpperCase(fn:substring(sessionScope.user.fullName,0,1))}
                                         </c:when>
@@ -174,6 +179,11 @@
                                             <div class="cmt-item" id="cmt-${cmt.commentId}">
                                                 <div class="post-avatar" style="flex-shrink:0;align-self:flex-start">
                                                     <c:choose>
+                                                        <c:when test="${not empty cmt.user.avatarUrl}">
+                                                            <img src="${pageContext.request.contextPath}/${cmt.user.avatarUrl}"
+                                                                 alt="avatar"
+                                                                 style="width:100%;height:100%;object-fit:cover;border-radius:50%;">
+                                                        </c:when>
                                                         <c:when test="${not empty cmt.user.fullName}">
                                                             ${fn:toUpperCase(fn:substring(cmt.user.fullName,0,1))}
                                                         </c:when>

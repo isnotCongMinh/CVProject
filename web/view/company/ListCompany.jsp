@@ -14,6 +14,7 @@
 
 <link rel="stylesheet"
       href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/user-content.css">
 
 <style>
 
@@ -139,14 +140,12 @@
 
                         </div>
 
-                        <h5 class="company-name">
-                            ${c.companyName}
-                        </h5>
+                        <h5 class="company-name user-content"><c:out value="${c.companyName}"/></h5>
 
                         <div class="company-meta mb-2">
 
                             <i class="bi bi-geo-alt"></i>
-                            ${c.address}
+                            <span class="user-content-inline"><c:out value="${c.address}"/></span>
 
                         </div>
 
@@ -157,9 +156,7 @@
 
                         </div>
 
-                        <p class="company-desc">
-                            ${c.description}
-                        </p>
+                        <p class="company-desc user-content"><c:out value="${c.description}"/></p>
 
                         <a href="${pageContext.request.contextPath}/company-detail?id=${c.companyId}"
                            class="btn btn-outline-primary w-100">

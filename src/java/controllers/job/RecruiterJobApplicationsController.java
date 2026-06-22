@@ -36,6 +36,8 @@ public class RecruiterJobApplicationsController extends HttpServlet {
             redirectToJobList(request, response);
             return;
         }
+        String scoreSort = normalizeScoreSort(
+                request.getParameter("scoreSort"));
 
         try {
             JobDAO jobDAO = new JobDAO();
@@ -53,12 +55,13 @@ public class RecruiterJobApplicationsController extends HttpServlet {
 
             CvApplyDAO cvApplyDAO = new CvApplyDAO();
             List<CvApply> applications
-                    = cvApplyDAO.getCvApplicationsByJobId(jobId);
+                    = cvApplyDAO.getCvApplicationsByJobId(jobId, scoreSort);
             CvApplySummary summary = cvApplyDAO.getSummaryByJobId(jobId);
 
             request.setAttribute("job", job);
             request.setAttribute("applications", applications);
             request.setAttribute("applicationSummary", summary);
+            request.setAttribute("scoreSort", scoreSort);
             request.setAttribute("recruiterHasPro",
                     RecruiterJobAccessUtils.hasActiveProMembership(recruiter));
             request.getRequestDispatcher(VIEW).forward(request, response);
@@ -77,5 +80,12 @@ public class RecruiterJobApplicationsController extends HttpServlet {
             return null;
         }
         return value.trim();
+    }
+
+    private String normalizeScoreSort(String value) {
+        if ("desc".equals(value) || "asc".equals(value)) {
+            return value;
+        }
+        return "newest";
     }
 }

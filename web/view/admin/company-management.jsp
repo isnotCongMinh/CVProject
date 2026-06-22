@@ -10,6 +10,7 @@
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
         <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.css" rel="stylesheet">
         <link href="${pageContext.request.contextPath}/css/sidebar.css" rel="stylesheet">
+        <link href="${pageContext.request.contextPath}/css/user-content.css" rel="stylesheet">
 
         <style>
 
@@ -224,9 +225,7 @@
 
                                                 <tr>
 
-                                                    <td class="fw-semibold">
-                                                        ${c.companyName}
-                                                    </td>
+                                                    <td class="fw-semibold user-content"><c:out value="${c.companyName}"/></td>
 
                                                     <td>
                                                         ${c.email}

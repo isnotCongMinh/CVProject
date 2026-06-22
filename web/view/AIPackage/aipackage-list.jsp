@@ -138,13 +138,26 @@
 
                                     <div class="d-grid">
 
-                                        <a href="${pageContext.request.contextPath}/payment/vnpay/create?packageId=${p.packageId}"
-                                           class="btn btn-primary">
+                                        <c:choose>
 
-                                            <i class="bi bi-lightning-charge-fill"></i>
-                                            Mua ngay
+                                            <c:when test="${sessionScope.user.membershipLevel == p.name}">
+                                                <button class="btn btn-secondary" disabled>
+                                                    <i class="bi bi-check-circle-fill"></i>
+                                                    Đang sử dụng
+                                                </button>
+                                            </c:when>
 
-                                        </a>
+                                            <c:otherwise>
+                                                <a href="${pageContext.request.contextPath}/payment/vnpay/create?packageId=${p.packageId}"
+                                                   class="btn btn-primary">
+
+                                                    <i class="bi bi-lightning-charge-fill"></i>
+                                                    Mua ngay
+
+                                                </a>
+                                            </c:otherwise>
+
+                                        </c:choose>
 
                                     </div>
 

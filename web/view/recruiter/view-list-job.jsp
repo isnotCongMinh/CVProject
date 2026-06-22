@@ -23,6 +23,7 @@
         <!-- Font Awesome -->
         <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
               rel="stylesheet">
+        <link href="${pageContext.request.contextPath}/css/user-content.css" rel="stylesheet">
 
         <style>
 
@@ -343,10 +344,10 @@
 
                                                     <td>
                                                         <div class="fw-semibold">
-                                                            ${job.title}
+                                                            <span class="user-content-inline"><c:out value="${job.title}"/></span>
                                                         </div>
                                                         <small class="text-muted">
-                                                            ${job.location}
+                                                            <span class="user-content-inline"><c:out value="${job.location}"/></span>
                                                         </small>
                                                     </td>
                                                     <td>

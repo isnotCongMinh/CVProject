@@ -97,6 +97,11 @@ public class CvApplyDAO extends DAO {
     }
 
     public List<CvApply> getCvApplicationsByJobId(String jobId) {
+        return getCvApplicationsByJobId(jobId, "newest");
+    }
+
+    public List<CvApply> getCvApplicationsByJobId(String jobId,
+            String scoreSort) {
         List<CvApply> applications = new ArrayList<>();
         String sql = """
                 SELECT cv_id,
@@ -112,8 +117,7 @@ public class CvApplyDAO extends DAO {
                        apply_at
                 FROM tb_cv_apply
                 WHERE job_id = ?
-                ORDER BY apply_at DESC, cv_id ASC
-                """;
+                """ + resolveApplicationOrderBy(scoreSort);
 
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setString(1, jobId);
@@ -128,6 +132,28 @@ public class CvApplyDAO extends DAO {
                     "Không thể tải danh sách CV ứng tuyển.", e);
         }
         return applications;
+    }
+
+    private String resolveApplicationOrderBy(String scoreSort) {
+        if ("desc".equals(scoreSort)) {
+            return """
+                    ORDER BY CASE WHEN score IS NULL THEN 1 ELSE 0 END,
+                             score DESC,
+                             apply_at DESC,
+                             cv_id ASC
+                    """;
+        }
+        if ("asc".equals(scoreSort)) {
+            return """
+                    ORDER BY CASE WHEN score IS NULL THEN 1 ELSE 0 END,
+                             score ASC,
+                             apply_at DESC,
+                             cv_id ASC
+                    """;
+        }
+        return """
+                ORDER BY apply_at DESC, cv_id ASC
+                """;
     }
 
     public CvApplySummary getSummaryByJobId(String jobId) {

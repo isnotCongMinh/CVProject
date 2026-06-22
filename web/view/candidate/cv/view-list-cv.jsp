@@ -11,6 +11,7 @@
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
         <link rel="stylesheet"
               href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+        <link rel="stylesheet" href="${pageContext.request.contextPath}/css/user-content.css">
     </head>
 
     <body style="background:#f8fafc;">
@@ -56,7 +57,7 @@
                     <div class="col-lg-6">
 
                         <input type="text" class="form-control rounded-3" name="keyword"
-                               value="${param.keyword}" placeholder="Tìm kiếm theo tên hoặc vị trí mong muốn">
+                               value="${param.keyword}" placeholder="Tìm kiếm theo vị trí mong muốn">
 
                     </div>
 
@@ -127,11 +128,7 @@
                                              gap-2
                                              flex-wrap">
 
-                                            <h5 class="fw-bold mb-0" style="color:#111827;">
-
-                                                ${cv.fullName}
-
-                                            </h5>
+                                            <h5 class="fw-bold mb-0 user-content" style="color:#111827;"><c:out value="${cv.fullName}"/></h5>
 
                                             <span class="badge rounded-pill
                                                   ${cv.status.getValue() == 'public'
@@ -148,7 +145,7 @@
 
                                             <i class="bi bi-briefcase me-1"></i>
 
-                                            ${cv.expectedJobTitle}
+                                            <span class="user-content-inline"><c:out value="${cv.expectedJobTitle}"/></span>
 
                                         </div>
 
@@ -174,7 +171,7 @@
 
                                                 <i class="bi bi-geo-alt me-2"></i>
 
-                                                ${cv.address}
+                                                <span class="user-content-inline"><c:out value="${cv.address}"/></span>
 
                                             </div>
 
