@@ -44,16 +44,16 @@
             <main class="main-content">
 
                 <div class="page-content">
-                    <a href="${pageContext.request.contextPath}/admin/packages"
-                           class="btn btn-light border">
-                            
-                            <i class="bi bi-arrow-left"></i>
-                            Quay lại danh sách gói
+                    <a href="${pageContext.request.contextPath}/admin/package-levels?feature=${feature}"
+                       class="btn btn-light border">
 
-                        </a>
+                        <i class="bi bi-arrow-left"></i>
+                        Quay lại danh sách gói
+
+                    </a>
                     <div class="d-flex align-items-center gap-3 mb-4">
 
-                        
+
 
                         <div>
 
@@ -92,14 +92,14 @@
 
                                     <label class="form-label fw-semibold">
 
-                                        Tên gói
+                                        Mức gói
 
                                     </label>
 
                                     <input type="text"
                                            name="name"
                                            class="form-control"
-                                           placeholder="Nhập tên gói..."
+                                           placeholder="Nhập mức gói..."
                                            required>
 
                                 </div>
@@ -144,32 +144,23 @@
 
                                 <!-- FEATURE -->
 
+                                <input type="hidden" name="feature" value="${feature}">
+
                                 <div class="mb-3">
-
                                     <label class="form-label fw-semibold">
-
-                                        Loại gói
-
+                                        Gói AI
                                     </label>
 
-                                    <select name="feature"
-                                            class="form-select"
-                                            required>
-
-                                        <option value="candidate">
-
-                                            Candidate
-
-                                        </option>
-
-                                        <option value="recruiter">
-
-                                            Recruiter
-
-                                        </option>
-
-                                    </select>
-
+                                    <div class="form-control bg-light">
+                                        <c:choose>
+                                            <c:when test="${feature == 'candidate'}">
+                                                AI Matching JD cho ứng viên
+                                            </c:when>
+                                            <c:otherwise>
+                                                AI Screening CV cho nhà tuyển dụng
+                                            </c:otherwise>
+                                        </c:choose>
+                                    </div>
                                 </div>
 
                                 <!-- DESCRIPTION -->
@@ -218,12 +209,13 @@
                                     </select>
 
                                 </div>
+                                
 
                                 <!-- BUTTON -->
 
                                 <div class="d-flex justify-content-end gap-2">
 
-                                    <a href="${pageContext.request.contextPath}/admin/packages"
+                                    <a href="${pageContext.request.contextPath}/admin/package-levels?feature=${feature}"
                                        class="btn btn-secondary">
 
                                         Hủy

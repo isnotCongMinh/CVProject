@@ -61,6 +61,8 @@ public class packagesRecruiter extends HttpServlet {
         request.setAttribute(
                 "aipackages",
                 packages);
+        
+        
 
         request.getRequestDispatcher(
                 "/view/recruiter/view-package.jsp")

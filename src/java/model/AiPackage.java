@@ -15,11 +15,12 @@ public class AiPackage {
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
     private String description;
+    private String packageGroup;
 
     public AiPackage() {
     }
 
-    public AiPackage(String packageId, String name, Float price, Integer durationMonths, AiPackageFeature features, AiPackageStatus status, LocalDateTime createdAt, LocalDateTime updatedAt, String description) {
+    public AiPackage(String packageId, String name, Float price, Integer durationMonths, AiPackageFeature features, AiPackageStatus status, LocalDateTime createdAt, LocalDateTime updatedAt, String description, String packageGroup) {
         this.packageId = packageId;
         this.name = name;
         this.price = price;
@@ -29,8 +30,19 @@ public class AiPackage {
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
         this.description = description;
+        this.packageGroup = packageGroup;
     }
 
+    public String getPackageGroup() {
+        return packageGroup;
+    }
+
+    public void setPackageGroup(String packageGroup) {
+        this.packageGroup = packageGroup;
+    }
+
+    
+    
     public String getDescription() {
         return description;
     }

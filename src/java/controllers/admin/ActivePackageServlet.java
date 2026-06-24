@@ -31,12 +31,14 @@ public class ActivePackageServlet extends HttpServlet {
             throws ServletException, IOException {
         String packageId
                 = request.getParameter("packageId");
+        String feature = request.getParameter("feature");
 
         dao.activatePackage(packageId);
+        
 
         response.sendRedirect(
-                request.getContextPath()
-                + "/admin/packages");
+        request.getContextPath() + "/admin/package-levels?feature=" + feature
+);
     }
 
     @Override
