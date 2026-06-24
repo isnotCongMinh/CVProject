@@ -25,25 +25,25 @@ public class EditPackageServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        String packageId
-                = request.getParameter("id");
+        String packageId = request.getParameter("id");
 
-        AiPackage p
-                = packageDAO.getPackageById(packageId);
+        AiPackage p = packageDAO.getPackageById(packageId);
 
         if (p == null) {
-
-            response.sendRedirect(
-                    request.getContextPath()
-                    + "/admin/packages");
-
+            response.sendRedirect(request.getContextPath() + "/admin/packages");
             return;
         }
 
-        request.setAttribute("AIPackage", p);
+        String feature = request.getParameter("feature");
 
-        request.getRequestDispatcher(
-                "/view/admin/edit-package.jsp")
+        if (feature == null || feature.isBlank()) {
+            feature = p.getFeatures().getValue(); // candidate / recruiter
+        }
+
+        request.setAttribute("AIPackage", p);
+        request.setAttribute("feature", feature);
+
+        request.getRequestDispatcher("/view/admin/edit-package.jsp")
                 .forward(request, response);
     }
 
@@ -73,16 +73,9 @@ public class EditPackageServlet extends HttpServlet {
 
         try {
 
-            if (packageDAO.existsPackageNameExceptId(
-                    name,
-                    packageId)) {
-
-                request.setAttribute(
-                        "error",
-                        "Tên gói đã tồn tại");
-
+            if (packageDAO.existsPackageNameByFeatureExceptId(name, feature, packageId)) {
+                request.setAttribute("error", "Mức gói này đã tồn tại trong gói AI đã chọn!");
                 doGet(request, response);
-
                 return;
             }
 
@@ -112,11 +105,18 @@ public class EditPackageServlet extends HttpServlet {
                     )
             );
 
+            if ("candidate".equalsIgnoreCase(feature)) {
+                p.setPackageGroup("JD_MATCHING");
+            } else {
+                p.setPackageGroup("CV_SCREENING");
+            }
+
             packageDAO.updatePackage(p);
 
             response.sendRedirect(
                     request.getContextPath()
-                    + "/admin/packages");
+                    + "/admin/package-levels?feature=" + feature
+            );
 
         } catch (Exception e) {
 

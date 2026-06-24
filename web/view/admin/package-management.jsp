@@ -88,138 +88,134 @@
 
                         </div>
 
-                        <a href="${pageContext.request.contextPath}/admin/package/create"
-                           class="btn btn-primary">
-
-                            <i class="bi bi-plus-circle"></i>
-                            Thêm gói
-
-                        </a>
+                        <span class="text-muted">
+                            Chọn gói AI để quản lý mức gói bên trong
+                        </span>
 
                     </div>
 
                     <!-- FILTER -->
 
-                    <div class="card shadow-sm border-0 mb-4">
+                    <!--     <div class="card shadow-sm border-0 mb-4">
+     
+                             <div class="card-body">
+     
+                                 <form method="get"
+                                       action="${pageContext.request.contextPath}/admin/packages">
+     
+                                     <div class="row g-2">
+     
+                                         <div class="col-md-3">
+     
+                                             <input type="text"
+                                                    name="keyword"
+                                                    class="form-control"
+                                                    placeholder="Tìm kiếm gói..."
+                                                    value="${param.keyword}">
+     
+                                         </div>
+     
+                                         <div class="col-md-2">
+     
+                                             <select name="feature"
+                                                     class="form-select"
+                                                     onchange="this.form.submit()">
+     
+                                                 <option value="">
+                                                     Tất cả loại
+                                                 </option>
+     
+                                                 <option value="candidate"
+                    ${param.feature == 'candidate' ? 'selected' : ''}>
+                Ứng viên
+            </option>
 
-                        <div class="card-body">
+            <option value="recruiter"
+                    ${param.feature == 'recruiter' ? 'selected' : ''}>
+                Nhà tuyển dụng
+            </option>
 
-                            <form method="get"
-                                  action="${pageContext.request.contextPath}/admin/packages">
+        </select>
 
-                                <div class="row g-2">
+    </div>
 
-                                    <div class="col-md-3">
+    <div class="col-md-2">
 
-                                        <input type="text"
-                                               name="keyword"
-                                               class="form-control"
-                                               placeholder="Tìm kiếm gói..."
-                                               value="${param.keyword}">
+        <select name="status"
+                class="form-select"
+                onchange="this.form.submit()">
 
-                                    </div>
+            <option value="">
+                Tất cả trạng thái
+            </option>
 
-                                    <div class="col-md-2">
+            <option value="active"
+                    ${param.status == 'active' ? 'selected' : ''}>
+                Đang hoạt động
+            </option>
 
-                                        <select name="feature"
-                                                class="form-select"
-                                                onchange="this.form.submit()">
+            <option value="inactive"
+                    ${param.status == 'inactive' ? 'selected' : ''}>
+                Ngừng hoạt động
 
-                                            <option value="">
-                                                Tất cả loại
-                                            </option>
+            </option>
 
-                                            <option value="candidate"
-                                                    ${param.feature == 'candidate' ? 'selected' : ''}>
-                                                Ứng viên
-                                            </option>
+        </select>
 
-                                            <option value="recruiter"
-                                                    ${param.feature == 'recruiter' ? 'selected' : ''}>
-                                                Nhà tuyển dụng
-                                            </option>
+    </div>
 
-                                        </select>
+    <div class="col-md-3">
 
-                                    </div>
+        <select name="sort"
+                class="form-select"
+                onchange="this.form.submit()">
 
-                                    <div class="col-md-2">
+            <option value="newest">
+                Mới nhất
+            </option>
 
-                                        <select name="status"
-                                                class="form-select"
-                                                onchange="this.form.submit()">
+            <option value="oldest">
+                Cũ nhất
+            </option>
 
-                                            <option value="">
-                                                Tất cả trạng thái
-                                            </option>
+            <option value="nameAsc">
+                Tên A-Z
+            </option>
 
-                                            <option value="active"
-                                                    ${param.status == 'active' ? 'selected' : ''}>
-                                                Đang hoạt động
-                                            </option>
+            <option value="nameDesc">
+                Tên Z-A
+            </option>
 
-                                            <option value="inactive"
-                                                    ${param.status == 'inactive' ? 'selected' : ''}>
-                                                Ngừng hoạt động
+            <option value="priceAsc">
+                Giá tăng dần
+            </option>
 
-                                            </option>
+            <option value="priceDesc">
+                Giá giảm dần
+            </option>
 
-                                        </select>
+        </select>
 
-                                    </div>
+    </div>
 
-                                    <div class="col-md-3">
+    <div class="col-md-2">
 
-                                        <select name="sort"
-                                                class="form-select"
-                                                onchange="this.form.submit()">
+        <button type="submit"
+                class="btn btn-primary w-100">
 
-                                            <option value="newest">
-                                                Mới nhất
-                                            </option>
+            Tìm kiếm
 
-                                            <option value="oldest">
-                                                Cũ nhất
-                                            </option>
+        </button>
 
-                                            <option value="nameAsc">
-                                                Tên A-Z
-                                            </option>
+    </div>
 
-                                            <option value="nameDesc">
-                                                Tên Z-A
-                                            </option>
+</div>
 
-                                            <option value="priceAsc">
-                                                Giá tăng dần
-                                            </option>
+</form>
 
-                                            <option value="priceDesc">
-                                                Giá giảm dần
-                                            </option>
+</div>
 
-                                        </select>
-
-                                    </div>
-
-                                    <div class="col-md-2">
-
-                                        <button type="submit"
-                                                class="btn btn-primary w-100">
-
-                                            Tìm kiếm
-
-                                        </button>
-
-                                    </div>
-
-                                </div>
-
-                            </form>
-
-                        </div>
-
-                    </div>
+</div>  -->
 
                     <!-- TABLE -->
 
@@ -237,11 +233,10 @@
 
                                         <th>Đối tượng</th>
 
-                                        <th>Giá</th>
-
-                                        <th>Thời hạn</th>
-
-                                        <th>Trạng thái</th>
+                                        <th>Mô tả</th>
+                                        
+                                        <th> </th>
+                                        <th> </th>
 
                                         <th>Hành động</th>
 
@@ -250,145 +245,51 @@
                                 </thead>
 
                                 <tbody>
+                                    <tr>
+                                        <td class="fw-semibold">
+                                            AI Matching JD cho ứng viên
+                                        </td>
 
-                                    <c:choose>
+                                        <td>
+                                            <span class="badge bg-primary">
+                                                Ứng viên
+                                            </span>
+                                        </td>
 
-                                        <c:when test="${empty packages}">
+                                        <td colspan="3" class="text-muted">
+                                            Matching CV với JD công ty bằng AI
+                                        </td>
 
-                                            <tr>
+                                        <td>
+                                            <a href="${pageContext.request.contextPath}/admin/package-levels?feature=candidate"
+                                               class="btn btn-outline-primary btn-sm">
+                                                Quản lý mức gói
+                                            </a>
+                                        </td>
+                                    </tr>
 
-                                                <td colspan="6"
-                                                    class="text-center py-5 text-muted">
+                                    <tr>
+                                        <td class="fw-semibold">
+                                            AI Screening CV cho nhà tuyển dụng
+                                        </td>
 
-                                                    Không có gói nào
+                                        <td>
+                                            <span class="badge bg-info">
+                                                Nhà tuyển dụng
+                                            </span>
+                                        </td>
 
-                                                </td>
+                                        <td colspan="3" class="text-muted">
+                                            Phân tích CV ứng viên bằng AI
+                                        </td>
 
-                                            </tr>
-
-                                        </c:when>
-
-                                        <c:otherwise>
-
-                                            <c:forEach items="${packages}" var="p">
-
-                                                <tr>
-
-                                                    <td class="fw-semibold">
-                                                        ${p.name}
-                                                    </td>
-
-                                                    <td>
-
-                                                        <c:choose>
-
-                                                            <c:when test="${p.features == 'CANDIDATE'}">
-
-                                                                <span class="badge bg-primary">
-                                                                    Ứng viên
-                                                                </span>
-
-                                                            </c:when>
-
-                                                            <c:otherwise>
-
-                                                                <span class="badge bg-info">
-                                                                    Nhà tuyển dụng
-                                                                </span>
-
-                                                            </c:otherwise>
-
-                                                        </c:choose>
-
-                                                    </td>
-
-                                                    <td>
-
-                                                        ${p.price}
-
-                                                    </td>
-
-                                                    <td>
-
-                                                        ${p.durationMonths} tháng
-
-                                                    </td>
-
-                                                    <td>
-
-                                                        <c:choose>
-
-                                                            <c:when test="${p.status == 'ACTIVE'}">
-
-                                                                <span class="badge bg-success">
-                                                                    Đang hoạt động
-                                                                </span>
-
-                                                            </c:when>
-
-                                                            <c:otherwise>
-
-                                                                <span class="badge bg-secondary">
-                                                                    Ngừng hoạt động
-                                                                </span>
-
-                                                            </c:otherwise>
-
-                                                        </c:choose>
-
-                                                    </td>
-
-                                                    <td>
-
-                                                        <div class="d-flex gap-2">
-
-                                                            <a href="${pageContext.request.contextPath}/admin/package/edit?id=${p.packageId}"
-                                                               class="btn btn-warning btn-sm">
-
-                                                                Sửa
-
-                                                            </a>
-
-                                                            <c:choose>
-
-                                                                <c:when test="${p.status == 'ACTIVE'}">
-
-                                                                    <button type="button"
-                                                                            class="btn btn-danger btn-sm"
-                                                                            onclick="deactivatePackage('${p.packageId}')">
-
-                                                                        Vô hiệu hóa
-
-                                                                    </button>
-
-                                                                </c:when>
-
-                                                                <c:otherwise>
-
-                                                                    <button type="button"
-                                                                            class="btn btn-success btn-sm"
-                                                                            onclick="activatePackage('${p.packageId}')">
-
-                                                                        Kích hoạt lại
-
-                                                                    </button>
-
-                                                                </c:otherwise>
-
-                                                            </c:choose>
-
-                                                        </div>
-
-                                                    </td>
-
-                                                </tr>
-
-                                            </c:forEach>
-
-                                        </c:otherwise>
-
-                                    </c:choose>
-
+                                        <td>
+                                            <a href="${pageContext.request.contextPath}/admin/package-levels?feature=recruiter"
+                                               class="btn btn-outline-primary btn-sm">
+                                                Quản lý mức gói
+                                            </a>
+                                        </td>
+                                    </tr>
                                 </tbody>
 
                             </table>
@@ -464,70 +365,70 @@
 
         <script>
 
-                                                                                function deactivatePackage(packageId) {
+            function deactivatePackage(packageId) {
 
-                                                                                    Swal.fire({
+                Swal.fire({
 
-                                                                                        title: 'Vô hiệu hóa gói?',
+                    title: 'Vô hiệu hóa gói?',
 
-                                                                                        text: 'Gói sẽ bị ngừng bán',
+                    text: 'Gói sẽ bị ngừng bán',
 
-                                                                                        icon: 'warning',
+                    icon: 'warning',
 
-                                                                                        showCancelButton: true,
+                    showCancelButton: true,
 
-                                                                                        confirmButtonText: 'Vô hiệu hóa',
+                    confirmButtonText: 'Vô hiệu hóa',
 
-                                                                                        cancelButtonText: 'Hủy'
+                    cancelButtonText: 'Hủy'
 
-                                                                                    }).then((result) => {
+                }).then((result) => {
 
-                                                                                        if (result.isConfirmed) {
+                    if (result.isConfirmed) {
 
-                                                                                            document.getElementById(
-                                                                                                    'deletePackageId'
-                                                                                                    ).value = packageId;
+                        document.getElementById(
+                                'deletePackageId'
+                                ).value = packageId;
 
-                                                                                            document.getElementById(
-                                                                                                    'deleteForm'
-                                                                                                    ).submit();
-                                                                                        }
+                        document.getElementById(
+                                'deleteForm'
+                                ).submit();
+                    }
 
-                                                                                    });
+                });
 
-                                                                                }
-                                                                                function activatePackage(packageId) {
+            }
+            function activatePackage(packageId) {
 
-                                                                                    Swal.fire({
+                Swal.fire({
 
-                                                                                        title: 'Kích hoạt lại gói?',
+                    title: 'Kích hoạt lại gói?',
 
-                                                                                        text: 'Gói sẽ được bán trở lại',
+                    text: 'Gói sẽ được bán trở lại',
 
-                                                                                        icon: 'question',
+                    icon: 'question',
 
-                                                                                        showCancelButton: true,
+                    showCancelButton: true,
 
-                                                                                        confirmButtonText: 'Kích hoạt',
+                    confirmButtonText: 'Kích hoạt',
 
-                                                                                        cancelButtonText: 'Hủy'
+                    cancelButtonText: 'Hủy'
 
-                                                                                    }).then((result) => {
+                }).then((result) => {
 
-                                                                                        if (result.isConfirmed) {
+                    if (result.isConfirmed) {
 
-                                                                                            document.getElementById(
-                                                                                                    'activatePackageId'
-                                                                                                    ).value = packageId;
+                        document.getElementById(
+                                'activatePackageId'
+                                ).value = packageId;
 
-                                                                                            document.getElementById(
-                                                                                                    'activateForm'
-                                                                                                    ).submit();
-                                                                                        }
+                        document.getElementById(
+                                'activateForm'
+                                ).submit();
+                    }
 
-                                                                                    });
+                });
 
-                                                                                }
+            }
 
         </script>
         <%@ include file="./../public/notify.jsp" %>

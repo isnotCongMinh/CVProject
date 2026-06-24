@@ -41,6 +41,28 @@ public class PackageDAO extends DBContext {
         return false;
     }
 
+    public boolean existsPackageNameByFeature(String name, String feature) {
+        String sql = """
+        SELECT 1
+        FROM tb_ai_packages
+        WHERE LOWER(name) = LOWER(?)
+          AND LOWER(features) = LOWER(?)
+    """;
+
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, name);
+            ps.setString(2, feature);
+
+            ResultSet rs = ps.executeQuery();
+            return rs.next();
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return false;
+    }
+
     public boolean existsPackageNameExceptId(
             String name,
             String packageId) {
@@ -71,6 +93,34 @@ public class PackageDAO extends DBContext {
         return false;
     }
 
+    public boolean existsPackageNameByFeatureExceptId(
+            String name,
+            String feature,
+            String packageId) {
+
+        String sql = """
+        SELECT 1
+        FROM tb_ai_packages
+        WHERE LOWER(name) = LOWER(?)
+          AND LOWER(features) = LOWER(?)
+          AND package_id <> ?
+    """;
+
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, name);
+            ps.setString(2, feature);
+            ps.setString(3, packageId);
+
+            ResultSet rs = ps.executeQuery();
+            return rs.next();
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return false;
+    }
+
     private AiPackage mapPackage(ResultSet rs)
             throws SQLException {
 
@@ -86,6 +136,8 @@ public class PackageDAO extends DBContext {
                         rs.getString("features").toUpperCase()
                 )
         );
+
+        p.setPackageGroup(rs.getString("package_group"));
 
         p.setDescription(rs.getString("description"));
 
@@ -229,6 +281,8 @@ public class PackageDAO extends DBContext {
                         )
                 );
 
+                p.setPackageGroup(rs.getString("package_group"));
+
                 p.setDescription(rs.getString("description"));
 
                 p.setStatus(
@@ -250,23 +304,24 @@ public class PackageDAO extends DBContext {
     public boolean insertPackage(AiPackage p) {
 
         String sql = """
-                 INSERT INTO tb_ai_packages
-                 (
-                     package_id,
-                     name,
-                     price,
-                     duration_months,
-                     features,
-                     description,
-                     status,
-                     created_at,
-                     updated_at
-                 )
-                 VALUES
-                 (
-                     ?, ?, ?, ?, ?, ?, ?, GETDATE(), GETDATE()
-                 )
-                 """;
+             INSERT INTO tb_ai_packages
+             (
+                 package_id,
+                 name,
+                 price,
+                 duration_months,
+                 features,
+                 package_group,
+                 description,
+                 status,
+                 created_at,
+                 updated_at
+             )
+             VALUES
+             (
+                 ?, ?, ?, ?, ?, ?, ?, ?, GETDATE(), GETDATE()
+             )
+             """;
 
         try {
             PreparedStatement ps = connection.prepareStatement(sql);
@@ -276,8 +331,9 @@ public class PackageDAO extends DBContext {
             ps.setFloat(3, p.getPrice());
             ps.setInt(4, p.getDurationMonths());
             ps.setString(5, p.getFeatures().getValue());
-            ps.setString(6, p.getDescription());
-            ps.setString(7, p.getStatus().getValue());
+            ps.setString(6, p.getPackageGroup());
+            ps.setString(7, p.getDescription());
+            ps.setString(8, p.getStatus().getValue());
 
             return ps.executeUpdate() > 0;
 
@@ -292,15 +348,16 @@ public class PackageDAO extends DBContext {
 
         String sql = """
                  UPDATE tb_ai_packages
-                 SET
-                     name = ?,
-                     price = ?,
-                     duration_months = ?,
-                     features = ?,
-                     description = ?,
-                     status = ?,
-                     updated_at = GETDATE()
-                 WHERE package_id = ?
+                          SET
+                              name = ?,
+                              price = ?,
+                              duration_months = ?,
+                              features = ?,
+                              package_group = ?,
+                              description = ?,
+                              status = ?,
+                              updated_at = GETDATE()
+                          WHERE package_id = ?
                  """;
 
         try {
@@ -310,11 +367,46 @@ public class PackageDAO extends DBContext {
             ps.setFloat(2, p.getPrice());
             ps.setInt(3, p.getDurationMonths());
             ps.setString(4, p.getFeatures().getValue());
-            ps.setString(5, p.getDescription());
-            ps.setString(6, p.getStatus().getValue());
-            ps.setString(7, p.getPackageId());
+            ps.setString(5, p.getPackageGroup());
+            ps.setString(6, p.getDescription());
+            ps.setString(7, p.getStatus().getValue());
+            ps.setString(8, p.getPackageId());
 
             return ps.executeUpdate() > 0;
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return false;
+    }
+
+    public boolean isPackageBeingUsed(String packageId) {
+
+        String sql = """
+        SELECT 1
+        FROM tb_candidate_package
+        WHERE package_id = ?
+          AND status = 'ACTIVE'
+          AND expired_at > GETDATE()
+
+        UNION
+
+        SELECT 1
+        FROM tb_recruiter_package
+        WHERE package_id = ?
+          AND status = 'ACTIVE'
+          AND expired_at > GETDATE()
+    """;
+
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+
+            ps.setString(1, packageId);
+            ps.setString(2, packageId);
+
+            ResultSet rs = ps.executeQuery();
+
+            return rs.next();
 
         } catch (Exception e) {
             e.printStackTrace();
