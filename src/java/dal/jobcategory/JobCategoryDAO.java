@@ -13,7 +13,7 @@ import model.JobCategory;
 import model.JobCategoryStatusSummary;
 
 public class JobCategoryDAO extends DAO {
-
+    //Lấy default là sắp xếp theo ngày tạo giảm dần
     public List<JobCategory> getListJobCategory() {
         return getListJobCategory(null, null, "created_desc");
     }

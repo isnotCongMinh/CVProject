@@ -94,7 +94,7 @@
                     class="cv-action-btn cv-approve-btn"
                     title="Đồng ý CV">
                 <i class="bi bi-check-circle-fill"></i>
-                <span>Đồng ý</span>
+                <span id="accept">Đồng ý</span>
             </button>
 
         </form>
@@ -104,7 +104,7 @@
                 class="cv-action-btn cv-reject-btn reject-cv-btn"
                 title="Từ chối CV">
             <i class="bi bi-x-circle-fill"></i>
-            <span>Từ chối</span>
+            <span id="reject">Từ chối</span>
         </button>
 
     </div>
