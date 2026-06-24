@@ -77,55 +77,25 @@ public class RecruiterApproveCVController extends HttpServlet {
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         //processRequest(request, response);
-        request.setCharacterEncoding("UTF-8");
+    request.setCharacterEncoding("UTF-8");
 
     String cvId = request.getParameter("cvId");
     String jobId = request.getParameter("jobId");
-
     CvApplyDAO dao = new CvApplyDAO();
-
     CvApply apply = dao.getById(cvId);
-    System.out.println("===== APPROVE APPLICATION DEBUG =====");
-System.out.println("cvId = " + cvId);
-System.out.println("jobId = " + jobId);
-System.out.println("apply = " + apply);
-
-if (apply != null) {
-    System.out.println("email = " + apply.getEmail());
-    System.out.println("fullName = " + apply.getFullName());
-    System.out.println("expectedJobTitle = " + apply.getExpectedJobTitle());
-}
+    
     if (apply == null) {
-        response.sendRedirect(
-                request.getContextPath()
-                + "/recruiter/job-applications?jobId="
-                + jobId
-        );
+        response.sendRedirect(request.getContextPath()+ "/recruiter/job-applications?jobId="+ jobId);
         return;
     }
 
-    dao.updateStatus(
-            cvId,
-            ApplyStatus.APPROVE,
-            null
-    );
+    dao.updateStatus(cvId,ApplyStatus.APPROVE,null);
 
     if (apply.getEmail() != null && !apply.getEmail().isBlank()) {
-        MailUtil.sendEmail(
-                apply.getEmail(),
-                "Hồ sơ ứng tuyển đã được phê duyệt",
-                EmailTemplateUtil.candidateApproved(
-                        apply.getFullName(),
-                        apply.getExpectedJobTitle()
-                )
-        );
+        MailUtil.sendEmail(apply.getEmail(),"Hồ sơ ứng tuyển đã được phê duyệt",
+  EmailTemplateUtil.candidateApproved( apply.getFullName(), apply.getExpectedJobTitle()));
     }
-
-    response.sendRedirect(
-            request.getContextPath()
-            + "/recruiter/job-applications?jobId="
-            + jobId
-    );
+    response.sendRedirect(request.getContextPath() + "/recruiter/job-applications?jobId="+ jobId);
     }
 
     /**

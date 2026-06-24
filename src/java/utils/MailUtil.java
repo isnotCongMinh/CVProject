@@ -38,7 +38,7 @@ public class MailUtil {
         });
 
         try {
-
+            System.out.println("MAIL UTIL: đang gửi tới " + to);
             MimeMessage message = new MimeMessage(session);
 
             message.setFrom(
@@ -61,8 +61,9 @@ public class MailUtil {
             );
 
             Transport.send(message);
-
+             System.out.println("MAIL UTIL: gửi thành công tới " + to);
         } catch (MessagingException e) {
+            System.out.println("MAIL UTIL: gửi thất bại tới " + to);
             e.printStackTrace();
         }
     }

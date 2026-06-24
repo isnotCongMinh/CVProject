@@ -80,12 +80,7 @@ protected void doPost(HttpServletRequest request, HttpServletResponse response)
     String reason = request.getParameter("reason");
     CvApplyDAO dao = new CvApplyDAO();
     CvApply apply = dao.getById(cvId);
-    if (apply == null) {
-        response.sendRedirect(
-                request.getContextPath()
-                + "/recruiter/job-applications?jobId="
-                + jobId
-        );
+    if (apply == null) {response.sendRedirect(request.getContextPath()+ "/recruiter/job-applications?jobId="+ jobId);
         return;
     }
     dao.updateStatus(cvId,ApplyStatus.REJECT, reason);
