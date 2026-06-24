@@ -37,27 +37,42 @@
 
                     <c:if test="${param.matchingStatus == 'success'}">
                         <div class="alert alert-success job-applications-alert" role="alert">
-                            Đã phân tích <c:out value="${param.matched}" /> CV tạo trên hệ thống.
-                            <c:if test="${param.skipped > 0}">
-                                Đã bỏ qua <c:out value="${param.skipped}" /> CV đính kèm.
-                            </c:if>
+                            <span>
+                                <strong>AI Matching hoàn tất.</strong>
+                                Đã phân tích <c:out value="${param.matched}" /> CV tạo trên hệ thống.
+                                <c:if test="${param.skipped > 0}">
+                                    Đã bỏ qua <c:out value="${param.skipped}" /> CV đính kèm.
+                                </c:if>
+                            </span>
                         </div>
                     </c:if>
                     <c:if test="${param.matchingStatus == 'partial'}">
                         <div class="alert alert-warning job-applications-alert" role="alert">
-                            Đã phân tích <c:out value="${param.matched}" /> CV,
-                            bỏ qua <c:out value="${param.skipped}" /> CV đính kèm và có
-                            <c:out value="${param.failed}" /> CV xử lý không thành công.
+                            <i class="bi bi-exclamation-triangle-fill job-applications-alert-icon"></i>
+                            <span>
+                                <strong>AI Matching hoàn tất một phần.</strong>
+                                Đã phân tích <c:out value="${param.matched}" /> CV,
+                                bỏ qua <c:out value="${param.skipped}" /> CV đính kèm và có
+                                <c:out value="${param.failed}" /> CV xử lý không thành công.
+                            </span>
                         </div>
                     </c:if>
                     <c:if test="${param.matchingStatus == 'pro-required'}">
                         <div class="alert alert-warning job-applications-alert" role="alert">
-                            Tính năng AI CV Matching chỉ dành cho tài khoản Recruiter Pro còn hiệu lực.
+                            <i class="bi bi-lock-fill job-applications-alert-icon"></i>
+                            <span>
+                                <strong>Không thể chạy AI Matching.</strong>
+                                Tính năng AI CV Matching chỉ dành cho tài khoản Recruiter Pro còn hiệu lực.
+                            </span>
                         </div>
                     </c:if>
                     <c:if test="${param.matchingStatus == 'error'}">
                         <div class="alert alert-danger job-applications-alert" role="alert">
-                            Không thể chạy AI CV Matching lúc này. Vui lòng thử lại sau.
+                            <i class="bi bi-x-circle-fill job-applications-alert-icon"></i>
+                            <span>
+                                <strong>AI Matching thất bại.</strong>
+                                Không thể chạy AI CV Matching lúc này. Vui lòng thử lại sau.
+                            </span>
                         </div>
                     </c:if>
 
@@ -75,34 +90,41 @@
                                         <c:out value="${applicationSummary.unread}" /> chưa xem
                                     </span>
                                 </div>
-                                <label class="job-applications-sort-control">
-                                    <i class="bi bi-sort-down job-applications-sort-icon"></i>
-                                    <select id="jobApplicationScoreSort"
-                                            class="job-applications-sort-select"
-                                            aria-label="Sắp xếp danh sách CV ứng tuyển">
-                                        <option value="newest"
-                                                ${scoreSort == 'newest' ? 'selected' : ''}>
-                                            Mới ứng tuyển gần đây
-                                        </option>
-                                        <option value="desc"
-                                                ${scoreSort == 'desc' ? 'selected' : ''}>
-                                            Điểm phù hợp cao đến thấp
-                                        </option>
-                                        <option value="asc"
-                                                ${scoreSort == 'asc' ? 'selected' : ''}>
-                                            Điểm phù hợp thấp đến cao
-                                        </option>
-                                    </select>
-                                    <i class="bi bi-chevron-down job-applications-sort-chevron"></i>
-                                </label>
+                                <form method="get"
+                                      class="job-applications-sort-form"
+                                      action="${pageContext.request.contextPath}/recruiter/job-applications">
+                                    <input type="hidden" name="jobId" value="<c:out value='${job.jobId}' />">
+                                    <label class="job-applications-sort-control">
+                                        <i class="bi bi-sort-down job-applications-sort-icon"></i>
+                                        <select id="jobApplicationScoreSort"
+                                                name="scoreSort"
+                                                class="job-applications-sort-select"
+                                                aria-label="Sắp xếp danh sách CV ứng tuyển"
+                                                onchange="this.form.submit()">
+                                            <option value="newest"
+                                                    ${scoreSort == 'newest' ? 'selected' : ''}>
+                                                Mới ứng tuyển gần đây
+                                            </option>
+                                            <option value="desc"
+                                                    ${scoreSort == 'desc' ? 'selected' : ''}>
+                                                Điểm phù hợp cao đến thấp
+                                            </option>
+                                            <option value="asc"
+                                                    ${scoreSort == 'asc' ? 'selected' : ''}>
+                                                Điểm phù hợp thấp đến cao
+                                            </option>
+                                        </select>
+                                        <i class="bi bi-chevron-down job-applications-sort-chevron"></i>
+                                    </label>
+                                </form>
                                 <c:choose>
                                     <c:when test="${recruiterHasPro}">
                                         <form method="post"
-                                              class="job-applications-ai-form"
+                                              class="job-applications-ai-form ai-matching-form"
                                               action="${pageContext.request.contextPath}/recruiter/run-ai-matching">
                                             <input type="hidden" name="jobId" value="<c:out value='${job.jobId}' />">
                                             <button type="submit"
-                                                    class="job-applications-ai-action"
+                                                    class="job-applications-ai-action ai-matching-btn"
                                                     title="AI CV Matching cho toàn bộ hồ sơ ứng tuyển"
                                                     aria-label="AI CV Matching cho toàn bộ hồ sơ ứng tuyển">
                                                 <i class="bi bi-stars"></i>
@@ -205,23 +227,45 @@
                                                             </c:otherwise>
                                                         </c:choose>
                                                     </td>
-                                                    <td>
+                                                    <td class="job-applications-score-cell">
                                                         <c:choose>
                                                             <c:when test="${application.score != null}">
-                                                                <c:choose>
-                                                                    <c:when test="${application.score < 50}">
-                                                                        <c:set var="applicationScoreClass" value="match-score-low" />
-                                                                    </c:when>
-                                                                    <c:when test="${application.score <= 75}">
-                                                                        <c:set var="applicationScoreClass" value="match-score-medium" />
-                                                                    </c:when>
-                                                                    <c:otherwise>
-                                                                        <c:set var="applicationScoreClass" value="match-score-high" />
-                                                                    </c:otherwise>
-                                                                </c:choose>
-                                                                <span class="job-applications-score ${applicationScoreClass}">
-                                                                    <fmt:formatNumber value="${application.score}" maxFractionDigits="1" />%
-                                                                </span>
+                                                                <c:set var="applicationScoreValue" value="${application.score}" />
+                                                                <c:if test="${applicationScoreValue < 0}">
+                                                                    <c:set var="applicationScoreValue" value="0" />
+                                                                </c:if>
+                                                                <c:if test="${applicationScoreValue > 100}">
+                                                                    <c:set var="applicationScoreValue" value="100" />
+                                                                </c:if>
+                                                                <fmt:formatNumber var="applicationScoreLabel"
+                                                                                  value="${application.score}"
+                                                                                  maxFractionDigits="1" />
+                                                                <div class="job-applications-score-donut animated-score-donut"
+                                                                     data-score="${applicationScoreValue}"
+                                                                     data-score-label="${applicationScoreLabel}%"
+                                                                     aria-label="Điểm phù hợp ${applicationScoreLabel}%">
+                                                                    <svg class="job-applications-score-ring" viewBox="0 0 64 64" aria-hidden="true">
+                                                                        <defs>
+                                                                            <linearGradient id="jobApplicationsScoreGradient-${loop.index}" x1="0%" y1="0%" x2="100%" y2="100%">
+                                                                                <stop offset="0%" stop-color="#22d3ee" />
+                                                                                <stop offset="50%" stop-color="#3b82f6" />
+                                                                                <stop offset="100%" stop-color="#5b5cf6" />
+                                                                            </linearGradient>
+                                                                        </defs>
+                                                                        <circle class="job-applications-score-ring-bg"
+                                                                                cx="32"
+                                                                                cy="32"
+                                                                                r="26"></circle>
+                                                                        <circle class="job-applications-score-ring-progress"
+                                                                                cx="32"
+                                                                                cy="32"
+                                                                                r="26"
+                                                                                stroke="url(#jobApplicationsScoreGradient-${loop.index})"></circle>
+                                                                    </svg>
+                                                                    <span class="job-applications-score-text">
+                                                                        ${applicationScoreLabel}%
+                                                                    </span>
+                                                                </div>
                                                             </c:when>
                                                             <c:otherwise>
                                                                 <span class="job-applications-score-empty">
@@ -316,7 +360,87 @@
 </div>
         </div>
 
+        <div class="job-applications-ai-overlay" id="aiMatchingOverlay" aria-hidden="true">
+            <div class="job-applications-ai-loading-card" role="status" aria-live="polite">
+                <div class="job-applications-ai-spinner" aria-hidden="true"></div>
+                <h3>Đang phân tích CV bằng AI Matching...</h3>
+                <p>Vui lòng chờ trong giây lát.</p>
+            </div>
+        </div>
+
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"></script>
+        <script>
+            document.addEventListener("DOMContentLoaded", function () {
+                const aiForm = document.querySelector(".ai-matching-form");
+                const aiButton = document.querySelector(".ai-matching-btn");
+                const aiOverlay = document.getElementById("aiMatchingOverlay");
+
+                if (aiForm && aiButton && aiOverlay) {
+                    aiForm.addEventListener("submit", function () {
+                        if (aiButton.disabled) {
+                            return;
+                        }
+
+                        aiButton.classList.add("is-loading");
+                        aiButton.disabled = true;
+                        aiButton.setAttribute("aria-busy", "true");
+                        aiButton.style.minWidth = Math.max(aiButton.offsetWidth, 154) + "px";
+                        aiButton.innerHTML = '<span class="job-applications-ai-button-spinner" aria-hidden="true"></span><span>Đang matching...</span>';
+                        aiOverlay.classList.add("show");
+                        aiOverlay.setAttribute("aria-hidden", "false");
+                    });
+                }
+
+                document.querySelectorAll(".animated-score-donut").forEach(function (donut) {
+                    const progressCircle = donut.querySelector(".job-applications-score-ring-progress");
+                    const scoreText = donut.querySelector(".job-applications-score-text");
+
+                    if (!progressCircle) {
+                        return;
+                    }
+
+                    const rawScore = Number(donut.dataset.score);
+                    const score = Math.max(0, Math.min(100, Number.isNaN(rawScore) ? 0 : rawScore));
+                    const finalLabel = donut.dataset.scoreLabel || Math.round(score) + "%";
+                    const radius = progressCircle.r.baseVal.value;
+                    const circumference = 2 * Math.PI * radius;
+                    const targetOffset = circumference - (score / 100) * circumference;
+
+                    progressCircle.style.strokeDasharray = circumference;
+                    progressCircle.style.strokeDashoffset = circumference;
+                    donut.classList.add("score-animate-in");
+
+                    if (scoreText) {
+                        scoreText.textContent = "0%";
+                    }
+
+                    requestAnimationFrame(function () {
+                        requestAnimationFrame(function () {
+                            progressCircle.style.strokeDashoffset = targetOffset;
+                        });
+                    });
+
+                    if (scoreText) {
+                        const duration = 900;
+                        const start = performance.now();
+
+                        function updateScore(now) {
+                            const progress = Math.min((now - start) / duration, 1);
+                            const value = Math.round(score * progress);
+                            scoreText.textContent = value + "%";
+
+                            if (progress < 1) {
+                                requestAnimationFrame(updateScore);
+                            } else {
+                                scoreText.textContent = finalLabel;
+                            }
+                        }
+
+                        requestAnimationFrame(updateScore);
+                    }
+                });
+            });
+        </script>
         
     </body>
 </html>

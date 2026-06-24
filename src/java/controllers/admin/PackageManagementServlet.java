@@ -14,11 +14,13 @@ import model.AiPackage;
 @WebServlet(name = "PackageManagementServlet", urlPatterns = {"/admin/packages"})
 public class PackageManagementServlet extends HttpServlet {
 
+    private static final String ACTIVE_MENU = "packages";
     private final PackageDAO packageDAO = new PackageDAO();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+        request.setAttribute("activeMenu", ACTIVE_MENU);
         String keyword = request.getParameter("keyword");
         String feature = request.getParameter("feature");
         String status = request.getParameter("status");

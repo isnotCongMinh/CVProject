@@ -19,6 +19,8 @@ import model.AiPackage;
 @WebServlet(name = "packagesRecruiter", urlPatterns = {"/packagesRecruiter"})
 public class packagesRecruiter extends HttpServlet {
 
+    private static final String ACTIVE_MENU = "recruiter-packages";
+
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
@@ -61,6 +63,9 @@ public class packagesRecruiter extends HttpServlet {
         request.setAttribute(
                 "aipackages",
                 packages);
+        request.setAttribute("activeMenu", ACTIVE_MENU);
+        
+        
 
         request.getRequestDispatcher(
                 "/view/recruiter/view-package.jsp")

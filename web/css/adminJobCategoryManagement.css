@@ -419,6 +419,42 @@
     text-align: center;
 }
 
+.job-category-list-table thead .job-category-name-column,
+.job-category-list-table thead .job-category-description-column,
+.job-category-list-table tbody td.job-category-name-column,
+.job-category-list-table tbody td.job-category-description-column {
+    text-align: left !important;
+}
+
+.job-category-list-table tbody td.job-category-name-column *,
+.job-category-list-table tbody td.job-category-description-column * {
+    text-align: left !important;
+}
+
+.job-category-list-table tbody td.job-category-name-column > *,
+.job-category-list-table tbody td.job-category-description-column > * {
+    justify-content: flex-start !important;
+}
+
+.job-category-list-table thead .job-category-index-column,
+.job-category-list-table tbody td.job-category-index {
+    text-align: center !important;
+}
+
+.job-category-list-table tbody td.job-category-index * {
+    text-align: center !important;
+}
+
+.job-category-list-table tbody td.job-category-index > * {
+    justify-content: center !important;
+}
+
+.job-category-list-table tbody .job-category-name-column .job-category-name {
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    text-align: left !important;
+}
+
 .job-category-list-table .job-category-row-actions {
     align-items: center;
     display: flex;

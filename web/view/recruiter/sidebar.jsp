@@ -8,7 +8,7 @@
 <c:set var="isRecruiterJobPage" value="${pageContext.request.requestURI.contains('job') || pageContext.request.requestURI.contains('/recruiter/detail-job') || pageContext.request.requestURI.contains('/createjob')}" />
 <c:set var="isRecruiterCompanyPage" value="${pageContext.request.requestURI.contains('company')}" />
 <c:set var="isRecruiterCvPage" value="${pageContext.request.requestURI.contains('/recruiter/find-cv')}" />
-
+<c:set var="isRecruiterPackagePage" value="${activeMenu eq 'recruiter-packages' or pageContext.request.requestURI.contains('/packagesRecruiter')}" />
 <c:choose>
     <c:when test="${not empty sidebarAvatarUrl and (fn:startsWith(sidebarAvatarUrl, 'http://') or fn:startsWith(sidebarAvatarUrl, 'https://'))}">
         <c:set var="sidebarAvatarSrc" value="${sidebarAvatarUrl}" />
@@ -405,30 +405,30 @@
                 Quản lý công ty
             </span>
         </a>
-           
+
         <a href="${pageContext.request.contextPath}/recruiter/blog"
-    class="nav-link ${pageContext.request.requestURI.contains('/recruiter/blog') ? 'active' : ''}">
-     <i class="bi bi-people"></i>
-     <span class="menu-text">
-         Quản lý cộng đồng
-     </span>
- </a>
-         <a href="${pageContext.request.contextPath}/recruiter/find-cv"
-            class="nav-link ${isRecruiterCvPage ? 'active' : ''}">
-             <i class="bi bi-box-seam"></i>
-             <span class="menu-text">
+           class="nav-link ${pageContext.request.requestURI.contains('/recruiter/blog') ? 'active' : ''}">
+            <i class="bi bi-people"></i>
+            <span class="menu-text">
+                Quản lý cộng đồng
+            </span>
+        </a>
+        <a href="${pageContext.request.contextPath}/recruiter/find-cv"
+           class="nav-link ${isRecruiterCvPage ? 'active' : ''}">
+            <i class="bi bi-box-seam"></i>
+            <span class="menu-text">
                 Tìm CV
-             </span>
-         </a>
-         <a href="${pageContext.request.contextPath}/packagesRecruiter"
-            class="nav-link ${pageContext.request.requestURI.contains('/packagesRecruiter') ? 'active' : ''}">
-             <i class="bi bi-clock-history"></i>
-             <span class="menu-text">
-                 Danh sách gói dịch vụ
-             </span>
-         </a>
-         
-           
+            </span>
+        </a>
+        <a href="${pageContext.request.contextPath}/packagesRecruiter"
+           class="nav-link ${isRecruiterPackagePage ? 'active' : ''}">
+            <i class="bi bi-clock-history"></i>
+            <span class="menu-text">
+                Danh sách gói dịch vụ
+            </span>
+        </a>
+
+
     </div>
 
     <!-- FOOTER -->
@@ -555,7 +555,7 @@
 
 
 </aside>
-                       
+
 <script>
     function toggleSidebar() {
         const sidebar = document.getElementById("sidebar");
@@ -569,4 +569,4 @@
             icon.classList.add("bi-chevron-left");
         }
     }
- </script>
+</script>
