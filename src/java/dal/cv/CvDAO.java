@@ -203,38 +203,10 @@ public class CvDAO extends DAO {
         int total = 0;
         try {
             String sql = """
-                SELECT COUNT(*) AS total
-                FROM tb_cv cv
-                WHERE LOWER(cv.status) = ?
                 """;
-
-            if (keyword != null && !keyword.isBlank()) {
-                sql += " AND cv.full_name LIKE ? ";
-            }
-
-            if (categoryId != null && !categoryId.isBlank()) {
-                sql += """
-                    AND EXISTS (
-                        SELECT 1
-                        FROM tb_cv_skill cvs
-                        INNER JOIN tb_skills s ON s.skill_id = cvs.skill_id
-                        WHERE cvs.cv_id = cv.cv_id
-                          AND s.job_category_id = ?
-                    )
-                    """;
-            }
-
             PreparedStatement ps = this.connection.prepareStatement(sql);
             int index = 1;
             ps.setString(index++, CvStatus.PUBLIC.getValue());
-
-            if (keyword != null && !keyword.isBlank()) {
-                ps.setString(index++, "%" + keyword.trim() + "%");
-            }
-
-            if (categoryId != null && !categoryId.isBlank()) {
-                ps.setString(index++, categoryId.trim());
-            }
 
             ResultSet rs = ps.executeQuery();
             if (rs.next()) {
@@ -248,7 +220,6 @@ public class CvDAO extends DAO {
             e.printStackTrace();
             throw new IllegalArgumentException("Hệ thống lỗi vui lòng thực hiện sau.");
         }
-
         return total;
     }
 
@@ -258,24 +229,34 @@ public class CvDAO extends DAO {
 
         try {
             String sql = """
-                SELECT cv.*
-                FROM tb_cv cv
-                WHERE LOWER(cv.status) = ?
+                SELECT [user_id]
+                      ,[full_name]
+                      ,[username]
+                      ,[email]
+                      ,[avatar_url]
+                      ,[phone_number]
+                      ,[password]
+                      ,[status]
+                      ,[role]
+                      ,[email_verified_at]
+                      ,[created_at]
+                      ,[updated_at]
+                      ,[last_login_at]
+                      ,[gender]
+                      ,[date_of_birth]
+                      ,[membership_level]
+                      ,[membership_expired_at]
+                      ,[membership_updated_at]
+                      ,[address]
+                  FROM [dbo].[tb_users]
                 """;
 
             if (keyword != null && !keyword.isBlank()) {
-                sql += " AND cv.full_name LIKE ? ";
+                sql += "";
             }
 
             if (categoryId != null && !categoryId.isBlank()) {
                 sql += """
-                    AND EXISTS (
-                        SELECT 1
-                        FROM tb_cv_skill cvs
-                        INNER JOIN tb_skills s ON s.skill_id = cvs.skill_id
-                        WHERE cvs.cv_id = cv.cv_id
-                          AND s.job_category_id = ?
-                    )
                     """;
             }
 
@@ -458,6 +439,5 @@ public class CvDAO extends DAO {
             throw new IllegalArgumentException("Hệ thống lỗi vui lòng thực hiện sau.");
         }
     }
-    
 
 }
