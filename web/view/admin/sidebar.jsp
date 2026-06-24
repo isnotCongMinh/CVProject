@@ -165,7 +165,7 @@
              </span>
          </a>
          <a href="${pageContext.request.contextPath}/admin/packages"
-            class="nav-link ${pageContext.request.requestURI.contains('/admin/packages') ? 'active' : ''}">
+            class="nav-link ${activeMenu eq 'packages' ? 'active' : ''}">
              <i class="bi bi-box-seam"></i>
              <span class="menu-text">
                  Quản lý gói đăng ký

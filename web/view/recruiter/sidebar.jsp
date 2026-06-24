@@ -8,7 +8,7 @@
 <c:set var="isRecruiterJobPage" value="${pageContext.request.requestURI.contains('job') || pageContext.request.requestURI.contains('/recruiter/detail-job') || pageContext.request.requestURI.contains('/createjob')}" />
 <c:set var="isRecruiterCompanyPage" value="${pageContext.request.requestURI.contains('company')}" />
 <c:set var="isRecruiterCvPage" value="${pageContext.request.requestURI.contains('/recruiter/find-cv')}" />
-<c:set var="isRecruiterPackagePage" value="${pageContext.request.requestURI.contains('/packagesRecruiter')}" />
+<c:set var="isRecruiterPackagePage" value="${activeMenu eq 'recruiter-packages' or pageContext.request.requestURI.contains('/packagesRecruiter')}" />
 <c:choose>
     <c:when test="${not empty sidebarAvatarUrl and (fn:startsWith(sidebarAvatarUrl, 'http://') or fn:startsWith(sidebarAvatarUrl, 'https://'))}">
         <c:set var="sidebarAvatarSrc" value="${sidebarAvatarUrl}" />
