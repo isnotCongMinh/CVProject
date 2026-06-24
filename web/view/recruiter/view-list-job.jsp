@@ -245,7 +245,7 @@
        class="btn btn-primary">
 
         <i class="fa-solid fa-plus me-1"></i>
-        Tạo job
+        Tạo tin tuyển dụng
     </a>
 </c:if>
 
@@ -317,7 +317,7 @@
                         <div class="table-responsive">
                             <table class="table table-hover align-middle mb-0">
                                 <thead class="table-light">
-                                    <tr class="text-center">
+                                    <tr>
 
                                         <th>Tên công việc</th>
                                         <th>Số lượng tuyển dụng</th>
@@ -328,7 +328,7 @@
                                     </tr>
                                 </thead>
 
-                                <tbody class="text-center">
+                                <tbody>
                                     <c:choose>
                                         <c:when test="${empty jobs}">
                                             <tr>
