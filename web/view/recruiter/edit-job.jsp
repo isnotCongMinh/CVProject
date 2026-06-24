@@ -229,6 +229,22 @@ uri="http://java.sun.com/jsp/jstl/functions" %>
                 ${error}
             </div>
         </c:if>
+                                <script>
+
+document
+.getElementById("editForm")
+.addEventListener(
+    "submit",
+    function(e){
+
+        if(!validateDeadline()){
+
+            e.preventDefault();
+        }
+    }
+);
+
+</script>
                                 <form id="editForm"
                                       action="${pageContext.request.contextPath}/edit-job"
                                       method="post">
@@ -285,7 +301,17 @@ uri="http://java.sun.com/jsp/jstl/functions" %>
 
                                         <div class="col-md-4">
                                             <label class="form-label fw-medium text-dark">Hạn nộp hồ sơ <span class="text-danger">*</span></label>
-                                            <input type="date" class="form-control" name="expired_at"    value="${job.expiredAt.toLocalDate()}" required>
+                                            <input type="date"
+       id="expiredAt"
+       class="form-control"
+       name="expired_at"
+       value="${not empty invalidDate 
+               ? invalidDate 
+               : job.expiredAt.toLocalDate()}"
+       required>
+
+<small id="expiredAtError"
+       class="text-danger"></small>
                                         </div>
                                     </div>
 <label class="form-label fw-bold">
@@ -575,6 +601,71 @@ quantity.addEventListener("input", function () {
     quantityError.innerText = "";
 
 });
+</script>
+<script>
+
+const expiredAt =
+        document.getElementById("expiredAt");
+
+const expiredAtError =
+        document.getElementById("expiredAtError");
+
+const createdAt =
+        new Date("${job.createdAt}");
+
+function validateDeadline() {
+
+    if (!expiredAt.value) {
+
+        expiredAtError.innerText = "";
+        return false;
+    }
+
+    const selected =
+            new Date(expiredAt.value);
+
+    selected.setHours(0,0,0,0);
+
+    const today =
+            new Date();
+
+    today.setHours(0,0,0,0);
+
+    const maxDate =
+            new Date(createdAt);
+
+    maxDate.setDate(
+            maxDate.getDate() + 30
+    );
+
+    maxDate.setHours(0,0,0,0);
+
+    if (selected < today) {
+
+        expiredAtError.innerText =
+                "Hạn nộp hồ sơ phải lớn hơn hoặc bằng ngày hiện tại";
+
+        return false;
+    }
+
+    if (selected > maxDate) {
+
+        expiredAtError.innerText =
+                "Hạn nộp hồ sơ không được vượt quá ngày hết hạn của tin tuyển dụng";
+
+        return false;
+    }
+
+    expiredAtError.innerText = "";
+
+    return true;
+}
+
+expiredAt.addEventListener(
+        "change",
+        validateDeadline
+);
+
 </script>
 <script src="https://cdn.jsdelivr.net/npm/tom-select/dist/js/tom-select.complete.min.js"></script>
 

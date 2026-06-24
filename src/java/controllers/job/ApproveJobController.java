@@ -67,14 +67,14 @@ public class ApproveJobController extends HttpServlet {
 JobDAO dao = new JobDAO();
 
 Job job = dao.getJobById(jobId);
-if(job.getExpiredAt().toLocalDate()
-        .isBefore(LocalDate.now())) {
+if (job.getExpiredAt() != null
+        && job.getExpiredAt().toLocalDate().isBefore(LocalDate.now())) {
 
-    request.setAttribute(
-            "error",
-            "Tin tuyển dụng đã hết hạn, không thể duyệt.");
+    response.sendRedirect(
+            request.getContextPath()
+            + "/admin/list-job?type=error&mess=Hạn nộp hồ sơ đã qua, không thể duyệt tin này"
+    );
 
-   
     return;
 }
 boolean success = dao.approveJob(jobId);

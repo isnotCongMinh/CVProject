@@ -77,38 +77,55 @@ public class RecruiterApproveCVController extends HttpServlet {
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         //processRequest(request, response);
-       String cvId = request.getParameter("cvId");
-String jobId = request.getParameter("jobId");
+        request.setCharacterEncoding("UTF-8");
 
-CvApplyDAO dao = new CvApplyDAO();
+    String cvId = request.getParameter("cvId");
+    String jobId = request.getParameter("jobId");
 
-CvApply apply = dao.getById(cvId);
+    CvApplyDAO dao = new CvApplyDAO();
 
-dao.updateStatus(
-        cvId,
-        ApplyStatus.APPROVE,
-        null
-);
+    CvApply apply = dao.getById(cvId);
+    System.out.println("===== APPROVE APPLICATION DEBUG =====");
+System.out.println("cvId = " + cvId);
+System.out.println("jobId = " + jobId);
+System.out.println("apply = " + apply);
 
-if (apply != null
-        && apply.getEmail() != null
-        && !apply.getEmail().isBlank()) {
-
-    MailUtil.sendEmail(
-            apply.getEmail(),
-            "Hồ sơ ứng tuyển đã được phê duyệt",
-            EmailTemplateUtil.candidateApproved(
-                    apply.getFullName(),
-                    apply.getExpectedJobTitle()
-            )
-    );
+if (apply != null) {
+    System.out.println("email = " + apply.getEmail());
+    System.out.println("fullName = " + apply.getFullName());
+    System.out.println("expectedJobTitle = " + apply.getExpectedJobTitle());
 }
+    if (apply == null) {
+        response.sendRedirect(
+                request.getContextPath()
+                + "/recruiter/job-applications?jobId="
+                + jobId
+        );
+        return;
+    }
 
-response.sendRedirect(
-        request.getContextPath()
-        + "/recruiter/job-applications?jobId="
-        + jobId
-);
+    dao.updateStatus(
+            cvId,
+            ApplyStatus.APPROVE,
+            null
+    );
+
+    if (apply.getEmail() != null && !apply.getEmail().isBlank()) {
+        MailUtil.sendEmail(
+                apply.getEmail(),
+                "Hồ sơ ứng tuyển đã được phê duyệt",
+                EmailTemplateUtil.candidateApproved(
+                        apply.getFullName(),
+                        apply.getExpectedJobTitle()
+                )
+        );
+    }
+
+    response.sendRedirect(
+            request.getContextPath()
+            + "/recruiter/job-applications?jobId="
+            + jobId
+    );
     }
 
     /**
@@ -122,3 +139,4 @@ response.sendRedirect(
     }// </editor-fold>
 
 }
+    

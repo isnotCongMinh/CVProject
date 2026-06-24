@@ -1,10 +1,12 @@
 package filters;
 
+import dal.CompanyDAO;
 import jakarta.servlet.*;
 import jakarta.servlet.annotation.WebFilter;
 import jakarta.servlet.http.*;
 
 import java.io.IOException;
+import model.Company;
 import model.User;
 
 @WebFilter("/*")
@@ -59,7 +61,50 @@ public class AuthorizationFilter implements Filter {
             authorized = user != null
                     && user.getRole().getValue()
                             .equalsIgnoreCase("recruiter");
+            if (authorized) {
+
+    CompanyDAO companyDAO = new CompanyDAO();
+
+    Company company =
+            companyDAO.getCompanyByUserID(
+                    user.getUserId()
+            );
+
+    if (company != null) {
+
+        String status =
+                company.getStatus().getValue();
+
+        if (!status.equalsIgnoreCase("APPROVED")) {
+
+            authorized = false;
         }
+    }
+}
+        }else if (uri.contains("/resubmit-company")) {
+
+    authorized = user != null
+            && user.getRole().getValue()
+                    .equalsIgnoreCase("recruiter");
+
+    if (authorized) {
+
+        CompanyDAO companyDAO = new CompanyDAO();
+
+        Company company =
+                companyDAO.getCompanyByUserID(
+                        user.getUserId());
+
+        if (company != null) {
+
+            String status =
+                    company.getStatus().getValue();
+
+            authorized =
+                    status.equalsIgnoreCase("REJECTED");
+        }
+    }
+}
 
         // CANDIDATE
         else if (uri.contains("/candidate/")) {
@@ -68,7 +113,7 @@ public class AuthorizationFilter implements Filter {
                     && user.getRole().getValue()
                             .equalsIgnoreCase("candidate");
         }
-
+        
         // Nếu không có quyền
         if (!authorized) {
              request.setAttribute(

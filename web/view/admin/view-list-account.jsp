@@ -22,11 +22,11 @@
         <!-- Font Awesome -->
         <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
               rel="stylesheet">
-
+        <link rel="stylesheet"
+              href="${pageContext.request.contextPath}/css/acccountlist.css">
         <link rel="stylesheet"
               href="${pageContext.request.contextPath}/css/sidebar.css">
-        <link rel="stylesheet"
-              href="/CVProject/css/accountlist.css">
+        
 
     </head>
     <body>

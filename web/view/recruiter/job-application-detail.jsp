@@ -73,6 +73,44 @@
                                             <span class="job-applications-badge is-read">Chưa xác định</span>
                                         </c:otherwise>
                                     </c:choose>
+                                            <c:if test="${cvApply.status.value == 'pending'}">
+
+    <div class="cv-action-group">
+
+        <!-- Approve CV -->
+        <form action="${pageContext.request.contextPath}/recruiter/approve-application"
+              method="post"
+              class="cv-action-form approve-cv-form">
+
+            <input type="hidden"
+                   name="cvId"
+                   value="${cvApply.cvId}">
+
+            <input type="hidden"
+                   name="jobId"
+                   value="${cvApply.jobId}">
+
+            <button type="submit"
+                    class="cv-action-btn cv-approve-btn"
+                    title="Đồng ý CV">
+                <i class="bi bi-check-circle-fill"></i>
+                <span>Đồng ý</span>
+            </button>
+
+        </form>
+
+        <!-- Reject CV -->
+        <button type="button"
+                class="cv-action-btn cv-reject-btn reject-cv-btn"
+                title="Từ chối CV">
+            <i class="bi bi-x-circle-fill"></i>
+            <span>Từ chối</span>
+        </button>
+
+    </div>
+
+</c:if>
+    
                                 </div>
                                 <p class="job-application-detail-position">
                                     <c:out value="${empty displayExpectedJobTitle ? 'Chưa cập nhật vị trí mong muốn' : displayExpectedJobTitle}" />
@@ -734,7 +772,140 @@
                 </div>
             </main>
         </div>
+        <form action="${pageContext.request.contextPath}/recruiter/reject-application"
+      method="post">
 
+   <div class="modal fade"
+     id="rejectModal"
+     tabindex="-1"
+     aria-labelledby="rejectModalLabel"
+     aria-hidden="true">
+
+    <div class="modal-dialog">
+
+        <form action="${pageContext.request.contextPath}/recruiter/reject-application"
+              method="post">
+
+            <div class="modal-content">
+
+                <div class="modal-header">
+                    <h5 class="modal-title" id="rejectModalLabel">
+                        <i class="bi bi-x-circle-fill"></i>
+                        Từ chối CV ứng tuyển
+                    </h5>
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal"
+                            aria-label="Close">
+                    </button>
+                </div>
+
+                <div class="modal-body">
+
+                    <input type="hidden"
+                           name="cvId"
+                           value="${cvApply.cvId}">
+
+                    <input type="hidden"
+                           name="jobId"
+                           value="${cvApply.jobId}">
+
+                    <label for="rejectReason" class="form-label">
+                        Lý do từ chối
+                    </label>
+
+                    <textarea id="rejectReason"
+                              name="reason"
+                              class="form-control"
+                              rows="4"
+                              placeholder="Nhập lý do từ chối CV..."
+                              required></textarea>
+
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button"
+                            class="btn btn-light"
+                            data-bs-dismiss="modal">
+                        Hủy
+                    </button>
+
+                    <button type="submit"
+                            class="btn btn-danger">
+                        <i class="bi bi-send-fill"></i>
+                        Gửi từ chối
+                    </button>
+                </div>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+</form>
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+        
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const approveForm = document.querySelector(".approve-cv-form");
+
+        if (approveForm) {
+            approveForm.addEventListener("submit", function (event) {
+                event.preventDefault();
+
+                Swal.fire({
+                    title: "Duyệt CV này?",
+                    text: "Ứng viên sẽ được chuyển sang trạng thái đã duyệt.",
+                    icon: "question",
+                    showCancelButton: true,
+                    confirmButtonText: "Đồng ý duyệt",
+                    cancelButtonText: "Hủy",
+                    confirmButtonColor: "#16a34a",
+                    cancelButtonColor: "#6b7280",
+                    reverseButtons: true
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        approveForm.submit();
+                    }
+                });
+            });
+        }
+
+        const rejectButton = document.querySelector(".reject-cv-btn");
+
+        if (rejectButton) {
+            rejectButton.addEventListener("click", function () {
+
+                Swal.fire({
+                    title: "Từ chối CV này?",
+                    text: "Bạn cần nhập lý do từ chối trước khi gửi cho ứng viên.",
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonText: "Tiếp tục từ chối",
+                    cancelButtonText: "Hủy",
+                    confirmButtonColor: "#dc2626",
+                    cancelButtonColor: "#6b7280",
+                    reverseButtons: true
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        const rejectModalElement = document.getElementById("rejectModal");
+
+                        if (rejectModalElement) {
+                            const rejectModal = new bootstrap.Modal(rejectModalElement);
+                            rejectModal.show();
+                        }
+                    }
+                });
+            });
+        }
+
+    });
+</script>
     </body>
 </html>

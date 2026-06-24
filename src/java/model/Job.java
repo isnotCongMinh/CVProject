@@ -6,7 +6,6 @@ import enums.JobSalary;
 import enums.JobStatus;
 import java.time.LocalDateTime;
 
-
 public class Job {
 
     private String jobId;
@@ -29,8 +28,9 @@ public class Job {
     private String companyName;
     private String companyLogo;
     private String companyPhone;
-    private String jobCategoryId ;
+    private String jobCategoryId;
     private String rejectReason;
+    
 
     public Job(String jobId, String companyId, String title, String userCreated, JobSalary salary, String location, JobExperience experience, JobLevel level, int quantity, LocalDateTime expiredAt, String description, String requirements, String benefits, JobStatus status, LocalDateTime approveAt, LocalDateTime createdAt, LocalDateTime updatedAt, String companyName, String companyLogo, String companyPhone, String jobCategoryId, String rejectReason) {
         this.jobId = jobId;
@@ -236,8 +236,5 @@ public class Job {
         this.rejectReason = rejectReason;
     }
 
-    
-    
-    
-    
+   
 }

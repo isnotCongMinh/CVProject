@@ -73,64 +73,31 @@ public class RecruiterRejectCVController extends HttpServlet {
     @Override
 protected void doPost(HttpServletRequest request, HttpServletResponse response)
         throws ServletException, IOException {
-
     request.setCharacterEncoding("UTF-8");
 
     String cvId = request.getParameter("cvId");
     String jobId = request.getParameter("jobId");
     String reason = request.getParameter("reason");
-
     CvApplyDAO dao = new CvApplyDAO();
-
     CvApply apply = dao.getById(cvId);
-
-    dao.updateStatus(
-            cvId,
-            ApplyStatus.REJECT,
-            reason
-    );
-
-    System.out.println("===== REJECT CV DEBUG =====");
-    System.out.println("cvId = " + cvId);
-    System.out.println("jobId = " + jobId);
-    System.out.println("reason = " + reason);
-
     if (apply == null) {
-
-        System.out.println("apply is NULL");
-
-    } else {
-
-        System.out.println("apply fullName = " + apply.getFullName());
-        System.out.println("apply email = " + apply.getEmail());
-        System.out.println("apply expectedJobTitle = " + apply.getExpectedJobTitle());
-
-        if (apply.getEmail() != null
-                && !apply.getEmail().isBlank()) {
-
-            MailUtil.sendEmail(
-                    apply.getEmail(),
-                    "Hồ sơ ứng tuyển chưa phù hợp",
-                    EmailTemplateUtil.candidateRejected(
-                            apply.getFullName(),
-                            apply.getExpectedJobTitle(),
-                            reason
-                    )
-            );
-
-            System.out.println("Reject email sent to: " + apply.getEmail());
-
-        } else {
-
-            System.out.println("Email is NULL or blank");
-        }
+        response.sendRedirect(
+                request.getContextPath()
+                + "/recruiter/job-applications?jobId="
+                + jobId
+        );
+        return;
     }
+    dao.updateStatus(cvId,ApplyStatus.REJECT, reason);
 
-    response.sendRedirect(
-            request.getContextPath()
-            + "/recruiter/job-applications?jobId="
-            + jobId
-    );
+    if (apply.getEmail() != null && !apply.getEmail().isBlank()) {
+            MailUtil.sendEmail(apply.getEmail(),"Hồ sơ ứng tuyển chưa phù hợp",
+                    EmailTemplateUtil.candidateRejected(apply.getFullName(),
+                            apply.getExpectedJobTitle(), reason)
+            );
+        }
+
+    response.sendRedirect(request.getContextPath() + "/recruiter/job-applications?jobId=" + jobId);
 }
 
     /** 

@@ -228,6 +228,26 @@ uri="http://java.sun.com/jsp/jstl/functions" %>
                                         ${error}
                                     </div>
                                 </c:if>
+                                <script>
+document
+.getElementById("createForm")
+.addEventListener(
+    "submit",
+    function(e) {
+
+        const validDate =
+                validateDeadline();
+
+        const validQuantity =
+                quantityError.innerText === "";
+
+        if (!validDate || !validQuantity) {
+
+            e.preventDefault();
+        }
+    }
+);
+</script>
                                 <form id="createForm" action="${pageContext.request.contextPath}/createjob" method="post">
 
                                     <div class="form-section-title mt-0"><i class="bi bi-info-circle me-2"></i>Thông tin chung</div>
@@ -319,10 +339,23 @@ uri="http://java.sun.com/jsp/jstl/functions" %>
                                         </div>
 
                                         <div class="col-md-4">
-                                            <label class="form-label fw-medium text-dark">Hạn nộp hồ sơ <span class="text-danger">*</span></label>
-                                            <input type="date" class="form-control" 
-                                                   value="${param.expired_at}"  name="expired_at" required>
-                                        </div>
+    <label class="form-label fw-medium text-dark">
+        Hạn nộp hồ sơ
+        <span class="text-danger">*</span>
+    </label>
+
+    <input type="date"
+           id="expiredAt"
+           class="form-control"
+           value="${not empty invalidDate
+                ? invalidDate
+                : job.expiredAt.toLocalDate()}"
+           name="expired_at"
+           required>
+
+    <small id="expiredAtError"
+           class="text-danger"></small>
+</div>
                                    </div>
 <label class="form-label fw-bold">
     Kĩ năng
@@ -710,6 +743,66 @@ uri="http://java.sun.com/jsp/jstl/functions" %>
 
             });
         </script>
+        <script>
+const expiredAt =
+        document.getElementById("expiredAt");
+
+const expiredAtError =
+        document.getElementById("expiredAtError");
+
+function validateDeadline() {
+
+    if (!expiredAt.value) {
+
+        expiredAtError.innerText = "";
+        return false;
+    }
+
+    const selected =
+            new Date(expiredAt.value);
+
+    selected.setHours(0,0,0,0);
+
+    const today =
+            new Date();
+
+    today.setHours(0,0,0,0);
+
+    const maxDate =
+            new Date();
+
+    maxDate.setHours(0,0,0,0);
+
+    maxDate.setDate(
+            maxDate.getDate() + 30
+    );
+
+    if (selected < today) {
+
+        expiredAtError.innerText =
+                "Hạn nộp hồ sơ phải lớn hơn hoặc bằng ngày hiện tại";
+
+        return false;
+    }
+
+    if (selected > maxDate) {
+
+        expiredAtError.innerText =
+                "Hạn nộp hồ sơ không được vượt quá 30 ngày";
+
+        return false;
+    }
+
+    expiredAtError.innerText = "";
+
+    return true;
+}
+
+expiredAt.addEventListener(
+        "change",
+        validateDeadline
+);
+</script>
         <script src="https://cdn.jsdelivr.net/npm/tom-select/dist/js/tom-select.complete.min.js"></script>
         <script>
 new TomSelect("#skills", {

@@ -467,25 +467,6 @@ public class JobDAO extends DAO {
         }
     }
 
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
     public boolean insertJob(Job job) {
 
         String sql = """
@@ -569,39 +550,39 @@ public class JobDAO extends DAO {
         return false;
     }
 
-   public boolean deleteJob(String jobId) {
+    public boolean deleteJob(String jobId) {
 
-    String sql = """
+        String sql = """
         UPDATE tb_jobs
         SET status = ?,
             updated_at = GETDATE()
         WHERE job_id = ?
         """;
 
-    try {
+        try {
 
-        PreparedStatement st =
-                connection.prepareStatement(sql);
+            PreparedStatement st
+                    = connection.prepareStatement(sql);
 
-        st.setString(
-                1,
-                JobStatus.DELETED.name()
-        );
+            st.setString(
+                    1,
+                    JobStatus.DELETED.name()
+            );
 
-        st.setString(
-                2,
-                jobId
-        );
+            st.setString(
+                    2,
+                    jobId
+            );
 
-        return st.executeUpdate() > 0;
+            return st.executeUpdate() > 0;
 
-    } catch (Exception e) {
+        } catch (Exception e) {
 
-        e.printStackTrace();
+            e.printStackTrace();
+        }
+
+        return false;
     }
-
-    return false;
-}
 
     public Job getJobById(String jobId) {
 
@@ -672,7 +653,14 @@ public class JobDAO extends DAO {
                     );
 
                 }
+                Timestamp createdAt
+                        = rs.getTimestamp("created_at");
 
+                if (createdAt != null) {
+                    job.setCreatedAt(
+                            createdAt.toLocalDateTime()
+                    );
+                }
                 job.setDescription(
                         rs.getString("description")
                 );
@@ -781,31 +769,30 @@ public class JobDAO extends DAO {
 
     public boolean approveJob(String jobId) {
 
-        String sql = """
-                 UPDATE tb_jobs
-                 SET status = ?,
-                     updated_at = GETDATE()
-                 WHERE job_id = ?
-                 """;
+    String sql = """
+             UPDATE tb_jobs
+             SET status = ?,
+                 approve_at = GETDATE(),
+                 updated_at = GETDATE()
+             WHERE job_id = ?
+             """;
 
-        try {
+    try {
 
-            PreparedStatement st
-                    = connection.prepareStatement(sql);
+        PreparedStatement st =
+                connection.prepareStatement(sql);
 
-            st.setString(1, "APPROVE");
-            st.setString(2, jobId);
+        st.setString(1, "APPROVE");
+        st.setString(2, jobId);
 
-            return st.executeUpdate() > 0;
+        return st.executeUpdate() > 0;
 
-        } catch (Exception e) {
-
-            e.printStackTrace();
-        }
-
-        return false;
+    } catch (Exception e) {
+        e.printStackTrace();
     }
 
+    return false;
+}
     public boolean rejectJob(String jobId, String reason) {
 
         String sql = """
@@ -833,13 +820,16 @@ public class JobDAO extends DAO {
 
         return false;
     }
+
     public void updateExpiredJobs() {
 
     String sql = """
         UPDATE tb_jobs
-        SET status = ?
-        WHERE status = ?
-        AND CAST(expired_at AS DATE) < CAST(GETDATE() AS DATE)
+        SET status = 'EXPIRED',
+            updated_at = GETDATE()
+        WHERE status = 'APPROVE'
+          AND approve_at IS NOT NULL
+          AND DATEADD(DAY, 30, approve_at) < GETDATE()
         """;
 
     try {
@@ -847,18 +837,11 @@ public class JobDAO extends DAO {
         PreparedStatement st =
                 connection.prepareStatement(sql);
 
-        st.setString(
-                1,
-                JobStatus.EXPIRED.name());
-
-        st.setString(
-                2,
-                JobStatus.APPROVE.name());
-
         st.executeUpdate();
 
     } catch (Exception e) {
         e.printStackTrace();
     }
 }
+
 }
