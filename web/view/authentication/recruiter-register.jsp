@@ -112,6 +112,7 @@
 
                         <form action="${pageContext.request.contextPath}/recruiterRegister"
                               method="post"
+                              enctype="multipart/form-data"
                               class="register-form">
 
                             <!-- ========================= -->
@@ -269,6 +270,31 @@
                                 </div>
 
                                 <div class="form-field full-width">
+                                    <label>Giấy chứng nhận đăng ký doanh nghiệp *</label>
+
+                                    <div class="certificate-upload">
+                                        <input type="file"
+                                               id="registrationCertificate"
+                                               name="registrationCertificate"
+                                               accept=".jpg,.jpeg,.png,.pdf"
+                                               required>
+
+                                        <label for="registrationCertificate" class="upload-box">
+                                            <i class="bi bi-cloud-arrow-up"></i>
+
+                                            <span class="upload-title">
+                                                Chọn file chứng nhận
+                                            </span>
+                                            </label>
+
+                                            <small class="upload-note">
+            Hỗ trợ JPG, PNG hoặc PDF. Tối đa 5MB.
+        </small>
+                                        
+                                    </div>
+                                </div>
+
+                                <div class="form-field full-width">
                                     <label>Địa chỉ công ty *</label>
 
                                     <input type="text"
@@ -321,5 +347,17 @@
 
         </main>
         <script src="${pageContext.request.contextPath}/js/register.js"></script>
+        <script>
+            const fileInput = document.getElementById("registrationCertificate");
+            const uploadTitle = document.querySelector(".upload-title");
+
+            fileInput.addEventListener("change", function () {
+                if (this.files.length > 0) {
+                    uploadTitle.textContent = this.files[0].name;
+                } else {
+                    uploadTitle.textContent = "Chọn file giấy chứng nhận";
+                }
+            });
+        </script>
     </body>
 </html>
