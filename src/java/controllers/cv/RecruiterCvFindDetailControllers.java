@@ -47,15 +47,6 @@ public class RecruiterCvFindDetailControllers extends HttpServlet {
                 return;
             }
 
-            User user = (User) request.getSession().getAttribute("user");
-            if (user == null || user.getRole() == null
-                    || !user.getRole().getValue().equalsIgnoreCase("recruiter")) {
-                request.setAttribute("type", "error" );
-                request.setAttribute("mess", "Bạn không có quyền truy cập vào trang này.");
-                request.setAttribute("href", request.getContextPath() + "/logout");
-                return;
-            }
-            
             CvDAO cvDAO = new CvDAO();
             Cv cv = cvDAO.getDetailCv(id);
             if (cv == null || cv.getStatus() == null || cv.getStatus() != CvStatus.PUBLIC) {

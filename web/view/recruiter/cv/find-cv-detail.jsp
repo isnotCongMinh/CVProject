@@ -131,14 +131,14 @@
                                 <i class="bi bi-file-earmark-x text-secondary" style="font-size:72px;"></i>
                                 <h4 class="fw-bold mt-3 mb-2">Khong tim thay CV</h4>
                                 <p class="text-secondary mb-4">CV khong ton tai, thieu ma CV hoac ban khong co quyen xem CV nay.</p>
-                                <a href="find-cv" class="btn btn-primary rounded-pill px-4">
+                                <a href="${pageContext.request.contextPath}/recruiter/find-cv" class="btn btn-primary rounded-pill px-4">
                                     <i class="bi bi-arrow-left me-1"></i> Quay lai danh sach CV
                                 </a>
                             </div>
                         </c:when>
                         <c:otherwise>
                             <div class="d-flex justify-content-between align-items-center mb-4">
-                                <a href="find-cv" class="btn btn-outline-secondary rounded-pill">
+                                <a href="${pageContext.request.contextPath}/recruiter/find-cv" class="btn btn-outline-secondary rounded-pill">
                                     <i class="bi bi-arrow-left me-1"></i> Quay lại
                                 </a>
                             </div>
