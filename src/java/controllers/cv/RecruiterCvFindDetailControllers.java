@@ -1,6 +1,5 @@
 package controllers.cv;
 
-import dal.candidate.CandidateDAO;
 import dal.cv.ActivityDAO;
 import dal.cv.AwardDAO;
 import dal.cv.CertificateDAO;
@@ -10,6 +9,7 @@ import dal.cv.ProjectDAO;
 import dal.cv.ReferenceDAO;
 import dal.cv.WorkExperienceDAO;
 import dal.skill.SkillDAO;
+import enums.CvStatus;
 import java.io.IOException;
 
 import jakarta.servlet.ServletException;
@@ -19,7 +19,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
-import model.Candidate;
 import model.Skill;
 import model.User;
 import model.cv.Activity;
@@ -50,7 +49,7 @@ public class RecruiterCvFindDetailControllers extends HttpServlet {
 
             User user = (User) request.getSession().getAttribute("user");
             if (user == null || user.getRole() == null
-                    || !user.getRole().getValue().equalsIgnoreCase("candidate")) {
+                    || !user.getRole().getValue().equalsIgnoreCase("recruiter")) {
                 request.setAttribute("type", "error" );
                 request.setAttribute("mess", "Bạn không có quyền truy cập vào trang này.");
                 request.setAttribute("href", request.getContextPath() + "/logout");
@@ -59,12 +58,9 @@ public class RecruiterCvFindDetailControllers extends HttpServlet {
             
             CvDAO cvDAO = new CvDAO();
             Cv cv = cvDAO.getDetailCv(id);
-            CandidateDAO candidateDAO = new CandidateDAO();
-            Candidate candidate = candidateDAO.getCandidateDetailByUserId(user.getUserId());
-            if (cv == null || candidate == null || candidate.getCandidateId() == null
-                    || !candidate.getCandidateId().equals(cv.getCandidateId())) {
+            if (cv == null || cv.getStatus() == null || cv.getStatus() != CvStatus.PUBLIC) {
                 request.setAttribute("type", "error" );
-                request.setAttribute("mess", "CV không tồn tại hoặc bạn không có quyền xem CV này.");
+                request.setAttribute("mess", "CV không tồn tại hoặc không được công khai.");
                 return;
             }
 
