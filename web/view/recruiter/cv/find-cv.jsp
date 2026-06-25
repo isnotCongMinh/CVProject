@@ -6,7 +6,7 @@
 <html lang="vi">
     <head>
         <meta charset="UTF-8">
-        <title>Danh sách CV ứng viên</title>
+        <title>Tìm CV</title>
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
         <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.css" rel="stylesheet">
         <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" rel="stylesheet">
@@ -238,7 +238,7 @@
                 <main class="page-content">
                     <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
                         <div>
-                            <h1 class="page-title">Danh sách CV ứng viên</h1>
+                            <h1 class="page-title">Tìm CV</h1>
                             <p class="text-secondary mb-0">
                                 Xem các CV đang công khai và lọc theo danh mục nghề nghiệp.
                             </p>
@@ -261,7 +261,7 @@
                                             <input type="text"
                                                    class="form-control border-start-0"
                                                    name="keyword"
-                                                   placeholder="Tìm theo tên CV hoặc tên ứng viên..."
+                                                   placeholder="Tìm theo vị trí ứng tuyển"
                                                    value="${fn:escapeXml(keyword)}">
                                         </div>
                                     </div>
@@ -309,21 +309,12 @@
                                     <div class="cv-card">
                                         <div class="cv-card-body">
                                             <div class="d-flex gap-3 align-items-center mb-3">
-                                                <c:choose>
-                                                    <c:when test="${not empty cv.avatarUrl}">
-                                                        <img src="${cv.avatarUrl}" class="candidate-avatar" alt="${fn:escapeXml(cv.fullName)}">
-                                                    </c:when>
-                                                    <c:otherwise>
-                                                        <div class="candidate-avatar candidate-avatar-fallback">
-                                                            <c:choose>
-                                                                <c:when test="${not empty cv.fullName}">
-                                                                    ${fn:toUpperCase(fn:substring(cv.fullName, 0, 1))}
-                                                                </c:when>
-                                                                <c:otherwise>CV</c:otherwise>
-                                                            </c:choose>
-                                                        </div>
-                                                    </c:otherwise>
-                                                </c:choose>
+                                                <!-- Avatar -->
+                                                <img src="${empty cv.avatarUrl
+                                                    ? 'https://cdn-icons-png.flaticon.com/512/3135/3135715.png'
+                                                    : pageContext.request.contextPath.concat('/').concat(cv.avatarUrl)}" class="rounded-circle border" style="width:90px;
+                                                height:90px;
+                                                object-fit:cover;">
 
                                                 <div class="min-w-0">
                                                     <div class="cv-name user-content"><c:out value="${cv.fullName}"/></div>
@@ -381,7 +372,7 @@
                                                     <c:otherwise>Chưa cập nhật</c:otherwise>
                                                 </c:choose>
                                             </small>
-                                            <a href="${pageContext.request.contextPath}/detail-cv?id=${cv.cvId}"
+                                            <a href="${pageContext.request.contextPath}/find-cv-detail?id=${cv.cvId}"
                                                class="btn btn-sm btn-outline-primary rounded-pill px-3">
                                                 <i class="bi bi-eye me-1"></i> Xem CV
                                             </a>

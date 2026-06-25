@@ -22,7 +22,7 @@ public class CvDAO extends DAO {
             WHERE 1 = 1
             """;
 
-            // filter theo user tạo CV
+            
             if (candidateId != null && !candidateId.isBlank()) {
                 sql += " AND cv.candidate_id = ? ";
             }
@@ -203,10 +203,38 @@ public class CvDAO extends DAO {
         int total = 0;
         try {
             String sql = """
+                    SELECT COUNT(DISTINCT cv.cv_id) AS total
+                    FROM tb_cv cv
+                    inner join tb_cv_skill tcs on cv.cv_id = tcs.cv_id
+                    inner join tb_skills s on tcs.skill_id = s.skill_id
+                    inner join tb_job_categories c on s.job_category_id = c.job_category_id
+                    where cv.status = ?    
                 """;
-            PreparedStatement ps = this.connection.prepareStatement(sql);
+            
+            // search keyword
+            if (keyword != null && !keyword.isBlank()) {
+                sql += " AND cv.expected_job_title LIKE ? ";
+            }
+            
+            if (categoryId != null && !categoryId.isBlank()) {
+                sql += " and c.job_category_id = ? ";
+            }
+
             int index = 1;
-            ps.setString(index++, CvStatus.PUBLIC.getValue());
+            PreparedStatement ps = this.connection.prepareStatement(sql);
+            
+            ps.setString(index++, CvStatus.PUBLIC.name());
+            
+            // set keyword
+            if (keyword != null && !keyword.isBlank()) {
+                String searchKeyword = "%" + keyword + "%";
+                ps.setString(index++, searchKeyword); 
+            }
+            // set userId
+            if (categoryId != null && !categoryId.isBlank()) {
+                ps.setString(index++, categoryId);
+            }
+            
 
             ResultSet rs = ps.executeQuery();
             if (rs.next()) {
@@ -216,6 +244,7 @@ public class CvDAO extends DAO {
             rs.close();
             ps.close();
         } catch (Exception e) {
+            System.err.println("Error at countPublicCvForRecruiter: " + e.getMessage());
             this.status = e.getMessage();
             e.printStackTrace();
             throw new IllegalArgumentException("Hệ thống lỗi vui lòng thực hiện sau.");
@@ -229,46 +258,32 @@ public class CvDAO extends DAO {
 
         try {
             String sql = """
-                SELECT [user_id]
-                      ,[full_name]
-                      ,[username]
-                      ,[email]
-                      ,[avatar_url]
-                      ,[phone_number]
-                      ,[password]
-                      ,[status]
-                      ,[role]
-                      ,[email_verified_at]
-                      ,[created_at]
-                      ,[updated_at]
-                      ,[last_login_at]
-                      ,[gender]
-                      ,[date_of_birth]
-                      ,[membership_level]
-                      ,[membership_expired_at]
-                      ,[membership_updated_at]
-                      ,[address]
-                  FROM [dbo].[tb_users]
+                select DISTINCT cv.*
+                from tb_cv cv 
+                inner join tb_cv_skill tcs on cv.cv_id = tcs.cv_id
+                inner join tb_skills s on tcs.skill_id = s.skill_id
+                inner join tb_job_categories c on s.job_category_id = c.job_category_id
+                where cv.status = ?
                 """;
 
             if (keyword != null && !keyword.isBlank()) {
-                sql += "";
+                sql += " and cv.expected_job_title LIKE ?";
             }
 
             if (categoryId != null && !categoryId.isBlank()) {
-                sql += """
-                    """;
+                sql += " and c.job_category_id = ? ";
             }
 
             sql += """
-                ORDER BY cv.updated_at DESC
+                 ORDER BY cv.updated_at DESC
                 OFFSET ? ROWS
                 FETCH NEXT ? ROWS ONLY
                 """;
 
             PreparedStatement ps = this.connection.prepareStatement(sql);
             int index = 1;
-            ps.setString(index++, CvStatus.PUBLIC.getValue());
+            
+            ps.setString(index++, CvStatus.PUBLIC.name());
 
             if (keyword != null && !keyword.isBlank()) {
                 ps.setString(index++, "%" + keyword.trim() + "%");
@@ -312,6 +327,7 @@ public class CvDAO extends DAO {
             rs.close();
             ps.close();
         } catch (Exception e) {
+            System.err.println("Error at getPublicCvForRecruiter: " + e.getMessage());
             this.status = e.getMessage();
             e.printStackTrace();
             throw new IllegalArgumentException("Hệ thống lỗi vui lòng thực hiện sau.");

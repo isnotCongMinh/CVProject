@@ -18,7 +18,7 @@ public class JobDAO extends DAO {
         try {
             String sql = """
                 SELECT COUNT(*) AS total
-                FROM tb_jobs j where 1 = 1 AND j.status <> 'DELETED'
+                FROM tb_jobs j where 1 = 1 
                 """;
             if (userId != null && !userId.isBlank()) {
                 sql += " and j.user_created = ? ";
@@ -67,7 +67,7 @@ public class JobDAO extends DAO {
                     SELECT *
                     FROM tb_jobs j
                     where 1 = 1
-                    AND j.status <> 'DELETED'
+                    
                     """;
             if (userId != null && !userId.isBlank()) {
                 sql += " and j.user_created = ? ";
@@ -219,7 +219,11 @@ public class JobDAO extends DAO {
         try {
             String sql = """
                 SELECT COUNT(*) AS total
-                FROM tb_jobs j where 1 = 1 AND j.status <> 'DELETED'
+                FROM tb_jobs j 
+                inner join tb_job_skill tjs on tjs.job_id = j.job_id 
+                inner join tb_skills ts on ts.skill_id = tjs.skill_id
+                inner join tb_job_categories tjc on tjc.job_category_id = ts.job_category_id
+                where 1 = 1 
                 """;
 
             if (userId != null && !userId.isBlank()) {
@@ -229,7 +233,7 @@ public class JobDAO extends DAO {
                 sql += " and (j.title like ? or j.job_id = ?)";
             }
             if (categoryId != null && !categoryId.isBlank()) {
-                sql += " and j.job_category_id = ?";
+                sql += " and tjc.job_category_id = ?";
             }
             if (location != null && !location.isBlank()) {
                 sql += " and j.location = ?";
@@ -298,9 +302,12 @@ public class JobDAO extends DAO {
         List<Job> jobs = new ArrayList<>();
         try {
             String sql = """
-                    SELECT *
+                    SELECT j.*
                     FROM tb_jobs j
-                    where 1 = 1 AND j.status <> 'DELETED'
+                    inner join tb_job_skill tjs on tjs.job_id = j.job_id 
+                    inner join tb_skills ts on ts.skill_id = tjs.skill_id
+                    inner join tb_job_categories tjc on tjc.job_category_id = ts.job_category_id
+                    where 1 = 1 
                     """;
             if (userId != null && !userId.isBlank()) {
                 sql += " and j.user_created = ? ";
@@ -309,7 +316,7 @@ public class JobDAO extends DAO {
                 sql += " and (j.title like ? or j.job_id = ?)";
             }
             if (categoryId != null && !categoryId.isBlank()) {
-                sql += " and j.job_category_id = ?";
+                sql += " and tjc.job_category_id = ?";
             }
             if (location != null && !location.isBlank()) {
                 sql += " and j.location = ?";

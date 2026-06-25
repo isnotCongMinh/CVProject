@@ -151,6 +151,9 @@
                                             <p class="text-dark fw-semibold mb-0 text-sm">
                                                 ${expiredAtFormatted}
                                             </p>
+                                            <p class="text-dark fw-semibold mb-0 text-sm">
+                                                (Còn ${daysLeft} ngày)
+                                            </p>
                                         </div>
                                     </div>
                                     <div class="col d-flex gap-3">

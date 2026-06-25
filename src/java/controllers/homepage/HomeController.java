@@ -30,7 +30,7 @@ public class HomeController extends HttpServlet {
             JobDAO jobDao = new JobDAO();
             CompanyDAO companyDAO = new CompanyDAO();
             
-            List<Job> jobs = jobDao.getAllJobs("", JobStatus.APPROVE.getValue(), "created_at", 1, 10, "");
+            List<Job> jobs = jobDao.getAllJobs("", JobStatus.APPROVE.getValue(), "created_at", 1, 9, "");
             request.setAttribute("jobs", jobs);
             request.setAttribute("companyDAO", companyDAO);
         } catch (Exception e) {

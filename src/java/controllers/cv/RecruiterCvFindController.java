@@ -23,7 +23,7 @@ import model.cv.Cv;
 @WebServlet(urlPatterns = {"/recruiter/find-cv"})
 public class RecruiterCvFindController extends HttpServlet {
 
-    private final String URL_FE = "/view/recruiter/cv/view-list-cv.jsp";
+    private final String URL_FE = "/view/recruiter/cv/find-cv.jsp";
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
