@@ -87,6 +87,8 @@ public class CompanyDAO extends DBContext {
 
         company.setWebsiteUrl(
                 rs.getString("website_url"));
+        
+        company.setRegistrationCertificate(rs.getString("registration_certificate_url"));
 
         company.setStatus(
                 CompanyStatus.valueOf(
@@ -445,7 +447,8 @@ public class CompanyDAO extends DBContext {
             String email,
             String phoneNumber,
             String websiteUrl,
-            String description) {
+            String description,
+            String registrationCertificate) {
 
         String sql = """
         INSERT INTO tb_companies
@@ -460,12 +463,13 @@ public class CompanyDAO extends DBContext {
             phone_number,
             description,
             website_url,
+            registration_certificate_url,
             status,
             created_at
         )
         VALUES
         (
-            ?,?,?,?,?,?,?,?,?,?,?,?
+            ?,?,?,?,?,?,?,?,?,?,?,?,?
         )
         """;
 
@@ -487,12 +491,11 @@ public class CompanyDAO extends DBContext {
             ps.setString(9, description);
 
             ps.setString(10, websiteUrl);
+            ps.setString(11, registrationCertificate);
 
-            ps.setString(11, "PENDING");
+            ps.setString(12, "PENDING");
 
-            ps.setTimestamp(
-                    12,
-                    Timestamp.valueOf(LocalDateTime.now())
+            ps.setTimestamp(13,Timestamp.valueOf(LocalDateTime.now())
             );
 
             return ps.executeUpdate() > 0;

@@ -23,11 +23,12 @@ public class Company {
     private LocalDateTime updatedAt;
     private String rejectReason;
     private String banReason;
+    private String registrationCertificate;
 
     public Company() {
     }
 
-    public Company(String companyId, String userCreated, String companyName, String taxCode, String companySize, String address, String email, String phoneNumber, String description, String logoUrl, String websiteUrl, CompanyStatus status, LocalDateTime approveAt, LocalDateTime createdAt, LocalDateTime updatedAt, String rejectReason) {
+    public Company(String companyId, String userCreated, String companyName, String taxCode, String companySize, String address, String email, String phoneNumber, String description, String logoUrl, String websiteUrl, CompanyStatus status, LocalDateTime approveAt, LocalDateTime createdAt, LocalDateTime updatedAt, String rejectReason, String banReason, String registrationCertificate) {
         this.companyId = companyId;
         this.userCreated = userCreated;
         this.companyName = companyName;
@@ -44,8 +45,22 @@ public class Company {
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
         this.rejectReason = rejectReason;
+        this.banReason = banReason;
+        this.registrationCertificate = registrationCertificate;
     }
 
+    
+    
+    public String getRegistrationCertificate() {
+        return registrationCertificate;
+    }
+
+    public void setRegistrationCertificate(String registrationCertificate) {
+        this.registrationCertificate = registrationCertificate;
+    }
+
+    
+    
     public String getRejectReason() {
         return rejectReason;
     }

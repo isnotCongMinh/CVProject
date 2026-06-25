@@ -629,3 +629,46 @@ input[type="password"]::-ms-reveal {
 .input-shell:focus-within + .password-guide{
     display:block;
 }
+
+.certificate-upload input[type="file"] {
+    display: none;
+}
+
+.upload-box {
+    width: 100%;
+    min-height: 95px;
+    border: 2px dashed #cbd5e1;
+    border-radius: 16px;
+    background: #f8fafc;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    cursor: pointer;
+    transition: 0.25s;
+    padding: 16px;
+    text-align: center;
+}
+
+.upload-box:hover {
+    border-color: #2563eb;
+    background: #eff6ff;
+}
+
+.upload-box i {
+    font-size: 28px;
+    color: #2563eb;
+}
+
+.upload-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: #0f172a;
+}
+
+.upload-note {
+    display: block;
+    margin-top: 7px;
+    font-size: 13px;
+    color: #64748b;
+}

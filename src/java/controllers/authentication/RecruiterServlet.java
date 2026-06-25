@@ -14,11 +14,21 @@ import jakarta.servlet.http.HttpServletResponse;
 import utils.ValidationUtils;
 import dal.UserDAO;
 import dal.CompanyDAO;
+import jakarta.servlet.annotation.MultipartConfig;
+import jakarta.servlet.http.Part;
+import java.io.File;
+import java.nio.file.Path;
+import java.util.UUID;
 
 /**
  *
  * @author ADMIN
  */
+@MultipartConfig(
+        fileSizeThreshold = 1024 * 1024,
+        maxFileSize = 5 * 1024 * 1024,
+        maxRequestSize = 10 * 1024 * 1024
+)
 @WebServlet(name = "RecruiterServlet", urlPatterns = {"/recruiterRegister"})
 public class RecruiterServlet extends HttpServlet {
 
@@ -47,6 +57,63 @@ public class RecruiterServlet extends HttpServlet {
         String websiteUrl = request.getParameter("websiteUrl");
         String address = request.getParameter("address");
         String description = request.getParameter("description");
+        Part certificatePart = request.getPart("registrationCertificate");
+
+        String registrationCertificatePath = null;
+
+        if (certificatePart == null || certificatePart.getSize() == 0) {
+            keepFormData(request, fullName, username, email, password,
+                    companyName, taxCode, companySize, address,
+                    companyEmail, phoneNumber, websiteUrl, description);
+
+            request.setAttribute("error", "Vui lòng upload giấy chứng nhận đăng ký doanh nghiệp.");
+
+            request.getRequestDispatcher("/view/authentication/recruiter-register.jsp")
+                    .forward(request, response);
+            return;
+        }
+
+        String originalFileName = Path.of(
+                certificatePart.getSubmittedFileName()
+        ).getFileName().toString();
+
+        String extension = "";
+
+        int dotIndex = originalFileName.lastIndexOf(".");
+        if (dotIndex > 0) {
+            extension = originalFileName.substring(dotIndex).toLowerCase();
+        }
+
+        if (!extension.equals(".jpg")
+                && !extension.equals(".jpeg")
+                && !extension.equals(".png")
+                && !extension.equals(".pdf")) {
+
+            keepFormData(request, fullName, username, email, password,
+                    companyName, taxCode, companySize, address,
+                    companyEmail, phoneNumber, websiteUrl, description);
+
+            request.setAttribute("error", "Chỉ được upload file JPG, PNG hoặc PDF.");
+
+            request.getRequestDispatcher("/view/authentication/recruiter-register.jsp")
+                    .forward(request, response);
+            return;
+        }
+
+        String newFileName = UUID.randomUUID().toString() + extension;
+
+        String uploadFolder = getServletContext().getRealPath("/uploads/certificates");
+
+        File folder = new File(uploadFolder);
+        if (!folder.exists()) {
+            folder.mkdirs();
+        }
+
+        File savedFile = new File(folder, newFileName);
+
+        certificatePart.write(savedFile.getAbsolutePath());
+
+        registrationCertificatePath = "/uploads/certificates/" + newFileName;
 
         UserDAO userDAO = new UserDAO();
         CompanyDAO companyDAO = new CompanyDAO();
@@ -244,7 +311,8 @@ public class RecruiterServlet extends HttpServlet {
                 companyEmail,
                 phoneNumber,
                 websiteUrl,
-                description
+                description,
+                registrationCertificatePath
         );
 
         if (!success) {
