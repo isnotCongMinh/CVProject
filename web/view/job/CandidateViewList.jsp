@@ -491,6 +491,28 @@
                 min-width: 0;
             }
 
+            .job-save-btn {
+                width: 38px;
+                height: 38px;
+                border: 1.5px solid #e4e8f0;
+                border-radius: 10px;
+                background: #fff;
+                color: #64748b;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                flex-shrink: 0;
+                cursor: pointer;
+                transition: all 0.2s;
+            }
+
+            .job-save-btn:hover,
+            .job-save-btn.btn-saved {
+                border-color: #fecdd3;
+                background: #fff1f2;
+                color: #e11d48;
+            }
+
             .job-title {
                 font-size: 15px;
                 font-weight: 700;
@@ -868,6 +890,9 @@
                                                     ${companyDAO.getDetailCompany(job.companyId).getCompanyName()}
                                                 </p>
                                             </div>
+                                            <button type="button" class="job-save-btn" onclick="handleSave(this)" title="Lưu tin">
+                                                <i class="bi bi-heart"></i>
+                                            </button>
                                         </div>
 
                                         <div class="job-tags">
@@ -993,6 +1018,21 @@
                 document.getElementById('filterSidebar').classList.remove('open');
                 document.getElementById('sidebarOverlay').classList.remove('show');
                 document.body.style.overflow = '';
+            }
+
+            function handleSave(btn) {
+                btn.classList.toggle('btn-saved');
+                const icon = btn.querySelector('i');
+
+                if (btn.classList.contains('btn-saved')) {
+                    icon.classList.remove('bi-heart');
+                    icon.classList.add('bi-heart-fill');
+                    // TODO: Gọi API / AJAX để lưu vào database
+                } else {
+                    icon.classList.remove('bi-heart-fill');
+                    icon.classList.add('bi-heart');
+                    // TODO: Gọi API / AJAX để xóa khỏi database
+                }
             }
         </script>
         <%@ include file="./../public/notify.jsp" %>
