@@ -23,14 +23,6 @@
                     <div class="job-category-page-head job-category-page-head-with-action">
                         <div>
                             <h1>Chi tiết danh mục nghề nghiệp</h1>
-                            <p>
-                                <c:choose>
-                                    <c:when test="${not empty category.name}">
-                                        <c:out value="${category.name}" />
-                                    </c:when>
-                                    <c:otherwise>Chưa cập nhật</c:otherwise>
-                                </c:choose>
-                            </p>
                         </div>
                         <div class="job-category-page-actions">
                             <a href="${pageContext.request.contextPath}/admin/job-category-management"
@@ -64,8 +56,14 @@
                         <div class="job-category-table-head">
                             <div class="skill-card-header">
                                 <div class="skill-card-title-section">
-                                    <h2>Danh sách kỹ năng</h2>
-                                    <p>Các kỹ năng thuộc danh mục nghề nghiệp này</p>
+                                    <h2>Danh sách kỹ năng --- 
+                                        <c:choose>
+                                            <c:when test="${not empty category.name}">
+                                                <c:out value="${category.name}" />
+                                            </c:when>
+                                            <c:otherwise>Chưa cập nhật</c:otherwise>
+                                        </c:choose> ---
+                                    </h2>
                                 </div>
                                 <div class="skill-card-actions">
                                     <div class="job-category-skill-stats">
@@ -437,13 +435,13 @@
                                         <option value="${fn:escapeXml(availableCategory.jobCategoryId)}"
                                                 data-category-name="${fn:escapeXml(availableCategory.name)}"
                                                 ${(skillFormMode == 'edit'
-                                                   ? skillCategoryIdValue
-                                                   : category.jobCategoryId) == availableCategory.jobCategoryId
+                                                  ? skillCategoryIdValue
+                                                  : category.jobCategoryId) == availableCategory.jobCategoryId
                                                   ? 'selected' : ''}>
-                                            <c:out value="${availableCategory.name}" />
-                                            <c:if test="${availableCategory.status.value == 'inactive'}">
-                                                — Ngừng hoạt động
-                                            </c:if>
+                                                <c:out value="${availableCategory.name}" />
+                                                <c:if test="${availableCategory.status.value == 'inactive'}">
+                                                    — Ngừng hoạt động
+                                                </c:if>
                                         </option>
                                     </c:forEach>
                                 </select>
@@ -806,21 +804,21 @@
             });
 
             <c:if test="${skillFormMode == 'create'}">
-                bootstrap.Modal.getOrCreateInstance(
-                        document.getElementById('createSkillModal')).show();
+            bootstrap.Modal.getOrCreateInstance(
+                    document.getElementById('createSkillModal')).show();
             </c:if>
             <c:if test="${skillFormMode == 'edit'}">
-                bootstrap.Modal.getOrCreateInstance(
-                        document.getElementById('editSkillModal')).show();
+            bootstrap.Modal.getOrCreateInstance(
+                    document.getElementById('editSkillModal')).show();
             </c:if>
             <c:if test="${showSkillResolutionModal}">
-                bootstrap.Modal.getOrCreateInstance(
-                        document.getElementById('resolveExistingSkillModal')).show();
-                if (window.history && window.history.replaceState) {
-                    const currentUrl = new URL(window.location.href);
-                    currentUrl.searchParams.delete('confirm');
-                    window.history.replaceState({}, document.title, currentUrl.toString());
-                }
+            bootstrap.Modal.getOrCreateInstance(
+                    document.getElementById('resolveExistingSkillModal')).show();
+            if (window.history && window.history.replaceState) {
+                const currentUrl = new URL(window.location.href);
+                currentUrl.searchParams.delete('confirm');
+                window.history.replaceState({}, document.title, currentUrl.toString());
+            }
             </c:if>
         </script>
     </body>
