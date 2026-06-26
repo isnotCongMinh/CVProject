@@ -750,8 +750,11 @@
                                                     ${companyDAO.getDetailCompany(job.companyId).getCompanyName()}
                                                 </p>
                                             </div>
+                                             <!--icon heat-->
+                                             <!--bi bi-heart-->
+                                            <!--'bi-heart-fill'-->
                                             <button type="button" class="job-save-btn" onclick="handleSave(this)" title="Lưu tin">
-                                                <i class="bi bi-heart"></i>
+                                                <i class="bi bi-heart-fill"></i>
                                             </button>
                                         </div>
 
