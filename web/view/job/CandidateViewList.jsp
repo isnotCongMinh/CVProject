@@ -890,10 +890,23 @@
                                                     ${companyDAO.getDetailCompany(job.companyId).getCompanyName()}
                                                 </p>
                                             </div>
-                                            <button type="button" class="job-save-btn" onclick="handleSave(this)" title="Lưu tin">
-                                                <i class="bi bi-heart"></i>
-                                            </button>
-                                        </div>
+                                                
+                                            <!--icon heat-->
+                                            <c:set var="added" value="${wishListDao.checkAddToWishlist(user, job.jobId)}" />
+                                            <form action="${pageContext.request.contextPath}/saved-jobs" method="post"
+                                                  onsubmit="this.currentUrl.value = window.location.href">
+                                                <input type="hidden" name="currentUrl"/>
+                                                <input type="hidden" name="jobId" value="${job.jobId}"/>
+                                                <input type="hidden" name="added" value="${added}"/>
+                                                
+                                                <button type="submit" 
+                                                        class="job-save-btn btn-saved ${added == true ? " btn-saved" : "" }"
+                                                        title="Lưu tin">
+                                                    <i class="bi ${added == true ? "bi-heart-fill" : "bi-heart" }"></i>
+                                                </button>
+                                            </form>
+                                            
+                                        </div>s
 
                                         <div class="job-tags">
                                             <span class="job-tag">
@@ -1018,21 +1031,6 @@
                 document.getElementById('filterSidebar').classList.remove('open');
                 document.getElementById('sidebarOverlay').classList.remove('show');
                 document.body.style.overflow = '';
-            }
-
-            function handleSave(btn) {
-                btn.classList.toggle('btn-saved');
-                const icon = btn.querySelector('i');
-
-                if (btn.classList.contains('btn-saved')) {
-                    icon.classList.remove('bi-heart');
-                    icon.classList.add('bi-heart-fill');
-                    // TODO: Gọi API / AJAX để lưu vào database
-                } else {
-                    icon.classList.remove('bi-heart-fill');
-                    icon.classList.add('bi-heart');
-                    // TODO: Gọi API / AJAX để xóa khỏi database
-                }
             }
         </script>
         <%@ include file="./../public/notify.jsp" %>

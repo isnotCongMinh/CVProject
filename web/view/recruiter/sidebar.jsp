@@ -7,7 +7,7 @@
 <c:set var="isRecruiterProfilePage" value="${pageContext.request.requestURI.contains('/recruiter/profile')}" />
 <c:set var="isRecruiterJobPage" value="${pageContext.request.requestURI.contains('job') || pageContext.request.requestURI.contains('/recruiter/detail-job') || pageContext.request.requestURI.contains('/createjob')}" />
 <c:set var="isRecruiterCompanyPage" value="${pageContext.request.requestURI.contains('company')}" />
-<c:set var="isRecruiterCvPage" value="${pageContext.request.requestURI.contains('/recruiter/find-cv')}" />
+<c:set var="isRecruiterCvPage" value="${pageContext.request.requestURI.contains('cv/find')}" />
 <c:set var="isRecruiterPackagePage" value="${activeMenu eq 'recruiter-packages' or pageContext.request.requestURI.contains('/packagesRecruiter')}" />
 <c:choose>
     <c:when test="${not empty sidebarAvatarUrl and (fn:startsWith(sidebarAvatarUrl, 'http://') or fn:startsWith(sidebarAvatarUrl, 'https://'))}">
@@ -353,6 +353,188 @@
         }
     }
 </style>
+<style>
+
+            body {
+                background: #f8fafc;
+                overflow-x: hidden;
+            }
+
+            /* WRAPPER */
+            .admin-wrapper {
+                display: flex;
+                min-height: 100vh;
+            }
+
+            /* SIDEBAR */
+            .sidebar {
+                width: 280px;
+                background: #fff;
+                border-right: 1px solid #e5e7eb;
+                display: flex;
+                flex-direction: column;
+                transition: .25s ease;
+                position: sticky;
+                top: 0;
+                height: 100vh;
+                z-index: 1000;
+            }
+
+            .sidebar.collapsed {
+                width: 90px;
+            }
+
+            .sidebar-header {
+                height: 72px;
+                border-bottom: 1px solid #f1f5f9;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+            }
+
+            .logo-box {
+                width: 42px;
+                height: 42px;
+                border-radius: 14px;
+                background: #0d6efd;
+                color: white;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 18px;
+            }
+
+            .sidebar-menu {
+                flex: 1;
+                padding: 20px 16px;
+            }
+
+            .sidebar .nav-link {
+                display: flex;
+                align-items: center;
+                gap: 14px;
+                padding: 13px 14px;
+                border-radius: 14px;
+                color: #475569;
+                font-weight: 500;
+                margin-bottom: 10px;
+                transition: .2s ease;
+            }
+
+            .sidebar .nav-link:hover {
+                background: #f8fafc;
+                color: #111827;
+            }
+
+            .sidebar .nav-link.active {
+                background: #eff6ff;
+                color: #2563eb;
+            }
+
+            .sidebar .nav-link i {
+                font-size: 18px;
+                min-width: 20px;
+            }
+
+            .sidebar-footer {
+                padding: 20px;
+                border-top: 1px solid #f1f5f9;
+            }
+
+            .avatar-admin {
+                width: 44px;
+                height: 44px;
+                border-radius: 50%;
+                background: #0d6efd;
+                color: white;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-weight: 700;
+            }
+
+            /* COLLAPSE */
+            .sidebar.collapsed .menu-text,
+            .sidebar.collapsed .brand-text,
+            .sidebar.collapsed .user-info {
+                display: none;
+            }
+
+            .sidebar.collapsed .nav-link {
+                justify-content: center;
+            }
+
+            .sidebar.collapsed .sidebar-footer {
+                display: flex;
+                justify-content: center;
+            }
+
+            /* MAIN CONTENT */
+            .main-content {
+                flex: 1;
+                min-width: 0;
+            }
+
+            .page-content {
+                padding: 28px;
+            }
+
+            /* CARD */
+            .stat-card {
+                cursor: pointer;
+                transition: .2s ease;
+                border: 2px solid transparent;
+                border-radius: 18px;
+            }
+
+            .stat-card:hover {
+                transform: translateY(-3px);
+            }
+
+            .stat-card.active {
+                border-color: #0d6efd;
+            }
+
+            /* TABLE */
+            .company-logo {
+                width: 42px;
+                height: 42px;
+                object-fit: cover;
+                border-radius: 10px;
+            }
+
+            .table td {
+                vertical-align: middle;
+            }
+
+            .table th {
+                white-space: nowrap;
+            }
+
+            /* MOBILE */
+            @media(max-width: 991px) {
+
+                .sidebar {
+                    position: fixed;
+                    left: -100%;
+                }
+
+                .sidebar.show {
+                    left: 0;
+                }
+
+                .main-content {
+                    width: 100%;
+                }
+
+            }
+
+            .sidebar-menu .nav-link.active {
+                background: #eff6ff;
+                color: #2563eb;
+            }
+
+        </style>
 
 <aside id="sidebar" class="sidebar">
 

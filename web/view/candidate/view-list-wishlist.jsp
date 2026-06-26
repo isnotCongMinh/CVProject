@@ -751,11 +751,19 @@
                                                 </p>
                                             </div>
                                              <!--icon heat-->
-                                             <!--bi bi-heart-->
-                                            <!--'bi-heart-fill'-->
-                                            <button type="button" class="job-save-btn" onclick="handleSave(this)" title="Lưu tin">
-                                                <i class="bi bi-heart-fill"></i>
-                                            </button>
+                                             
+                                            <form action="${pageContext.request.contextPath}/saved-jobs" method="post"
+                                                  onsubmit="this.currentUrl.value = window.location.href">
+                                                <input type="hidden" name="currentUrl"/>
+                                                <input type="hidden" name="jobId" value="${job.jobId}"/>
+                                                <input type="hidden" name="added" value="true"/>
+                                                
+                                                <button type="submit" 
+                                                        class="job-save-btn btn-saved" title="Lưu tin">
+                                                    <i class="bi bi-heart-fill"></i>
+                                                </button>
+                                            </form>
+                                            
                                         </div>
 
                                         <div class="job-tags">
@@ -804,21 +812,21 @@
                             <ul class="pagination gap-1">
                                 <li class="page-item ${currentPage == 1 ? 'disabled' : ''}">
                                     <a class="page-link"
-                                       href="${pageContext.request.contextPath}/jobs?page=${currentPage - 1}&keyword=${searchQuery}&location=${param.location}&experience=${param.experience}&level=${param.level}&salary=${param.salary}">
+                                       href="${pageContext.request.contextPath}/saved-jobs?page=${currentPage - 1}">
                                         <i class="bi bi-chevron-left" style="font-size:12px;"></i>
                                     </a>
                                 </li>
                                 <c:forEach begin="1" end="${totalPages}" var="i">
                                     <li class="page-item ${currentPage == i ? 'active' : ''}">
                                         <a class="page-link"
-                                           href="${pageContext.request.contextPath}/jobs?page=${i}&keyword=${searchQuery}&location=${param.location}&experience=${param.experience}&level=${param.level}&salary=${param.salary}">
+                                           href="${pageContext.request.contextPath}/saved-jobs?page=${i}">
                                             ${i}
                                         </a>
                                     </li>
                                 </c:forEach>
                                 <li class="page-item ${currentPage == totalPages ? 'disabled' : ''}">
                                     <a class="page-link"
-                                       href="${pageContext.request.contextPath}/jobs?page=${currentPage + 1}&keyword=${searchQuery}&location=${param.location}&experience=${param.experience}&level=${param.level}&salary=${param.salary}">
+                                       href="${pageContext.request.contextPath}/saved-jobs?page=${currentPage + 1}">
                                         <i class="bi bi-chevron-right" style="font-size:12px;"></i>
                                     </a>
                                 </li>
@@ -866,20 +874,7 @@
                 document.body.style.overflow = '';
             }
 
-            function handleSave(btn) {
-                btn.classList.toggle('btn-saved');
-                const icon = btn.querySelector('i');
-
-                if (btn.classList.contains('btn-saved')) {
-                    icon.classList.remove('bi-heart');
-                    icon.classList.add('bi-heart-fill');
-                    // TODO: Gọi API / AJAX để lưu vào database
-                } else {
-                    icon.classList.remove('bi-heart-fill');
-                    icon.classList.add('bi-heart');
-                    // TODO: Gọi API / AJAX để xóa khỏi database
-                }
-            }
+            
         </script>
     </body>
 
