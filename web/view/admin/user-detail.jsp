@@ -364,7 +364,7 @@
 
         <div class="detail-actions">
 
-            <a href="${pageContext.request.contextPath}/account"
+            <a href="${pageContext.request.contextPath}/admin/account"
                class="btn-back-detail">
 
                 <i class="bi bi-arrow-left me-2"></i>
