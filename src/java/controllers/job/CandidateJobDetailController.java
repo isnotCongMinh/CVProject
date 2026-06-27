@@ -21,6 +21,7 @@ import dal.cvapply.ReferenceApplyDAO;
 import dal.cvapply.WorkExperienceApplyDAO;
 import dal.job.JobDAO;
 import dal.skill.SkillDAO;
+import dal.wishlist.WishListDAO;
 import enums.ApplyStatus;
 import enums.ApplyType;
 import java.io.IOException;
@@ -118,7 +119,15 @@ public class CandidateJobDetailController extends HttpServlet {
                 attachedCvList = new CvAttachmentDAO().getListCvAttachmentByCandidateId(candidate.getCandidateId());
                 applied = new CvApplyDAO().hasApplied(job.getJobId(), candidate.getCandidateId());
             }
-
+            
+            boolean added = false;
+            if (user != null) {
+                WishListDAO wishListDao = new WishListDAO();
+                added = wishListDao.checkAddToWishlist(user, id);
+            }
+            
+            
+            request.setAttribute("added", added);
             request.setAttribute("skillList", skillList);
             request.setAttribute("company", company);
             request.setAttribute("expiredAtFormatted", expiredAtFormatted);

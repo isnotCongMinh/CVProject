@@ -18,7 +18,7 @@ public class JobDAO extends DAO {
         try {
             String sql = """
                 SELECT COUNT(*) AS total
-                FROM tb_jobs j where 1 = 1 AND j.status <> 'DELETED'
+                FROM tb_jobs j where 1 = 1 
                 """;
             if (userId != null && !userId.isBlank()) {
                 sql += " and j.user_created = ? ";
@@ -67,7 +67,7 @@ public class JobDAO extends DAO {
                     SELECT *
                     FROM tb_jobs j
                     where 1 = 1
-                    AND j.status <> 'DELETED'
+                    
                     """;
             if (userId != null && !userId.isBlank()) {
                 sql += " and j.user_created = ? ";
@@ -218,8 +218,12 @@ public class JobDAO extends DAO {
         int total = 0;
         try {
             String sql = """
-                SELECT COUNT(*) AS total
-                FROM tb_jobs j where 1 = 1 AND j.status <> 'DELETED'
+                SELECT COUNT(DISTINCT j.job_id) AS total
+                FROM tb_jobs j 
+                inner join tb_job_skill tjs on tjs.job_id = j.job_id 
+                inner join tb_skills ts on ts.skill_id = tjs.skill_id
+                inner join tb_job_categories tjc on tjc.job_category_id = ts.job_category_id
+                where 1 = 1 
                 """;
 
             if (userId != null && !userId.isBlank()) {
@@ -229,7 +233,7 @@ public class JobDAO extends DAO {
                 sql += " and (j.title like ? or j.job_id = ?)";
             }
             if (categoryId != null && !categoryId.isBlank()) {
-                sql += " and j.job_category_id = ?";
+                sql += " and tjc.job_category_id = ?";
             }
             if (location != null && !location.isBlank()) {
                 sql += " and j.location = ?";
@@ -298,9 +302,12 @@ public class JobDAO extends DAO {
         List<Job> jobs = new ArrayList<>();
         try {
             String sql = """
-                    SELECT *
+                    SELECT DISTINCT j.*
                     FROM tb_jobs j
-                    where 1 = 1 AND j.status <> 'DELETED'
+                    inner join tb_job_skill tjs on tjs.job_id = j.job_id 
+                    inner join tb_skills ts on ts.skill_id = tjs.skill_id
+                    inner join tb_job_categories tjc on tjc.job_category_id = ts.job_category_id
+                    where 1 = 1 
                     """;
             if (userId != null && !userId.isBlank()) {
                 sql += " and j.user_created = ? ";
@@ -309,7 +316,7 @@ public class JobDAO extends DAO {
                 sql += " and (j.title like ? or j.job_id = ?)";
             }
             if (categoryId != null && !categoryId.isBlank()) {
-                sql += " and j.job_category_id = ?";
+                sql += " and tjc.job_category_id = ?";
             }
             if (location != null && !location.isBlank()) {
                 sql += " and j.location = ?";
@@ -769,7 +776,7 @@ public class JobDAO extends DAO {
 
     public boolean approveJob(String jobId) {
 
-    String sql = """
+        String sql = """
              UPDATE tb_jobs
              SET status = ?,
                  approve_at = GETDATE(),
@@ -777,22 +784,23 @@ public class JobDAO extends DAO {
              WHERE job_id = ?
              """;
 
-    try {
+        try {
 
-        PreparedStatement st =
-                connection.prepareStatement(sql);
+            PreparedStatement st
+                    = connection.prepareStatement(sql);
 
-        st.setString(1, "APPROVE");
-        st.setString(2, jobId);
+            st.setString(1, "APPROVE");
+            st.setString(2, jobId);
 
-        return st.executeUpdate() > 0;
+            return st.executeUpdate() > 0;
 
-    } catch (Exception e) {
-        e.printStackTrace();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return false;
     }
 
-    return false;
-}
     public boolean rejectJob(String jobId, String reason) {
 
         String sql = """
@@ -823,7 +831,7 @@ public class JobDAO extends DAO {
 
     public void updateExpiredJobs() {
 
-    String sql = """
+        String sql = """
         UPDATE tb_jobs
         SET status = 'EXPIRED',
             updated_at = GETDATE()
@@ -832,16 +840,132 @@ public class JobDAO extends DAO {
           AND DATEADD(DAY, 30, approve_at) < GETDATE()
         """;
 
-    try {
+        try {
 
-        PreparedStatement st =
-                connection.prepareStatement(sql);
+            PreparedStatement st
+                    = connection.prepareStatement(sql);
 
-        st.executeUpdate();
+            st.executeUpdate();
 
-    } catch (Exception e) {
-        e.printStackTrace();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
-}
+
+    public int countJobsWishlist(String userId) {
+        int total = 0;
+        try {
+            String sql = """
+                SELECT COUNT(DISTINCT j.job_id) AS total
+                FROM tb_jobs j 
+                inner join tb_wishlists w on w.job_id = j.job_id 
+                where 1 = 1 
+                """;
+
+            if (userId != null && !userId.isBlank()) {
+                sql += " and w.user_id = ? ";
+            }
+
+            int index = 1;
+            PreparedStatement ps = this.connection.prepareStatement(sql);
+            if (userId != null && !userId.isBlank()) {
+                ps.setString(index++, userId);
+            }
+
+            ResultSet rs = ps.executeQuery();
+
+            if (rs.next()) {
+                total = rs.getInt("total");
+            }
+            rs.close();
+            ps.close();
+        } catch (Exception e) {
+            this.status = e.getMessage();
+            e.printStackTrace();
+            throw new IllegalArgumentException(
+                    "Hệ thống lỗi vui lòng thực hiện sau."
+            );
+        }
+        return total;
+    }
+
+    public List<Job> getAllJobsWishlist(String userId, String sortBy, int pageNo, int pageSize) {
+        int offset = (pageNo - 1) * pageSize;
+        List<Job> jobs = new ArrayList<>();
+        try {
+            String sql = """
+                    SELECT DISTINCT j.*
+                    FROM tb_jobs j
+                    inner join tb_wishlists w on w.job_id = j.job_id
+                    where 1 = 1 
+                    """;
+            if (userId != null && !userId.isBlank()) {
+                sql += " and w.user_id = ? ";
+            }
+
+            sql += " ORDER BY " + sortBy + "  DESC "
+                    + " OFFSET ? ROWS "
+                    + " FETCH NEXT ? ROWS ONLY";
+            int index = 1;
+            PreparedStatement ps = this.connection.prepareStatement(sql);
+            if (userId != null && !userId.isBlank()) {
+                ps.setString(index++, userId);
+            }
+           
+            ps.setInt(index++, offset);
+            ps.setInt(index++, pageSize);
+
+            ResultSet rs = ps.executeQuery();
+
+            while (rs.next()) {
+
+                Job job = new Job();
+
+                job.setJobId(rs.getString("job_id"));
+                job.setTitle(rs.getString("title"));
+                job.setSalary(JobSalary.valueOf(rs.getString("salary")));
+                job.setLocation(rs.getString("location"));
+                job.setExperience(JobExperience.valueOf(rs.getString("experience")));
+                job.setLevel(JobLevel.valueOf(rs.getString("level")));
+                job.setQuantity(rs.getInt("quantity"));
+                job.setCompanyId(rs.getString("company_id"));
+                job.setRejectReason(rs.getString("reject_reason"));
+                Timestamp expiredAt = rs.getTimestamp("expired_at");
+                if (expiredAt != null) {
+                    job.setExpiredAt(expiredAt.toLocalDateTime());
+                }
+                job.setDescription(rs.getString("description"));
+                job.setRequirements(rs.getString("requirements"));
+                job.setBenefits(rs.getString("benefits"));
+                job.setJobCategoryId(rs.getString("job_category_id"));
+                String status = rs.getString("status");
+                if (status != null) {
+                    job.setStatus(JobStatus.valueOf(status.toUpperCase()));
+                }
+                Timestamp approveAt = rs.getTimestamp("approve_at");
+                if (approveAt != null) {
+                    job.setApproveAt(approveAt.toLocalDateTime());
+                }
+                Timestamp createdAt = rs.getTimestamp("created_at");
+                if (createdAt != null) {
+                    job.setCreatedAt(
+                            createdAt.toLocalDateTime()
+                    );
+                }
+                Timestamp updatedAt = rs.getTimestamp("updated_at");
+                if (updatedAt != null) {
+                    job.setUpdatedAt(updatedAt.toLocalDateTime());
+                }
+                jobs.add(job);
+            }
+            rs.close();
+            ps.close();
+        } catch (Exception e) {
+            this.status = e.getMessage();
+            e.printStackTrace();
+            throw new IllegalArgumentException("Hệ thống lỗi vui lòng thực hiện sau.");
+        }
+        return jobs;
+    }
 
 }

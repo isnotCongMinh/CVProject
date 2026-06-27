@@ -216,7 +216,7 @@
                                 <div class="collapse ps-3" id="jobManagement">
 
                                     <a class="dropdown-item rounded-3"
-                                       href="${pageContext.request.contextPath}/candidate/saved-jobs">
+                                       href="${pageContext.request.contextPath}/saved-jobs">
 
                                         <i class="bi bi-bookmark-heart me-2"></i>
                                         Việc làm đã lưu

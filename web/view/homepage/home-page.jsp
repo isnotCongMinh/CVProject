@@ -230,19 +230,14 @@
                 </h2>
 
                 <p class="text-light">
-                    Đăng tin tuyển dụng miễn phí và tiếp cận hơn
-                    500,000 ứng viên IT chất lượng cao.
+                    Đăng tin tuyển dụng miễn phí và tiếp cận nhiều ứng viên IT chất lượng cao.
                 </p>
             </div>
 
             <div class="col-lg-4 text-center text-lg-end">
-                <button class="btn btn-outline-light me-2">
-                    Tìm hiểu thêm
-                </button>
-
-                <button class="btn btn-light text-primary">
-                    Đăng tin ngay
-                </button>
+                <a href="login" class ="btn btn-light text-primary">
+                    Đăng ký ngay
+                </a>
             </div>
         </div>
 
