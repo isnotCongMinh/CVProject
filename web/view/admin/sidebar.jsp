@@ -128,7 +128,7 @@
             </span>
         </a>
 
-        <a href="${pageContext.request.contextPath}/account"
+        <a href="${pageContext.request.contextPath}/admin/account"
            class="nav-link ${pageContext.request.requestURI.contains('view-list-account') ? 'active' : ''}">
 
             <i class="bi bi-people"></i>

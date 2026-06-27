@@ -19,7 +19,7 @@ import model.User;
  *
  * @author THIS PC
  */
-@WebServlet(name = "AccountListController", urlPatterns = {"/account"})
+@WebServlet(name = "AccountListController", urlPatterns = {"/admin/account"})
 public class AccountListController extends HttpServlet {
 
     /**
@@ -122,7 +122,7 @@ request.setAttribute(
         "totalUsers",
         totalUsers);
         request.getRequestDispatcher(
-                "view/admin/view-list-account.jsp")
+                "/view/admin/view-list-account.jsp")
                 .forward(request, response);
     }
 

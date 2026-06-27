@@ -20,7 +20,7 @@ import model.Company;
  *
  * @author THIS PC
  */
-@WebServlet(name="DeleteJobController", urlPatterns={"/delete-job"})
+@WebServlet(name="DeleteJobController", urlPatterns={"/recruiter/delete-job"})
 public class DeleteJobController extends HttpServlet {
    
     /** 

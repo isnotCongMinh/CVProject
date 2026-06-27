@@ -1,5 +1,6 @@
 package controllers.cv;
 
+import dal.company.CompanyDAO;
 import dal.cv.CvDAO;
 import dal.jobcategory.JobCategoryDAO;
 import dal.skill.SkillDAO;
@@ -15,6 +16,8 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import java.util.Collections;
+import model.Company;
 import model.JobCategory;
 import model.Skill;
 import model.User;
@@ -49,7 +52,33 @@ public class RecruiterCvFindController extends HttpServlet {
                 request.setAttribute("href", request.getContextPath() + "/logout");
                 return;
             }
+            CompanyDAO companyDAO = new CompanyDAO();
+Company company = companyDAO.getDetailCompanyByUserId(user.getUserId());
 
+boolean locked = false;
+
+if (company != null && company.getStatus() != null) {
+    locked = company.getStatus().toString().equalsIgnoreCase("LOCKED");
+}
+
+if (locked) {
+    request.setAttribute("type", "error");
+    request.setAttribute("mess", "Công ty của bạn đã bị khóa, bạn không thể xem và thao tác trên trang này.");
+    request.setAttribute("href", request.getContextPath() + "/recruiter/job-list");
+
+    request.setAttribute("locked", true);
+    request.setAttribute("cvs", Collections.emptyList());
+    request.setAttribute("skillMap", new HashMap<String, List<Skill>>());
+    request.setAttribute("categorys", Collections.emptyList());
+    request.setAttribute("keyword", "");
+    request.setAttribute("category", "");
+    request.setAttribute("currentPage", 1);
+    request.setAttribute("totalPages", 0);
+    request.setAttribute("totalCv", 0);
+    request.setAttribute("formatter", DateTimeFormatter.ofPattern("dd/MM/yyyy"));
+
+    return;
+}
             String keyword = request.getParameter("keyword");
             String category = request.getParameter("category");
 
