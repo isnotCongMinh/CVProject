@@ -1,44 +1,28 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/JSP_Servlet/Servlet.java to edit this template
- */
 package controllers.company;
 
 import dal.CompanyDAO;
 import java.io.IOException;
-import java.io.PrintWriter;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.annotation.MultipartConfig;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
+import jakarta.servlet.http.Part;
+import java.io.File;
+import java.nio.file.Path;
+import java.util.UUID;
 import model.Company;
 import model.User;
 
-/**
- *
- * @author ADMIN
- */
 @WebServlet(name = "ResubmitCompany", urlPatterns = {"/resubmit-company"})
+@MultipartConfig(
+        fileSizeThreshold = 1024 * 1024,
+        maxFileSize = 5 * 1024 * 1024,
+        maxRequestSize = 10 * 1024 * 1024
+)
 public class ResubmitCompany extends HttpServlet {
-
-    protected void processRequest(HttpServletRequest request, HttpServletResponse response)
-            throws ServletException, IOException {
-        response.setContentType("text/html;charset=UTF-8");
-        try (PrintWriter out = response.getWriter()) {
-            /* TODO output your page here. You may use following sample code. */
-            out.println("<!DOCTYPE html>");
-            out.println("<html>");
-            out.println("<head>");
-            out.println("<title>Servlet ResubmitCompany</title>");
-            out.println("</head>");
-            out.println("<body>");
-            out.println("<h1>Servlet ResubmitCompany at " + request.getContextPath() + "</h1>");
-            out.println("</body>");
-            out.println("</html>");
-        }
-    }
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
@@ -75,6 +59,9 @@ public class ResubmitCompany extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+
+        request.setCharacterEncoding("UTF-8");
+
         String companyId
                 = request.getParameter("companyId");
 
@@ -102,6 +89,99 @@ public class ResubmitCompany extends HttpServlet {
         String description
                 = request.getParameter("description");
 
+        CompanyDAO companyDAO = new CompanyDAO();
+
+        Company oldCompany = companyDAO.getCompanyById(companyId);
+
+        if (oldCompany == null) {
+            request.setAttribute(
+                    "error",
+                    "Không tìm thấy thông tin công ty!"
+            );
+
+            request.getRequestDispatcher(
+                    "/view/info/resubmit-company-info.jsp"
+            ).forward(request, response);
+
+            return;
+        }
+
+        String registrationCertificatePath
+                = oldCompany.getRegistrationCertificate();
+
+        Part certificatePart
+                = request.getPart("registrationCertificate");
+
+        if (certificatePart != null
+                && certificatePart.getSize() > 0) {
+
+            String originalFileName = Path.of(
+                    certificatePart.getSubmittedFileName()
+            ).getFileName().toString();
+
+            String extension = "";
+
+            int dotIndex = originalFileName.lastIndexOf(".");
+
+            if (dotIndex > 0) {
+                extension = originalFileName.substring(dotIndex).toLowerCase();
+            }
+
+            if (!extension.equals(".jpg")
+                    && !extension.equals(".jpeg")
+                    && !extension.equals(".png")
+                    && !extension.equals(".pdf")) {
+
+                Company company = new Company();
+
+                company.setCompanyId(companyId);
+                company.setCompanyName(companyName);
+                company.setTaxCode(taxCode);
+                company.setEmail(companyEmail);
+                company.setPhoneNumber(phoneNumber);
+                company.setCompanySize(companySize);
+                company.setWebsiteUrl(websiteUrl);
+                company.setAddress(address);
+                company.setDescription(description);
+                company.setRegistrationCertificate(registrationCertificatePath);
+
+                request.setAttribute(
+                        "error",
+                        "Chỉ được upload file JPG, PNG hoặc PDF."
+                );
+
+                request.setAttribute(
+                        "company",
+                        company
+                );
+
+                request.getRequestDispatcher(
+                        "/view/info/resubmit-company-info.jsp"
+                ).forward(request, response);
+
+                return;
+            }
+
+            String newFileName
+                    = UUID.randomUUID().toString() + extension;
+
+            String uploadFolder
+                    = getServletContext().getRealPath("/uploads/certificates");
+
+            File folder = new File(uploadFolder);
+
+            if (!folder.exists()) {
+                folder.mkdirs();
+            }
+
+            File savedFile = new File(folder, newFileName);
+
+            certificatePart.write(savedFile.getAbsolutePath());
+
+            registrationCertificatePath
+                    = "/uploads/certificates/" + newFileName;
+        }
+
         Company company = new Company();
 
         company.setCompanyId(companyId);
@@ -114,7 +194,7 @@ public class ResubmitCompany extends HttpServlet {
         company.setAddress(address);
         company.setDescription(description);
 
-        CompanyDAO companyDAO = new CompanyDAO();
+        company.setRegistrationCertificate(registrationCertificatePath);
 
         boolean success
                 = companyDAO.resubmitCompany(company);
@@ -163,5 +243,4 @@ public class ResubmitCompany extends HttpServlet {
 
         }
     }
-
 }
