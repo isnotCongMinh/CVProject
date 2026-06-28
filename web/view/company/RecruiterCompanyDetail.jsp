@@ -5,6 +5,7 @@
 
 <c:set var="contextPath" value="${pageContext.request.contextPath}" />
 <c:set var="companyLogoSrc" value="" />
+<c:set var="registrationCertificateSrc" value="" />
 
 <c:if test="${not empty company.logoUrl}">
     <c:choose>
@@ -16,6 +17,20 @@
         </c:when>
         <c:otherwise>
             <c:set var="companyLogoSrc" value="${contextPath}/${company.logoUrl}" />
+        </c:otherwise>
+    </c:choose>
+</c:if>
+
+<c:if test="${not empty company.registrationCertificate}">
+    <c:choose>
+        <c:when test="${fn:startsWith(company.registrationCertificate, 'http://') or fn:startsWith(company.registrationCertificate, 'https://')}">
+            <c:set var="registrationCertificateSrc" value="${company.registrationCertificate}" />
+        </c:when>
+        <c:when test="${fn:startsWith(company.registrationCertificate, '/')}">
+            <c:set var="registrationCertificateSrc" value="${contextPath}${company.registrationCertificate}" />
+        </c:when>
+        <c:otherwise>
+            <c:set var="registrationCertificateSrc" value="${contextPath}/${company.registrationCertificate}" />
         </c:otherwise>
     </c:choose>
 </c:if>
@@ -149,6 +164,22 @@
                 line-height: 1.9;
                 color: #475569;
                 white-space: pre-line;
+            }
+
+            .certificate-preview-button {
+                border: 0;
+                background: transparent;
+                color: #0d6efd;
+                padding: 0;
+                font-weight: 600;
+                text-align: left;
+            }
+
+            .certificate-preview-frame {
+                width: 100%;
+                min-height: 70vh;
+                border: 0;
+                background: #f8fafc;
             }
 
             .header-subtitle {
@@ -663,6 +694,45 @@
 
                                         </div>
 
+                                        <!-- Registration Certificate -->
+                                        <div class="col-md-6">
+
+                                            <div class="info-item">
+
+                                                <i class="bi bi-file-earmark-check"></i>
+
+                                                <div>
+
+                                                    <div class="info-label">
+                                                        Giấy chứng nhận đăng ký
+                                                    </div>
+
+                                                    <div class="info-value">
+
+                                                        <c:choose>
+                                                            <c:when test="${not empty registrationCertificateSrc}">
+                                                                <button type="button"
+                                                                        class="certificate-preview-button"
+                                                                        data-bs-toggle="modal"
+                                                                        data-bs-target="#registrationCertificateModal">
+                                                                    Xem giấy chứng nhận
+                                                                </button>
+                                                            </c:when>
+                                                            <c:otherwise>
+                                                                <span class="text-muted">
+                                                                    Chưa có file
+                                                                </span>
+                                                            </c:otherwise>
+                                                        </c:choose>
+
+                                                    </div>
+
+                                                </div>
+
+                                            </div>
+
+                                        </div>
+
                                     </div>
 
                                 </div>
@@ -703,6 +773,46 @@
                     </c:choose>
 
                 </main>
+
+                <c:if test="${not empty registrationCertificateSrc}">
+                    <div class="modal fade"
+                         id="registrationCertificateModal"
+                         tabindex="-1"
+                         aria-labelledby="registrationCertificateModalLabel"
+                         aria-hidden="true">
+                        <div class="modal-dialog modal-xl modal-dialog-centered">
+                            <div class="modal-content border-0 rounded-4 shadow">
+                                <div class="modal-header">
+                                    <h5 class="modal-title fw-bold"
+                                        id="registrationCertificateModalLabel">
+                                        Giấy chứng nhận đăng ký doanh nghiệp
+                                    </h5>
+                                    <button type="button"
+                                            class="btn-close"
+                                            data-bs-dismiss="modal"
+                                            aria-label="Close"></button>
+                                </div>
+                                <div class="modal-body p-0">
+                                    <iframe class="certificate-preview-frame"
+                                            src="${fn:escapeXml(registrationCertificateSrc)}"
+                                            title="Giấy chứng nhận đăng ký doanh nghiệp"></iframe>
+                                </div>
+                                <div class="modal-footer">
+                                    <a href="${fn:escapeXml(registrationCertificateSrc)}"
+                                       target="_blank"
+                                       class="btn btn-outline-primary">
+                                        Mở trong tab mới
+                                    </a>
+                                    <button type="button"
+                                            class="btn btn-secondary"
+                                            data-bs-dismiss="modal">
+                                        Đóng
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </c:if>
 
             </div>
             <%@ include file="./../public/notify.jsp" %>
