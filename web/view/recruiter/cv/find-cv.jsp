@@ -372,10 +372,27 @@
                                                     <c:otherwise>Chưa cập nhật</c:otherwise>
                                                 </c:choose>
                                             </small>
+
+                                            <c:if test="${locked != true}">
+                                                <a href="${pageContext.request.contextPath}/detail-cv?id=${cv.cvId}"
+                                                   class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                                                    <i class="bi bi-eye me-1"></i> Xem CV
+                                                </a>
+                                            </c:if>
+
+                                            <c:if test="${locked == true}">
+                                                <button type="button"
+                                                        class="btn btn-sm btn-secondary rounded-pill px-3"
+                                                        disabled>
+                                                    <i class="bi bi-lock-fill me-1"></i> Bị khóa
+                                                </button>
+                                            </c:if>
+
                                             <a href="${pageContext.request.contextPath}/find-cv-detail?id=${cv.cvId}"
                                                class="btn btn-sm btn-outline-primary rounded-pill px-3">
                                                 <i class="bi bi-eye me-1"></i> Xem CV
                                             </a>
+
                                         </div>
                                     </div>
                                 </c:forEach>

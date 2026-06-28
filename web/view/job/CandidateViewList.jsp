@@ -491,6 +491,28 @@
                 min-width: 0;
             }
 
+            .job-save-btn {
+                width: 38px;
+                height: 38px;
+                border: 1.5px solid #e4e8f0;
+                border-radius: 10px;
+                background: #fff;
+                color: #64748b;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                flex-shrink: 0;
+                cursor: pointer;
+                transition: all 0.2s;
+            }
+
+            .job-save-btn:hover,
+            .job-save-btn.btn-saved {
+                border-color: #fecdd3;
+                background: #fff1f2;
+                color: #e11d48;
+            }
+
             .job-title {
                 font-size: 15px;
                 font-weight: 700;
@@ -868,7 +890,23 @@
                                                     ${companyDAO.getDetailCompany(job.companyId).getCompanyName()}
                                                 </p>
                                             </div>
-                                        </div>
+                                                
+                                            <!--icon heat-->
+                                            <c:set var="added" value="${wishListDao.checkAddToWishlist(user, job.jobId)}" />
+                                            <form action="${pageContext.request.contextPath}/saved-jobs" method="post"
+                                                  onsubmit="this.currentUrl.value = window.location.href">
+                                                <input type="hidden" name="currentUrl"/>
+                                                <input type="hidden" name="jobId" value="${job.jobId}"/>
+                                                <input type="hidden" name="added" value="${added}"/>
+                                                
+                                                <button type="submit" 
+                                                        class="job-save-btn btn-saved ${added == true ? " btn-saved" : "" }"
+                                                        title="Lưu tin">
+                                                    <i class="bi ${added == true ? "bi-heart-fill" : "bi-heart" }"></i>
+                                                </button>
+                                            </form>
+                                            
+                                        </div>s
 
                                         <div class="job-tags">
                                             <span class="job-tag">

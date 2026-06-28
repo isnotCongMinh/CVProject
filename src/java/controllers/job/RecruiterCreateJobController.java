@@ -30,7 +30,7 @@ import model.User;
  *
  * @author THIS PC
  */
-@WebServlet(name = "RecruiterCreateJobController", urlPatterns = {"/createjob"})
+@WebServlet(name = "RecruiterCreateJobController", urlPatterns = {"/recruiter/createjob"})
 public class RecruiterCreateJobController extends HttpServlet {
 
     /**

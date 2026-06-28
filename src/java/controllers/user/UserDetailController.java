@@ -19,7 +19,7 @@ import model.User;
  *
  * @author THIS PC
  */
-@WebServlet(name="UserDetailController", urlPatterns={"/userDetail"})
+@WebServlet(name="UserDetailController", urlPatterns={"/admin/userDetail"})
 public class UserDetailController extends HttpServlet {
    
     /** 

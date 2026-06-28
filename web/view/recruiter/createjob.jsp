@@ -248,7 +248,7 @@ document
     }
 );
 </script>
-                                <form id="createForm" action="${pageContext.request.contextPath}/createjob" method="post">
+                                <form id="createForm" action="${pageContext.request.contextPath}/recruiter/createjob" method="post">
 
                                     <div class="form-section-title mt-0"><i class="bi bi-info-circle me-2"></i>Thông tin chung</div>
                                     <div class="row g-4 mb-4">

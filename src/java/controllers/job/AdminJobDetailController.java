@@ -3,6 +3,7 @@ package controllers.job;
 import dal.company.CompanyDAO;
 import dal.job.JobDAO;
 import dal.skill.SkillDAO;
+import enums.CompanyStatus;
 import java.io.IOException;
 
 import jakarta.servlet.ServletException;
@@ -40,7 +41,6 @@ public class AdminJobDetailController extends HttpServlet {
             
             CompanyDAO companyDAO = new CompanyDAO();
             Company company = companyDAO.getDetailCompany(job.getCompanyId());
-            
             
             SkillDAO skillDAO = new SkillDAO();
             List<Skill> skillList = skillDAO.getListSkillByJobId(job.getJobId());

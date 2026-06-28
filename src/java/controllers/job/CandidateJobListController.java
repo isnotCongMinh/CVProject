@@ -3,6 +3,7 @@ package controllers.job;
 import dal.company.CompanyDAO;
 import dal.job.JobDAO;
 import dal.jobcategory.JobCategoryDAO;
+import dal.wishlist.WishListDAO;
 import enums.JobExperience;
 import enums.JobLevel;
 import enums.JobSalary;
@@ -18,6 +19,7 @@ import java.util.Arrays;
 import java.util.List;
 import model.Job;
 import model.JobCategory;
+import model.User;
 
 @WebServlet(urlPatterns = {"/jobs"})
 public class CandidateJobListController extends HttpServlet {
@@ -78,6 +80,13 @@ public class CandidateJobListController extends HttpServlet {
             List<JobCategory> categorys = jobCategoryDAO.getListJobCategory();
             request.setAttribute("categorys", categorys);
             
+            
+            
+            WishListDAO wishListDao = new WishListDAO();
+            User user = (User) request.getSession().getAttribute("user");
+            
+            request.setAttribute("wishListDao", wishListDao);
+            request.setAttribute("user", user);
             request.setAttribute("category", category);
             request.setAttribute("jobExperience", jobExperience);
             request.setAttribute("jobLevel", jobLevel);

@@ -61,49 +61,14 @@ public class AuthorizationFilter implements Filter {
             authorized = user != null
                     && user.getRole().getValue()
                             .equalsIgnoreCase("recruiter");
-            if (authorized) {
-
-    CompanyDAO companyDAO = new CompanyDAO();
-
-    Company company =
-            companyDAO.getCompanyByUserID(
-                    user.getUserId()
-            );
-
-    if (company != null) {
-
-        String status =
-                company.getStatus().getValue();
-
-        if (!status.equalsIgnoreCase("APPROVED")) {
-
-            authorized = false;
-        }
-    }
-}
+            
         }else if (uri.contains("/resubmit-company")) {
 
     authorized = user != null
             && user.getRole().getValue()
                     .equalsIgnoreCase("recruiter");
 
-    if (authorized) {
-
-        CompanyDAO companyDAO = new CompanyDAO();
-
-        Company company =
-                companyDAO.getCompanyByUserID(
-                        user.getUserId());
-
-        if (company != null) {
-
-            String status =
-                    company.getStatus().getValue();
-
-            authorized =
-                    status.equalsIgnoreCase("REJECTED");
-        }
-    }
+    
 }
 
         // CANDIDATE

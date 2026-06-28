@@ -19,7 +19,7 @@ import jakarta.servlet.http.HttpServletResponse;
  *
  * @author THIS PC
  */
-@WebServlet(name="BanUserController", urlPatterns={"/banUser"})
+@WebServlet(name="BanUserController", urlPatterns={"/admin/banUser"})
 public class BanUserController extends HttpServlet {
    
     /** 

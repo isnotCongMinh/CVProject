@@ -273,6 +273,8 @@
                             <c:url var="jobApplicationsUrl" value="/recruiter/job-applications">
                                 <c:param name="jobId" value="${job.jobId}" />
                             </c:url>
+                                     <!-- Chỉ hiện khi company chưa bị khóa -->
+     <c:if test="${!locked && !job.status.getValue().equalsIgnoreCase('deleted')}">
                             <a href="${jobApplicationsUrl}"
                                class="btn btn-primary">
                                 <i class="bi bi-file-earmark-person me-2"></i>
@@ -282,26 +284,26 @@
                             
                         </div>
                             <div class="d-flex align-items-center gap-2 flex-wrap">
- <!-- Chỉ hiện khi company chưa bị khóa -->
-     <c:if test="${!locked && !job.status.getValue().equalsIgnoreCase('deleted')}">
+
 
         <c:if test="${!job.status.getValue().equalsIgnoreCase('approve')}">
-            <a href="${pageContext.request.contextPath}/edit-job?id=${job.jobId}"
+            <a href="${pageContext.request.contextPath}/recruiter/edit-job?id=${job.jobId}"
                class="btn btn-outline-warning">
                 <i class="fa-solid fa-pen-to-square me-1"></i>
                 Sửa tin tuyển dụng
             </a>
         </c:if>
 
-        <a href="${pageContext.request.contextPath}/delete-job?id=${job.jobId}"
+        <a href="${pageContext.request.contextPath}/recruiter/delete-job?id=${job.jobId}"
            class="btn btn-outline-danger"
            onclick="return confirm('Bạn có chắc muốn xóa tin tuyển dụng này không?')">
             <i class="fa-solid fa-trash me-1"></i>
             Xóa tin tuyển dụng
         </a>
 
-    </c:if>
+    
                             </div>
+           </c:if>
                     </div>
 
                                 <c:if test="${job.status.getValue().equalsIgnoreCase('reject')}">

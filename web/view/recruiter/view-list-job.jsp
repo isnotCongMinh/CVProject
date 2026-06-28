@@ -241,7 +241,7 @@
                     <div class="d-flex justify-content-end mb-3">
 
                         <c:if test="${!locked}">
-    <a href="${pageContext.request.contextPath}/createjob"
+    <a href="${pageContext.request.contextPath}/recruiter/createjob"
        class="btn btn-primary">
 
         <i class="fa-solid fa-plus me-1"></i>

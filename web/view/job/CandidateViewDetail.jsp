@@ -174,15 +174,27 @@
                                             ${applied || expired ? 'disabled' : ''}
                                             onclick="checkLoginAndApply()">
 
-                                      
-                                                <i class="bi bi-send"></i>
+
+                                        <i class="bi bi-send"></i>
                                         <span>${applied ? 'Đã ứng tuyển' : 'Ứng tuyển ngay'}</span>
                                     </button>
 
-                                    <button id="btnSave" type="button" class="btn btn-outline-secondary border d-flex justify-content-center align-items-center" 
-                                            style="width: 44px; height: 44px;" onclick="handleSave(this)">
-                                        <i class="bi bi-heart fs-5"></i>
-                                    </button>
+                                    <!--icon heat-->
+                                    <form action="${pageContext.request.contextPath}/saved-jobs" method="post"
+                                          onsubmit="this.currentUrl.value = window.location.href">
+                                        <input type="hidden" name="currentUrl"/>
+                                        <input type="hidden" name="jobId" value="${job.jobId}"/>
+                                        <input type="hidden" name="added" value="${added}"/>
+                                        
+                                        <button id="btnSave" 
+                                                type="submit" 
+                                                class="btn btn-outline-secondary border d-flex
+                                                    justify-content-center align-items-center 
+                                                    ${added == true ? " btn-saved" : "" }" 
+                                                style="width: 44px; height: 44px;">
+                                            <i class="bi ${added == true ? "bi-heart-fill" : "bi-heart" }  fs-5"></i>
+                                        </button>
+                                    </form>
 
                                     <button type="button" class="btn btn-outline-secondary border d-flex justify-content-center align-items-center bg-light hover-bg-white" 
                                             style="width: 44px; height: 44px;">
@@ -498,21 +510,7 @@
         </script>
 
         <script>
-            // Xử lý nút "Lưu tin" (Heart icon)
-            function handleSave(btn) {
-                btn.classList.toggle('btn-saved');
-                const icon = btn.querySelector('i');
 
-                if (btn.classList.contains('btn-saved')) {
-                    icon.classList.remove('bi-heart');
-                    icon.classList.add('bi-heart-fill');
-                    // TODO: Gọi API / AJAX để lưu vào database
-                } else {
-                    icon.classList.remove('bi-heart-fill');
-                    icon.classList.add('bi-heart');
-                    // TODO: Gọi API / AJAX để xóa khỏi database
-                }
-            }
 
             document.querySelectorAll('#applyCvModal input[name="selectedCvId"]').forEach(function (radio) {
                 radio.addEventListener('change', function () {
