@@ -1,0 +1,211 @@
+/* ========== BLOG MANAGEMENT (admin & recruiter) ========== */
+
+.page-content { padding: 28px; }
+
+.page-header { margin-bottom: 24px; }
+.page-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+.page-header h5 { font-size: 20px; font-weight: 700; color: #0f172a; margin: 0 0 4px; }
+.page-header p  { font-size: 13px; color: #64748b; margin: 0; }
+
+/* ── Stats row ── */
+.stats-row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 24px; }
+.stat-card {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 130px;
+}
+.stat-icon {
+    width: 40px; height: 40px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; flex-shrink: 0;
+}
+.stat-icon-all     { background: #f1f5f9; color: #475569; }
+.stat-icon-pending { background: #fef9c3; color: #854d0e; }
+.stat-icon-approve { background: #dcfce7; color: #166534; }
+.stat-icon-reject  { background: #fee2e2; color: #991b1b; }
+.stat-value { font-size: 22px; font-weight: 700; color: #0f172a; line-height: 1; }
+.stat-label { font-size: 12px; color: #64748b; margin-top: 2px; }
+
+/* ── Status tabs ── */
+.status-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+.status-tab {
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    border: 1.5px solid #e2e8f0;
+    color: #475569;
+    background: #fff;
+    transition: .15s;
+}
+.status-tab:hover { border-color: #4f46e5; color: #4f46e5; }
+.status-tab.tab-all     { background: #0f172a; color: #fff; border-color: #0f172a; }
+.status-tab.tab-pending { background: #fef9c3; color: #854d0e; border-color: #fcd34d; }
+.status-tab.tab-approve { background: #dcfce7; color: #166534; border-color: #86efac; }
+.status-tab.tab-reject  { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+
+/* ── Filter bar ── */
+.filter-bar {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 12px 16px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+.search-wrap { position: relative; flex: 1; min-width: 180px; }
+.search-wrap .bi-search {
+    position: absolute; left: 11px; top: 50%;
+    transform: translateY(-50%); color: #94a3b8; font-size: 14px;
+}
+.search-wrap input {
+    padding: 8px 12px 8px 34px;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 10px;
+    font-size: 13px;
+    height: 38px;
+    width: 100%;
+    background: #f8fafc;
+    transition: .2s;
+}
+.search-wrap input:focus {
+    outline: none;
+    border-color: #4f46e5;
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(79,70,229,.08);
+}
+.filter-select {
+    height: 38px;
+    border-radius: 10px;
+    border: 1.5px solid #e2e8f0;
+    font-size: 13px;
+    padding: 0 10px;
+    background: #f8fafc;
+    color: #374151;
+    min-width: 120px;
+}
+.btn-filter {
+    height: 38px;
+    padding: 0 18px;
+    border: none;
+    border-radius: 10px;
+    background: #4f46e5;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: .15s;
+}
+.btn-filter:hover { background: #4338ca; }
+
+/* ── Table card ── */
+.table-card {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    overflow: hidden;
+}
+.table-card table { width: 100%; border-collapse: collapse; }
+.table-card thead th {
+    background: #f8fafc;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    color: #64748b;
+    padding: 13px 16px;
+    border-bottom: 1px solid #e2e8f0;
+}
+.table-card tbody tr { transition: background .1s; }
+.table-card tbody tr:hover { background: #f8fafc; }
+.table-card tbody td {
+    padding: 12px 16px;
+    font-size: 13px;
+    color: #374151;
+    vertical-align: middle;
+    border-bottom: 1px solid #f1f5f9;
+}
+.table-card tbody tr:last-child td { border-bottom: none; }
+
+/* ── Thumbnail ── */
+.thumb-mini {
+    width: 52px; height: 40px;
+    border-radius: 8px;
+    object-fit: cover;
+    border: 1px solid #e2e8f0;
+    display: block;
+}
+.thumb-placeholder {
+    width: 52px; height: 40px;
+    border-radius: 8px;
+    background: #f1f5f9;
+    display: flex; align-items: center; justify-content: center;
+    color: #94a3b8; font-size: 18px;
+}
+
+/* ── Post title cell ── */
+.cell-title .t-title {
+    font-weight: 600; color: #1e293b;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    max-width: 240px; display: block;
+}
+.cell-title .t-excerpt {
+    font-size: 12px; color: #94a3b8;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    max-width: 240px; display: block;
+}
+
+/* ── Author cell ── */
+.author-cell { display: flex; align-items: center; gap: 8px; }
+.author-avatar {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: #e0e7ff; color: #4f46e5;
+    font-size: 12px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; overflow: hidden;
+}
+.author-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.author-name-text {
+    max-width: 110px; overflow: hidden;
+    text-overflow: ellipsis; white-space: nowrap;
+    font-size: 13px; color: #374151;
+}
+
+/* ── Action buttons (extends blog.css .btn-icon) ── */
+.btn-icon-view    { background: #eff6ff; color: #2563eb; border-color: #bfdbfe; }
+.btn-icon-view:hover { background: #dbeafe; }
+.btn-icon-approve { background: #f0fdf4; color: #16a34a; border-color: #bbf7d0; }
+.btn-icon-approve:hover { background: #dcfce7; }
+.btn-icon-reject  { background: #fff7ed; color: #ea580c; border-color: #fed7aa; }
+.btn-icon-reject:hover { background: #ffedd5; }
+
+/* ── Empty state ── */
+.empty-state { text-align: center; padding: 60px 20px; color: #94a3b8; }
+.empty-state i { font-size: 48px; display: block; margin-bottom: 12px; color: #cbd5e1; }
+.empty-state p  { font-size: 14px; margin: 0; }
+/* ── Layout wrapper ── */
+.admin-wrapper {
+    display: flex;
+    min-height: 100vh;
+}
+
+.main-content {
+    flex: 1;
+    min-width: 0;
+    overflow-y: auto;
+}

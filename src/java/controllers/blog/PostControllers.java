@@ -168,8 +168,145 @@ private String getSessionUserId(HttpServletRequest req) {
         return u.getUserId();
     }
 
+<<<<<<< Updated upstream
     return null;
 }
+=======
+    private boolean canViewPost(Post post, User user) {
+        if (post == null) return false;
+        if (post.getStatus() == PostStatus.APPROVE) return true;
+        return canManagePost(post, user);
+    }
+
+    private boolean canManagePost(Post post, User user) {
+        if (post == null || user == null) return false;
+        if (isAdmin(user)) return true;
+        return post.getUserCreated() != null
+                && user.getUserId() != null
+                && user.getUserId().equals(post.getUserCreated().getUserId());
+    }
+
+    private boolean canDeleteComment(Comment comment, Post post, User user) {
+        if (comment == null || post == null || user == null) return false;
+        if (isAdmin(user)) return true;
+        if (user.getUserId() != null && user.getUserId().equals(comment.getUserCreated())) return true;
+        return post.getUserCreated() != null
+                && user.getUserId() != null
+                && user.getUserId().equals(post.getUserCreated().getUserId());
+    }
+
+    private boolean isAdmin(User user) {
+        return user != null
+                && user.getRole() != null
+                && user.getRole().name().equals("SYSTEM_ADMIN");
+    }
+
+    private void notifyPostOwner(Post post, User sender, String type, String title,
+            String message, String actionUrl) {
+        if (post == null || post.getUserCreated() == null
+                || post.getUserCreated().getUserId() == null || sender == null) {
+            return;
+        }
+        if (post.getUserCreated().getUserId().equals(sender.getUserId())) {
+            return;
+        }
+        notificationDAO.createNotification(
+                post.getUserCreated().getUserId(),
+                sender.getUserId(),
+                type,
+                title,
+                message,
+                actionUrl
+        );
+    }
+
+    private void notifyAdminsOfComment(Post post, String commenterId) {
+        if (post == null || commenterId == null) return;
+        String ownerId = post.getUserCreated() != null ? post.getUserCreated().getUserId() : null;
+        for (String adminId : notificationDAO.getSystemAdminUserIds()) {
+            if (adminId == null || adminId.equals(commenterId)) continue;
+            if (adminId.equals(ownerId)) continue;
+            notificationDAO.createNotification(
+                    adminId,
+                    commenterId,
+                    "BLOG_COMMENT_ADMIN",
+                    "Co binh luan moi",
+                    "Co 1 binh luan moi trong quan ly cong dong.",
+                    "/admin/blog/detail?postId=" + post.getPostId()
+            );
+        }
+    }
+
+    private String getBlogDetailUrlForUser(String userId, String postId) {
+        String role = notificationDAO.getUserRoleName(userId);
+        String normalizedRole = role == null ? "" : role.trim().toUpperCase();
+        if ("SYSTEM_ADMIN".equals(normalizedRole)) {
+            return "/admin/blog/detail?postId=" + postId;
+        }
+        if ("RECRUITER".equals(normalizedRole)) {
+            return "/recruiter/blog/detail?postId=" + postId;
+        }
+        return "/blog/detail?postId=" + postId;
+    }
+
+    private void setNotificationAttributes(HttpServletRequest req, User user) {
+        if (user == null || user.getUserId() == null) return;
+        req.setAttribute("blogNotifications",
+                notificationDAO.getLatestByUserIdAndTypePrefix(user.getUserId(), "BLOG_", 5));
+        req.setAttribute("blogUnreadNotifications",
+                notificationDAO.countUnreadByUserIdAndTypePrefix(user.getUserId(), "BLOG_"));
+    }
+
+    private void saveFileAttachments(HttpServletRequest req, String postId)
+            throws IOException, ServletException {
+        String uploadPath = getServletContext().getRealPath(UPLOAD_DIR);
+        File uploadDir = new File(uploadPath);
+        if (!uploadDir.exists()) uploadDir.mkdirs();
+        int count = 0;
+        for (Part part : req.getParts()) {
+            if (!part.getName().equals("attachments") || part.getSize() == 0 || count >= 5) continue;
+            String fileName = part.getSubmittedFileName();
+            if (fileName == null || fileName.isEmpty()) continue;
+            String ext = fileName.contains(".") ? fileName.substring(fileName.lastIndexOf('.')) : "";
+            String uniqueName = UUID.randomUUID().toString() + ext;
+            part.write(uploadPath + File.separator + uniqueName);
+            attachmentDAO.save(postId, "/" + UPLOAD_DIR + "/" + uniqueName);
+            count++;
+        }
+    }
+
+    private void saveUrlAttachments(HttpServletRequest req, String postId)
+            throws IOException, ServletException {
+        int count = 0;
+        for (Part part : req.getParts()) {
+            if (!part.getName().equals("attachmentUrls")) continue;
+            try (var is = part.getInputStream()) {
+                String url = new String(is.readAllBytes(),
+                        java.nio.charset.StandardCharsets.UTF_8).trim();
+                if (url.isEmpty() || count >= 5) continue;
+                attachmentDAO.save(postId, url);
+                count++;
+            }
+        }
+    }
+
+    private String getPartAsString(HttpServletRequest req, String fieldName)
+            throws IOException, ServletException {
+        Part part = req.getPart(fieldName);
+        if (part == null) return null;
+        try (var is = part.getInputStream()) {
+            return new String(is.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        }
+    }
+
+    private boolean isBlank(String val) {
+        return val == null || val.trim().isEmpty();
+    }
+
+    private String appendError(String redirectUrl, String error) {
+        return (redirectUrl.contains("?") ? "&" : "?") + "error=" + error;
+    }
+>>>>>>> Stashed changes
 
     private int parseIntParam(String val, int defaultVal) {
         try { return Integer.parseInt(val); }
