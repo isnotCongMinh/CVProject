@@ -4,6 +4,7 @@
 
 <c:set var="contextPath" value="${pageContext.request.contextPath}" />
 <c:set var="companyLogoSrc" value="" />
+<c:set var="registrationCertificateSrc" value="" />
 
 <c:if test="${not empty company.logoUrl}">
     <c:choose>
@@ -15,6 +16,20 @@
         </c:when>
         <c:otherwise>
             <c:set var="companyLogoSrc" value="${contextPath}/${company.logoUrl}" />
+        </c:otherwise>
+    </c:choose>
+</c:if>
+
+<c:if test="${not empty company.registrationCertificate}">
+    <c:choose>
+        <c:when test="${fn:startsWith(company.registrationCertificate, 'http://') or fn:startsWith(company.registrationCertificate, 'https://')}">
+            <c:set var="registrationCertificateSrc" value="${company.registrationCertificate}" />
+        </c:when>
+        <c:when test="${fn:startsWith(company.registrationCertificate, '/')}">
+            <c:set var="registrationCertificateSrc" value="${contextPath}${company.registrationCertificate}" />
+        </c:when>
+        <c:otherwise>
+            <c:set var="registrationCertificateSrc" value="${contextPath}/${company.registrationCertificate}" />
         </c:otherwise>
     </c:choose>
 </c:if>
@@ -47,6 +62,83 @@
                 object-fit: contain;
                 padding: 10px;
                 background: #ffffff;
+            }
+
+            .certificate-editor {
+                display: grid;
+                grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
+                gap: 22px;
+                align-items: center;
+            }
+
+            .certificate-current-card {
+                border: 1px solid var(--update-border);
+                border-radius: 16px;
+                background: #f8fafc;
+                min-height: 126px;
+                padding: 14px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            .certificate-thumb {
+                max-width: 100%;
+                max-height: 150px;
+                border-radius: 12px;
+                object-fit: contain;
+                background: #ffffff;
+                border: 1px solid #e5e7eb;
+            }
+
+            .certificate-file-summary {
+                display: flex;
+                gap: 12px;
+                align-items: center;
+                width: 100%;
+                min-width: 0;
+            }
+
+            .certificate-file-icon {
+                width: 48px;
+                height: 48px;
+                border-radius: 14px;
+                background: #eef6ff;
+                color: #0D6EFD;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                flex-shrink: 0;
+                font-size: 24px;
+            }
+
+            .certificate-file-name {
+                color: #0f172a;
+                font-size: 14px;
+                font-weight: 700;
+                overflow-wrap: anywhere;
+            }
+
+            .certificate-view-link {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                font-size: 13px;
+                font-weight: 700;
+                margin-top: 4px;
+                text-decoration: none;
+            }
+
+            .certificate-empty {
+                color: #64748b;
+                font-size: 14px;
+                text-align: center;
+            }
+
+            @media (max-width: 767px) {
+                .certificate-editor {
+                    grid-template-columns: 1fr;
+                }
             }
         </style>
     </head>
@@ -138,6 +230,98 @@
                                             <div id="logoFileClientError" class="invalid-feedback"></div>
                                             <c:if test="${not empty fieldErrors.logoFile}">
                                                 <div class="invalid-feedback d-block"><c:out value="${fieldErrors.logoFile}"/></div>
+                                            </c:if>
+                                        </div>
+                                    </div>
+                                </section>
+
+                                <section class="update-card">
+                                    <div class="card-heading">
+                                        <div class="card-icon">
+                                            <i class="bi bi-file-earmark-check"></i>
+                                        </div>
+                                        <div>
+                                            <h2>Giấy chứng nhận công ty</h2>
+                                            <p>Tài liệu xác minh đăng ký doanh nghiệp của công ty.</p>
+                                        </div>
+                                    </div>
+
+                                    <div class="certificate-editor">
+                                        <div class="certificate-current-card">
+                                            <c:choose>
+                                                <c:when test="${not empty registrationCertificateSrc and registrationCertificateIsImage}">
+                                                    <div class="text-center">
+                                                        <img src="${fn:escapeXml(registrationCertificateSrc)}"
+                                                             alt="Giấy chứng nhận công ty"
+                                                             class="certificate-thumb"
+                                                             onerror="this.classList.add('d-none'); this.nextElementSibling.classList.remove('d-none');">
+                                                        <div class="certificate-file-summary d-none">
+                                                            <span class="certificate-file-icon">
+                                                                <i class="bi bi-file-earmark-image"></i>
+                                                            </span>
+                                                            <div>
+                                                                <div class="certificate-file-name">
+                                                                    <c:out value="${registrationCertificateName}"/>
+                                                                </div>
+                                                                <a href="${fn:escapeXml(registrationCertificateSrc)}"
+                                                                   target="_blank"
+                                                                   rel="noopener"
+                                                                   class="certificate-view-link">
+                                                                    <i class="bi bi-box-arrow-up-right"></i>
+                                                                    Xem giấy chứng nhận
+                                                                </a>
+                                                            </div>
+                                                        </div>
+                                                        <a href="${fn:escapeXml(registrationCertificateSrc)}"
+                                                           target="_blank"
+                                                           rel="noopener"
+                                                           class="certificate-view-link justify-content-center">
+                                                            <i class="bi bi-box-arrow-up-right"></i>
+                                                            Xem giấy chứng nhận
+                                                        </a>
+                                                    </div>
+                                                </c:when>
+                                                <c:when test="${not empty registrationCertificateSrc}">
+                                                    <div class="certificate-file-summary">
+                                                        <span class="certificate-file-icon">
+                                                            <i class="bi ${registrationCertificateIsPdf ? 'bi-file-earmark-pdf' : 'bi-file-earmark-text'}"></i>
+                                                        </span>
+                                                        <div class="min-w-0">
+                                                            <div class="certificate-file-name">
+                                                                <c:out value="${registrationCertificateName}"/>
+                                                            </div>
+                                                            <a href="${fn:escapeXml(registrationCertificateSrc)}"
+                                                               target="_blank"
+                                                               rel="noopener"
+                                                               class="certificate-view-link">
+                                                                <i class="bi bi-box-arrow-up-right"></i>
+                                                                Xem giấy chứng nhận
+                                                            </a>
+                                                        </div>
+                                                    </div>
+                                                </c:when>
+                                                <c:otherwise>
+                                                    <div class="certificate-empty">Chưa có giấy chứng nhận công ty.</div>
+                                                </c:otherwise>
+                                            </c:choose>
+                                        </div>
+
+                                        <div class="avatar-input-area">
+                                            <input type="file"
+                                                   id="registrationCertificate"
+                                                   name="registrationCertificate"
+                                                   class="avatar-file-input ${not empty fieldErrors.registrationCertificate ? 'is-invalid' : ''}"
+                                                   accept=".jpg,.jpeg,.png,.webp,.pdf,image/jpeg,image/png,image/webp,application/pdf"
+                                                   data-track="true">
+                                            <label for="registrationCertificate" class="avatar-upload-btn">
+                                                <i class="bi bi-upload"></i>
+                                                Chọn giấy chứng nhận mới
+                                            </label>
+                                            <div id="registrationCertificateFileName" class="avatar-file-name">Chưa chọn giấy chứng nhận mới</div>
+                                            <div class="form-hint">Chỉ chấp nhận JPG, PNG, WEBP hoặc PDF. Tối đa 10MB. Nếu không chọn file mới, hệ thống giữ giấy chứng nhận hiện tại.</div>
+                                            <div id="registrationCertificateClientError" class="invalid-feedback"></div>
+                                            <c:if test="${not empty fieldErrors.registrationCertificate}">
+                                                <div class="invalid-feedback d-block"><c:out value="${fieldErrors.registrationCertificate}"/></div>
                                             </c:if>
                                         </div>
                                     </div>
@@ -294,7 +478,10 @@
                 const trackedFields = Array.from(form.querySelectorAll('[data-track="true"]'));
                 const initialValues = new Map();
                 const maxImageSize = 10 * 1024 * 1024;
+                const maxCertificateSize = 10 * 1024 * 1024;
                 const allowedImageExtensions = ['jpg', 'jpeg', 'png', 'webp'];
+                const allowedCertificateExtensions = ['jpg', 'jpeg', 'png', 'webp', 'pdf'];
+                const allowedCertificateTypes = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
 
                 trackedFields.forEach((field) => {
                     initialValues.set(field.name, field.type === 'file' ? '' : field.value);
@@ -400,7 +587,7 @@
                         return setFieldError(field, !isValidUrl(value) ? 'Website công ty không hợp lệ.' : '');
                     }
 
-                    if (field.type === 'file' && field.files.length > 0) {
+                    if (field.name === 'logoFile' && field.files.length > 0) {
                         const file = field.files[0];
                         const extension = file.name.split('.').pop().toLowerCase();
 
@@ -410,6 +597,21 @@
 
                         if (file.size > maxImageSize) {
                             return setFieldError(field, 'Logo công ty tối đa 10MB.');
+                        }
+                    }
+
+                    if (field.name === 'registrationCertificate' && field.files.length > 0) {
+                        const file = field.files[0];
+                        const extension = file.name.split('.').pop().toLowerCase();
+                        const type = (file.type || '').toLowerCase();
+
+                        if (!allowedCertificateExtensions.includes(extension)
+                            || (type && !allowedCertificateTypes.includes(type))) {
+                            return setFieldError(field, 'Giấy chứng nhận công ty chỉ hỗ trợ JPG, JPEG, PNG, WEBP hoặc PDF.');
+                        }
+
+                        if (file.size > maxCertificateSize) {
+                            return setFieldError(field, 'Giấy chứng nhận công ty tối đa 10MB.');
                         }
                     }
 
@@ -456,12 +658,25 @@
                     });
                 };
 
+                const bindCertificateInput = () => {
+                    const input = document.getElementById('registrationCertificate');
+                    const fileName = document.getElementById('registrationCertificateFileName');
+
+                    input.addEventListener('change', () => {
+                        const file = input.files[0];
+
+                        fileName.textContent = file ? file.name : 'Chưa chọn giấy chứng nhận mới';
+                        refreshSaveButton();
+                    });
+                };
+
                 trackedFields.forEach((field) => {
                     field.addEventListener('input', refreshSaveButton);
                     field.addEventListener('change', refreshSaveButton);
                 });
 
                 bindImagePreview();
+                bindCertificateInput();
 
                 form.addEventListener('submit', (event) => {
                     if (!hasChanged()) {
