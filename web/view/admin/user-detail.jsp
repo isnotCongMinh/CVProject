@@ -262,27 +262,27 @@
 
         <div class="profile-box text-center">
 
-            <img src="${pageContext.request.contextPath}/${user.avatarUrl}"
+            <img src="${pageContext.request.contextPath}/${detailUser.avatarUrl}"
                  class="profile-avatar"
                  alt="Avatar người dùng">
 
             <h2 class="profile-name">
-                ${user.fullName}
+                ${detailUser.fullName}
             </h2>
 
             <p class="profile-username">
-                @${user.username}
+                @${detailUser.username}
             </p>
 
             <div>
                 <span class="role-badge">
                     <i class="bi bi-person-badge"></i>
-                    ${user.role}
+                    ${detailUser.role}
                 </span>
 
                 <span class="status-badge">
                     <i class="bi bi-check-circle-fill"></i>
-                    ${user.status}
+                    ${detailUser.status}
                 </span>
             </div>
 
@@ -299,7 +299,7 @@
 
                     <div class="info-content">
                         <label>Email</label>
-                        <span>${user.email}</span>
+                        <span>${detailUser.email}</span>
                     </div>
                 </div>
 
@@ -310,7 +310,7 @@
 
                     <div class="info-content">
                         <label>Số điện thoại</label>
-                        <span>${user.phoneNumber}</span>
+                        <span>${detailUser.phoneNumber}</span>
                     </div>
                 </div>
 
@@ -321,7 +321,7 @@
 
                     <div class="info-content">
                         <label>Giới tính</label>
-                        <span>${user.gender}</span>
+                        <span>${detailUser.gender}</span>
                     </div>
                 </div>
 
@@ -332,7 +332,7 @@
 
                     <div class="info-content">
                         <label>Ngày sinh</label>
-                        <span>${user.dateOfBirth}</span>
+                        <span>${detailUser.dateOfBirth}</span>
                     </div>
                 </div>
 
@@ -343,7 +343,7 @@
 
                     <div class="info-content">
                         <label>Tạo lúc</label>
-                        <span>${user.createdAtDisplay}</span>
+                        <span>${detailUser.createdAtDisplay}</span>
                     </div>
                 </div>
 
@@ -354,7 +354,7 @@
 
                     <div class="info-content">
                         <label>Đăng nhập lần cuối</label>
-                        <span>${user.lastLoginAtDisplay}</span>
+                        <span>${detailUser.lastLoginAtDisplay}</span>
                     </div>
                 </div>
 
