@@ -221,9 +221,9 @@
             <div class="main-content">
 
                 <main class="page-content">
-                    
-                <c:set var="locked"
-       value="${sessionScope.company.status == 'LOCKED'}"/>
+
+                    <c:set var="locked"
+                           value="${sessionScope.company.status == 'LOCKED'}"/>
                     <!-- HEADER -->
                     <div class="mb-4">
 
@@ -241,13 +241,13 @@
                     <div class="d-flex justify-content-end mb-3">
 
                         <c:if test="${!locked}">
-    <a href="${pageContext.request.contextPath}/recruiter/createjob"
-       class="btn btn-primary">
+                            <a href="${pageContext.request.contextPath}/recruiter/createjob"
+                               class="btn btn-primary">
 
-        <i class="fa-solid fa-plus me-1"></i>
-        Tạo tin tuyển dụng
-    </a>
-</c:if>
+                                <i class="fa-solid fa-plus me-1"></i>
+                                Tạo tin tuyển dụng
+                            </a>
+                        </c:if>
 
                     </div>
                     <!-- FILTER -->
@@ -370,15 +370,15 @@
                                                     </td>
                                                     <td>
 
-    <!-- View luôn được phép -->
-    <a href="detail-job?id=${job.jobId}"
-       class="btn btn-outline-primary btn-sm">
-        <i class="fa-solid fa-eye"></i>
-    </a>
+                                                        <!-- View luôn được phép -->
+                                                        <a href="detail-job?id=${job.jobId}"
+                                                           class="btn btn-outline-primary btn-sm">
+                                                            <i class="fa-solid fa-eye"></i>
+                                                        </a>
 
-   
 
-</td>
+
+                                                    </td>
                                                 </tr>
                                             </c:forEach>
                                         </c:otherwise>

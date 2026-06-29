@@ -87,7 +87,7 @@ public class CompanyDAO extends DBContext {
 
         company.setWebsiteUrl(
                 rs.getString("website_url"));
-        
+
         company.setRegistrationCertificate(rs.getString("registration_certificate_url"));
 
         company.setStatus(
@@ -495,7 +495,7 @@ public class CompanyDAO extends DBContext {
 
             ps.setString(12, "PENDING");
 
-            ps.setTimestamp(13,Timestamp.valueOf(LocalDateTime.now())
+            ps.setTimestamp(13, Timestamp.valueOf(LocalDateTime.now())
             );
 
             return ps.executeUpdate() > 0;
@@ -511,26 +511,26 @@ public class CompanyDAO extends DBContext {
     public boolean resubmitCompany(Company company) {
 
         String sql = """
-        UPDATE tb_companies
-        SET
-            company_name = ?,
-            tax_code = ?,
-            email = ?,
-            phone_number = ?,
-            company_size = ?,
-            website_url = ?,
-            address = ?,
-            description = ?,
-            status = ?,
-            rejection_reason = NULL,
-            updated_at = ?
-        WHERE company_id = ?
-        """;
+    UPDATE tb_companies
+    SET
+        company_name = ?,
+        tax_code = ?,
+        email = ?,
+        phone_number = ?,
+        company_size = ?,
+        website_url = ?,
+        address = ?,
+        description = ?,
+        registration_certificate_url = ?,
+        status = ?,
+        rejection_reason = NULL,
+        updated_at = ?
+    WHERE company_id = ?
+    """;
 
         try {
 
-            PreparedStatement ps
-                    = connection.prepareStatement(sql);
+            PreparedStatement ps = connection.prepareStatement(sql);
 
             ps.setString(1, company.getCompanyName());
             ps.setString(2, company.getTaxCode());
@@ -541,18 +541,17 @@ public class CompanyDAO extends DBContext {
             ps.setString(7, company.getAddress());
             ps.setString(8, company.getDescription());
 
-            ps.setString(
-                    9,
-                    CompanyStatus.PENDING.name()
-            );
+            ps.setString(9, company.getRegistrationCertificate());
+
+            ps.setString(10, CompanyStatus.PENDING.name());
 
             ps.setTimestamp(
-                    10,
+                    11,
                     Timestamp.valueOf(LocalDateTime.now())
             );
 
             ps.setString(
-                    11,
+                    12,
                     company.getCompanyId()
             );
 
