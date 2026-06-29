@@ -1,10 +1,10 @@
 package filters;
 
 import dal.CompanyDAO;
+import enums.CompanyStatus;
 import jakarta.servlet.*;
 import jakarta.servlet.annotation.WebFilter;
 import jakarta.servlet.http.*;
-
 import java.io.IOException;
 import model.Company;
 import model.User;
@@ -18,20 +18,13 @@ public class AuthorizationFilter implements Filter {
             FilterChain chain)
             throws IOException, ServletException {
 
-        HttpServletRequest req =
-                (HttpServletRequest) request;
-
-        HttpServletResponse resp =
-                (HttpServletResponse) response;
-
-        HttpSession session =
-                req.getSession();
-
-        User user =
-                (User) session.getAttribute("user");
-
+        HttpServletRequest req = (HttpServletRequest) request;
+        HttpServletResponse resp = (HttpServletResponse) response;
+        HttpSession session = req.getSession();
+        User user = (User) session.getAttribute("user");
+        Company company = getCompany(user);
         String uri = req.getRequestURI();
-
+        String path = uri.substring(req.getContextPath().length());
         // Bỏ qua tài nguyên tĩnh
         if (uri.contains(".css")
                 || uri.contains(".js")
@@ -40,62 +33,95 @@ public class AuthorizationFilter implements Filter {
                 || uri.contains(".jpeg")
                 || uri.contains(".gif")
                 || uri.contains("access-denied.jsp")) {
-
             chain.doFilter(request, response);
             return;
         }
 
         boolean authorized = true;
+        if (isCandidateGuestPage(path)) {
 
-        // ADMIN
+            if (isAdmin(user)|| isRecruiter(user)) {
+
+                authorized = false;
+            }
+        }
         if (uri.contains("/admin/")) {
 
-            authorized = user != null
-                    && user.getRole().getValue()
-                            .equalsIgnoreCase("system_admin");
+            authorized = isAdmin(user);
+
+        } else if (uri.contains("/recruiter/")) {
+
+            authorized = isRecruiter(user);
+
+        } else if (uri.contains("/candidate/")) {
+
+            authorized = isCandidate(user);
+
+        } else if (uri.contains("/resubmit-company")) {
+
+            authorized = isRecruiter(user);
         }
+        if (isRecruiter(user)
+                && company != null
+                && company.getStatus()
+                == CompanyStatus.REJECTED) {
 
-        // RECRUITER
-        else if (uri.contains("/recruiter/")) {
+            boolean allowed
+                    = uri.contains("/resubmit-company");
 
-            authorized = user != null
-                    && user.getRole().getValue()
-                            .equalsIgnoreCase("recruiter");
-            
-        }else if (uri.contains("/resubmit-company")) {
-
-    authorized = user != null
-            && user.getRole().getValue()
-                    .equalsIgnoreCase("recruiter");
-
-    
-}
-
-        // CANDIDATE
-        else if (uri.contains("/candidate/")) {
-
-            authorized = user != null
-                    && user.getRole().getValue()
-                            .equalsIgnoreCase("candidate");
+            if (!allowed) {
+                authorized = false;
+            }
         }
-        
         // Nếu không có quyền
         if (!authorized) {
-             request.setAttribute(
-            "backUrl",
-            session.getAttribute("lastValidPage")
-    );
-
-            request.getRequestDispatcher(
-                    "/view/public/access-denied.jsp")
-                    .forward(request, response);
-
+            request.setAttribute("backUrl", session.getAttribute("lastValidPage"));
+            request.getRequestDispatcher("/view/public/access-denied.jsp").forward(request, response);
             return;
         }
-        session.setAttribute(
-        "lastValidPage",
-        req.getRequestURI()
-);
+        session.setAttribute("lastValidPage", req.getRequestURI());
         chain.doFilter(request, response);
+
+    }
+
+    private boolean isAdmin(User user) {
+
+        return user != null
+                && user.getRole()
+                        .getValue()
+                        .equalsIgnoreCase("system_admin");
+    }
+
+    private boolean isRecruiter(User user) {
+
+        return user != null
+                && user.getRole()
+                        .getValue()
+                        .equalsIgnoreCase("recruiter");
+    }
+
+    private boolean isCandidate(User user) {
+
+        return user != null
+                && user.getRole()
+                        .getValue()
+                        .equalsIgnoreCase("candidate");
+    }
+
+    private Company getCompany(User user) {
+        if (user == null) {
+            return null;
+        }
+        CompanyDAO dao = new CompanyDAO();
+        return dao.getCompanyByUserID(user.getUserId());
+    }
+
+    private boolean isCandidateGuestPage(String path) {
+
+        return path.equals("/home")
+                || path.equals("/jobs")
+                || path.equals("/companies")
+                || path.equals("/blog")
+                || path.equals("/cv");
     }
 }
