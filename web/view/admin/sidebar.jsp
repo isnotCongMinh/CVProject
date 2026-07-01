@@ -50,41 +50,41 @@
 </c:if>
 <style>
     .account-trigger {
-    min-width: 0;
-}
+        min-width: 0;
+    }
 
-.account-user-info {
-    min-width: 0;
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-}
+    .account-user-info {
+        min-width: 0;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+    }
 
-.account-name {
-    font-size: 14px;
-    font-weight: 600;
-    color: #0f172a;
+    .account-name {
+        font-size: 14px;
+        font-weight: 600;
+        color: #0f172a;
 
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
 
-.account-email {
-    font-size: 12px;
-    color: #64748b;
+    .account-email {
+        font-size: 12px;
+        color: #64748b;
 
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
 
-    display: block;
-    max-width: 100%;
-}
+        display: block;
+        max-width: 100%;
+    }
 
-.account-caret {
-    flex-shrink: 0;
-}
+    .account-caret {
+        flex-shrink: 0;
+    }
 </style>
 <aside id="sidebar" class="sidebar">
 
@@ -120,6 +120,15 @@
 
     <!-- MENU -->
     <div class="sidebar-menu">
+        <a href="${pageContext.request.contextPath}/admin/dashboard"
+           class="nav-link ${activeMenu eq 'dashboard' or pageContext.request.requestURI.contains('/admin/dashboard') ? 'active' : ''}">
+
+            <i class="bi bi-grid-1x2"></i>
+
+            <span class="menu-text">
+                Dashboard
+            </span>
+        </a>
         <a href="${pageContext.request.contextPath}/admin/list-job"
            class="nav-link ${activeMenu ne 'job-category-management' and pageContext.request.requestURI.contains('job') ? 'active' : ''}">
             <i class="bi bi-briefcase"></i>
@@ -147,37 +156,37 @@
                 Quản lý công ty
             </span>
         </a>
-           
-        
-       
+
+
+
         <a href="${pageContext.request.contextPath}/admin/blog"
-    class="nav-link ${pageContext.request.requestURI.contains('/admin/blog') ? 'active' : ''}">
-     <i class="bi bi-people"></i>
-     <span class="menu-text">
-         Quản lý cộng đồng
-     </span>
- </a>
-         <a href="${pageContext.request.contextPath}/admin/job-category-management"
-            class="nav-link ${activeMenu eq 'job-category-management' ? 'active' : ''}">
-             <i class="bi bi-grid"></i>
-             <span class="menu-text">
-                 Quản lý danh mục nghề nghiệp
-             </span>
-         </a>
-         <a href="${pageContext.request.contextPath}/admin/packages"
-            class="nav-link ${activeMenu eq 'packages' ? 'active' : ''}">
-             <i class="bi bi-box-seam"></i>
-             <span class="menu-text">
-                 Quản lý gói đăng ký
-             </span>
-         </a>
-         <a href="${pageContext.request.contextPath}/admin/package-history"
-            class="nav-link ${pageContext.request.requestURI.contains('/admin/package-history') ? 'active' : ''}">
-             <i class="bi bi-clock-history"></i>
-             <span class="menu-text">
-                 Lịch sử mua gói
-             </span>
-         </a>        
+           class="nav-link ${pageContext.request.requestURI.contains('/admin/blog') ? 'active' : ''}">
+            <i class="bi bi-people"></i>
+            <span class="menu-text">
+                Quản lý cộng đồng
+            </span>
+        </a>
+        <a href="${pageContext.request.contextPath}/admin/job-category-management"
+           class="nav-link ${activeMenu eq 'job-category-management' ? 'active' : ''}">
+            <i class="bi bi-grid"></i>
+            <span class="menu-text">
+                Quản lý danh mục nghề nghiệp
+            </span>
+        </a>
+        <a href="${pageContext.request.contextPath}/admin/packages"
+           class="nav-link ${activeMenu eq 'packages' ? 'active' : ''}">
+            <i class="bi bi-box-seam"></i>
+            <span class="menu-text">
+                Quản lý gói đăng ký
+            </span>
+        </a>
+        <a href="${pageContext.request.contextPath}/admin/package-history"
+           class="nav-link ${pageContext.request.requestURI.contains('/admin/package-history') ? 'active' : ''}">
+            <i class="bi bi-clock-history"></i>
+            <span class="menu-text">
+                Lịch sử mua gói
+            </span>
+        </a>        
     </div>
 
     <!-- FOOTER -->
@@ -213,7 +222,7 @@
                     </c:choose>
                 </span>
 
-               <!-- User Info -->
+                <!-- User Info -->
                 <span class="account-user-info user-info flex-grow-1">
                     <span class="account-name">
                         <c:out value="${sidebarName}" />
@@ -271,22 +280,22 @@
 
 
 </aside>
-                       
+
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"></script>
 
- <script>
-     function toggleSidebar() {
-         const sidebar = document.getElementById("sidebar");
-         const icon = document.getElementById("collapseIcon");
+<script>
+                   function toggleSidebar() {
+                       const sidebar = document.getElementById("sidebar");
+                       const icon = document.getElementById("collapseIcon");
 
-         sidebar.classList.toggle("collapsed");
+                       sidebar.classList.toggle("collapsed");
 
-         if (sidebar.classList.contains("collapsed")) {
-             icon.classList.remove("bi-chevron-left");
-             icon.classList.add("bi-chevron-right");
-         } else {
-             icon.classList.remove("bi-chevron-right");
-             icon.classList.add("bi-chevron-left");
-         }
-     }
- </script>
+                       if (sidebar.classList.contains("collapsed")) {
+                           icon.classList.remove("bi-chevron-left");
+                           icon.classList.add("bi-chevron-right");
+                       } else {
+                           icon.classList.remove("bi-chevron-right");
+                           icon.classList.add("bi-chevron-left");
+                       }
+                   }
+</script>

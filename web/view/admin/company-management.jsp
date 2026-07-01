@@ -289,7 +289,7 @@
                                                             <c:if test="${c.status == 'PENDING'}">
 
                                                                 <form action="${pageContext.request.contextPath}/admin/company-management"
-                                                                      method="post">
+                                                                      method="post"  class="d-inline">
 
                                                                     <input type="hidden"
                                                                            name="companyId"
