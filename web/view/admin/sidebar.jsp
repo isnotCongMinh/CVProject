@@ -3,15 +3,12 @@
 <%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 
 <c:set var="contextPath" value="${pageContext.request.contextPath}" />
-<c:set var="sidebarUser" value="${adminUser}" />
+<c:set var="sidebarUser" value="${sessionScope.user}" />
+<c:if test="${empty sidebarUser}">
+    <c:set var="sidebarUser" value="${adminUser}" />
+</c:if>
 <c:if test="${empty sidebarUser}">
     <c:set var="sidebarUser" value="${profileUser}" />
-</c:if>
-<c:if test="${empty sidebarUser}">
-    <c:set var="sidebarUser" value="${user}" />
-</c:if>
-<c:if test="${empty sidebarUser}">
-    <c:set var="sidebarUser" value="${sessionScope.user}" />
 </c:if>
 
 <c:set var="sidebarName" value="${sidebarUser.fullName}" />
