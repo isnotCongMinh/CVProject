@@ -1,6 +1,7 @@
 package controllers.authentication;
 
 import dal.CompanyDAO;
+import dal.LoginHistoryDAO;
 import dal.UserDAO;
 import enums.CompanyStatus;
 import enums.Role;
@@ -217,7 +218,7 @@ public class LoginServlet extends HttpServlet {
 //
 //                    return;
 //                }
-
+                
 
                 // APPROVED
                 response.sendRedirect(
@@ -232,17 +233,35 @@ public class LoginServlet extends HttpServlet {
 
                 response.sendRedirect(
                         request.getContextPath()
-                        + "/admin/list-job"
+                        + "/admin/dashboard"
                 );
 
                 return;
             }
+LoginHistoryDAO loginHistoryDAO = new LoginHistoryDAO();
 
+                loginHistoryDAO.insertLoginHistory(
+                        user.getUserId(),
+                        user.getEmail(),
+                        user.getRole().toString(),
+                        request.getRemoteAddr(),
+                        request.getHeader("User-Agent"),
+                        "SUCCESS"
+                );
             response.sendRedirect(request.getContextPath());
 
         } // LOGIN FAILED
         else {
+ LoginHistoryDAO loginHistoryDAO = new LoginHistoryDAO();
 
+    loginHistoryDAO.insertLoginHistory(
+            null,
+            email,
+            null,
+            request.getRemoteAddr(),
+            request.getHeader("User-Agent"),
+            "FAILED"
+    );
             request.setAttribute(
                     "error",
                     "Sai tài khoản hoặc mật khẩu!"
