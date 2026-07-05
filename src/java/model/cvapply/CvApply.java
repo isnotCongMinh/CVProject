@@ -2,6 +2,7 @@ package model.cvapply;
 
 import enums.ApplyStatus;
 import enums.ApplyType;
+import enums.CvStatus;
 import java.time.LocalDateTime;
 
 public class CvApply {
@@ -23,6 +24,7 @@ public class CvApply {
     private Boolean isReading;
     private ApplyType applyType;
     private ApplyStatus status;
+    private CvStatus cvStatusSnapshot;
     private String attachmentUrl;
     private LocalDateTime applyAt;
     private LocalDateTime dateOfBirth;
@@ -188,6 +190,14 @@ public class CvApply {
 
     public void setStatus(ApplyStatus status) {
         this.status = status;
+    }
+
+    public CvStatus getCvStatusSnapshot() {
+        return cvStatusSnapshot;
+    }
+
+    public void setCvStatusSnapshot(CvStatus cvStatusSnapshot) {
+        this.cvStatusSnapshot = cvStatusSnapshot;
     }
 
     public String getAttachmentUrl() {

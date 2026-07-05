@@ -73,6 +73,40 @@
                 background: #eff6ff;
                 box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.08);
             }
+
+            .applied-cv-note {
+                margin-top: 8px;
+                color: #64748b;
+                font-size: 13px;
+                line-height: 1.45;
+            }
+
+            .applied-cv-note strong {
+                color: #1e293b;
+                font-weight: 700;
+            }
+
+            .submitted-cv-link {
+                color: #00b14f;
+                font-weight: 700;
+                text-decoration: none;
+            }
+
+            .submitted-cv-link:hover {
+                text-decoration: underline;
+            }
+
+            .applied-cv-note-light {
+                color: rgba(255, 255, 255, 0.82);
+            }
+
+            .applied-cv-note-light strong {
+                color: #ffffff;
+            }
+
+            .applied-cv-note-light .submitted-cv-link {
+                color: #bbf7d0;
+            }
         </style>
     </head>
     <body class="bg-light">
@@ -201,6 +235,23 @@
                                         <i class="bi bi-share fs-5"></i>
                                     </button>
                                 </div>
+                                <c:if test="${applied and not empty appliedCvInfo and not empty submittedCvUrl}">
+                                    <div class="applied-cv-note">
+                                        Bạn đã gửi CV vào ngày:
+                                        <strong><c:out value="${appliedCvDateFormatted}"/></strong>.
+                                        <c:choose>
+                                            <c:when test="${submittedCvOpenInNewTab}">
+                                                <a href="${fn:escapeXml(submittedCvUrl)}"
+                                                   class="submitted-cv-link"
+                                                   target="_blank"
+                                                   rel="noopener noreferrer">Xem CV đã nộp</a>
+                                            </c:when>
+                                            <c:otherwise>
+                                                <a href="${fn:escapeXml(submittedCvUrl)}" class="submitted-cv-link">Xem CV đã nộp</a>
+                                            </c:otherwise>
+                                        </c:choose>
+                                    </div>
+                                </c:if>
 
                                 <hr class="my-5 border-light">
 
@@ -380,6 +431,23 @@
                                             ${applied || expired ? 'disabled' : ''}>
                                         ${applied ? 'Đã ứng tuyển' : 'Ứng tuyển ngay'}
                                     </button>
+                                    <c:if test="${applied and not empty appliedCvInfo and not empty submittedCvUrl}">
+                                        <div class="applied-cv-note applied-cv-note-light">
+                                            Bạn đã gửi CV vào ngày:
+                                            <strong><c:out value="${appliedCvDateFormatted}"/></strong>.
+                                            <c:choose>
+                                                <c:when test="${submittedCvOpenInNewTab}">
+                                                    <a href="${fn:escapeXml(submittedCvUrl)}"
+                                                       class="submitted-cv-link"
+                                                       target="_blank"
+                                                       rel="noopener noreferrer">Xem CV đã nộp</a>
+                                                </c:when>
+                                                <c:otherwise>
+                                                    <a href="${fn:escapeXml(submittedCvUrl)}" class="submitted-cv-link">Xem CV đã nộp</a>
+                                                </c:otherwise>
+                                            </c:choose>
+                                        </div>
+                                    </c:if>
                                 </div>
                             </c:if>
 
