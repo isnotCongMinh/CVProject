@@ -4,6 +4,7 @@
 
 <c:set var="contextPath" value="${pageContext.request.contextPath}" />
 <c:set var="companyLogoSrc" value="" />
+<c:set var="registrationCertificateSrc" value="" />
 
 <c:if test="${not empty company.logoUrl}">
     <c:choose>
@@ -15,6 +16,20 @@
         </c:when>
         <c:otherwise>
             <c:set var="companyLogoSrc" value="${contextPath}/${company.logoUrl}" />
+        </c:otherwise>
+    </c:choose>
+</c:if>
+
+<c:if test="${not empty company.registrationCertificate}">
+    <c:choose>
+        <c:when test="${fn:startsWith(company.registrationCertificate, 'http://') or fn:startsWith(company.registrationCertificate, 'https://')}">
+            <c:set var="registrationCertificateSrc" value="${company.registrationCertificate}" />
+        </c:when>
+        <c:when test="${fn:startsWith(company.registrationCertificate, '/')}">
+            <c:set var="registrationCertificateSrc" value="${contextPath}${company.registrationCertificate}" />
+        </c:when>
+        <c:otherwise>
+            <c:set var="registrationCertificateSrc" value="${contextPath}/${company.registrationCertificate}" />
         </c:otherwise>
     </c:choose>
 </c:if>
@@ -47,6 +62,100 @@
                 object-fit: contain;
                 padding: 10px;
                 background: #ffffff;
+            }
+
+            .certificate-upload-layout {
+                display: grid;
+                grid-template-columns: 150px minmax(0, 1fr);
+                gap: 22px;
+                align-items: center;
+            }
+
+            .certificate-preview-card {
+                width: 150px;
+                height: 128px;
+                border: 1px solid #e2e8f0;
+                border-radius: 18px;
+                background: #f8fafc;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                padding: 12px;
+                overflow: hidden;
+                box-shadow: 0 8px 20px rgba(15, 23, 42, 0.04);
+            }
+
+            .certificate-preview-image {
+                width: 100%;
+                height: 100%;
+                object-fit: contain;
+                border-radius: 12px;
+                display: block;
+            }
+
+            .certificate-pdf-preview {
+                width: 72px;
+                height: 72px;
+                border-radius: 18px;
+                background: #fef2f2;
+                color: #dc2626;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 46px;
+            }
+
+            .certificate-empty-preview {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 8px;
+                color: #94a3b8;
+                font-size: 13px;
+                font-weight: 700;
+                line-height: 1.35;
+                text-align: center;
+            }
+
+            .certificate-empty-preview i {
+                color: #cbd5e1;
+                font-size: 32px;
+            }
+
+            .certificate-upload-actions {
+                min-width: 0;
+            }
+
+            .certificate-upload-btn {
+                max-width: 100%;
+                text-align: center;
+            }
+
+            .certificate-selected-name {
+                max-width: 100%;
+                color: #475569;
+                font-size: 14px;
+                font-weight: 600;
+                margin-top: 10px;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+
+            .certificate-helper-text {
+                color: var(--update-muted);
+                font-size: 13px;
+                line-height: 1.55;
+                margin-top: 7px;
+                max-width: 620px;
+            }
+
+            @media (max-width: 767px) {
+                .certificate-upload-layout {
+                    grid-template-columns: 1fr;
+                    align-items: flex-start;
+                }
             }
         </style>
     </head>
@@ -138,6 +247,65 @@
                                             <div id="logoFileClientError" class="invalid-feedback"></div>
                                             <c:if test="${not empty fieldErrors.logoFile}">
                                                 <div class="invalid-feedback d-block"><c:out value="${fieldErrors.logoFile}"/></div>
+                                            </c:if>
+                                        </div>
+                                    </div>
+                                </section>
+
+                                <section class="update-card">
+                                    <div class="card-heading">
+                                        <div class="card-icon">
+                                            <i class="bi bi-file-earmark-check"></i>
+                                        </div>
+                                        <div>
+                                            <h2>Giấy chứng nhận công ty</h2>
+                                            <p>Tài liệu xác minh đăng ký doanh nghiệp của công ty.</p>
+                                        </div>
+                                    </div>
+
+                                    <div class="certificate-upload-layout">
+                                        <div class="certificate-preview-card" id="certificatePreviewCard">
+                                            <c:choose>
+                                                <c:when test="${not empty registrationCertificateSrc and registrationCertificateIsImage}">
+                                                    <img src="${fn:escapeXml(registrationCertificateSrc)}"
+                                                         alt="Giấy chứng nhận công ty"
+                                                         class="certificate-preview-image"
+                                                         onerror="this.classList.add('d-none'); this.nextElementSibling.classList.remove('d-none');">
+                                                    <div class="certificate-empty-preview d-none">
+                                                        <i class="bi bi-file-earmark"></i>
+                                                        <span>Chưa có giấy chứng nhận</span>
+                                                    </div>
+                                                </c:when>
+                                                <c:when test="${not empty registrationCertificateSrc and registrationCertificateIsPdf}">
+                                                    <div class="certificate-pdf-preview">
+                                                        <i class="bi bi-file-earmark-pdf-fill"></i>
+                                                    </div>
+                                                </c:when>
+                                                <c:otherwise>
+                                                    <div class="certificate-empty-preview">
+                                                        <i class="bi bi-file-earmark"></i>
+                                                        <span>Chưa có giấy chứng nhận</span>
+                                                    </div>
+                                                </c:otherwise>
+                                            </c:choose>
+                                        </div>
+
+                                        <div class="certificate-upload-actions">
+                                            <input type="file"
+                                                   id="registrationCertificate"
+                                                   name="registrationCertificate"
+                                                   class="avatar-file-input ${not empty fieldErrors.registrationCertificate ? 'is-invalid' : ''}"
+                                                   accept=".jpg,.jpeg,.png,.webp,.pdf,image/jpeg,image/png,image/webp,application/pdf"
+                                                   data-track="true">
+                                            <label for="registrationCertificate" class="avatar-upload-btn certificate-upload-btn">
+                                                <i class="bi bi-upload"></i>
+                                                Chọn giấy chứng nhận mới
+                                            </label>
+                                            <div id="registrationCertificateFileName" class="certificate-selected-name">Chưa chọn giấy chứng nhận mới</div>
+                                            <div class="certificate-helper-text">Chỉ chấp nhận JPG, PNG, WEBP hoặc PDF. Tối đa 10MB. Nếu không chọn file mới, hệ thống giữ giấy chứng nhận hiện tại.</div>
+                                            <div id="registrationCertificateClientError" class="invalid-feedback"></div>
+                                            <c:if test="${not empty fieldErrors.registrationCertificate}">
+                                                <div class="invalid-feedback d-block"><c:out value="${fieldErrors.registrationCertificate}"/></div>
                                             </c:if>
                                         </div>
                                     </div>
@@ -294,7 +462,10 @@
                 const trackedFields = Array.from(form.querySelectorAll('[data-track="true"]'));
                 const initialValues = new Map();
                 const maxImageSize = 10 * 1024 * 1024;
+                const maxCertificateSize = 10 * 1024 * 1024;
                 const allowedImageExtensions = ['jpg', 'jpeg', 'png', 'webp'];
+                const allowedCertificateExtensions = ['jpg', 'jpeg', 'png', 'webp', 'pdf'];
+                const allowedCertificateTypes = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
 
                 trackedFields.forEach((field) => {
                     initialValues.set(field.name, field.type === 'file' ? '' : field.value);
@@ -400,7 +571,7 @@
                         return setFieldError(field, !isValidUrl(value) ? 'Website công ty không hợp lệ.' : '');
                     }
 
-                    if (field.type === 'file' && field.files.length > 0) {
+                    if (field.name === 'logoFile' && field.files.length > 0) {
                         const file = field.files[0];
                         const extension = file.name.split('.').pop().toLowerCase();
 
@@ -410,6 +581,21 @@
 
                         if (file.size > maxImageSize) {
                             return setFieldError(field, 'Logo công ty tối đa 10MB.');
+                        }
+                    }
+
+                    if (field.name === 'registrationCertificate' && field.files.length > 0) {
+                        const file = field.files[0];
+                        const extension = file.name.split('.').pop().toLowerCase();
+                        const type = (file.type || '').toLowerCase();
+
+                        if (!allowedCertificateExtensions.includes(extension)
+                            || (type && !allowedCertificateTypes.includes(type))) {
+                            return setFieldError(field, 'Giấy chứng nhận công ty chỉ hỗ trợ JPG, JPEG, PNG, WEBP hoặc PDF.');
+                        }
+
+                        if (file.size > maxCertificateSize) {
+                            return setFieldError(field, 'Giấy chứng nhận công ty tối đa 10MB.');
                         }
                     }
 
@@ -456,12 +642,109 @@
                     });
                 };
 
+                const bindCertificateInput = () => {
+                    const input = document.getElementById('registrationCertificate');
+                    const fileName = document.getElementById('registrationCertificateFileName');
+                    const previewCard = document.getElementById('certificatePreviewCard');
+                    const initialCertificatePreviewHtml = previewCard ? previewCard.innerHTML : '';
+                    let currentCertificateObjectUrl = null;
+
+                    const clearCertificateObjectUrl = () => {
+                        if (currentCertificateObjectUrl) {
+                            URL.revokeObjectURL(currentCertificateObjectUrl);
+                            currentCertificateObjectUrl = null;
+                        }
+                    };
+
+                    const restoreInitialCertificatePreview = () => {
+                        clearCertificateObjectUrl();
+                        previewCard.innerHTML = initialCertificatePreviewHtml;
+                    };
+
+                    const renderCertificateImage = (src) => {
+                        previewCard.innerHTML = '';
+
+                        const image = document.createElement('img');
+                        image.src = src;
+                        image.alt = 'Giấy chứng nhận công ty';
+                        image.className = 'certificate-preview-image';
+                        previewCard.appendChild(image);
+                    };
+
+                    const renderCertificatePdf = () => {
+                        previewCard.innerHTML = ''
+                            + '<div class="certificate-pdf-preview">'
+                            + '<i class="bi bi-file-earmark-pdf-fill"></i>'
+                            + '</div>';
+                    };
+
+                    if (!input || !fileName || !previewCard) {
+                        return;
+                    }
+
+                    input.addEventListener('change', () => {
+                        const file = input.files[0];
+
+                        if (!file) {
+                            restoreInitialCertificatePreview();
+                            fileName.textContent = 'Chưa chọn giấy chứng nhận mới';
+                            refreshSaveButton();
+                            return;
+                        }
+
+                        const extension = file.name.split('.').pop().toLowerCase();
+                        const type = (file.type || '').toLowerCase();
+                        const isImageType = !type
+                            || type === 'image/jpeg'
+                            || type === 'image/png'
+                            || type === 'image/webp';
+                        const isImage = allowedImageExtensions.includes(extension)
+                            && isImageType;
+                        const isPdf = extension === 'pdf'
+                            && (!type || type === 'application/pdf');
+                        const isAllowedType = isImage || isPdf;
+
+                        if (!isAllowedType) {
+                            setFieldError(input, 'Giấy chứng nhận công ty chỉ hỗ trợ JPG, JPEG, PNG, WEBP hoặc PDF.');
+                            restoreInitialCertificatePreview();
+                            input.value = '';
+                            fileName.textContent = 'Chưa chọn giấy chứng nhận mới';
+                            refreshSaveButton();
+                            return;
+                        }
+
+                        if (file.size > maxCertificateSize) {
+                            setFieldError(input, 'Giấy chứng nhận công ty tối đa 10MB.');
+                            restoreInitialCertificatePreview();
+                            input.value = '';
+                            fileName.textContent = 'Chưa chọn giấy chứng nhận mới';
+                            refreshSaveButton();
+                            return;
+                        }
+
+                        setFieldError(input, '');
+
+                        clearCertificateObjectUrl();
+
+                        if (isImage) {
+                            currentCertificateObjectUrl = URL.createObjectURL(file);
+                            renderCertificateImage(currentCertificateObjectUrl);
+                        } else {
+                            renderCertificatePdf();
+                        }
+
+                        fileName.textContent = 'Đã chọn: ' + file.name;
+                        refreshSaveButton();
+                    });
+                };
+
                 trackedFields.forEach((field) => {
                     field.addEventListener('input', refreshSaveButton);
                     field.addEventListener('change', refreshSaveButton);
                 });
 
                 bindImagePreview();
+                bindCertificateInput();
 
                 form.addEventListener('submit', (event) => {
                     if (!hasChanged()) {

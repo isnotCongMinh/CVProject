@@ -27,7 +27,7 @@ public class CompanyManagementServlet extends HttpServlet {
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         CompanyDAO companyDAO = new CompanyDAO();
-
+        String statusFilter = request.getParameter("statusFilter");
         String action
                 = request.getParameter("action");
 
@@ -61,12 +61,22 @@ public class CompanyManagementServlet extends HttpServlet {
                 = request.getParameter("status");
 
         CompanyStatus status = null;
-
-        if (statusParam != null
+        try {
+            if (statusFilter != null && !statusFilter.trim().isEmpty()) {
+                status = CompanyStatus.valueOf(statusFilter.trim().toUpperCase());
+            }
+        } catch (IllegalArgumentException e) {
+            status = null;
+        }
+        if ((statusFilter == null || statusFilter.isBlank())
+                && statusParam != null
                 && !statusParam.isBlank()) {
 
-            status
-                    = CompanyStatus.valueOf(statusParam);
+            try {
+                status = CompanyStatus.valueOf(statusParam.trim().toUpperCase());
+            } catch (IllegalArgumentException e) {
+                status = null;
+            }
         }
 
         if (keyword == null) {
@@ -109,7 +119,7 @@ public class CompanyManagementServlet extends HttpServlet {
 
         request.setAttribute("currentPage", page);
         request.setAttribute("totalPages", totalPages);
-
+        request.setAttribute("statusFilter", status == null ? "" : status.name());
         request.getRequestDispatcher(
                 "/view/admin/company-management.jsp"
         ).forward(request, response);

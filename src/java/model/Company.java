@@ -59,6 +59,14 @@ public class Company {
         this.registrationCertificate = registrationCertificate;
     }
 
+    public String getRegistrationCertificateUrl() {
+        return registrationCertificate;
+    }
+
+    public void setRegistrationCertificateUrl(String registrationCertificateUrl) {
+        this.registrationCertificate = registrationCertificateUrl;
+    }
+
     
     
     public String getRejectReason() {

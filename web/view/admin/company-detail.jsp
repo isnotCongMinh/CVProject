@@ -272,7 +272,6 @@
     <body>
 
         <div class="admin-wrapper">
-
             <%@ include file="./sidebar.jsp" %>
 
             <div class="main-content">
@@ -415,39 +414,7 @@
 
                                     </div>
                                 </div>
-                            </c:if>
-                            <div class="card shadow-sm mb-4 border-0">
-                                <div class="card-body p-4">
-                                    <h5 class="fw-bold mb-4">
-                                        Thông tin tài khoản
-                                    </h5>
-                                    <div class="row g-3">
-                                        <div class="col-md">
-                                            <div class="info-item">
-                                                <i class="bi bi-person-badge"></i>
-                                                <div>
-                                                    <div class="info-label">Tên người dùng</div>
-                                                    <div class="info-value">${user.username}</div>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        <div class="col-md">
-                                            <div class="info-item">
-                                                <i class="bi bi-envelope-at"></i>
-                                                <div>
-                                                    <div class="info-label">Email đăng nhập</div>
-                                                    <div class="info-value">${user.email}</div>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        
-                                    </div>
-                                </div>
-                            </div>
-                                                
-
+                            </c:if>             
                             <div class="card shadow-sm mb-4 border-0">
                                 <div class="card-body p-4">
                                     <h5 class="fw-bold mb-4">

@@ -45,7 +45,7 @@ public class AdminViewDetailCompanyController extends HttpServlet {
             }
 
             request.setAttribute("company", company);
-            request.setAttribute("user", user);
+//            request.setAttribute("user", user);
             
             
         } catch (Exception e) {

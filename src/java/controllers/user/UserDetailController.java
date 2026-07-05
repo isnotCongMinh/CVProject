@@ -62,9 +62,9 @@ public class UserDetailController extends HttpServlet {
 
         UserDAO dao = new UserDAO();
 
-        User user = dao.getUserById(userId);
+        User detailUser = dao.getUserById(userId);
 
-        request.setAttribute("user", user);
+        request.setAttribute("detailUser", detailUser);
 
         request.getRequestDispatcher(
                 "/view/admin/user-detail.jsp")

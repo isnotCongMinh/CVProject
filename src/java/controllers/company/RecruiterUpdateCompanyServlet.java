@@ -30,8 +30,8 @@ import utils.ValidationUtils;
 
 @MultipartConfig(
         fileSizeThreshold = 1024 * 1024,
-        maxFileSize = 10 * 1024 * 1024,
-        maxRequestSize = 12 * 1024 * 1024
+        maxFileSize = 20 * 1024 * 1024,
+        maxRequestSize = 42 * 1024 * 1024
 )
 @WebServlet(name = "RecruiterUpdateCompanyServlet", urlPatterns = {"/recruiter/update-company"})
 public class RecruiterUpdateCompanyServlet extends HttpServlet {
@@ -41,11 +41,19 @@ public class RecruiterUpdateCompanyServlet extends HttpServlet {
     private static final String DETAIL_COMPANY_URL = "/recruiter/detail-companies";
     private static final String UPDATE_COMPANY_URL = "/view/company/updateRecruiterCompany.jsp";
     private static final String LOGO_UPLOAD_PATH = "/uploads/company-logos";
+    private static final String CERTIFICATE_UPLOAD_PATH = "/uploads/certificates";
     private static final long MAX_IMAGE_SIZE = 10L * 1024L * 1024L;
+    private static final long MAX_CERTIFICATE_SIZE = 10L * 1024L * 1024L;
     private static final String TAX_CODE_MESSAGE
             = "Mã số thuế phải gồm 10 chữ số hoặc 10 chữ số - 3 chữ số.";
     private static final Set<String> ALLOWED_IMAGE_EXTENSIONS = new HashSet<>(
             Set.of("jpg", "jpeg", "png", "webp")
+    );
+    private static final Set<String> ALLOWED_CERTIFICATE_EXTENSIONS = new HashSet<>(
+            Set.of("jpg", "jpeg", "png", "webp", "pdf")
+    );
+    private static final Set<String> ALLOWED_CERTIFICATE_CONTENT_TYPES = new HashSet<>(
+            Set.of("image/jpeg", "image/png", "image/webp", "application/pdf")
     );
 
     @Override
@@ -101,19 +109,22 @@ public class RecruiterUpdateCompanyServlet extends HttpServlet {
         Map<String, String> formValues;
         Map<String, String> fieldErrors = new LinkedHashMap<>();
         Part logoPart = null;
+        Part registrationCertificatePart = null;
 
         try {
             formValues = readFormValues(request);
             logoPart = request.getPart("logoFile");
+            registrationCertificatePart = request.getPart("registrationCertificate");
         } catch (IllegalStateException e) {
             formValues = buildFormValues(persistedCompany);
             fieldErrors.put("logoFile", "Logo công ty tối đa 10MB.");
+            fieldErrors.put("registrationCertificate", "Mỗi file upload tối đa 10MB.");
             forwardToForm(request, response, persistedCompany, formValues, fieldErrors,
                     "Vui lòng kiểm tra lại thông tin.");
             return;
         }
 
-        validateFormValues(formValues, logoPart, persistedCompany, fieldErrors);
+        validateFormValues(formValues, logoPart, registrationCertificatePart, persistedCompany, fieldErrors);
 
         if (!fieldErrors.isEmpty()) {
             forwardToForm(request, response, persistedCompany, formValues, fieldErrors,
@@ -133,7 +144,21 @@ public class RecruiterUpdateCompanyServlet extends HttpServlet {
             }
         }
 
-        boolean companyChanged = isCompanyProfileChanged(persistedCompany, logoUrl, formValues);
+        String registrationCertificateUrl = persistedCompany.getRegistrationCertificate();
+        if (registrationCertificatePart != null && registrationCertificatePart.getSize() > 0) {
+            registrationCertificateUrl = saveUploadedFile(request, sessionUser.getUserId(),
+                    registrationCertificatePart, CERTIFICATE_UPLOAD_PATH, "company_certificate",
+                    "registrationCertificate", "Không thể lưu giấy chứng nhận công ty.", fieldErrors);
+
+            if (!fieldErrors.isEmpty()) {
+                forwardToForm(request, response, persistedCompany, formValues, fieldErrors,
+                        "Không thể tải giấy chứng nhận công ty.");
+                return;
+            }
+        }
+
+        boolean companyChanged = isCompanyProfileChanged(persistedCompany, logoUrl,
+                registrationCertificateUrl, formValues);
 
         if (companyChanged) {
             boolean companyUpdated = companyDAO.updateRecruiterCompanyProfile(
@@ -146,7 +171,8 @@ public class RecruiterUpdateCompanyServlet extends HttpServlet {
                     normalize(formValues.get("companyPhoneNumber")),
                     normalize(formValues.get("description")),
                     logoUrl,
-                    normalize(formValues.get("websiteUrl"))
+                    normalize(formValues.get("websiteUrl")),
+                    registrationCertificateUrl
             );
 
             if (!companyUpdated) {
@@ -225,6 +251,7 @@ public class RecruiterUpdateCompanyServlet extends HttpServlet {
     }
 
     private void validateFormValues(Map<String, String> formValues, Part logoPart,
+            Part registrationCertificatePart,
             Company persistedCompany, Map<String, String> fieldErrors) {
 
         if (normalize(formValues.get("companyName")) == null) {
@@ -239,6 +266,7 @@ public class RecruiterUpdateCompanyServlet extends HttpServlet {
         validateUrl("websiteUrl", formValues.get("websiteUrl"), "Website công ty không hợp lệ.", fieldErrors);
         validateImage("logoFile", logoPart, "Logo công ty chỉ hỗ trợ JPG, JPEG, PNG hoặc WEBP.",
                 "Logo công ty tối đa 10MB.", fieldErrors);
+        validateCertificate(registrationCertificatePart, fieldErrors);
     }
 
     private void validateCompanyEmail(String companyEmail, Company persistedCompany,
@@ -344,7 +372,29 @@ public class RecruiterUpdateCompanyServlet extends HttpServlet {
         }
     }
 
+    private void validateCertificate(Part certificatePart, Map<String, String> fieldErrors) {
+
+        if (certificatePart == null || certificatePart.getSize() == 0) {
+            return;
+        }
+
+        if (certificatePart.getSize() > MAX_CERTIFICATE_SIZE) {
+            fieldErrors.put("registrationCertificate", "Giấy chứng nhận công ty tối đa 10MB.");
+            return;
+        }
+
+        String extension = getFileExtension(certificatePart.getSubmittedFileName());
+        String contentType = valueOrEmpty(certificatePart.getContentType()).toLowerCase();
+
+        if (!ALLOWED_CERTIFICATE_EXTENSIONS.contains(extension)
+                || !ALLOWED_CERTIFICATE_CONTENT_TYPES.contains(contentType)) {
+            fieldErrors.put("registrationCertificate",
+                    "Giấy chứng nhận công ty chỉ hỗ trợ JPG, JPEG, PNG, WEBP hoặc PDF.");
+        }
+    }
+
     private boolean isCompanyProfileChanged(Company company, String logoUrl,
+            String registrationCertificateUrl,
             Map<String, String> formValues) {
 
         return !isSameText(company.getCompanyName(), normalize(formValues.get("companyName")))
@@ -356,7 +406,8 @@ public class RecruiterUpdateCompanyServlet extends HttpServlet {
                 || !isSameText(company.getWebsiteUrl(), normalize(formValues.get("websiteUrl")))
                 || !isSameText(company.getAddress(), normalize(formValues.get("address")))
                 || !isSameText(company.getDescription(), normalize(formValues.get("description")))
-                || !isSameText(company.getLogoUrl(), logoUrl);
+                || !isSameText(company.getLogoUrl(), logoUrl)
+                || !isSameText(company.getRegistrationCertificate(), registrationCertificateUrl);
     }
 
     private boolean isSameText(String currentValue, String submittedValue) {
@@ -423,6 +474,31 @@ public class RecruiterUpdateCompanyServlet extends HttpServlet {
         }
     }
 
+    private String saveUploadedFile(HttpServletRequest request, String userId, Part filePart, String uploadPath,
+            String filePrefix, String fieldName, String errorMessage, Map<String, String> fieldErrors) {
+
+        String extension = getFileExtension(filePart.getSubmittedFileName());
+        String fileName = userId + "_" + filePrefix + "_" + System.currentTimeMillis() + "." + extension;
+        String uploadRealPath = request.getServletContext().getRealPath(uploadPath);
+
+        if (uploadRealPath == null) {
+            fieldErrors.put(fieldName, "Không thể xác định thư mục lưu giấy chứng nhận.");
+            return null;
+        }
+
+        try {
+            Path targetDirectory = Paths.get(uploadRealPath);
+            Files.createDirectories(targetDirectory);
+            Files.copy(filePart.getInputStream(), targetDirectory.resolve(fileName),
+                    StandardCopyOption.REPLACE_EXISTING);
+
+            return uploadPath.substring(1) + "/" + fileName;
+        } catch (IOException e) {
+            fieldErrors.put(fieldName, errorMessage);
+            return null;
+        }
+    }
+
     private String getFileExtension(String submittedFileName) {
 
         if (submittedFileName == null || submittedFileName.trim().isEmpty()) {
@@ -465,11 +541,56 @@ public class RecruiterUpdateCompanyServlet extends HttpServlet {
         request.setAttribute("company", company);
         request.setAttribute("formValues", formValues);
         request.setAttribute("fieldErrors", fieldErrors);
+        request.setAttribute("registrationCertificateName",
+                getDisplayFileName(company == null ? null : company.getRegistrationCertificate()));
+        request.setAttribute("registrationCertificateIsImage",
+                isRegistrationCertificateImage(company == null ? null : company.getRegistrationCertificate()));
+        request.setAttribute("registrationCertificateIsPdf",
+                isRegistrationCertificatePdf(company == null ? null : company.getRegistrationCertificate()));
 
         if (errorMessage != null) {
             request.setAttribute("errorMessage", errorMessage);
         }
 
         request.getRequestDispatcher(UPDATE_COMPANY_URL).forward(request, response);
+    }
+
+    private String getDisplayFileName(String fileUrl) {
+
+        String normalizedUrl = normalize(fileUrl);
+
+        if (normalizedUrl == null) {
+            return "";
+        }
+
+        int queryIndex = normalizedUrl.indexOf('?');
+        if (queryIndex >= 0) {
+            normalizedUrl = normalizedUrl.substring(0, queryIndex);
+        }
+
+        int hashIndex = normalizedUrl.indexOf('#');
+        if (hashIndex >= 0) {
+            normalizedUrl = normalizedUrl.substring(0, hashIndex);
+        }
+
+        normalizedUrl = normalizedUrl.replace("\\", "/");
+        int slashIndex = normalizedUrl.lastIndexOf('/');
+
+        if (slashIndex >= 0 && slashIndex < normalizedUrl.length() - 1) {
+            return normalizedUrl.substring(slashIndex + 1);
+        }
+
+        return normalizedUrl;
+    }
+
+    private boolean isRegistrationCertificateImage(String fileUrl) {
+
+        String extension = getFileExtension(getDisplayFileName(fileUrl));
+        return Set.of("jpg", "jpeg", "png", "webp").contains(extension);
+    }
+
+    private boolean isRegistrationCertificatePdf(String fileUrl) {
+
+        return "pdf".equals(getFileExtension(getDisplayFileName(fileUrl)));
     }
 }
