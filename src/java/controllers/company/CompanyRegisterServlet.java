@@ -10,7 +10,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import model.User;
-import dal.CompanyDAO;
+import dal.company.CompanyDAO;
 import enums.CompanyStatus;
 import model.Company;
 import utils.ValidationUtils;

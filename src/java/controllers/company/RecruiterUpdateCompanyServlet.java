@@ -1,6 +1,6 @@
 package controllers.company;
 
-import dal.CompanyDAO;
+import dal.company.CompanyDAO;
 import enums.CompanyStatus;
 import enums.Role;
 import jakarta.servlet.ServletException;

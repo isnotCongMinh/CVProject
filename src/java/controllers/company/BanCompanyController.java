@@ -5,7 +5,7 @@
 
 package controllers.company;
 
-import dal.CompanyDAO;
+import dal.company.CompanyDAO;
 import dal.UserDAO;
 import java.io.IOException;
 import java.io.PrintWriter;

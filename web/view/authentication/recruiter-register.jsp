@@ -133,7 +133,7 @@
                                            name="username"
                                            value="${param.username}"
                                            placeholder="Nhập tên tài khoản"
-                                           required>
+                                           >
                                 </div>
 
                                 <div class="form-field">
@@ -142,7 +142,7 @@
                                            name="email"
                                            value="${param.email}"
                                            placeholder="Nhập email"
-                                           required>
+                                           >
                                 </div>
 
                                 <div class="form-field">
@@ -153,7 +153,7 @@
                                                class="password-input"
                                                value="${param.password}"
                                                placeholder="Tạo mật khẩu"
-                                               required>
+                                               >
 
                                         <button type="button"
                                                 class="toggle-password">
@@ -178,7 +178,7 @@
                                                class="password-input"
                                                value="${param.confirmPassword}"
                                                placeholder="Nhập lại mật khẩu"
-                                               required>
+                                               >
 
                                         <button type="button"
                                                 class="toggle-password">
@@ -212,7 +212,7 @@
                                            name="fullName"
                                            value="${param.fullName}"
                                            placeholder="Nguyễn Văn A"
-                                           required>
+                                           >
                                 </div>
 
                                 <div class="form-field">
@@ -221,7 +221,7 @@
                                            name="companyName"
                                            value="${param.companyName}"
                                            placeholder="Công ty TNHH ABC"
-                                           required>
+                                           >
                                 </div>
 
                                 <div class="form-field">
@@ -230,7 +230,7 @@
                                            name="taxCode"
                                            value="${param.taxCode}"
                                            placeholder="0102575014"
-                                           required>
+                                           >
                                 </div>
 
                                 <div class="form-field">
@@ -239,7 +239,7 @@
                                            name="companyEmail"
                                            value="${param.companyEmail}"
                                            placeholder="hr@company.com"
-                                           required>
+                                           >
                                 </div>
 
                                 <div class="form-field">
@@ -277,7 +277,8 @@
                                                id="registrationCertificate"
                                                name="registrationCertificate"
                                                accept=".jpg,.jpeg,.png,.pdf"
-                                               required>
+                                               value="${param.registrationCertificatePath}"
+                                               >
 
                                         <label for="registrationCertificate" class="upload-box">
                                             <i class="bi bi-cloud-arrow-up"></i>
@@ -301,7 +302,7 @@
                                            name="address"
                                            value="${param.address}"
                                            placeholder="Số nhà, đường, quận, thành phố"
-                                           required>
+                                           >
                                 </div>
 
                                 <div class="form-field full-width">

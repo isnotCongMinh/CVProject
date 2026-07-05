@@ -1,6 +1,6 @@
 package controllers.admin;
 
-import dal.CompanyDAO;
+import dal.company.CompanyDAO;
 import dal.UserDAO;
 import enums.CompanyStatus;
 import enums.UserStatus;
@@ -15,7 +15,7 @@ import model.Company;
 import model.User;
 import utils.EmailTemplateUtil;
 import utils.MailUtil;
-import dal.TokenDAO;
+import dal.token.TokenDAO;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.util.UUID;
