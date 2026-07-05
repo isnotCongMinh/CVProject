@@ -1,7 +1,11 @@
 package controllers.authentication;
 
-import dal.CompanyDAO;
+
+import dal.company.CompanyDAO;
+
+
 import dal.LoginHistoryDAO;
+
 import dal.UserDAO;
 import enums.CompanyStatus;
 import enums.Role;

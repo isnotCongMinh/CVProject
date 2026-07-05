@@ -1,6 +1,6 @@
 package filters;
 
-import dal.CompanyDAO;
+import dal.company.CompanyDAO;
 import enums.CompanyStatus;
 import jakarta.servlet.*;
 import jakarta.servlet.annotation.WebFilter;
