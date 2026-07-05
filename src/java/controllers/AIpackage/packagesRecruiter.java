@@ -16,7 +16,7 @@ import enums.AiPackageStatus;
 import java.util.List;
 import model.AiPackage;
 
-@WebServlet(name = "packagesRecruiter", urlPatterns = {"/packagesRecruiter"})
+@WebServlet(name = "packagesRecruiter", urlPatterns = {"/recruiter/packagesRecruiter"})
 public class packagesRecruiter extends HttpServlet {
 
     private static final String ACTIVE_MENU = "recruiter-packages";

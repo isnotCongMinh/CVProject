@@ -122,6 +122,7 @@ public class AuthorizationFilter implements Filter {
                 || path.equals("/jobs")
                 || path.equals("/companies")
                 || path.equals("/blog")
+                || path.equals("/packages")
                 || path.equals("/cv");
     }
 }

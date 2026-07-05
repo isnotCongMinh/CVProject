@@ -102,7 +102,16 @@ public class LoginServlet extends HttpServlet {
         if (user != null) {
 
             Role role = user.getRole();
+            LoginHistoryDAO loginHistoryDAO = new LoginHistoryDAO();
 
+                loginHistoryDAO.insertLoginHistory(
+                        user.getUserId(),
+                        user.getEmail(),
+                        user.getRole().toString(),
+                        request.getRemoteAddr(),
+                        request.getHeader("User-Agent"),
+                        "SUCCESS"
+                );
             // Admin không bị kiểm tra trạng thái BANNED
             if (role != Role.SYSTEM_ADMIN
                     && user.getStatus() == UserStatus.BANNED) {
@@ -217,9 +226,7 @@ public class LoginServlet extends HttpServlet {
 //                                    response);
 //
 //                    return;
-//                }
-                
-
+//                }               
                 // APPROVED
                 response.sendRedirect(
                         request.getContextPath()
@@ -228,26 +235,14 @@ public class LoginServlet extends HttpServlet {
 
                 return;
             }
-
             if (role == Role.SYSTEM_ADMIN) {
-
                 response.sendRedirect(
                         request.getContextPath()
                         + "/admin/dashboard"
                 );
-
                 return;
             }
-LoginHistoryDAO loginHistoryDAO = new LoginHistoryDAO();
 
-                loginHistoryDAO.insertLoginHistory(
-                        user.getUserId(),
-                        user.getEmail(),
-                        user.getRole().toString(),
-                        request.getRemoteAddr(),
-                        request.getHeader("User-Agent"),
-                        "SUCCESS"
-                );
             response.sendRedirect(request.getContextPath());
 
         } // LOGIN FAILED
