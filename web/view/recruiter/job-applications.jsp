@@ -39,9 +39,10 @@
                         <div class="alert alert-success job-applications-alert" role="alert">
                             <span>
                                 <strong>AI Matching hoàn tất.</strong>
-                                Đã phân tích <c:out value="${param.matched}" /> CV tạo trên hệ thống.
-                                <c:if test="${param.skipped > 0}">
-                                    Đã bỏ qua <c:out value="${param.skipped}" /> CV đính kèm.
+                                Đã phân tích <c:out value="${param.systemMatched}" /> CV tạo trên hệ thống.
+                                Đã phân tích <c:out value="${param.attachedMatched}" /> CV đính kèm.
+                                <c:if test="${param.unprocessed > 0}">
+                                    Bỏ qua <c:out value="${param.unprocessed}" /> CV không hỗ trợ hoặc lỗi.
                                 </c:if>
                             </span>
                         </div>
@@ -51,9 +52,9 @@
                             <i class="bi bi-exclamation-triangle-fill job-applications-alert-icon"></i>
                             <span>
                                 <strong>AI Matching hoàn tất một phần.</strong>
-                                Đã phân tích <c:out value="${param.matched}" /> CV,
-                                bỏ qua <c:out value="${param.skipped}" /> CV đính kèm và có
-                                <c:out value="${param.failed}" /> CV xử lý không thành công.
+                                Đã phân tích <c:out value="${param.systemMatched}" /> CV tạo trên hệ thống.
+                                Đã phân tích <c:out value="${param.attachedMatched}" /> CV đính kèm.
+                                Bỏ qua <c:out value="${param.unprocessed}" /> CV không hỗ trợ hoặc lỗi.
                             </span>
                         </div>
                     </c:if>

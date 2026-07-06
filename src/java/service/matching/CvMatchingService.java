@@ -8,6 +8,7 @@ import dal.job.JobDAO;
 import dal.skill.SkillDAO;
 import java.text.Normalizer;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -20,8 +21,11 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.regex.Pattern;
+import model.CvExtractedData;
 import model.CvMatchResult;
 import model.Job;
+import model.LanguageData;
+import model.ProjectExperienceData;
 import model.Skill;
 import model.cvapply.CertificateApply;
 import model.cvapply.CvApply;
@@ -123,6 +127,30 @@ public class CvMatchingService {
 
         return calculateRuleBased(job, cvApply, jobSkills, cvSkills,
                 experiences, projects, educations, certificates);
+    }
+
+    /**
+     * Scores an attached CV from AI-extracted data while keeping the same
+     * rule-based scoring engine used for system CVs.
+     */
+    public CvMatchResult matchExtractedCv(String jobId, CvApply cvApply,
+            CvExtractedData extractedData) {
+        if (jobId == null || jobId.isBlank() || cvApply == null
+                || cvApply.getCvId() == null || cvApply.getCvId().isBlank()) {
+            throw new IllegalArgumentException(
+                    "Dá»¯ liá»‡u CV hoáº·c tin tuyá»ƒn dá»¥ng khÃ´ng há»£p lá»‡.");
+        }
+
+        Job job = getJob(jobId);
+        List<Skill> jobSkills = getJobSkills(jobId);
+        ScoringInput scoringInput = convertExtractedDataToScoringInput(
+                cvApply.getCvId(), extractedData);
+        return calculateRuleBased(job, cvApply, jobSkills,
+                scoringInput.cvSkills,
+                scoringInput.experiences,
+                scoringInput.projects,
+                scoringInput.educations,
+                new ArrayList<>());
     }
 
     /**
@@ -253,6 +281,142 @@ public class CvMatchingService {
             jobSkillCache.put(jobId, skills);
         }
         return skills;
+    }
+
+    /**
+     * Converts mock AI-extracted CV data into the existing rule-based scoring
+     * input objects. Soft skills and certificates are intentionally excluded
+     * from scoring.
+     */
+    private static ScoringInput convertExtractedDataToScoringInput(
+            String cvApplyId, CvExtractedData extractedData) {
+        CvExtractedData safeData = extractedData == null
+                ? new CvExtractedData() : extractedData;
+        ScoringInput input = new ScoringInput();
+        input.cvSkills.addAll(convertTechnicalSkills(
+                safeData.getTechnicalSkills()));
+        input.cvSkills.addAll(convertLanguageSkills(safeData.getLanguages()));
+        input.experiences.addAll(convertExperience(
+                cvApplyId, safeData.getYearsOfExperience(),
+                safeData.getTechnicalSkills(), safeData.getSummary()));
+        input.educations.addAll(convertEducation(
+                cvApplyId, safeData.getEducationLevel(),
+                safeData.getEducationMajor()));
+        input.projects.addAll(convertProjects(
+                cvApplyId, safeData.getProjects()));
+        return input;
+    }
+
+    private static List<Skill> convertTechnicalSkills(List<String> values) {
+        List<Skill> skills = new ArrayList<>();
+        for (String value : safeList(values)) {
+            addSkill(skills, value, CATEGORY_TYPE_TECHNICAL);
+        }
+        return skills;
+    }
+
+    private static List<Skill> convertLanguageSkills(
+            List<LanguageData> languages) {
+        List<Skill> skills = new ArrayList<>();
+        for (LanguageData language : safeList(languages)) {
+            String name = trimToNull(language == null
+                    ? null : language.getName());
+            String level = trimToNull(language == null
+                    ? null : language.getLevel());
+            addSkill(skills, name, CATEGORY_TYPE_LANGUAGE);
+            if (name != null && level != null) {
+                addSkill(skills, name + " " + level,
+                        CATEGORY_TYPE_LANGUAGE);
+            }
+        }
+        return skills;
+    }
+
+    private static void addSkill(List<Skill> skills, String name,
+            String categoryType) {
+        String normalizedName = trimToNull(name);
+        if (normalizedName == null) {
+            return;
+        }
+        Skill skill = new Skill();
+        skill.setName(normalizedName);
+        skill.setCategoryType(categoryType);
+        skills.add(skill);
+    }
+
+    private static List<WorkExperienceApply> convertExperience(
+            String cvApplyId, Double yearsOfExperience,
+            List<String> technicalSkills, String summary) {
+        List<WorkExperienceApply> experiences = new ArrayList<>();
+        if (yearsOfExperience == null || yearsOfExperience <= 0.0) {
+            return experiences;
+        }
+
+        long days = Math.max(1L, Math.round(yearsOfExperience * 365.25));
+        LocalDateTime end = LocalDate.now().atStartOfDay();
+        WorkExperienceApply experience = new WorkExperienceApply();
+        experience.setCvId(cvApplyId);
+        experience.setDateEnd(end);
+        experience.setDateStart(end.minusDays(days));
+        experience.setCompanyName("AI extracted experience");
+        experience.setPosition("AI extracted role");
+        experience.setDescription(joinText(
+                summary,
+                joinValues(technicalSkills)));
+        experiences.add(experience);
+        return experiences;
+    }
+
+    private static List<EducationApply> convertEducation(String cvApplyId,
+            String educationLevel, String educationMajor) {
+        List<EducationApply> educations = new ArrayList<>();
+        String level = trimToNull(educationLevel);
+        String major = trimToNull(educationMajor);
+        if (level == null && major == null) {
+            return educations;
+        }
+
+        EducationApply education = new EducationApply();
+        education.setCvId(cvApplyId);
+        education.setMajor(major);
+        education.setSchoolName("");
+        education.setDescription(joinText(level, major));
+        educations.add(education);
+        return educations;
+    }
+
+    private static List<ProjectApply> convertProjects(String cvApplyId,
+            List<ProjectExperienceData> projects) {
+        List<ProjectApply> projectApplies = new ArrayList<>();
+        for (ProjectExperienceData project : safeList(projects)) {
+            if (project == null) {
+                continue;
+            }
+            ProjectApply projectApply = new ProjectApply();
+            projectApply.setCvId(cvApplyId);
+            projectApply.setProjectName(project.getName());
+            projectApply.setPosition(project.getRole());
+            projectApply.setDescription(joinText(
+                    project.getDescription(),
+                    joinValues(project.getTechnologies())));
+            projectApplies.add(projectApply);
+        }
+        return projectApplies;
+    }
+
+    private static String joinValues(List<String> values) {
+        StringBuilder builder = new StringBuilder();
+        for (String value : safeList(values)) {
+            String normalized = trimToNull(value);
+            if (normalized == null) {
+                continue;
+            }
+            if (builder.length() > 0) {
+                builder.append(' ');
+            }
+            builder.append(normalized);
+        }
+        return builder.toString();
     }
 
     // Technical skills are scored only from category_type=TECHNICAL.
@@ -1406,6 +1570,13 @@ public class CvMatchingService {
         return value == null ? "" : value;
     }
 
+    private static String trimToNull(String value) {
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+        return value.trim();
+    }
+
     /**
      * Định dạng số năm kinh nghiệm để hiển thị trong nhận xét.
      * Hàm bỏ phần thập phân khi số năm là số nguyên, ngược lại giữ một chữ số
@@ -1523,6 +1694,15 @@ public class CvMatchingService {
             this.technicalSkills = technicalSkills;
             this.languageSkills = languageSkills;
         }
+    }
+
+    private static final class ScoringInput {
+
+        private final List<Skill> cvSkills = new ArrayList<>();
+        private final List<WorkExperienceApply> experiences
+                = new ArrayList<>();
+        private final List<ProjectApply> projects = new ArrayList<>();
+        private final List<EducationApply> educations = new ArrayList<>();
     }
 
     private static final class DateRange {

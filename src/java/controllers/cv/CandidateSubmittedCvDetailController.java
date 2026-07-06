@@ -103,18 +103,14 @@ public class CandidateSubmittedCvDetailController extends HttpServlet {
         }
 
         request.setAttribute("cvApply", application);
-        request.setAttribute("displayAvatarUrl",
-                resolveResourceUrl(request, application.getAvatarUrl()));
-        request.setAttribute("hasCareerObjective",
-                hasDisplayText(application.getCareerObjective()));
+        request.setAttribute("displayAvatarUrl", resolveResourceUrl(request, application.getAvatarUrl()));
+        request.setAttribute("hasCareerObjective", hasDisplayText(application.getCareerObjective()));
         request.setAttribute("hasHobby", hasDisplayText(application.getHobby()));
         String websiteDisplayText = trimToNull(application.getWebsite());
         request.setAttribute("websiteDisplayText", websiteDisplayText);
         request.setAttribute("websiteHref", buildWebsiteHref(websiteDisplayText));
-        request.setAttribute("submittedCvStatusText",
-                formatCvStatus(application.getCvStatusSnapshot()));
-        request.setAttribute("submittedCvStatusBadgeClass",
-                getCvStatusBadgeClass(application.getCvStatusSnapshot()));
+        request.setAttribute("submittedCvStatusText", formatCvStatus(application.getCvStatusSnapshot()));
+        request.setAttribute("submittedCvStatusBadgeClass", getCvStatusBadgeClass(application.getCvStatusSnapshot()));
         request.setAttribute("skills", skills);
         request.setAttribute("workExperiences", workExperiences);
         request.setAttribute("educations", educations);

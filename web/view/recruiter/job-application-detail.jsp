@@ -270,10 +270,81 @@
                                         </div>
                                     </div>
 
-                                    <div class="job-application-ai-empty">
-                                        <strong>Chưa có dữ liệu phân tích AI CV Matching.</strong>
-                                        <p>Kết quả phân tích sẽ được hiển thị sau khi tính năng AI Matching được thực hiện.</p>
-                                    </div>
+                                    <c:choose>
+                                        <c:when test="${matchResult == null or matchResult.totalScore == null}">
+                                            <div class="job-application-ai-empty">
+                                                <strong>Chưa có dữ liệu phân tích AI CV Matching.</strong>
+                                                <p>Kết quả phân tích sẽ được hiển thị sau khi tính năng AI Matching được thực hiện.</p>
+                                            </div>
+                                        </c:when>
+                                        <c:otherwise>
+                                            <div class="job-application-ai-breakdown">
+                                                <div>
+                                                    <span>Kỹ năng kỹ thuật</span>
+                                                    <strong><fmt:formatNumber value="${matchResult.skillScore}" maxFractionDigits="1" /> / 40</strong>
+                                                </div>
+                                                <div>
+                                                    <span>Kinh nghiệm</span>
+                                                    <strong><fmt:formatNumber value="${matchResult.experienceScore}" maxFractionDigits="1" /> / 20</strong>
+                                                </div>
+                                                <div>
+                                                    <span>Dự án</span>
+                                                    <strong><fmt:formatNumber value="${matchResult.projectScore}" maxFractionDigits="1" /> / 15</strong>
+                                                </div>
+                                                <div>
+                                                    <span>Học vấn</span>
+                                                    <strong><fmt:formatNumber value="${matchResult.educationScore}" maxFractionDigits="1" /> / 10</strong>
+                                                </div>
+                                                <div>
+                                                    <span>Ngôn ngữ</span>
+                                                    <strong><fmt:formatNumber value="${matchResult.languageScore}" maxFractionDigits="1" /> / 15</strong>
+                                                </div>
+                                            </div>
+
+                                            <div class="job-application-ai-details">
+                                                <div>
+                                                    <h3>Kỹ năng phù hợp</h3>
+                                                    <p><c:out value="${empty matchResult.matchedSkills ? 'Không có' : matchResult.matchedSkills}" /></p>
+                                                </div>
+                                                <div>
+                                                    <h3>Kỹ năng còn thiếu</h3>
+                                                    <p><c:out value="${empty matchResult.missingSkills ? 'Không có' : matchResult.missingSkills}" /></p>
+                                                </div>
+                                                <div>
+                                                    <h3>Điểm mạnh</h3>
+                                                    <p><c:out value="${matchResult.strengths}" /></p>
+                                                </div>
+                                                <div>
+                                                    <h3>Điểm yếu</h3>
+                                                    <p><c:out value="${matchResult.weaknesses}" /></p>
+                                                </div>
+                                                <div class="job-application-ai-detail-wide">
+                                                    <h3>Nhận xét</h3>
+                                                    <p><c:out value="${matchResult.aiSummary}" /></p>
+                                                </div>
+                                                <div class="job-application-ai-detail-wide">
+                                                    <c:choose>
+                                                        <c:when test="${matchResult.totalScore < 50}">
+                                                            <c:set var="uploadedOverviewScoreClass" value="match-score-low" />
+                                                            <c:set var="uploadedOverviewText" value="Phù hợp thấp - Cần cân nhắc kỹ" />
+                                                        </c:when>
+                                                        <c:when test="${matchResult.totalScore <= 75}">
+                                                            <c:set var="uploadedOverviewScoreClass" value="match-score-medium" />
+                                                            <c:set var="uploadedOverviewText" value="Phù hợp trung bình - Có thể xem xét" />
+                                                        </c:when>
+                                                        <c:otherwise>
+                                                            <c:set var="uploadedOverviewScoreClass" value="match-score-high" />
+                                                            <c:set var="uploadedOverviewText" value="Phù hợp cao - Ưu tiên xem xét" />
+                                                        </c:otherwise>
+                                                    </c:choose>
+                                                    <h3>Tổng quan</h3>
+                                                    <p class="job-application-ai-overview ${uploadedOverviewScoreClass}">
+                                                        <c:out value="${uploadedOverviewText}" />
+                                                    </p>
+                                                </div>
+                                            </div>
+                                        </c:otherwise>
+                                    </c:choose>
 
                                 </section>
                             </div>
