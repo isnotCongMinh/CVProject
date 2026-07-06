@@ -7,6 +7,8 @@ public class Skill {
 
     private String skillId;
     private String jobCategoryId;
+    private String categoryName;
+    private String categoryType;
     private String name;
     private SkillStatus status;
     private String iconUrl;
@@ -20,6 +22,21 @@ public class Skill {
                  String iconUrl, LocalDateTime createdAt, LocalDateTime updatedAt) {
         this.skillId = skillId;
         this.jobCategoryId = jobCategoryId;
+        this.name = name;
+        this.status = status;
+        this.iconUrl = iconUrl;
+        this.createdAt = createdAt;
+        this.updatedAt = updatedAt;
+    }
+
+    public Skill(String skillId, String jobCategoryId, String categoryName,
+                 String categoryType, String name, SkillStatus status,
+                 String iconUrl, LocalDateTime createdAt,
+                 LocalDateTime updatedAt) {
+        this.skillId = skillId;
+        this.jobCategoryId = jobCategoryId;
+        this.categoryName = categoryName;
+        this.categoryType = categoryType;
         this.name = name;
         this.status = status;
         this.iconUrl = iconUrl;
@@ -41,6 +58,28 @@ public class Skill {
 
     public void setJobCategoryId(String jobCategoryId) {
         this.jobCategoryId = jobCategoryId;
+    }
+
+    public String getCategoryName() {
+        return categoryName;
+    }
+
+    public void setCategoryName(String categoryName) {
+        this.categoryName = categoryName;
+    }
+
+    public String getCategoryType() {
+        return categoryType;
+    }
+
+    public void setCategoryType(String categoryType) {
+        if (categoryType == null || categoryType.isBlank()) {
+            this.categoryType = "TECHNICAL";
+            return;
+        }
+        String normalized = categoryType.trim().toUpperCase();
+        this.categoryType = "LANGUAGE".equals(normalized)
+                ? "LANGUAGE" : "TECHNICAL";
     }
 
     public String getName() {

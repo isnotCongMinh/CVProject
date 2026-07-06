@@ -31,12 +31,13 @@ import model.cvapply.WorkExperienceApply;
 
 public class CvMatchingService {
 
-    private static final double SKILL_WEIGHT = 40.0;
-    private static final double EXPERIENCE_WEIGHT = 20.0;
-    private static final double PROJECT_WEIGHT = 20.0;
+    private static final String CATEGORY_TYPE_TECHNICAL = "TECHNICAL";
+    private static final String CATEGORY_TYPE_LANGUAGE = "LANGUAGE";
+    private static final double TECHNICAL_SKILL_WEIGHT = 40.0;
+    private static final double WORK_EXPERIENCE_WEIGHT = 20.0;
+    private static final double PROJECT_EXPERIENCE_WEIGHT = 15.0;
     private static final double EDUCATION_WEIGHT = 10.0;
-    private static final double LANGUAGE_WEIGHT = 10.0;
-    private static final double MAX_PARTIAL_SKILL_SCORE = 8.0;
+    private static final double LANGUAGE_WEIGHT = 15.0;
 
     private static final Map<String, String> SKILL_ALIASES = new HashMap<>();
     private static final Pattern DIACRITICS = Pattern.compile("\\p{M}+");
@@ -77,6 +78,11 @@ public class CvMatchingService {
     private final Map<String, Job> jobCache = new HashMap<>();
     private final Map<String, List<Skill>> jobSkillCache = new HashMap<>();
 
+    /**
+     * Khởi tạo dịch vụ so khớp CV với tin tuyển dụng.
+     * Hàm tạo các DAO cần thiết để lấy dữ liệu job, kỹ năng,
+     * kinh nghiệm, dự án, học vấn và chứng chỉ phục vụ matching.
+     */
     public CvMatchingService() {
         jobDAO = new JobDAO();
         skillDAO = new SkillDAO();
@@ -86,6 +92,16 @@ public class CvMatchingService {
         certificateDAO = new CertificateApplyDAO();
     }
 
+    /**
+     * Tính kết quả phù hợp giữa một CV apply và một tin tuyển dụng.
+     * Hàm kiểm tra dữ liệu đầu vào, lấy thông tin job và toàn bộ dữ liệu CV
+     * từ database, sau đó gọi bộ quy tắc rule-based để chấm điểm.
+     *
+     * @param jobId ID của tin tuyển dụng cần so khớp.
+     * @param cvApply thông tin CV apply của ứng viên.
+     * @return kết quả matching gồm tổng điểm, điểm từng tiêu chí, điểm mạnh,
+     * điểm yếu, tóm tắt và khuyến nghị.
+     */
     public CvMatchResult match(String jobId, CvApply cvApply) {
         if (jobId == null || jobId.isBlank() || cvApply == null
                 || cvApply.getCvId() == null || cvApply.getCvId().isBlank()) {
@@ -109,6 +125,21 @@ public class CvMatchingService {
                 experiences, projects, educations, certificates);
     }
 
+    /**
+     * Tính điểm matching bằng bộ quy tắc rule-based từ dữ liệu đã lấy sẵn.
+     * Hàm chuẩn hóa dữ liệu job/CV, chấm điểm kỹ năng, kinh nghiệm, dự án,
+     * học vấn và ngoại ngữ, rồi tổng hợp thành kết quả matching.
+     *
+     * @param job thông tin tin tuyển dụng.
+     * @param cvApply thông tin CV apply của ứng viên.
+     * @param jobSkills danh sách kỹ năng yêu cầu của job.
+     * @param cvSkills danh sách kỹ năng có trong CV.
+     * @param experiences danh sách kinh nghiệm làm việc trong CV.
+     * @param projects danh sách dự án trong CV.
+     * @param educations danh sách học vấn trong CV.
+     * @param certificates danh sách chứng chỉ trong CV.
+     * @return kết quả matching đã chấm điểm và diễn giải.
+     */
     static CvMatchResult calculateRuleBased(Job job, CvApply cvApply,
             List<Skill> jobSkills, List<Skill> cvSkills,
             List<WorkExperienceApply> experiences,
@@ -120,14 +151,22 @@ public class CvMatchingService {
         List<WorkExperienceApply> safeExperiences = safeList(experiences);
         List<ProjectApply> safeProjects = safeList(projects);
         List<EducationApply> safeEducations = safeList(educations);
-        List<CertificateApply> safeCertificates = safeList(certificates);
+        SkillCategoryGroups requiredSkillGroups
+                = splitSkillsByCategoryType(safeJobSkills);
+        SkillCategoryGroups candidateSkillGroups
+                = splitSkillsByCategoryType(safeCvSkills);
 
         String jobText = buildJobText(job, safeJobSkills);
-        String cvText = buildCvText(cvApply, safeCvSkills, safeExperiences,
-                safeProjects, safeEducations, safeCertificates);
 
-        SkillMatch skillMatch = calculateSkillMatch(
-                safeJobSkills, safeCvSkills, cvText);
+        SkillMatch skillMatch = calculateTechnicalSkillScore(
+                requiredSkillGroups.technicalSkills,
+                candidateSkillGroups.technicalSkills);
+        SkillMatch languageMatch = calculateLanguageScore(
+                requiredSkillGroups.languageSkills,
+                candidateSkillGroups.languageSkills);
+        LanguageAssessment language = new LanguageAssessment(
+                languageMatch,
+                !requiredSkillGroups.languageSkills.isEmpty());
 
         double requiredYears = parseRequiredExperienceYears(
                 job == null || job.getExperience() == null
@@ -136,21 +175,21 @@ public class CvMatchingService {
         double yearScore = calculateYearScore(
                 requiredYears, cvYears, safeExperiences);
         double experienceRelevance = calculateExperienceRelevance(
-                jobText, safeJobSkills, safeExperiences);
+                jobText, requiredSkillGroups.technicalSkills,
+                safeExperiences);
         double experienceScore = yearScore * experienceRelevance;
 
         double projectRelevance = calculateProjectRelevance(
-                jobText, safeJobSkills, safeProjects);
+                jobText, requiredSkillGroups.technicalSkills,
+                safeProjects);
         double projectScore = calculateProjectBaseScore(safeProjects)
                 * projectRelevance;
 
         double educationScore = calculateEducationScore(safeEducations);
-        LanguageAssessment language = assessLanguage(jobText, cvText);
 
         double totalScore = skillMatch.score + experienceScore
                 + projectScore + educationScore + language.score;
-        totalScore = applyTotalScoreCaps(totalScore, skillMatch, language);
-        totalScore = roundScore(totalScore);
+        totalScore = roundScore(Math.min(totalScore, 100.0));
 
         CvMatchResult result = new CvMatchResult();
         result.setMatchResultId(UUID.randomUUID().toString());
@@ -162,11 +201,13 @@ public class CvMatchingService {
         result.setProjectScore(roundScore(projectScore));
         result.setEducationScore(roundScore(educationScore));
         result.setLanguageScore(roundScore(language.score));
-        result.setMatchedSkills(buildMatchedSkillText(skillMatch));
-        result.setMissingSkills(String.join(", ", skillMatch.missing));
-        result.setStrengths(buildStrengths(skillMatch, experienceRelevance,
-                safeExperiences, safeProjects, projectRelevance,
-                educationScore));
+        result.setMatchedSkills(buildMatchedSkillText(
+                skillMatch, language.skillMatch));
+        result.setMissingSkills(buildMissingSkillText(
+                skillMatch, language.skillMatch));
+        result.setStrengths(buildStrengths(skillMatch, language.skillMatch,
+                experienceRelevance, safeExperiences, safeProjects,
+                projectRelevance, educationScore));
         result.setWeaknesses(buildWeaknesses(skillMatch, requiredYears,
                 cvYears, experienceRelevance, safeProjects, projectRelevance,
                 safeEducations, educationScore, language, jobText));
@@ -178,6 +219,13 @@ public class CvMatchingService {
         return result;
     }
 
+    /**
+     * Lấy thông tin chi tiết của tin tuyển dụng theo ID.
+     * Hàm ưu tiên dùng cache nội bộ, nếu chưa có thì đọc từ database.
+     *
+     * @param jobId ID của tin tuyển dụng.
+     * @return thông tin job tương ứng với ID.
+     */
     private Job getJob(String jobId) {
         Job job = jobCache.get(jobId);
         if (job == null) {
@@ -191,6 +239,13 @@ public class CvMatchingService {
         return job;
     }
 
+    /**
+     * Lấy danh sách kỹ năng yêu cầu của một tin tuyển dụng.
+     * Hàm ưu tiên dùng cache nội bộ, nếu chưa có thì đọc từ SkillDAO.
+     *
+     * @param jobId ID của tin tuyển dụng.
+     * @return danh sách kỹ năng gắn với job.
+     */
     private List<Skill> getJobSkills(String jobId) {
         List<Skill> skills = jobSkillCache.get(jobId);
         if (skills == null) {
@@ -200,54 +255,122 @@ public class CvMatchingService {
         return skills;
     }
 
-    private static SkillMatch calculateSkillMatch(List<Skill> jobSkills,
-            List<Skill> cvSkills, String cvText) {
-        Map<String, String> requiredSkills = new LinkedHashMap<>();
-        for (Skill skill : jobSkills) {
-            String normalized = canonicalSkillName(
-                    skill == null ? null : skill.getName());
-            if (!normalized.isEmpty()) {
-                requiredSkills.putIfAbsent(normalized, skill.getName().trim());
-            }
-        }
-
-        Set<String> candidateSkills = new HashSet<>();
-        for (Skill skill : cvSkills) {
-            String normalized = canonicalSkillName(
-                    skill == null ? null : skill.getName());
-            if (!normalized.isEmpty()) {
-                candidateSkills.add(normalized);
-            }
-        }
-
-        List<String> matched = new ArrayList<>();
-        List<String> partial = new ArrayList<>();
-        List<String> missing = new ArrayList<>();
-        for (Map.Entry<String, String> required : requiredSkills.entrySet()) {
-            if (candidateSkills.contains(required.getKey())) {
-                matched.add(required.getValue());
-            } else {
-                if (hasPartialSkillEvidence(required.getKey(), cvText)) {
-                    partial.add(required.getValue());
-                } else {
-                    missing.add(required.getValue());
-                }
-            }
-        }
-
-        if (requiredSkills.isEmpty()) {
-            return new SkillMatch(0.0, matched, partial, missing);
-        }
-
-        double scorePerSkill = SKILL_WEIGHT / requiredSkills.size();
-        double directScore = matched.size() * scorePerSkill;
-        double partialScore = Math.min(
-                partial.size() * scorePerSkill * 0.25,
-                MAX_PARTIAL_SKILL_SCORE);
-        return new SkillMatch(directScore + partialScore,
-                matched, partial, missing);
+    // Technical skills are scored only from category_type=TECHNICAL.
+    // If the job has no technical requirements, the criterion is treated as
+    // not applicable and receives its full 40 points to avoid divide-by-zero.
+    private static SkillMatch calculateTechnicalSkillScore(
+            List<Skill> technicalRequiredSkills,
+            List<Skill> technicalCandidateSkills) {
+        return calculateRequiredSkillRatio(
+                technicalRequiredSkills,
+                technicalCandidateSkills,
+                TECHNICAL_SKILL_WEIGHT);
     }
 
+    // Languages are scored only from category_type=LANGUAGE.
+    // If the JD has no language requirement, the candidate receives the full
+    // 15 language points because there is no language criterion to miss.
+    private static SkillMatch calculateLanguageScore(
+            List<Skill> languageRequiredSkills,
+            List<Skill> languageCandidateSkills) {
+        return calculateRequiredSkillRatio(
+                languageRequiredSkills,
+                languageCandidateSkills,
+                LANGUAGE_WEIGHT);
+    }
+
+    private static SkillMatch calculateRequiredSkillRatio(
+            List<Skill> requiredSkills,
+            List<Skill> candidateSkills,
+            double maxScore) {
+        Map<String, String> requiredSkillMap = buildUniqueSkillMap(
+                requiredSkills);
+        Set<String> candidateSkillSet = buildUniqueSkillSet(candidateSkills);
+
+        List<String> matched = new ArrayList<>();
+        List<String> missing = new ArrayList<>();
+        for (Map.Entry<String, String> required
+                : requiredSkillMap.entrySet()) {
+            if (candidateSkillSet.contains(required.getKey())) {
+                matched.add(required.getValue());
+            } else {
+                missing.add(required.getValue());
+            }
+        }
+
+        if (requiredSkillMap.isEmpty()) {
+            return new SkillMatch(maxScore, matched, new ArrayList<>(),
+                    missing);
+        }
+
+        double score = (double) matched.size()
+                / requiredSkillMap.size() * maxScore;
+        return new SkillMatch(score, matched, new ArrayList<>(), missing);
+    }
+
+    private static Map<String, String> buildUniqueSkillMap(
+            List<Skill> skills) {
+        Map<String, String> values = new LinkedHashMap<>();
+        for (Skill skill : skills) {
+            String normalized = canonicalSkillName(
+                    skill == null ? null : skill.getName());
+            if (!normalized.isEmpty()) {
+                values.putIfAbsent(normalized, skill.getName().trim());
+            }
+        }
+        return values;
+    }
+
+    private static Set<String> buildUniqueSkillSet(List<Skill> skills) {
+        Set<String> values = new HashSet<>();
+        for (Skill skill : skills) {
+            String normalized = canonicalSkillName(
+                    skill == null ? null : skill.getName());
+            if (!normalized.isEmpty()) {
+                values.add(normalized);
+            }
+        }
+        return values;
+    }
+
+    // category_type from dbo.tb_job_categories is the source of truth.
+    // Legacy null/empty/unknown values fall back to TECHNICAL.
+    private static String normalizeCategoryType(String categoryType) {
+        if (categoryType == null || categoryType.isBlank()) {
+            return CATEGORY_TYPE_TECHNICAL;
+        }
+        String normalized = categoryType.trim().toUpperCase(Locale.ROOT);
+        return CATEGORY_TYPE_LANGUAGE.equals(normalized)
+                ? CATEGORY_TYPE_LANGUAGE : CATEGORY_TYPE_TECHNICAL;
+    }
+
+    // Splits both required JD skills and candidate CV skills by category_type.
+    // The engine never infers language/technical buckets from category names.
+    private static SkillCategoryGroups splitSkillsByCategoryType(
+            List<Skill> skills) {
+        List<Skill> technicalSkills = new ArrayList<>();
+        List<Skill> languageSkills = new ArrayList<>();
+        for (Skill skill : skills) {
+            String categoryType = normalizeCategoryType(
+                    skill == null ? null : skill.getCategoryType());
+            if (CATEGORY_TYPE_LANGUAGE.equals(categoryType)) {
+                languageSkills.add(skill);
+            } else {
+                technicalSkills.add(skill);
+            }
+        }
+        return new SkillCategoryGroups(technicalSkills, languageSkills);
+    }
+
+    /**
+     * Kiểm tra CV có bằng chứng gián tiếp cho một kỹ năng cụ thể hay không.
+     * Hàm dùng các từ khóa nghiệp vụ để nhận diện kỹ năng liên quan một phần
+     * khi ứng viên không khai báo trùng tên kỹ năng.
+     *
+     * @param skillName tên kỹ năng đã chuẩn hóa cần kiểm tra.
+     * @param cvText nội dung CV đã chuẩn hóa.
+     * @return true nếu CV có bằng chứng liên quan một phần tới kỹ năng.
+     */
     private static boolean hasPartialSkillEvidence(String skillName,
             String cvText) {
         switch (skillName) {
@@ -267,13 +390,19 @@ public class CvMatchingService {
                 return containsAny(cvText,
                         "client communication", "customer communication",
                         "japanese customer");
-            case "japanese":
-                return hasJapaneseEvidence(cvText);
             default:
                 return false;
         }
     }
 
+    /**
+     * Chuẩn hóa tên kỹ năng về dạng so sánh thống nhất.
+     * Hàm bỏ khoảng trắng thừa, chuyển chữ thường và chuẩn hóa một số ký tự
+     * phân tách trong tên kỹ năng.
+     *
+     * @param skillName tên kỹ năng gốc.
+     * @return tên kỹ năng đã chuẩn hóa, hoặc chuỗi rỗng nếu đầu vào null.
+     */
     private static String normalizeSkillName(String skillName) {
         if (skillName == null) {
             return "";
@@ -286,12 +415,27 @@ public class CvMatchingService {
                 .replaceAll("\\s+", " ");
     }
 
+    /**
+     * Chuyển tên kỹ năng về tên chuẩn dùng trong matching.
+     * Hàm chuẩn hóa tên kỹ năng và ánh xạ các alias phổ biến về cùng một tên.
+     *
+     * @param skillName tên kỹ năng gốc.
+     * @return tên kỹ năng chuẩn để so khớp.
+     */
     private static String canonicalSkillName(String skillName) {
         String normalized = normalizeSkillName(skillName);
         String alias = SKILL_ALIASES.get(normalized);
         return alias == null ? normalized : alias;
     }
 
+    /**
+     * Chuyển yêu cầu kinh nghiệm của job thành số năm kinh nghiệm tối thiểu.
+     * Hàm đọc giá trị enum hoặc chuỗi đã chuẩn hóa của job và quy đổi sang
+     * số năm dùng để tính điểm kinh nghiệm.
+     *
+     * @param value giá trị yêu cầu kinh nghiệm của tin tuyển dụng.
+     * @return số năm kinh nghiệm yêu cầu.
+     */
     private static double parseRequiredExperienceYears(String value) {
         if (value == null || value.isBlank()) {
             return 0.0;
@@ -327,6 +471,14 @@ public class CvMatchingService {
         }
     }
 
+    /**
+     * Tính tổng số năm kinh nghiệm hợp lệ của ứng viên.
+     * Hàm gom các khoảng thời gian làm việc, bỏ khoảng không hợp lệ và gộp
+     * các khoảng chồng lấn để tránh tính trùng thời gian.
+     *
+     * @param experiences danh sách kinh nghiệm làm việc trong CV.
+     * @return tổng số năm kinh nghiệm sau khi gộp khoảng thời gian.
+     */
     private static double calculateExperienceYears(
             List<WorkExperienceApply> experiences) {
         List<DateRange> ranges = new ArrayList<>();
@@ -372,17 +524,38 @@ public class CvMatchingService {
         return totalDays / 365.25;
     }
 
+    /**
+     * Tính điểm số năm kinh nghiệm so với yêu cầu của job.
+     * Hàm cho điểm tối đa nếu job không yêu cầu kinh nghiệm, ngược lại tính
+     * theo tỷ lệ giữa kinh nghiệm CV và số năm yêu cầu.
+     *
+     * @param requiredYears số năm kinh nghiệm job yêu cầu.
+     * @param cvYears số năm kinh nghiệm tính được từ CV.
+     * @param experiences danh sách kinh nghiệm làm việc trong CV.
+     * @return điểm kinh nghiệm theo số năm trước khi xét độ liên quan.
+     */
     private static double calculateYearScore(double requiredYears,
             double cvYears, List<WorkExperienceApply> experiences) {
         if (requiredYears <= 0.0) {
-            return EXPERIENCE_WEIGHT;
+            return WORK_EXPERIENCE_WEIGHT;
         }
         if (experiences.isEmpty() || cvYears <= 0.0) {
             return 0.0;
         }
-        return Math.min(cvYears / requiredYears, 1.0) * EXPERIENCE_WEIGHT;
+        return Math.min(cvYears / requiredYears, 1.0)
+                * WORK_EXPERIENCE_WEIGHT;
     }
 
+    /**
+     * Đánh giá độ liên quan của kinh nghiệm làm việc với tin tuyển dụng.
+     * Hàm so sánh nội dung kinh nghiệm với JD, kỹ năng yêu cầu và các dấu hiệu
+     * đặc thù như BrSE, Project Leader hoặc Business Analysis.
+     *
+     * @param jobText nội dung job đã chuẩn hóa.
+     * @param jobSkills danh sách kỹ năng yêu cầu của job.
+     * @param experiences danh sách kinh nghiệm làm việc trong CV.
+     * @return hệ số liên quan dùng để nhân với điểm kinh nghiệm.
+     */
     private static double calculateExperienceRelevance(String jobText,
             List<Skill> jobSkills,
             List<WorkExperienceApply> experiences) {
@@ -428,14 +601,34 @@ public class CvMatchingService {
         return 0.35;
     }
 
+    /**
+     * Tính điểm nền cho phần dự án của CV.
+     * Hàm cho điểm theo số lượng dự án, với một dự án nhận một phần điểm và
+     * từ hai dự án trở lên nhận điểm nền tối đa.
+     *
+     * @param projects danh sách dự án trong CV.
+     * @return điểm nền của tiêu chí dự án trước khi xét độ liên quan.
+     */
     private static double calculateProjectBaseScore(
             List<ProjectApply> projects) {
         if (projects.isEmpty()) {
             return 0.0;
         }
-        return projects.size() == 1 ? PROJECT_WEIGHT / 2.0 : PROJECT_WEIGHT;
+        return projects.size() == 1
+                ? PROJECT_EXPERIENCE_WEIGHT / 2.0
+                : PROJECT_EXPERIENCE_WEIGHT;
     }
 
+    /**
+     * Đánh giá độ liên quan của các dự án trong CV với tin tuyển dụng.
+     * Hàm so sánh nội dung dự án với JD, kỹ năng yêu cầu và các dấu hiệu vai
+     * trò điều phối như BrSE, Project Leader hoặc Business Analysis.
+     *
+     * @param jobText nội dung job đã chuẩn hóa.
+     * @param jobSkills danh sách kỹ năng yêu cầu của job.
+     * @param projects danh sách dự án trong CV.
+     * @return hệ số liên quan dùng để nhân với điểm nền dự án.
+     */
     private static double calculateProjectRelevance(String jobText,
             List<Skill> jobSkills, List<ProjectApply> projects) {
         if (projects.isEmpty()) {
@@ -474,6 +667,14 @@ public class CvMatchingService {
         return 0.20;
     }
 
+    /**
+     * Tính điểm học vấn của ứng viên.
+     * Hàm kiểm tra ngành học, trường và mô tả học vấn để nhận diện nền tảng
+     * IT/software phù hợp với nghiệp vụ tuyển dụng công nghệ.
+     *
+     * @param educations danh sách học vấn trong CV.
+     * @return điểm học vấn theo mức độ liên quan ngành học.
+     */
     private static double calculateEducationScore(
             List<EducationApply> educations) {
         if (educations.isEmpty()) {
@@ -501,6 +702,15 @@ public class CvMatchingService {
         return EDUCATION_WEIGHT / 2.0;
     }
 
+    /**
+     * Đánh giá tiêu chí ngoại ngữ theo yêu cầu của JD và bằng chứng trong CV.
+     * Hàm kiểm tra yêu cầu tiếng Nhật, tiếng Anh, chấm từng ngôn ngữ cần thiết
+     * và tổng hợp thành điểm ngoại ngữ.
+     *
+     * @param jobText nội dung job đã chuẩn hóa.
+     * @param cvText nội dung CV đã chuẩn hóa.
+     * @return kết quả đánh giá ngoại ngữ gồm điểm và trạng thái bằng chứng.
+     */
     private static LanguageAssessment assessLanguage(
             String jobText, String cvText) {
         boolean requiresJapanese = requiresJapanese(jobText);
@@ -530,6 +740,14 @@ public class CvMatchingService {
                 japaneseEvidence, requiresEnglish, englishEvidence);
     }
 
+    /**
+     * Tính điểm tiếng Nhật của ứng viên theo yêu cầu trong JD.
+     * Hàm kiểm tra bằng chứng tiếng Nhật và so sánh cấp độ JLPT giữa JD với CV.
+     *
+     * @param jobText nội dung job đã chuẩn hóa.
+     * @param cvText nội dung CV đã chuẩn hóa.
+     * @return điểm tiếng Nhật theo mức đáp ứng yêu cầu.
+     */
     private static double calculateJapaneseScore(
             String jobText, String cvText) {
         if (!hasJapaneseEvidence(cvText)) {
@@ -550,6 +768,14 @@ public class CvMatchingService {
         return 6.0;
     }
 
+    /**
+     * Tính điểm tiếng Anh của ứng viên từ bằng chứng trong CV.
+     * Hàm ưu tiên chứng chỉ như IELTS, TOEIC, TOEFL; nếu chỉ có bằng chứng
+     * tiếng Anh chung thì cho điểm một phần.
+     *
+     * @param cvText nội dung CV đã chuẩn hóa.
+     * @return điểm tiếng Anh theo bằng chứng tìm được.
+     */
     private static double calculateEnglishScore(String cvText) {
         if (!hasEnglishEvidence(cvText)) {
             return 0.0;
@@ -558,13 +784,23 @@ public class CvMatchingService {
                 ? 10.0 : 5.0;
     }
 
+    /**
+     * Áp dụng trần tổng điểm cho các trường hợp thiếu tiêu chí trọng yếu.
+     * Hàm giới hạn điểm khi CV không khớp kỹ năng chính hoặc thiếu tiếng Nhật
+     * trong các job có yêu cầu tiếng Nhật.
+     *
+     * @param score tổng điểm ban đầu trước khi áp trần.
+     * @param skillMatch kết quả so khớp kỹ năng.
+     * @param language kết quả đánh giá ngoại ngữ.
+     * @return tổng điểm sau khi áp dụng các giới hạn rule-based.
+     */
     private static double applyTotalScoreCaps(double score,
             SkillMatch skillMatch, LanguageAssessment language) {
         double cappedScore = score;
         if (skillMatch.score <= 0.0) {
             cappedScore = Math.min(cappedScore, 60.0);
         }
-        if (language.requiresJapanese && !language.hasJapaneseEvidence) {
+        if (language.requiresLanguage && !language.hasLanguageEvidence) {
             cappedScore = Math.min(cappedScore, 45.0);
             if (skillMatch.directMatchCount == 0) {
                 cappedScore = Math.min(cappedScore, 40.0);
@@ -573,7 +809,21 @@ public class CvMatchingService {
         return cappedScore;
     }
 
+    /**
+     * Tạo nội dung điểm mạnh của ứng viên từ kết quả matching.
+     * Hàm tổng hợp các dấu hiệu tích cực về kỹ năng, kinh nghiệm, dự án và
+     * học vấn để recruiter dễ đọc trong kết quả sàng lọc.
+     *
+     * @param skillMatch kết quả so khớp kỹ năng.
+     * @param experienceRelevance hệ số liên quan của kinh nghiệm.
+     * @param experiences danh sách kinh nghiệm làm việc trong CV.
+     * @param projects danh sách dự án trong CV.
+     * @param projectRelevance hệ số liên quan của dự án.
+     * @param educationScore điểm học vấn đã tính.
+     * @return chuỗi mô tả các điểm mạnh của ứng viên.
+     */
     private static String buildStrengths(SkillMatch skillMatch,
+            SkillMatch languageMatch,
             double experienceRelevance,
             List<WorkExperienceApply> experiences,
             List<ProjectApply> projects,
@@ -586,6 +836,11 @@ public class CvMatchingService {
         if (!skillMatch.partial.isEmpty()) {
             strengths.add("CV có một số bằng chứng liên quan một phần tới: "
                     + String.join(", ", skillMatch.partial) + ".");
+        }
+        if (languageMatch.directMatchCount > 0) {
+            strengths.add("Candidate has "
+                    + languageMatch.directMatchCount
+                    + " required language skill match(es).");
         }
         if (!experiences.isEmpty() && experienceRelevance >= 0.80) {
             strengths.add("Kinh nghiệm làm việc có độ liên quan cao "
@@ -608,6 +863,23 @@ public class CvMatchingService {
                 : String.join("\n", strengths);
     }
 
+    /**
+     * Tạo nội dung điểm yếu hoặc khoảng thiếu của ứng viên.
+     * Hàm dựa trên kỹ năng thiếu, kinh nghiệm, dự án, học vấn và ngoại ngữ để
+     * diễn giải các rủi ro khi so khớp CV với JD.
+     *
+     * @param skillMatch kết quả so khớp kỹ năng.
+     * @param requiredYears số năm kinh nghiệm job yêu cầu.
+     * @param cvYears số năm kinh nghiệm tính được từ CV.
+     * @param experienceRelevance hệ số liên quan của kinh nghiệm.
+     * @param projects danh sách dự án trong CV.
+     * @param projectRelevance hệ số liên quan của dự án.
+     * @param educations danh sách học vấn trong CV.
+     * @param educationScore điểm học vấn đã tính.
+     * @param language kết quả đánh giá ngoại ngữ.
+     * @param jobText nội dung job đã chuẩn hóa.
+     * @return chuỗi mô tả các điểm yếu hoặc thông tin còn thiếu.
+     */
     private static String buildWeaknesses(SkillMatch skillMatch,
             double requiredYears, double cvYears,
             double experienceRelevance,
@@ -648,19 +920,31 @@ public class CvMatchingService {
             weaknesses.add("Thông tin học vấn chưa thể hiện rõ "
                     + "chuyên ngành liên quan IT.");
         }
-        if (language.requiresJapanese && !language.hasJapaneseEvidence) {
-            weaknesses.add("Ứng viên chưa có bằng chứng về tiếng Nhật "
-                    + "hoặc chứng chỉ JLPT theo yêu cầu.");
-        }
-        if (language.requiresEnglish && !language.hasEnglishEvidence) {
-            weaknesses.add("Ứng viên chưa có bằng chứng về khả năng "
-                    + "tiếng Anh theo yêu cầu.");
+        if (language.requiresLanguage && !language.hasLanguageEvidence) {
+            weaknesses.add("Candidate has no required language skill match.");
+        } else if (language.requiresLanguage
+                && !language.skillMatch.missing.isEmpty()) {
+            weaknesses.add("Candidate is missing "
+                    + language.skillMatch.missing.size()
+                    + " required language skill(s).");
         }
         return weaknesses.isEmpty()
                 ? "Chưa ghi nhận điểm yếu đáng kể theo các tiêu chí rule-based."
                 : String.join("\n", weaknesses);
     }
 
+    /**
+     * Tạo phần tóm tắt đánh giá matching cho recruiter.
+     * Hàm diễn giải mức phù hợp tổng thể dựa trên tổng điểm và các tiêu chí
+     * nổi bật như kỹ năng, kinh nghiệm, dự án và ngoại ngữ.
+     *
+     * @param totalScore tổng điểm matching đã áp trần và làm tròn.
+     * @param skillMatch kết quả so khớp kỹ năng.
+     * @param experienceRelevance hệ số liên quan của kinh nghiệm.
+     * @param projectRelevance hệ số liên quan của dự án.
+     * @param language kết quả đánh giá ngoại ngữ.
+     * @return chuỗi tóm tắt đánh giá rule-based.
+     */
     private static String buildSummary(double totalScore,
             SkillMatch skillMatch, double experienceRelevance,
             double projectRelevance, LanguageAssessment language) {
@@ -689,9 +973,8 @@ public class CvMatchingService {
         if (projectRelevance < 0.50) {
             observations.add("Dự án có độ liên quan thấp đến vai trò trọng tâm.");
         }
-        if (language.requiresJapanese && !language.hasJapaneseEvidence) {
-            observations.add("CV thiếu bằng chứng tiếng Nhật/JLPT "
-                    + "là yêu cầu quan trọng của JD.");
+        if (language.requiresLanguage && !language.hasLanguageEvidence) {
+            observations.add("CV has no direct match for required language skills.");
         }
 
         String detail = observations.isEmpty()
@@ -703,6 +986,15 @@ public class CvMatchingService {
                 + "đối chiếu với CV trước khi ra quyết định.";
     }
 
+    /**
+     * Tạo khuyến nghị tuyển dụng từ tổng điểm matching.
+     * Hàm ánh xạ tổng điểm sang nhãn phù hợp và hạ mức khuyến nghị nếu job
+     * yêu cầu tiếng Nhật nhưng CV thiếu bằng chứng tiếng Nhật.
+     *
+     * @param totalScore tổng điểm matching.
+     * @param language kết quả đánh giá ngoại ngữ.
+     * @return nhãn khuyến nghị cho recruiter.
+     */
     private static String buildRecommendation(double totalScore,
             LanguageAssessment language) {
         String recommendation;
@@ -718,14 +1010,23 @@ public class CvMatchingService {
             recommendation = "Phù hợp thấp";
         }
 
-        if (language.requiresJapanese
-                && !language.hasJapaneseEvidence
+        if (language.requiresLanguage
+                && !language.hasLanguageEvidence
                 && totalScore >= 35.0) {
             return "Cân nhắc thấp";
         }
         return recommendation;
     }
 
+    /**
+     * Gom thông tin job thành chuỗi văn bản chuẩn hóa để so khớp.
+     * Hàm kết hợp tiêu đề, mô tả, yêu cầu và kỹ năng của job, đồng thời thêm
+     * marker tiêu đề để phục vụ kiểm tra độ liên quan.
+     *
+     * @param job thông tin tin tuyển dụng.
+     * @param jobSkills danh sách kỹ năng yêu cầu của job.
+     * @return nội dung job đã chuẩn hóa.
+     */
     private static String buildJobText(Job job, List<Skill> jobSkills) {
         List<String> values = new ArrayList<>();
         if (job != null) {
@@ -742,6 +1043,19 @@ public class CvMatchingService {
         return normalizeText(joinText(values.toArray(new String[0])));
     }
 
+    /**
+     * Gom toàn bộ dữ liệu CV thành chuỗi văn bản chuẩn hóa để so khớp.
+     * Hàm kết hợp mục tiêu nghề nghiệp, kỹ năng, kinh nghiệm, dự án, học vấn
+     * và chứng chỉ để các rule có thể tìm bằng chứng trong CV.
+     *
+     * @param cvApply thông tin CV apply của ứng viên.
+     * @param cvSkills danh sách kỹ năng trong CV.
+     * @param experiences danh sách kinh nghiệm làm việc trong CV.
+     * @param projects danh sách dự án trong CV.
+     * @param educations danh sách học vấn trong CV.
+     * @param certificates danh sách chứng chỉ trong CV.
+     * @return nội dung CV đã chuẩn hóa.
+     */
     private static String buildCvText(CvApply cvApply,
             List<Skill> cvSkills,
             List<WorkExperienceApply> experiences,
@@ -775,6 +1089,14 @@ public class CvMatchingService {
         return normalizeText(joinText(values.toArray(new String[0])));
     }
 
+    /**
+     * Gom dữ liệu kinh nghiệm làm việc thành chuỗi văn bản chuẩn hóa.
+     * Hàm lấy vị trí, công ty và mô tả công việc để đánh giá độ liên quan với
+     * JD và kỹ năng yêu cầu.
+     *
+     * @param experiences danh sách kinh nghiệm làm việc trong CV.
+     * @return nội dung kinh nghiệm đã chuẩn hóa.
+     */
     private static String buildExperienceText(
             List<WorkExperienceApply> experiences) {
         List<String> values = new ArrayList<>();
@@ -788,6 +1110,14 @@ public class CvMatchingService {
         return normalizeText(joinText(values.toArray(new String[0])));
     }
 
+    /**
+     * Gom dữ liệu dự án thành chuỗi văn bản chuẩn hóa.
+     * Hàm lấy tên dự án, vai trò và mô tả để đánh giá kinh nghiệm thực hành
+     * liên quan đến JD.
+     *
+     * @param projects danh sách dự án trong CV.
+     * @return nội dung dự án đã chuẩn hóa.
+     */
     private static String buildProjectText(List<ProjectApply> projects) {
         List<String> values = new ArrayList<>();
         for (ProjectApply project : projects) {
@@ -800,6 +1130,15 @@ public class CvMatchingService {
         return normalizeText(joinText(values.toArray(new String[0])));
     }
 
+    /**
+     * Đếm số kỹ năng có bằng chứng xuất hiện trong một đoạn văn bản.
+     * Hàm chỉ tính mỗi kỹ năng một lần và chấp nhận cả bằng chứng trùng trực
+     * tiếp lẫn bằng chứng liên quan một phần.
+     *
+     * @param skills danh sách kỹ năng cần kiểm tra.
+     * @param text nội dung đã chuẩn hóa để tìm bằng chứng.
+     * @return số kỹ năng duy nhất có bằng chứng trong văn bản.
+     */
     private static int countSkillEvidence(
             List<Skill> skills, String text) {
         int count = 0;
@@ -817,6 +1156,15 @@ public class CvMatchingService {
         return count;
     }
 
+    /**
+     * Đếm số từ khóa xuất hiện trong nội dung đã chuẩn hóa.
+     * Hàm dùng cho các rule nhận diện dấu hiệu nghiệp vụ như software hoặc
+     * vai trò điều phối dự án.
+     *
+     * @param text nội dung cần kiểm tra.
+     * @param keywords danh sách từ khóa cần tìm.
+     * @return số lượng từ khóa khớp.
+     */
     private static int countMatches(String text, String... keywords) {
         int count = 0;
         for (String keyword : keywords) {
@@ -827,6 +1175,14 @@ public class CvMatchingService {
         return count;
     }
 
+    /**
+     * Kiểm tra kinh nghiệm hoặc dự án có dấu hiệu liên quan software hay không.
+     * Hàm dùng nhóm từ khóa software để hỗ trợ đánh giá độ liên quan trong CV.
+     *
+     * @param experiences danh sách kinh nghiệm làm việc trong CV.
+     * @param projects danh sách dự án trong CV.
+     * @return true nếu có bằng chứng software trong kinh nghiệm hoặc dự án.
+     */
     private static boolean containsSoftwareEvidence(
             List<WorkExperienceApply> experiences,
             List<ProjectApply> projects) {
@@ -834,27 +1190,62 @@ public class CvMatchingService {
                 || containsAny(buildProjectText(projects), SOFTWARE_KEYWORDS);
     }
 
+    /**
+     * Kiểm tra JD có yêu cầu tiếng Nhật hay không.
+     * Hàm tìm các từ khóa tiếng Nhật hoặc cấp độ JLPT trong nội dung job.
+     *
+     * @param jobText nội dung job đã chuẩn hóa.
+     * @return true nếu job có yêu cầu tiếng Nhật.
+     */
     private static boolean requiresJapanese(String jobText) {
         return containsAny(jobText,
                 "japanese", "japanese speaking", "jlpt",
                 "tieng nhat", "n1", "n2", "n3");
     }
 
+    /**
+     * Kiểm tra CV có bằng chứng tiếng Nhật hay không.
+     * Hàm tìm các từ khóa tiếng Nhật hoặc cấp độ JLPT trong nội dung CV.
+     *
+     * @param cvText nội dung CV đã chuẩn hóa.
+     * @return true nếu CV có bằng chứng tiếng Nhật.
+     */
     private static boolean hasJapaneseEvidence(String cvText) {
         return containsAny(cvText,
                 "japanese", "jlpt", "tieng nhat", "n1", "n2", "n3");
     }
 
+    /**
+     * Kiểm tra JD có yêu cầu tiếng Anh hay không.
+     * Hàm tìm các từ khóa tiếng Anh trong nội dung job đã chuẩn hóa.
+     *
+     * @param jobText nội dung job đã chuẩn hóa.
+     * @return true nếu job có yêu cầu tiếng Anh.
+     */
     private static boolean requiresEnglish(String jobText) {
         return containsAny(jobText,
                 "english", "conversational english", "tieng anh");
     }
 
+    /**
+     * Kiểm tra CV có bằng chứng tiếng Anh hay không.
+     * Hàm tìm từ khóa tiếng Anh và các chứng chỉ phổ biến trong nội dung CV.
+     *
+     * @param cvText nội dung CV đã chuẩn hóa.
+     * @return true nếu CV có bằng chứng tiếng Anh.
+     */
     private static boolean hasEnglishEvidence(String cvText) {
         return containsAny(cvText,
                 "english", "tieng anh", "ielts", "toeic", "toefl");
     }
 
+    /**
+     * Xác định cấp độ tiếng Nhật cao nhất được nhắc đến trong văn bản.
+     * Hàm quy đổi JLPT N1, N2, N3 thành thứ hạng số để so sánh yêu cầu với CV.
+     *
+     * @param text nội dung đã chuẩn hóa cần kiểm tra.
+     * @return thứ hạng cấp độ JLPT, trong đó N1 cao nhất và 0 là không có.
+     */
     private static int getJapaneseLevel(String text) {
         if (containsKeyword(text, "n1")) {
             return 3;
@@ -868,6 +1259,13 @@ public class CvMatchingService {
         return 0;
     }
 
+    /**
+     * Trích xuất tiêu đề job đã chuẩn hóa từ chuỗi nội dung job.
+     * Hàm đọc phần nằm giữa marker tiêu đề để so sánh với kinh nghiệm CV.
+     *
+     * @param jobText nội dung job đã chuẩn hóa có chứa marker tiêu đề.
+     * @return tiêu đề job đã chuẩn hóa, hoặc chuỗi rỗng nếu không tìm thấy.
+     */
     private static String extractNormalizedJobTitle(String jobText) {
         int markerIndex = jobText.indexOf("jobtitle ");
         if (markerIndex < 0) {
@@ -878,7 +1276,43 @@ public class CvMatchingService {
         return end < 0 ? rest : rest.substring(0, end);
     }
 
-    private static String buildMatchedSkillText(SkillMatch skillMatch) {
+    /**
+     * Tạo chuỗi hiển thị các kỹ năng đã khớp.
+     * Hàm kết hợp kỹ năng trùng trực tiếp và kỹ năng liên quan một phần để
+     * lưu vào kết quả matching.
+     *
+     * @param skillMatch kết quả so khớp kỹ năng.
+     * @return chuỗi danh sách kỹ năng đã khớp.
+     */
+    private static String buildMatchedSkillText(SkillMatch technicalMatch,
+            SkillMatch languageMatch) {
+        List<String> values = new ArrayList<>();
+        String technicalText = String.join(", ", technicalMatch.matched);
+        if (!technicalText.isBlank()) {
+            values.add("Technical matched skills: " + technicalText);
+        }
+        String languageText = String.join(", ", languageMatch.matched);
+        if (!languageText.isBlank()) {
+            values.add("Language matched skills: " + languageText);
+        }
+        return String.join("\n", values);
+    }
+
+    private static String buildMissingSkillText(SkillMatch technicalMatch,
+            SkillMatch languageMatch) {
+        List<String> values = new ArrayList<>();
+        String technicalText = String.join(", ", technicalMatch.missing);
+        if (!technicalText.isBlank()) {
+            values.add("Technical missing skills: " + technicalText);
+        }
+        String languageText = String.join(", ", languageMatch.missing);
+        if (!languageText.isBlank()) {
+            values.add("Language missing skills: " + languageText);
+        }
+        return String.join("\n", values);
+    }
+
+    private static String buildLegacyMatchedSkillText(SkillMatch skillMatch) {
         List<String> values = new ArrayList<>(skillMatch.matched);
         for (String partial : skillMatch.partial) {
             values.add(partial + " (liên quan một phần)");
@@ -886,6 +1320,14 @@ public class CvMatchingService {
         return String.join(", ", values);
     }
 
+    /**
+     * Kiểm tra văn bản có chứa ít nhất một từ khóa trong danh sách hay không.
+     * Hàm dùng containsKeyword để so khớp theo nội dung đã chuẩn hóa.
+     *
+     * @param text nội dung cần kiểm tra.
+     * @param keywords danh sách từ khóa cần tìm.
+     * @return true nếu có ít nhất một từ khóa khớp.
+     */
     private static boolean containsAny(String text, String... keywords) {
         for (String keyword : keywords) {
             if (containsKeyword(text, keyword)) {
@@ -895,6 +1337,14 @@ public class CvMatchingService {
         return false;
     }
 
+    /**
+     * Kiểm tra một từ khóa có xuất hiện trong văn bản sau chuẩn hóa hay không.
+     * Hàm thêm khoảng trắng biên để giảm sai lệch khi so khớp từ khóa ngắn.
+     *
+     * @param text nội dung cần kiểm tra.
+     * @param keyword từ khóa cần tìm.
+     * @return true nếu từ khóa xuất hiện theo dạng đã chuẩn hóa.
+     */
     private static boolean containsKeyword(String text, String keyword) {
         String normalizedText = " " + normalizeText(text) + " ";
         String normalizedKeyword = normalizeText(keyword);
@@ -902,6 +1352,14 @@ public class CvMatchingService {
                 && normalizedText.contains(" " + normalizedKeyword + " ");
     }
 
+    /**
+     * Chuẩn hóa văn bản để phục vụ so khớp rule-based.
+     * Hàm chuyển chữ thường, bỏ dấu tiếng Việt, loại ký tự không cần thiết và
+     * rút gọn khoảng trắng.
+     *
+     * @param value văn bản gốc.
+     * @return văn bản đã chuẩn hóa, hoặc chuỗi rỗng nếu đầu vào null.
+     */
     private static String normalizeText(String value) {
         if (value == null) {
             return "";
@@ -916,6 +1374,14 @@ public class CvMatchingService {
                 .replaceAll("\\s+", " ");
     }
 
+    /**
+     * Ghép nhiều đoạn văn bản thành một chuỗi duy nhất.
+     * Hàm bỏ qua giá trị null hoặc rỗng để tạo nội dung đầu vào cho bước
+     * chuẩn hóa và so khớp.
+     *
+     * @param values các đoạn văn bản cần ghép.
+     * @return chuỗi đã ghép bằng khoảng trắng.
+     */
     private static String joinText(String... values) {
         StringBuilder builder = new StringBuilder();
         for (String value : values) {
@@ -929,10 +1395,25 @@ public class CvMatchingService {
         return builder.toString();
     }
 
+    /**
+     * Chuyển giá trị null thành chuỗi rỗng.
+     * Hàm giúp ghép text an toàn khi dữ liệu job hoặc CV thiếu trường.
+     *
+     * @param value chuỗi đầu vào.
+     * @return chuỗi gốc nếu khác null, ngược lại là chuỗi rỗng.
+     */
     private static String nullToEmpty(String value) {
         return value == null ? "" : value;
     }
 
+    /**
+     * Định dạng số năm kinh nghiệm để hiển thị trong nhận xét.
+     * Hàm bỏ phần thập phân khi số năm là số nguyên, ngược lại giữ một chữ số
+     * thập phân.
+     *
+     * @param years số năm kinh nghiệm.
+     * @return chuỗi số năm đã định dạng.
+     */
     private static String formatYears(double years) {
         if (years == Math.rint(years)) {
             return String.valueOf((int) years);
@@ -940,10 +1421,25 @@ public class CvMatchingService {
         return String.format(Locale.ROOT, "%.1f", years);
     }
 
+    /**
+     * Làm tròn điểm matching đến hai chữ số thập phân.
+     * Hàm dùng để thống nhất định dạng điểm tổng và điểm từng tiêu chí.
+     *
+     * @param value điểm cần làm tròn.
+     * @return điểm đã làm tròn hai chữ số thập phân.
+     */
     private static double roundScore(double value) {
         return Math.round(value * 100.0) / 100.0;
     }
 
+    /**
+     * Trả về danh sách an toàn để tránh lỗi null trong quá trình matching.
+     * Hàm dùng danh sách rỗng khi dữ liệu DAO hoặc đầu vào chưa có giá trị.
+     *
+     * @param <T> kiểu phần tử trong danh sách.
+     * @param values danh sách đầu vào.
+     * @return danh sách đầu vào nếu khác null, ngược lại là danh sách rỗng.
+     */
     private static <T> List<T> safeList(List<T> values) {
         return values == null ? new ArrayList<>() : values;
     }
@@ -956,6 +1452,16 @@ public class CvMatchingService {
         private final List<String> partial;
         private final List<String> missing;
 
+        /**
+         * Tạo kết quả so khớp kỹ năng cho bộ chấm điểm rule-based.
+         * Constructor lưu điểm kỹ năng, danh sách kỹ năng khớp, liên quan một
+         * phần và còn thiếu; số kỹ năng khớp trực tiếp được tính từ matched.
+         *
+         * @param score điểm kỹ năng đã tính.
+         * @param matched danh sách kỹ năng khớp trực tiếp.
+         * @param partial danh sách kỹ năng có bằng chứng liên quan một phần.
+         * @param missing danh sách kỹ năng còn thiếu so với yêu cầu job.
+         */
         private SkillMatch(double score, List<String> matched,
                 List<String> partial, List<String> missing) {
             this.score = score;
@@ -969,10 +1475,29 @@ public class CvMatchingService {
     private static final class LanguageAssessment {
 
         private final double score;
-        private final boolean requiresJapanese;
-        private final boolean hasJapaneseEvidence;
-        private final boolean requiresEnglish;
-        private final boolean hasEnglishEvidence;
+        private final boolean requiresLanguage;
+        private final boolean hasLanguageEvidence;
+        private final SkillMatch skillMatch;
+
+        /**
+         * Tạo kết quả đánh giá ngoại ngữ cho CV.
+         * Constructor lưu điểm ngoại ngữ và trạng thái yêu cầu/bằng chứng cho
+         * tiếng Nhật, tiếng Anh trong quá trình matching.
+         *
+         * @param score điểm ngoại ngữ đã tính.
+         * @param requiresJapanese true nếu job yêu cầu tiếng Nhật.
+         * @param hasJapaneseEvidence true nếu CV có bằng chứng tiếng Nhật.
+         * @param requiresEnglish true nếu job yêu cầu tiếng Anh.
+         * @param hasEnglishEvidence true nếu CV có bằng chứng tiếng Anh.
+         */
+        private LanguageAssessment(SkillMatch skillMatch,
+                boolean requiresLanguage) {
+            this.score = skillMatch.score;
+            this.requiresLanguage = requiresLanguage;
+            this.hasLanguageEvidence = !requiresLanguage
+                    || skillMatch.directMatchCount > 0;
+            this.skillMatch = skillMatch;
+        }
 
         private LanguageAssessment(double score,
                 boolean requiresJapanese,
@@ -980,10 +1505,23 @@ public class CvMatchingService {
                 boolean requiresEnglish,
                 boolean hasEnglishEvidence) {
             this.score = score;
-            this.requiresJapanese = requiresJapanese;
-            this.hasJapaneseEvidence = hasJapaneseEvidence;
-            this.requiresEnglish = requiresEnglish;
-            this.hasEnglishEvidence = hasEnglishEvidence;
+            this.requiresLanguage = requiresJapanese || requiresEnglish;
+            this.hasLanguageEvidence = !this.requiresLanguage
+                    || hasJapaneseEvidence || hasEnglishEvidence;
+            this.skillMatch = new SkillMatch(score, new ArrayList<>(),
+                    new ArrayList<>(), new ArrayList<>());
+        }
+    }
+
+    private static final class SkillCategoryGroups {
+
+        private final List<Skill> technicalSkills;
+        private final List<Skill> languageSkills;
+
+        private SkillCategoryGroups(List<Skill> technicalSkills,
+                List<Skill> languageSkills) {
+            this.technicalSkills = technicalSkills;
+            this.languageSkills = languageSkills;
         }
     }
 
@@ -992,6 +1530,14 @@ public class CvMatchingService {
         private final LocalDate start;
         private LocalDate end;
 
+        /**
+         * Tạo khoảng thời gian kinh nghiệm để gộp và tính tổng số năm.
+         * Constructor lưu ngày bắt đầu và ngày kết thúc của một giai đoạn làm
+         * việc hợp lệ trong CV.
+         *
+         * @param start ngày bắt đầu kinh nghiệm.
+         * @param end ngày kết thúc kinh nghiệm.
+         */
         private DateRange(LocalDate start, LocalDate end) {
             this.start = start;
             this.end = end;

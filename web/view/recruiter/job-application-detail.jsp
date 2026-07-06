@@ -301,7 +301,7 @@
                                     <c:otherwise>
                                         <div class="job-application-ai-breakdown">
                                             <div>
-                                                <span>Kỹ năng</span>
+                                                <span>Kỹ năng kỹ thuật</span>
                                                 <strong><fmt:formatNumber value="${matchResult.skillScore}" maxFractionDigits="1" /> / 40</strong>
                                             </div>
                                             <div>
@@ -310,15 +310,15 @@
                                             </div>
                                             <div>
                                                 <span>Dự án</span>
-                                                <strong><fmt:formatNumber value="${matchResult.projectScore}" maxFractionDigits="1" /> / 20</strong>
+                                                <strong><fmt:formatNumber value="${matchResult.projectScore}" maxFractionDigits="1" /> / 15</strong>
                                             </div>
                                             <div>
                                                 <span>Học vấn</span>
                                                 <strong><fmt:formatNumber value="${matchResult.educationScore}" maxFractionDigits="1" /> / 10</strong>
                                             </div>
                                             <div>
-                                                <span>Ngôn ngữ / yếu tố phụ</span>
-                                                <strong><fmt:formatNumber value="${matchResult.languageScore}" maxFractionDigits="1" /> / 10</strong>
+                                                <span>Ngôn ngữ</span>
+                                                <strong><fmt:formatNumber value="${matchResult.languageScore}" maxFractionDigits="1" /> / 15</strong>
                                             </div>
                                         </div>
 
