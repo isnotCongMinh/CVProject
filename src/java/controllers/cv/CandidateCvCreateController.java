@@ -65,7 +65,7 @@ public class CandidateCvCreateController extends HttpServlet {
         } catch (Exception e) {
             System.err.println("Error: " + e.getMessage());
             request.setAttribute("type", "error");
-            request.setAttribute("mess", "Hệ thống lỗi. Vui lòng thử lại sau.");
+            request.setAttribute("mess", "Hệ thống lỗi 1 Tí. Vui lòng thử lại sau.");
         } finally {
             request.getRequestDispatcher(URL_FE).forward(request, response);
         }
@@ -354,7 +354,7 @@ public class CandidateCvCreateController extends HttpServlet {
         } catch (Exception e) {
             System.err.println("Error: " + e.getMessage());
             request.setAttribute("type", "error");
-            request.setAttribute("mess", "Hệ thống lỗi. Vui lòng thử lại sau.");
+            request.setAttribute("mess", "Hệ thống lỗi VL ra ạ . Vui lòng thử lại sau.");
         } finally {
             loadSkills(request);
             request.getRequestDispatcher(URL_FE).forward(request, response);

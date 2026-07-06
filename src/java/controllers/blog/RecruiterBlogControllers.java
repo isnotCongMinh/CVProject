@@ -115,7 +115,7 @@ public class RecruiterBlogControllers extends HttpServlet {
     private void handleDetail(HttpServletRequest req, HttpServletResponse resp, User sessionUser)
             throws ServletException, IOException {
         setNotificationAttributes(req, sessionUser);
-         setCompanyLockAttributes(req, sessionUser);
+        setCompanyLockAttributes(req, sessionUser);
         String postId = req.getParameter("postId");
         if (postId == null) {
             resp.sendRedirect(req.getContextPath() + "/recruiter/blog");
@@ -164,7 +164,7 @@ public class RecruiterBlogControllers extends HttpServlet {
 
     private void handleSave(HttpServletRequest req, HttpServletResponse resp, User sessionUser)
             throws ServletException, IOException {
-          if (isCompanyLocked(sessionUser)) {
+        if (isCompanyLocked(sessionUser)) {
         req.setAttribute("type", "error");
         req.setAttribute("mess", "Công ty của bạn đã bị khóa, không thể đăng bài.");
         req.setAttribute("href", req.getContextPath() + "/recruiter/blog");
@@ -226,7 +226,7 @@ public class RecruiterBlogControllers extends HttpServlet {
     }
 
     private void handleDelete(HttpServletRequest req, HttpServletResponse resp, User sessionUser)
-            throws IOException,ServletException {
+            throws IOException, ServletException {
         if (isCompanyLocked(sessionUser)) {
         req.setAttribute("type", "error");
         req.setAttribute("mess", "Công ty của bạn đã bị khóa, bạn không thể chỉnh sửa hoặc xóa bài đăng.");
@@ -271,9 +271,9 @@ public class RecruiterBlogControllers extends HttpServlet {
         if (user == null || user.getUserId() == null) {
             return;
         }
-        req.setAttribute("blogNotifications",
+        req.setAttribute("headerNotifications",
                 notificationDAO.getLatestByUserId(user.getUserId(), 5));
-        req.setAttribute("blogUnreadNotifications",
+        req.setAttribute("headerUnreadNotifications",
                 notificationDAO.countUnreadByUserId(user.getUserId()));
     }
 

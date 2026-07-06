@@ -4,11 +4,13 @@
 
 <c:set var="sidebarUser" value="${not empty requestScope.currentUser ? requestScope.currentUser : sessionScope.user}" />
 <c:set var="sidebarAvatarUrl" value="${sidebarUser.avatarUrl}" />
+<c:set var="isRecruiterDashboardPage" value="${activeMenu eq 'recruiter-dashboard' or pageContext.request.requestURI.contains('/recruiter/dashboard')}" />
 <c:set var="isRecruiterProfilePage" value="${pageContext.request.requestURI.contains('/recruiter/profile')}" />
 <c:set var="isRecruiterJobPage" value="${pageContext.request.requestURI.contains('job') || pageContext.request.requestURI.contains('/recruiter/detail-job') || pageContext.request.requestURI.contains('/createjob')}" />
 <c:set var="isRecruiterCompanyPage" value="${pageContext.request.requestURI.contains('company')}" />
 <c:set var="isRecruiterCvPage" value="${pageContext.request.requestURI.contains('cv/find')}" />
 <c:set var="isRecruiterPackagePage" value="${activeMenu eq 'recruiter-packages' or pageContext.request.requestURI.contains('/packagesRecruiter')}" />
+<c:set var="isRecruiterNotificationPage" value="${activeMenu eq 'notifications' or pageContext.request.requestURI.contains('/recruiter/noti-list')}" />
 <c:choose>
     <c:when test="${not empty sidebarAvatarUrl and (fn:startsWith(sidebarAvatarUrl, 'http://') or fn:startsWith(sidebarAvatarUrl, 'https://'))}">
         <c:set var="sidebarAvatarSrc" value="${sidebarAvatarUrl}" />
@@ -570,6 +572,14 @@
 
     <!-- MENU -->
     <div class="sidebar-menu">
+        <a href="${pageContext.request.contextPath}/recruiter/dashboard"
+           class="nav-link ${isRecruiterDashboardPage ? 'active' : ''}">
+            <i class="bi bi-speedometer2"></i>
+            <span class="menu-text">
+                Dashboard
+            </span>
+        </a>
+
         <a href="${pageContext.request.contextPath}/recruiter/job-list"
            class="nav-link ${isRecruiterJobPage ? 'active' : ''}">
             <i class="bi bi-briefcase"></i>
@@ -611,8 +621,19 @@
         </a>
 
 
+        <a href="${pageContext.request.contextPath}/recruiter/noti-list"
+           class="nav-link ${isRecruiterNotificationPage ? 'active' : ''}">
+            <i class="bi bi-bell"></i>
+            <span class="menu-text">
+                Thông Báo
+            </span>
+            <c:if test="${sidebarUnreadNotifications > 0}">
+                <span class="badge rounded-pill bg-danger ms-auto menu-text">
+                    ${sidebarUnreadNotifications > 99 ? '99+' : sidebarUnreadNotifications}
+                </span>
+            </c:if>
+        </a>
     </div>
-
     <!-- FOOTER -->
     <div class="sidebar-footer border-top p-3">
 

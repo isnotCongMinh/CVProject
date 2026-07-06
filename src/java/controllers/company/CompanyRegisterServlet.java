@@ -11,6 +11,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import model.User;
 import dal.CompanyDAO;
+import dal.NotificationDAO;
 import enums.CompanyStatus;
 import model.Company;
 import utils.ValidationUtils;
@@ -23,6 +24,7 @@ import jakarta.servlet.annotation.MultipartConfig;
 )
 @WebServlet(name = "CompanyRegisterServlet", urlPatterns = {"/company-register"})
 public class CompanyRegisterServlet extends HttpServlet {
+    private final NotificationDAO notificationDAO = new NotificationDAO();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
@@ -186,6 +188,7 @@ public class CompanyRegisterServlet extends HttpServlet {
             return;
         }
         if (success) {
+            notifyAdminsCompanySubmitted(user, companyName);
             session.invalidate();
             response.sendRedirect(
                     request.getContextPath()
@@ -203,6 +206,27 @@ public class CompanyRegisterServlet extends HttpServlet {
         request.getRequestDispatcher(
                 "/view/info/company-info.jsp"
         ).forward(request, response);
+    }
+
+    private void notifyAdminsCompanySubmitted(User user, String companyName) {
+        for (String adminId : notificationDAO.getSystemAdminUserIds()) {
+            notificationDAO.createNotification(
+                    adminId,
+                    user.getUserId(),
+                    "COMPANY_SUBMITTED",
+                    "Cong ty cho duyet",
+                    user.getFullName() + " da gui thong tin cong ty: " + companyName,
+                    "/admin/company-management?status=PENDING"
+            );
+            notificationDAO.createNotification(
+                    adminId,
+                    user.getUserId(),
+                    "NEW_COMPANY_PENDING",
+                    "Cong ty moi cho duyet",
+                    user.getFullName() + " da gui thong tin cong ty moi: " + companyName,
+                    "/admin/company-management?status=PENDING"
+            );
+        }
     }
 
     private void keepFormData(HttpServletRequest request,

@@ -1,6 +1,7 @@
 package controllers.AIpackage;
 
 import config.VNPaySecure;
+import dal.NotificationDAO;
 import dal.PackageDAO;
 import dal.PaymentDAO;
 import dal.UserDAO;
@@ -12,11 +13,13 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
+import model.AiPackage;
 import model.Payment;
 import model.User;
 
 @WebServlet(name = "VNPayReturnServlet", urlPatterns = {"/payment/vnpay/return"})
 public class VNPayReturnServlet extends HttpServlet {
+    private final NotificationDAO notificationDAO = new NotificationDAO();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
@@ -67,9 +70,11 @@ public class VNPayReturnServlet extends HttpServlet {
             String role = dao.getUserRoleByPaymentId(txnRef);
 
             String packagePage = request.getContextPath() + "/packages";
+            String packageActionUrl = "/packages";
 
             if ("RECRUITER".equalsIgnoreCase(role)) {
                 packagePage = request.getContextPath() + "/packagesRecruiter";
+                packageActionUrl = "/packagesRecruiter";
             }
 
             if ("SUCCESS".equalsIgnoreCase(payment.getStatus())) {
@@ -88,6 +93,24 @@ public class VNPayReturnServlet extends HttpServlet {
                 }
 
                 dao.updateUserMembership(txnRef);
+                AiPackage pack = new PackageDAO().getPackageById(payment.getPackageId());
+                String packageName = pack == null ? "AI" : pack.getName();
+                notificationDAO.createNotification(
+                        payment.getUserId(),
+                        null,
+                        "PAYMENT_SUCCESS",
+                        "Thanh toan thanh cong",
+                        "Thanh toan cho goi " + packageName + " da thanh cong.",
+                        packageActionUrl
+                );
+                notificationDAO.createNotification(
+                        payment.getUserId(),
+                        null,
+                        "PACKAGE_PURCHASED",
+                        "Mua goi thanh cong",
+                        "Ban da kich hoat goi " + packageName + ".",
+                        packageActionUrl
+                );
                 HttpSession session = request.getSession(false);
 
                 if (session != null && session.getAttribute("user") != null) {
@@ -106,6 +129,16 @@ public class VNPayReturnServlet extends HttpServlet {
             } else {
 
                 dao.updatePaymentFailed(txnRef);
+                AiPackage pack = new PackageDAO().getPackageById(payment.getPackageId());
+                String packageName = pack == null ? "AI" : pack.getName();
+                notificationDAO.createNotification(
+                        payment.getUserId(),
+                        null,
+                        "PAYMENT_FAILED",
+                        "Thanh toan that bai",
+                        "Thanh toan cho goi " + packageName + " that bai.",
+                        packageActionUrl
+                );
 
                 request.setAttribute("type", "error");
                 request.setAttribute("mess", "Thanh toán thất bại!");

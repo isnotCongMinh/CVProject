@@ -5,6 +5,7 @@
 package controllers.job;
 
 import dal.JobSkillDAO;
+import dal.NotificationDAO;
 import dal.job.JobDAO;
 import dal.skill.SkillDAO;
 import enums.CompanyStatus;
@@ -32,6 +33,7 @@ import model.User;
  */
 @WebServlet(name = "RecruiterCreateJobController", urlPatterns = {"/recruiter/createjob"})
 public class RecruiterCreateJobController extends HttpServlet {
+    private final NotificationDAO notificationDAO = new NotificationDAO();
 
     /**
      * Processes requests for both HTTP <code>GET</code> and <code>POST</code>
@@ -236,6 +238,7 @@ public class RecruiterCreateJobController extends HttpServlet {
                         jobSkillDAO.insertJobSkill(UUID.randomUUID().toString(), skillId, job.getJobId());
                     }
                 }
+                notifyAdminsNewJobPending(user, job);
                 response.sendRedirect(request.getContextPath() + "/recruiter/job-list");
             } else {
                 loadFormData(request);
@@ -274,6 +277,19 @@ public class RecruiterCreateJobController extends HttpServlet {
         request.setAttribute("skills", skillDAO.getAllSkills());
         if (request.getAttribute("selectedSkills") == null) {
             request.setAttribute("selectedSkills", new String[0]);
+        }
+    }
+
+    private void notifyAdminsNewJobPending(User user, Job job) {
+        for (String adminId : notificationDAO.getSystemAdminUserIds()) {
+            notificationDAO.createNotification(
+                    adminId,
+                    user.getUserId(),
+                    "NEW_JOB_PENDING",
+                    "Tin tuyen dung cho duyet",
+                    user.getFullName() + " da tao tin tuyen dung moi: " + job.getTitle(),
+                    "/admin/list-job?statusFilter=PENDING"
+            );
         }
     }
 }

@@ -1,6 +1,7 @@
 package controllers.company;
 
 import dal.CompanyDAO;
+import dal.NotificationDAO;
 import java.io.IOException;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -23,6 +24,7 @@ import model.User;
         maxRequestSize = 10 * 1024 * 1024
 )
 public class ResubmitCompany extends HttpServlet {
+    private final NotificationDAO notificationDAO = new NotificationDAO();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
@@ -202,6 +204,8 @@ public class ResubmitCompany extends HttpServlet {
         if (success) {
 
             HttpSession session = request.getSession(false);
+            User user = session == null ? null : (User) session.getAttribute("user");
+            notifyAdminsCompanySubmitted(user, company.getCompanyName());
 
             if (session != null) {
                 session.invalidate();
@@ -241,6 +245,30 @@ public class ResubmitCompany extends HttpServlet {
                     "/view/info/resubmit-company-info.jsp"
             ).forward(request, response);
 
+        }
+    }
+
+    private void notifyAdminsCompanySubmitted(User user, String companyName) {
+        if (user == null) {
+            return;
+        }
+        for (String adminId : notificationDAO.getSystemAdminUserIds()) {
+            notificationDAO.createNotification(
+                    adminId,
+                    user.getUserId(),
+                    "COMPANY_SUBMITTED",
+                    "Cong ty cho duyet",
+                    user.getFullName() + " da gui lai thong tin cong ty: " + companyName,
+                    "/admin/company-management?status=PENDING"
+            );
+            notificationDAO.createNotification(
+                    adminId,
+                    user.getUserId(),
+                    "NEW_COMPANY_PENDING",
+                    "Cong ty cho duyet",
+                    user.getFullName() + " da gui lai thong tin cong ty: " + companyName,
+                    "/admin/company-management?status=PENDING"
+            );
         }
     }
 }

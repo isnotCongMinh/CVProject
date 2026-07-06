@@ -210,9 +210,9 @@ public class AdminBlogControllers extends HttpServlet {
 
     private void setNotificationAttributes(HttpServletRequest req, User user) {
         if (user == null || user.getUserId() == null) return;
-        req.setAttribute("blogNotifications",
+        req.setAttribute("headerNotifications",
                 notificationDAO.getLatestByUserId(user.getUserId(), 5));
-        req.setAttribute("blogUnreadNotifications",
+        req.setAttribute("headerUnreadNotifications",
                 notificationDAO.countUnreadByUserId(user.getUserId()));
     }
 

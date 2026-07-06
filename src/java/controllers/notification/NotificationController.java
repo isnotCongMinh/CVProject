@@ -10,7 +10,7 @@ import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
 import model.User;
 
-@WebServlet(urlPatterns = {"/notification/read"})
+@WebServlet(urlPatterns = {"/notification/read", "/admin/noti-list", "/recruiter/noti-list"})
 public class NotificationController extends HttpServlet {
 
     private final NotificationDAO notificationDAO = new NotificationDAO();
@@ -21,6 +21,17 @@ public class NotificationController extends HttpServlet {
         User user = getSessionUser(req);
         if (user == null) {
             resp.sendRedirect(req.getContextPath() + "/login");
+            return;
+        }
+
+        String path = req.getServletPath();
+        if ("/admin/noti-list".equals(path) || "/recruiter/noti-list".equals(path)) {
+            req.setAttribute("notifications", notificationDAO.getByUserId(user.getUserId()));
+            int unreadNotifications = notificationDAO.countUnreadByUserId(user.getUserId());
+            req.setAttribute("unreadNotifications", unreadNotifications);
+            req.setAttribute("sidebarUnreadNotifications", unreadNotifications);
+            req.setAttribute("activeMenu", "notifications");
+            req.getRequestDispatcher("/view/notification/noti-list.jsp").forward(req, resp);
             return;
         }
 

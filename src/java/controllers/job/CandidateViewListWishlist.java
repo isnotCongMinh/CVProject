@@ -1,5 +1,6 @@
 package controllers.job;
 
+import dal.NotificationDAO;
 import dal.job.JobDAO;
 import dal.wishlist.WishListDAO;
 import java.io.IOException;
@@ -17,6 +18,7 @@ import model.User;
 public class CandidateViewListWishlist extends HttpServlet {
     
     private final String URL_FE = "/view/candidate/view-list-wishlist.jsp";
+    private final NotificationDAO notificationDAO = new NotificationDAO();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
@@ -47,6 +49,7 @@ public class CandidateViewListWishlist extends HttpServlet {
             int totalJobs = jobDao.countJobsWishlist(user.getUserId());
             int totalPages = (int) Math.ceil((double) totalJobs / pageSize);
             List<Job> jobs = jobDao.getAllJobsWishlist(user.getUserId(),"created_at", page, pageSize);
+            notifyUnavailableSavedJobs(user);
             
             request.setAttribute("user", user);
             request.setAttribute("pagedJobs", jobs);
@@ -102,6 +105,26 @@ public class CandidateViewListWishlist extends HttpServlet {
             }else {
                 response.sendRedirect(currentUrl);
             }
+        }
+    }
+
+    private void notifyUnavailableSavedJobs(User user) {
+        WishListDAO wishListDAO = new WishListDAO();
+        List<Job> unavailableJobs = wishListDAO.getUnavailableSavedJobs(user.getUserId());
+        for (Job job : unavailableJobs) {
+            String actionUrl = "/saved-jobs?jobId=" + job.getJobId();
+            if (notificationDAO.existsByUserIdAndTypeAndActionUrl(
+                    user.getUserId(), "JOB_SAVED_EXPIRED", actionUrl)) {
+                continue;
+            }
+            notificationDAO.createNotification(
+                    user.getUserId(),
+                    null,
+                    "JOB_SAVED_EXPIRED",
+                    "Tin da luu khong con kha dung",
+                    "Tin \"" + job.getTitle() + "\" trong wishlist da het han hoac bi xoa.",
+                    actionUrl
+            );
         }
     }
 }
