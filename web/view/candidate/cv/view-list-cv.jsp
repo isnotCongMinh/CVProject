@@ -203,6 +203,12 @@
 
                                         <div class="d-grid gap-2">
 
+                                            <a href="${pageContext.request.contextPath}/candidate/ai-recommend-jobs?cvId=${cv.cvId}"
+   class="btn-ai-match">
+    <i class="bi bi-stars"></i>
+    <span>AI gợi ý việc làm</span>
+</a>
+
                                             <a href="detail-cv?id=${cv.cvId}" class="btn rounded-3" style="background:#eff6ff;
                                                color:#2563eb;">
 

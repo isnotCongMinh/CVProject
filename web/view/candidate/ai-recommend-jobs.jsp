@@ -1,0 +1,463 @@
+<%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" language="java" %>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
+
+<!DOCTYPE html>
+<html lang="vi">
+    <head>
+        <meta charset="UTF-8">
+        <title>Gợi ý công việc từ CV</title>
+
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+              rel="stylesheet">
+
+        <link rel="stylesheet"
+              href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+        <style>
+            body {
+                background: #f6f8fb;
+                color: #0f172a;
+            }
+
+            .recommend-page {
+                padding-top: 36px;
+                padding-bottom: 70px;
+            }
+
+            .page-title {
+                font-size: 34px;
+                font-weight: 800;
+                color: #0f172a;
+                margin-bottom: 6px;
+            }
+
+            .page-subtitle {
+                color: #64748b;
+                font-size: 16px;
+                margin-bottom: 26px;
+            }
+
+            .ai-summary-card {
+                border: none;
+                border-radius: 18px;
+                background: linear-gradient(135deg, #eff6ff, #f5f3ff);
+                box-shadow: 0 8px 22px rgba(15, 23, 42, 0.07);
+                margin-bottom: 24px;
+            }
+
+            .ai-summary-icon {
+                width: 54px;
+                height: 54px;
+                border-radius: 16px;
+                background: linear-gradient(135deg, #2563eb, #7c3aed);
+                color: white;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 26px;
+                flex-shrink: 0;
+            }
+
+            .usage-box {
+                background: white;
+                border-radius: 14px;
+                padding: 14px 18px;
+                border: 1px solid #e2e8f0;
+                height: 100%;
+            }
+
+            .usage-label {
+                font-size: 13px;
+                color: #64748b;
+                margin-bottom: 4px;
+            }
+
+            .usage-value {
+                font-size: 18px;
+                font-weight: 700;
+                color: #0f172a;
+            }
+
+            .job-card {
+                border: none;
+                border-radius: 20px;
+                box-shadow: 0 8px 24px rgba(15, 23, 42, 0.07);
+                transition: all 0.22s ease;
+                overflow: hidden;
+            }
+
+            .job-card:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 14px 34px rgba(15, 23, 42, 0.11);
+            }
+
+            .rank-badge {
+                width: 42px;
+                height: 42px;
+                border-radius: 14px;
+                background: #eff6ff;
+                color: #2563eb;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-weight: 800;
+                font-size: 18px;
+                flex-shrink: 0;
+            }
+
+            .job-title {
+                font-size: 21px;
+                font-weight: 800;
+                color: #0f172a;
+                margin-bottom: 8px;
+            }
+
+            .company-name {
+                font-weight: 700;
+                color: #2563eb;
+                margin-bottom: 10px;
+            }
+
+            .job-info {
+                color: #64748b;
+                margin-bottom: 6px;
+                font-size: 15px;
+            }
+
+            .job-info i {
+                width: 22px;
+                color: #64748b;
+            }
+
+            .match-box {
+                min-width: 128px;
+                text-align: center;
+                background: #ecfdf5;
+                border: 1px solid #bbf7d0;
+                border-radius: 18px;
+                padding: 18px 14px;
+            }
+
+            .match-score {
+                font-size: 32px;
+                font-weight: 800;
+                color: #16a34a;
+                line-height: 1;
+                margin-bottom: 6px;
+            }
+
+            .match-text {
+                font-size: 13px;
+                color: #15803d;
+                font-weight: 700;
+            }
+
+            .skill-progress {
+                height: 10px;
+                border-radius: 999px;
+                background: #e2e8f0;
+                overflow: hidden;
+            }
+
+            .skill-progress-bar {
+                height: 100%;
+                border-radius: 999px;
+                background: linear-gradient(135deg, #2563eb, #7c3aed);
+            }
+
+            .btn-view-job {
+                border-radius: 12px;
+                padding: 10px 18px;
+                font-weight: 700;
+            }
+
+            .btn-back-cv {
+                border-radius: 12px;
+                padding: 10px 18px;
+                font-weight: 700;
+                background: #eef4ff;
+                color: #0d6efd;
+                border: 1px solid #cfe0ff;
+                text-decoration: none;
+            }
+
+            .btn-back-cv:hover {
+                background: #0d6efd;
+                color: white;
+            }
+
+            .empty-state {
+                border: none;
+                border-radius: 20px;
+                background: white;
+                box-shadow: 0 8px 24px rgba(15, 23, 42, 0.07);
+                padding: 44px;
+                text-align: center;
+            }
+
+            .empty-state i {
+                font-size: 48px;
+                color: #94a3b8;
+                margin-bottom: 14px;
+            }
+
+            .alert {
+                border-radius: 16px;
+            }
+
+            /*
+                Force active navbar về "CV của tôi"
+                Vì trang này thuộc luồng CV, không phải luồng Việc làm.
+            */
+            header a[href$="/cv"],
+            nav a[href$="/cv"],
+            .navbar a[href$="/cv"] {
+                background: #eef4ff !important;
+                color: #0d6efd !important;
+                font-weight: 700 !important;
+                border-radius: 10px;
+            }
+
+            @media (max-width: 768px) {
+                .page-title {
+                    font-size: 28px;
+                }
+
+                .job-main-row {
+                    flex-direction: column;
+                    gap: 18px;
+                }
+
+                .match-box {
+                    width: 100%;
+                }
+            }
+        </style>
+    </head>
+
+    <body>
+
+        <c:set var="activeMenu" value="cv" scope="request"/>
+        <jsp:include page="/view/public/header.jsp"/>
+
+        <div class="container recommend-page">
+
+            <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-3">
+                <div>
+                    <h1 class="page-title">
+                        <i class="bi bi-stars text-primary"></i>
+                        Gợi ý công việc từ CV
+                    </h1>
+                    <p class="page-subtitle">
+                        Hệ thống phân tích kỹ năng trong CV của bạn và gợi ý các công việc phù hợp nhất.
+                    </p>
+                </div>
+
+                <a href="${pageContext.request.contextPath}/cv" class="btn-back-cv">
+                    <i class="bi bi-arrow-left"></i>
+                    Quay lại CV của tôi
+                </a>
+            </div>
+
+            <div class="card ai-summary-card">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center gap-3 mb-4">
+                        <div class="ai-summary-icon">
+                            <i class="bi bi-cpu"></i>
+                        </div>
+
+                        <div>
+                            <h5 class="fw-bold mb-1">
+                                Phân tích CV để tìm việc phù hợp
+                            </h5>
+                            <div class="text-muted">
+                                Điểm phù hợp được tính dựa trên số kỹ năng trong CV trùng với kỹ năng mà công việc yêu cầu.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <div class="usage-box">
+                                <div class="usage-label">Gói hiện tại</div>
+                                <div class="usage-value">
+                                    ${empty packageName ? 'FREE' : packageName}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="usage-box">
+                                <div class="usage-label">Lượt dùng hôm nay</div>
+                                <div class="usage-value">
+                                    <c:choose>
+                                        <c:when test="${isUnlimited}">
+                                            Không giới hạn
+                                        </c:when>
+                                        <c:otherwise>
+                                            ${usedToday} / ${dailyLimit}
+                                        </c:otherwise>
+                                    </c:choose>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="usage-box">
+                                <div class="usage-label">Số việc làm hiển thị</div>
+                                <div class="usage-value">
+                                    <c:choose>
+                                        <c:when test="${isUnlimited}">
+                                            Tất cả phù hợp
+                                        </c:when>
+                                        <c:otherwise>
+                                            Top ${recommendLimit}
+                                        </c:otherwise>
+                                    </c:choose>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <c:if test="${not empty error}">
+                <div class="alert alert-danger shadow-sm">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                    ${error}
+                </div>
+
+                <div class="d-flex gap-2 flex-wrap">
+                    <a href="${pageContext.request.contextPath}/packages"
+                       class="btn btn-primary btn-view-job">
+                        <i class="bi bi-lightning-charge-fill"></i>
+                        Nâng cấp gói
+                    </a>
+
+                    <a href="${pageContext.request.contextPath}/cv"
+                       class="btn btn-outline-secondary btn-view-job">
+                        Quay lại CV của tôi
+                    </a>
+                </div>
+            </c:if>
+
+            <c:if test="${not empty results}">
+                <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3 mt-4">
+                    <h5 class="fw-bold mb-0">
+                        Top việc làm phù hợp nhất với CV của bạn
+                    </h5>
+
+                    <span class="badge rounded-pill text-bg-primary px-3 py-2">
+                        ${fn:length(results)} kết quả
+                    </span>
+                </div>
+            </c:if>
+
+            <c:if test="${empty results and empty error}">
+                <div class="empty-state">
+                    <i class="bi bi-search"></i>
+                    <h5 class="fw-bold">Chưa tìm thấy công việc phù hợp</h5>
+                    <p class="text-muted mb-0">
+                        CV của bạn có thể chưa được thêm kỹ năng, hoặc hiện chưa có công việc nào có kỹ năng tương ứng.
+                    </p>
+                </div>
+            </c:if>
+
+            <c:forEach var="item" items="${results}" varStatus="loop">
+
+                <div class="card job-card mb-3">
+                    <div class="card-body p-4">
+
+                        <div class="d-flex justify-content-between align-items-start job-main-row">
+
+                            <div class="d-flex gap-3">
+                                <div class="rank-badge">
+                                    ${loop.index + 1}
+                                </div>
+
+                                <div>
+                                    <div class="job-title">
+                                        ${item.level}
+                                    </div>
+
+                                    <div class="company-name">
+                                        <i class="bi bi-building"></i>
+                                        ${item.companyName}
+                                    </div>
+
+                                    <div class="job-info">
+                                        <i class="bi bi-geo-alt"></i>
+                                        ${item.location}
+                                    </div>
+
+                                    <div class="job-info">
+                                        <i class="bi bi-cash-stack"></i>
+                                        ${item.salary}
+                                    </div>
+
+                                    <div class="job-info">
+                                        <i class="bi bi-briefcase"></i>
+                                        ${item.experience}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="match-box">
+                                <div class="match-score">
+                                    ${item.matchScore}%
+                                </div>
+                                <div class="match-text">
+                                    Phù hợp
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <hr class="my-4">
+
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between mb-2">
+                                <strong>
+                                    Kỹ năng phù hợp
+                                </strong>
+
+                                <span class="text-muted">
+                                    ${item.matchedSkillCount} / ${item.totalJobSkills}
+                                </span>
+                            </div>
+
+                            <div class="skill-progress">
+                                <div class="skill-progress-bar"
+                                     style="width: ${item.matchScore}%;">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-2 flex-wrap">
+                            <a href="${pageContext.request.contextPath}/job/detail?id=${item.jobId}"
+                               class="btn btn-outline-primary btn-view-job">
+                                <i class="bi bi-eye"></i>
+                                Xem chi tiết công việc
+                            </a>
+
+                            <a href="${pageContext.request.contextPath}/candidate/apply?jobId=${item.jobId}&cvId=${cvId}"
+                               class="btn btn-primary btn-view-job">
+                                <i class="bi bi-send"></i>
+                                Ứng tuyển ngay
+                            </a>
+                        </div>
+
+                    </div>
+                </div>
+
+            </c:forEach>
+
+        </div>
+
+        <jsp:include page="/view/public/notify.jsp"/>
+
+
+
+    </body>
+</html>
