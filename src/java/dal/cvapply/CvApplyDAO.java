@@ -183,6 +183,7 @@ public class CvApplyDAO extends DAO {
                        is_reading,
                        apply_type,
                        status,
+                       attachment_url,
                        apply_at
                 FROM tb_cv_apply
                 WHERE job_id = ?
@@ -365,6 +366,7 @@ public class CvApplyDAO extends DAO {
         application.setIsReading(rs.wasNull() ? null : reading);
         application.setApplyType(parseApplyType(rs.getString("apply_type")));
         application.setStatus(parseApplyStatus(rs.getString("status")));
+        application.setAttachmentUrl(rs.getString("attachment_url"));
 
         Timestamp applyAt = rs.getTimestamp("apply_at");
         if (applyAt != null) {

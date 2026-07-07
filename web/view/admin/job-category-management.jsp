@@ -113,6 +113,24 @@
                                 </label>
 
                                 <label class="job-category-select-control">
+                                    <i class="bi bi-tags job-category-control-icon"></i>
+                                    <select name="categoryType"
+                                            class="job-category-filter-select js-job-category-auto-submit"
+                                            aria-label="Loại danh mục">
+                                        <option value="" ${empty categoryTypeParam ? 'selected' : ''}>
+                                            Tất cả loại danh mục
+                                        </option>
+                                        <option value="TECHNICAL" ${categoryTypeParam == 'TECHNICAL' ? 'selected' : ''}>
+                                            Technical Skill
+                                        </option>
+                                        <option value="LANGUAGE" ${categoryTypeParam == 'LANGUAGE' ? 'selected' : ''}>
+                                            Language
+                                        </option>
+                                    </select>
+                                    <i class="bi bi-chevron-down job-category-select-chevron"></i>
+                                </label>
+
+                                <label class="job-category-select-control">
                                     <i class="bi bi-sort-down job-category-control-icon"></i>
                                     <select name="sort"
                                             class="job-category-filter-select js-job-category-auto-submit"
@@ -153,7 +171,7 @@
                                     <tr>
                                         <th class="job-category-index-column">STT</th>
                                         <th class="job-category-name-column">Tên danh mục nghề nghiệp</th>
-                                        <th class="job-category-description-column">Mô tả</th>
+                                        <th class="job-category-description-column">Mô tả danh mục</th>
                                         <th class="job-category-status-column">Trạng thái</th>
                                         <th class="job-category-action-column">Hành động</th>
                                     </tr>
@@ -192,6 +210,8 @@
                                                     <c:param name="action" value="detail" />
                                                     <c:param name="id" value="${category.jobCategoryId}" />
                                                 </c:url>
+                                                <c:set var="rowCategoryType"
+                                                       value="${empty category.categoryType ? 'TECHNICAL' : category.categoryType}" />
                                                 <tr>
                                                     <td class="job-category-index">
                                                         <c:out value="${startItem + loop.index}" />
@@ -203,6 +223,16 @@
                                                                     <c:out value="${category.name}" />
                                                                 </c:when>
                                                                 <c:otherwise>Chưa cập nhật</c:otherwise>
+                                                            </c:choose>
+                                                        </div>
+                                                        <div class="job-category-type-label">
+                                                            <c:choose>
+                                                                <c:when test="${rowCategoryType == 'LANGUAGE'}">
+                                                                    (Language)
+                                                                </c:when>
+                                                                <c:otherwise>
+                                                                    (Technical Skill)
+                                                                </c:otherwise>
                                                             </c:choose>
                                                         </div>
                                                     </td>
@@ -280,6 +310,7 @@
                                                                     aria-label="Sửa danh mục nghề nghiệp"
                                                                     data-category-id="${fn:escapeXml(category.jobCategoryId)}"
                                                                     data-category-name="${fn:escapeXml(category.name)}"
+                                                                    data-category-type="${fn:escapeXml(rowCategoryType)}"
                                                                     data-description-source="categoryDescriptionData-${loop.index}"
                                                                     data-bs-toggle="modal"
                                                                     data-bs-target="#editCategoryModal">
@@ -323,11 +354,12 @@
                                                         <c:otherwise>
                                                             <c:url var="previousPageUrl"
                                                                    value="/admin/job-category-management">
-                                                                <c:param name="keyword" value="${keywordParam}" />
-                                                                <c:param name="status" value="${statusParam}" />
-                                                                <c:param name="sort" value="${sortParam}" />
-                                                                <c:param name="page" value="${currentPage - 1}" />
-                                                            </c:url>
+                                                                    <c:param name="keyword" value="${keywordParam}" />
+                                                                    <c:param name="status" value="${statusParam}" />
+                                                                    <c:param name="categoryType" value="${categoryTypeParam}" />
+                                                                    <c:param name="sort" value="${sortParam}" />
+                                                                    <c:param name="page" value="${currentPage - 1}" />
+                                                                </c:url>
                                                             <a href="${previousPageUrl}"
                                                                class="job-category-page-link"
                                                                aria-label="Trang trước">
@@ -354,13 +386,14 @@
                                                                         </span>
                                                                     </c:when>
                                                                     <c:otherwise>
-                                                                        <c:url var="pageUrl"
-                                                                               value="/admin/job-category-management">
-                                                                            <c:param name="keyword" value="${keywordParam}" />
-                                                                            <c:param name="status" value="${statusParam}" />
-                                                                            <c:param name="sort" value="${sortParam}" />
-                                                                            <c:param name="page" value="${pageNumber}" />
-                                                                        </c:url>
+                                                                            <c:url var="pageUrl"
+                                                                                   value="/admin/job-category-management">
+                                                                                <c:param name="keyword" value="${keywordParam}" />
+                                                                                <c:param name="status" value="${statusParam}" />
+                                                                                <c:param name="categoryType" value="${categoryTypeParam}" />
+                                                                                <c:param name="sort" value="${sortParam}" />
+                                                                                <c:param name="page" value="${pageNumber}" />
+                                                                            </c:url>
                                                                         <a href="${pageUrl}"
                                                                            class="job-category-page-link">
                                                                             <c:out value="${pageNumber}" />
@@ -383,6 +416,7 @@
                                                                    value="/admin/job-category-management">
                                                                 <c:param name="keyword" value="${keywordParam}" />
                                                                 <c:param name="status" value="${statusParam}" />
+                                                                <c:param name="categoryType" value="${categoryTypeParam}" />
                                                                 <c:param name="sort" value="${sortParam}" />
                                                                 <c:param name="page" value="${currentPage + 1}" />
                                                             </c:url>
@@ -410,6 +444,7 @@
                         <input type="hidden" name="action" value="create">
                         <input type="hidden" name="keyword" value="${fn:escapeXml(keywordParam)}">
                         <input type="hidden" name="status" value="${fn:escapeXml(statusParam)}">
+                        <input type="hidden" name="filterCategoryType" value="${fn:escapeXml(categoryTypeParam)}">
                         <input type="hidden" name="sort" value="${fn:escapeXml(sortParam)}">
                         <input type="hidden" name="page" value="${currentPage}">
 
@@ -457,6 +492,32 @@
                             </div>
 
                             <div class="job-category-field">
+                                <label for="createCategoryType" class="form-label">
+                                    Loại danh mục
+                                    <span class="job-category-required">*</span>
+                                </label>
+                                <select id="createCategoryType"
+                                        name="categoryType"
+                                        required
+                                        class="form-select ${not editMode && not empty fieldErrors.categoryType ? 'is-invalid' : ''}">
+                                    <option value="TECHNICAL" ${not editMode && categoryTypeValue != 'LANGUAGE' ? 'selected' : ''}>
+                                        Technical Skill
+                                    </option>
+                                    <option value="LANGUAGE" ${not editMode && categoryTypeValue == 'LANGUAGE' ? 'selected' : ''}>
+                                        Language
+                                    </option>
+                                </select>
+                                <c:if test="${not editMode && not empty fieldErrors.categoryType}">
+                                    <div class="invalid-feedback">
+                                        <c:out value="${fieldErrors.categoryType}" />
+                                    </div>
+                                </c:if>
+                                <div class="form-text">
+                                    Technical Skills được tính vào điểm kỹ năng kỹ thuật. Languages được tính vào điểm ngoại ngữ.
+                                </div>
+                            </div>
+
+                            <div class="job-category-field">
                                 <label for="createCategoryDescription" class="form-label">
                                     Mô tả
                                 </label>
@@ -492,6 +553,7 @@
                                value="${editMode ? fn:escapeXml(jobCategoryId) : ''}">
                         <input type="hidden" name="keyword" value="${fn:escapeXml(keywordParam)}">
                         <input type="hidden" name="status" value="${fn:escapeXml(statusParam)}">
+                        <input type="hidden" name="filterCategoryType" value="${fn:escapeXml(categoryTypeParam)}">
                         <input type="hidden" name="sort" value="${fn:escapeXml(sortParam)}">
                         <input type="hidden" name="page" value="${currentPage}">
 
@@ -535,6 +597,32 @@
                                 </c:if>
                                 <div class="form-text">
                                     Tối đa 255 ký tự và không được trùng với danh mục đã có.
+                                </div>
+                            </div>
+
+                            <div class="job-category-field">
+                                <label for="editCategoryType" class="form-label">
+                                    Loại danh mục
+                                    <span class="job-category-required">*</span>
+                                </label>
+                                <select id="editCategoryType"
+                                        name="categoryType"
+                                        required
+                                        class="form-select ${editMode && not empty fieldErrors.categoryType ? 'is-invalid' : ''}">
+                                    <option value="TECHNICAL" ${editMode && categoryTypeValue != 'LANGUAGE' ? 'selected' : ''}>
+                                        Technical Skill
+                                    </option>
+                                    <option value="LANGUAGE" ${editMode && categoryTypeValue == 'LANGUAGE' ? 'selected' : ''}>
+                                        Language
+                                    </option>
+                                </select>
+                                <c:if test="${editMode && not empty fieldErrors.categoryType}">
+                                    <div class="invalid-feedback">
+                                        <c:out value="${fieldErrors.categoryType}" />
+                                    </div>
+                                </c:if>
+                                <div class="form-text">
+                                    Technical Skills được tính vào điểm kỹ năng kỹ thuật. Languages được tính vào điểm ngoại ngữ.
                                 </div>
                             </div>
 
@@ -591,6 +679,7 @@
                             <input type="hidden" name="jobCategoryId" id="deactivateJobCategoryId">
                             <input type="hidden" name="keyword" value="${fn:escapeXml(keywordParam)}">
                             <input type="hidden" name="status" value="${fn:escapeXml(statusParam)}">
+                            <input type="hidden" name="categoryType" value="${fn:escapeXml(categoryTypeParam)}">
                             <input type="hidden" name="sort" value="${fn:escapeXml(sortParam)}">
                             <input type="hidden" name="page" value="${currentPage}">
                             <button type="submit" class="btn btn-danger">
@@ -626,6 +715,7 @@
                             <input type="hidden" name="jobCategoryId" id="activateJobCategoryId">
                             <input type="hidden" name="keyword" value="${fn:escapeXml(keywordParam)}">
                             <input type="hidden" name="status" value="${fn:escapeXml(statusParam)}">
+                            <input type="hidden" name="categoryType" value="${fn:escapeXml(categoryTypeParam)}">
                             <input type="hidden" name="sort" value="${fn:escapeXml(sortParam)}">
                             <input type="hidden" name="page" value="${currentPage}">
                             <button type="submit" class="btn btn-success">Kích hoạt lại</button>
@@ -665,6 +755,7 @@
                             <input type="hidden" name="jobCategoryId" id="deleteJobCategoryId">
                             <input type="hidden" name="keyword" value="${fn:escapeXml(keywordParam)}">
                             <input type="hidden" name="status" value="${fn:escapeXml(statusParam)}">
+                            <input type="hidden" name="categoryType" value="${fn:escapeXml(categoryTypeParam)}">
                             <input type="hidden" name="sort" value="${fn:escapeXml(sortParam)}">
                             <input type="hidden" name="page" value="${currentPage}">
                             <button type="submit" class="btn btn-danger">
@@ -708,6 +799,9 @@
                         trigger.dataset.categoryId || '';
                 document.getElementById('editCategoryName').value =
                         trigger.dataset.categoryName || '';
+                document.getElementById('editCategoryType').value =
+                        trigger.dataset.categoryType === 'LANGUAGE'
+                        ? 'LANGUAGE' : 'TECHNICAL';
                 document.getElementById('editCategoryDescription').value =
                         descriptionSource ? descriptionSource.value : '';
             });

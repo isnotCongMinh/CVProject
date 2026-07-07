@@ -84,7 +84,15 @@ public class RecruiterJobApplicationDetailController extends HttpServlet {
             boolean isUploadedCv
                     = application.getApplyType() == ApplyType.ATTACHED_CV;
             CvMatchResult matchResult = new CvMatchResultDAO()
-                    .getByCvApplyId(cvApplyId);
+                    .getByCvApplyIdAndJobId(cvApplyId,
+                            application.getJobId());
+            if (application.getScore() != null
+                    && (matchResult == null
+                    || matchResult.getTotalScore() == null)) {
+                System.err.println("AI Matching warning: tb_cv_apply.score exists but "
+                        + "tb_cv_match_results is missing for cvApplyId="
+                        + cvApplyId + ", jobId=" + application.getJobId());
+            }
 
             List<Skill> skills = Collections.emptyList();
             List<WorkExperienceApply> workExperiences = Collections.emptyList();
