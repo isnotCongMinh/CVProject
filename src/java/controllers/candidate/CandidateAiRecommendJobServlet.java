@@ -28,7 +28,6 @@ public class CandidateAiRecommendJobServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-
         HttpSession session = request.getSession(false);
 
         if (session == null || session.getAttribute("user") == null) {
@@ -37,6 +36,8 @@ public class CandidateAiRecommendJobServlet extends HttpServlet {
         }
 
         User user = (User) session.getAttribute("user");
+
+        String cvId = request.getParameter("cvId");
 
         CandidateDAO candidateDAO = new CandidateDAO();
         Candidate candidate = candidateDAO.getCandidateDetailByUserId(user.getUserId());
@@ -50,14 +51,10 @@ public class CandidateAiRecommendJobServlet extends HttpServlet {
 
         String candidateId = candidate.getCandidateId();
 
-        if (candidateId == null || candidateId.trim().isEmpty()) {
-            request.setAttribute("error", "Không tìm thấy thông tin candidate.");
-            request.getRequestDispatcher("/view/candidate/ai-recommend-jobs.jsp")
-                    .forward(request, response);
+        if (!recommendDAO.isCvOwnedByCandidate(cvId, candidateId)) {
+            response.sendError(HttpServletResponse.SC_FORBIDDEN, "Bạn không có quyền dùng CV này.");
             return;
         }
-
-        String cvId = request.getParameter("cvId");
 
         if (cvId == null || cvId.trim().isEmpty()) {
             request.setAttribute("error", "Không tìm thấy CV để gợi ý việc làm.");
@@ -66,12 +63,10 @@ public class CandidateAiRecommendJobServlet extends HttpServlet {
             return;
         }
 
-        cvId = cvId.trim();
-
-        boolean owned = recommendDAO.isCvOwnedByCandidate(cvId, candidateId);
-
-        if (!owned) {
-            response.sendError(HttpServletResponse.SC_FORBIDDEN, "Bạn không có quyền dùng CV này.");
+        if (candidateId == null || candidateId.trim().isEmpty()) {
+            request.setAttribute("error", "Không tìm thấy thông tin candidate.");
+            request.getRequestDispatcher("/view/candidate/ai-recommend-jobs.jsp")
+                    .forward(request, response);
             return;
         }
 
@@ -82,7 +77,8 @@ public class CandidateAiRecommendJobServlet extends HttpServlet {
         }
 
         String packageId = config.getPackageId();
-        boolean isFree = packageId == null;
+
+        boolean isFree = (packageId == null);
 
         int dailyLimit;
         int recommendLimit;
@@ -91,7 +87,13 @@ public class CandidateAiRecommendJobServlet extends HttpServlet {
             dailyLimit = 1;
             recommendLimit = 3;
         } else {
-            dailyLimit = -1;
+            /*
+        Gói trả phí:
+        - Không giới hạn số lần dùng
+        - Nếu recommend_limit trong DB > 0 thì dùng theo DB
+        - Nếu recommend_limit = 0 hoặc NULL thì cho lấy nhiều job
+             */
+            dailyLimit = -1; // -1 nghĩa là không giới hạn
 
             if (config.getRecommendLimit() > 0) {
                 recommendLimit = config.getRecommendLimit();
@@ -102,12 +104,14 @@ public class CandidateAiRecommendJobServlet extends HttpServlet {
 
         int usedToday = usageDAO.countTodayUsage(candidateId, packageId);
 
+        /*
+    Chỉ chặn lượt đối với FREE.
+    Gói trả phí thì bỏ qua check limit.
+         */
         if (isFree && usedToday >= dailyLimit) {
             request.setAttribute("error",
                     "Bạn đã dùng hết 1 lượt AI Recommend Jobs miễn phí hôm nay. Hãy quay lại vào ngày mai hoặc nâng cấp gói để dùng thêm.");
 
-            request.setAttribute("cvId", cvId);
-            request.setAttribute("candidateId", candidateId);
             request.setAttribute("usedToday", Math.min(usedToday, dailyLimit));
             request.setAttribute("dailyLimit", dailyLimit);
             request.setAttribute("recommendLimit", recommendLimit);
