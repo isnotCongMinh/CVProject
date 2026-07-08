@@ -17,6 +17,9 @@ public class CvApply {
     private String phoneNumber;
     private String email;
     private String website;
+    private String linkedinUrl;
+    private String githubUrl;
+    private String portfolioUrl;
     private String address;
     private String careerObjective;
     private String hobby;
@@ -134,6 +137,30 @@ public class CvApply {
 
     public void setWebsite(String website) {
         this.website = website;
+    }
+
+    public String getLinkedinUrl() {
+        return linkedinUrl;
+    }
+
+    public void setLinkedinUrl(String linkedinUrl) {
+        this.linkedinUrl = linkedinUrl;
+    }
+
+    public String getGithubUrl() {
+        return githubUrl;
+    }
+
+    public void setGithubUrl(String githubUrl) {
+        this.githubUrl = githubUrl;
+    }
+
+    public String getPortfolioUrl() {
+        return portfolioUrl;
+    }
+
+    public void setPortfolioUrl(String portfolioUrl) {
+        this.portfolioUrl = portfolioUrl;
     }
 
     public String getAddress() {

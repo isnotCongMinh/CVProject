@@ -13,6 +13,8 @@ public class CvExtractedData {
     private List<String> softSkills;
     private List<String> certificates;
     private String summary;
+    private String extractionSource;
+    private String extractionErrorMessage;
 
     public CvExtractedData() {
     }
@@ -87,5 +89,21 @@ public class CvExtractedData {
 
     public void setSummary(String summary) {
         this.summary = summary;
+    }
+
+    public String getExtractionSource() {
+        return extractionSource;
+    }
+
+    public void setExtractionSource(String extractionSource) {
+        this.extractionSource = extractionSource;
+    }
+
+    public String getExtractionErrorMessage() {
+        return extractionErrorMessage;
+    }
+
+    public void setExtractionErrorMessage(String extractionErrorMessage) {
+        this.extractionErrorMessage = extractionErrorMessage;
     }
 }

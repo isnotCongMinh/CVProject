@@ -143,14 +143,19 @@ public class CvMatchingService {
 
         Job job = getJob(jobId);
         List<Skill> jobSkills = getJobSkills(jobId);
+        validateExtractedDataForScoring(extractedData);
         ScoringInput scoringInput = convertExtractedDataToScoringInput(
                 cvApply.getCvId(), extractedData);
-        return calculateRuleBased(job, cvApply, jobSkills,
+        CvMatchResult result = calculateRuleBased(job, cvApply, jobSkills,
                 scoringInput.cvSkills,
                 scoringInput.experiences,
                 scoringInput.projects,
                 scoringInput.educations,
                 new ArrayList<>());
+        result.setAiSummary(prefixExtractionSource(
+                result.getAiSummary(), extractedData));
+        result.setErrorMessage(buildExtractionErrorMessage(extractedData));
+        return result;
     }
 
     /**
@@ -284,7 +289,7 @@ public class CvMatchingService {
     }
 
     /**
-     * Converts mock AI-extracted CV data into the existing rule-based scoring
+     * Converts AI-extracted CV data into the existing rule-based scoring
      * input objects. Soft skills and certificates are intentionally excluded
      * from scoring.
      */
@@ -305,6 +310,93 @@ public class CvMatchingService {
         input.projects.addAll(convertProjects(
                 cvApplyId, safeData.getProjects()));
         return input;
+    }
+
+    private static void validateExtractedDataForScoring(
+            CvExtractedData extractedData) {
+        if (extractedData == null) {
+            throw new IllegalArgumentException(
+                    "Gemini did not return enough CV data for scoring.");
+        }
+        if (hasAnyText(extractedData.getTechnicalSkills())
+                || hasPositiveExperience(extractedData.getYearsOfExperience())
+                || hasAnyProjectEvidence(extractedData.getProjects())
+                || trimToNull(extractedData.getEducationLevel()) != null
+                || trimToNull(extractedData.getEducationMajor()) != null
+                || hasAnyLanguageEvidence(extractedData.getLanguages())) {
+            return;
+        }
+        throw new IllegalArgumentException(
+                "Gemini did not return enough CV data for scoring.");
+    }
+
+    private static boolean hasPositiveExperience(Double yearsOfExperience) {
+        return yearsOfExperience != null && yearsOfExperience > 0.0;
+    }
+
+    private static boolean hasAnyText(List<String> values) {
+        for (String value : safeList(values)) {
+            if (trimToNull(value) != null) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean hasAnyProjectEvidence(
+            List<ProjectExperienceData> projects) {
+        for (ProjectExperienceData project : safeList(projects)) {
+            if (project == null) {
+                continue;
+            }
+            if (trimToNull(project.getName()) != null
+                    || trimToNull(project.getDescription()) != null
+                    || trimToNull(project.getRole()) != null
+                    || hasAnyText(project.getTechnologies())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean hasAnyLanguageEvidence(
+            List<LanguageData> languages) {
+        for (LanguageData language : safeList(languages)) {
+            if (language == null) {
+                continue;
+            }
+            if (trimToNull(language.getName()) != null
+                    || trimToNull(language.getLevel()) != null
+                    || trimToNull(language.getEvidence()) != null) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static String prefixExtractionSource(
+            String aiSummary, CvExtractedData extractedData) {
+        String extractionSource = trimToNull(extractedData == null
+                ? null : extractedData.getExtractionSource());
+        if (extractionSource == null) {
+            return aiSummary;
+        }
+
+        String prefix = "[EXTRACTION_SOURCE=" + extractionSource + "]";
+        String normalizedSummary = trimToNull(aiSummary);
+        if (normalizedSummary == null) {
+            return prefix;
+        }
+        if (normalizedSummary.startsWith("[EXTRACTION_SOURCE=")) {
+            return normalizedSummary;
+        }
+        return prefix + " " + normalizedSummary;
+    }
+
+    private static String buildExtractionErrorMessage(
+            CvExtractedData extractedData) {
+        return trimToNull(extractedData == null
+                ? null : extractedData.getExtractionErrorMessage());
     }
 
     private static List<Skill> convertTechnicalSkills(List<String> values) {
