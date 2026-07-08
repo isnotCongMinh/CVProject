@@ -1,5 +1,7 @@
 package model;
 
+import java.util.List;
+
 public class JobMatchResult {
 
     private String jobId;
@@ -13,10 +15,17 @@ public class JobMatchResult {
     private int matchedSkillCount;
     private double matchScore;
 
+    private List<String> matchedSkills;
+    private List<String> missingSkills;
+
+    private String aiSummary;
+    private String aiStrengths;
+    private String aiImprovements;
+
     public JobMatchResult() {
     }
 
-    public JobMatchResult(String jobId, String companyName, String location, String salary, String experience, String level, int totalJobSkills, int matchedSkillCount, double matchScore) {
+    public JobMatchResult(String jobId, String companyName, String location, String salary, String experience, String level, int totalJobSkills, int matchedSkillCount, double matchScore, List<String> matchedSkills, List<String> missingSkills, String aiSummary, String aiStrengths, String aiImprovements) {
         this.jobId = jobId;
         this.companyName = companyName;
         this.location = location;
@@ -26,9 +35,53 @@ public class JobMatchResult {
         this.totalJobSkills = totalJobSkills;
         this.matchedSkillCount = matchedSkillCount;
         this.matchScore = matchScore;
+        this.matchedSkills = matchedSkills;
+        this.missingSkills = missingSkills;
+        this.aiSummary = aiSummary;
+        this.aiStrengths = aiStrengths;
+        this.aiImprovements = aiImprovements;
     }
-    
-    
+
+    public String getAiSummary() {
+        return aiSummary;
+    }
+
+    public void setAiSummary(String aiSummary) {
+        this.aiSummary = aiSummary;
+    }
+
+    public String getAiStrengths() {
+        return aiStrengths;
+    }
+
+    public void setAiStrengths(String aiStrengths) {
+        this.aiStrengths = aiStrengths;
+    }
+
+    public String getAiImprovements() {
+        return aiImprovements;
+    }
+
+    public void setAiImprovements(String aiImprovements) {
+        this.aiImprovements = aiImprovements;
+    }
+
+
+    public List<String> getMatchedSkills() {
+        return matchedSkills;
+    }
+
+    public void setMatchedSkills(List<String> matchedSkills) {
+        this.matchedSkills = matchedSkills;
+    }
+
+    public List<String> getMissingSkills() {
+        return missingSkills;
+    }
+
+    public void setMissingSkills(List<String> missingSkills) {
+        this.missingSkills = missingSkills;
+    }
 
     public String getJobId() {
         return jobId;

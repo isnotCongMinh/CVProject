@@ -131,26 +131,105 @@
             }
 
             .match-box {
-                min-width: 128px;
+                min-width: 150px;
                 text-align: center;
-                background: #ecfdf5;
-                border: 1px solid #bbf7d0;
-                border-radius: 18px;
-                padding: 18px 14px;
+                background: transparent;
+                border: none;
+                padding: 0;
+                display: flex;
+                justify-content: center;
             }
 
-            .match-score {
-                font-size: 32px;
-                font-weight: 800;
-                color: #16a34a;
+            .score-octagon {
+                --score: 0;
+                --score-color: #72bf44;
+                --track-color: #dfe3e6;
+
+                width: 118px;
+                height: 118px;
+                position: relative;
+
+                clip-path: polygon(
+                    30% 0%,
+                    70% 0%,
+                    100% 30%,
+                    100% 70%,
+                    70% 100%,
+                    30% 100%,
+                    0% 70%,
+                    0% 30%
+                    );
+
+                background:
+                    conic-gradient(
+                    from -90deg,
+                    var(--score-color) calc(var(--score) * 1%),
+                    var(--track-color) 0
+                    );
+
+                display: flex;
+                align-items: center;
+                justify-content: center;
+
+                filter: drop-shadow(0 4px 5px rgba(15, 23, 42, 0.14));
+            }
+
+            .score-octagon::before {
+                content: "";
+                position: absolute;
+                inset: 9px;
+
+                background: white;
+
+                clip-path: polygon(
+                    30% 0%,
+                    70% 0%,
+                    100% 30%,
+                    100% 70%,
+                    70% 100%,
+                    30% 100%,
+                    0% 70%,
+                    0% 30%
+                    );
+            }
+
+            .score-octagon::after {
+                content: "";
+                position: absolute;
+                inset: 15px;
+
+                border: 3px solid #edf0f2;
+
+                clip-path: polygon(
+                    30% 0%,
+                    70% 0%,
+                    100% 30%,
+                    100% 70%,
+                    70% 100%,
+                    30% 100%,
+                    0% 70%,
+                    0% 30%
+                    );
+            }
+
+            .score-content {
+                position: relative;
+                z-index: 2;
+                text-align: center;
+            }
+
+            .score-percent {
+                font-size: 27px;
+                font-weight: 900;
+                color: #72bf44;
                 line-height: 1;
-                margin-bottom: 6px;
             }
 
-            .match-text {
-                font-size: 13px;
-                color: #15803d;
+            .score-label {
+                margin-top: 5px;
+                font-size: 12px;
                 font-weight: 700;
+                color: #7dbd45;
             }
 
             .skill-progress {
@@ -232,6 +311,55 @@
                 .match-box {
                     width: 100%;
                 }
+            }
+
+            .skill-section {
+                background: #f8fafc;
+                border-radius: 16px;
+                padding: 16px;
+                border: 1px solid #e2e8f0;
+            }
+
+            .skill-title {
+                font-size: 14px;
+                font-weight: 800;
+                margin-bottom: 8px;
+                display: flex;
+                align-items: center;
+                gap: 7px;
+            }
+
+            .skill-badge-list {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+
+            .skill-badge {
+                display: inline-flex;
+                align-items: center;
+                padding: 7px 12px;
+                border-radius: 999px;
+                font-size: 13px;
+                font-weight: 700;
+            }
+
+            .skill-badge.matched {
+                background: #ecfdf5;
+                color: #15803d;
+                border: 1px solid #bbf7d0;
+            }
+
+            .skill-badge.missing {
+                background: #fff1f2;
+                color: #be123c;
+                border: 1px solid #fecdd3;
+            }
+
+            .skill-badge.perfect {
+                background: #eff6ff;
+                color: #2563eb;
+                border: 1px solid #bfdbfe;
             }
         </style>
     </head>
@@ -404,11 +532,15 @@
                             </div>
 
                             <div class="match-box">
-                                <div class="match-score">
-                                    ${item.matchScore}%
-                                </div>
-                                <div class="match-text">
-                                    Phù hợp
+                                <div class="score-octagon" style="--score:${item.matchScore};">
+                                    <div class="score-content">
+                                        <div class="score-percent">
+                                            ${item.matchScore}%
+                                        </div>
+                                        <div class="score-label">
+                                            Match
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
 
@@ -432,6 +564,52 @@
                                      style="width: ${item.matchScore}%;">
                                 </div>
                             </div>
+                        </div>
+
+                        <div class="skill-section mt-3">
+
+                            <div class="mb-3">
+                                <div class="skill-title text-success">
+                                    <i class="bi bi-check-circle-fill"></i>
+                                    Kỹ năng phù hợp
+                                </div>
+
+                                <div class="skill-badge-list">
+                                    <c:forEach var="skill" items="${item.matchedSkills}">
+                                        <span class="skill-badge matched">
+                                            ${skill}
+                                        </span>
+                                    </c:forEach>
+
+                                    <c:if test="${empty item.matchedSkills}">
+                                        <span class="text-muted">
+                                            Chưa có kỹ năng nào trùng.
+                                        </span>
+                                    </c:if>
+                                </div>
+                            </div>
+
+                            <div>
+                                <div class="skill-title text-danger">
+                                    <i class="bi bi-exclamation-circle-fill"></i>
+                                    Kỹ năng còn thiếu
+                                </div>
+
+                                <div class="skill-badge-list">
+                                    <c:forEach var="skill" items="${item.missingSkills}">
+                                        <span class="skill-badge missing">
+                                            ${skill}
+                                        </span>
+                                    </c:forEach>
+
+                                    <c:if test="${empty item.missingSkills}">
+                                        <span class="skill-badge perfect">
+                                            Đã đáp ứng đủ kỹ năng yêu cầu
+                                        </span>
+                                    </c:if>
+                                </div>
+                            </div>
+
                         </div>
 
                         <div class="d-flex gap-2 flex-wrap">
