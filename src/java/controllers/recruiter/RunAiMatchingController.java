@@ -17,7 +17,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
 import model.CvExtractedData;
 import model.CvMatchResult;
 import model.User;
@@ -99,12 +98,13 @@ public class RunAiMatchingController extends HttpServlet {
                     failedCount++;
                     System.err.println("AI Matching failed for cvApplyId="
                             + application.getCvId() + ": " + e.getMessage());
-                    saveFailureResult(matchResultDAO, jobId, application, e);
                 }
             }
 
+            int totalMatched = systemMatchedCount + attachedMatchedCount;
             String status = failedCount == 0 && skippedCount == 0
-                    ? "success" : "partial";
+                    ? "success"
+                    : totalMatched > 0 ? "partial" : "error";
             redirectToApplications(request, response, jobId, status,
                     systemMatchedCount, attachedMatchedCount,
                     skippedCount, failedCount);
@@ -128,7 +128,7 @@ public class RunAiMatchingController extends HttpServlet {
     }
 
     /**
-     * Handles attached PDF CVs by extracting text, running the mock AI
+     * Handles attached PDF CVs by extracting text, running Gemini
      * extraction layer, and then sending normalized data to rule-based scoring.
      */
     private boolean handleAttachedCvMatching(HttpServletRequest request,
@@ -144,7 +144,7 @@ public class RunAiMatchingController extends HttpServlet {
         }
 
         CvExtractedData extractedData = extractionService.extractCvData(
-                rawText, "jobId=" + jobId);
+                rawText, "jobId=" + jobId, application.getCvId());
         CvMatchResult result = matchingService.matchExtractedCv(
                 jobId, application, extractedData);
         return saveSuccessfulResult(cvApplyDAO, matchResultDAO,
@@ -171,27 +171,6 @@ public class RunAiMatchingController extends HttpServlet {
                         application.getCvId(),
                         result.getTotalScore());
         return resultSaved && scoreUpdated;
-    }
-
-    private void saveFailureResult(CvMatchResultDAO matchResultDAO,
-            String jobId, CvApply application, Exception exception) {
-        try {
-            CvMatchResult failure = new CvMatchResult();
-            failure.setMatchResultId(UUID.randomUUID().toString());
-            failure.setCvApplyId(application.getCvId());
-            failure.setJobId(jobId);
-            failure.setMatchedSkills("");
-            failure.setMissingSkills("");
-            failure.setStrengths("");
-            failure.setWeaknesses("");
-            failure.setAiSummary("");
-            failure.setRecommendation("");
-            failure.setStatus("ERROR");
-            failure.setErrorMessage(limitMessage(exception.getMessage()));
-            matchResultDAO.saveOrUpdate(failure);
-        } catch (RuntimeException ignored) {
-            // Continue matching the remaining applications in the batch.
-        }
     }
 
     private File resolveAttachedCvFile(HttpServletRequest request,
@@ -318,15 +297,6 @@ public class RunAiMatchingController extends HttpServlet {
                 + "&failed=" + failed
                 + "&unprocessed=" + unprocessed;
         response.sendRedirect(url);
-    }
-
-    private String limitMessage(String value) {
-        if (value == null || value.isBlank()) {
-            return "Không thể phân tích CV bằng bộ quy tắc.";
-        }
-        String trimmed = value.trim();
-        return trimmed.length() <= 1000
-                ? trimmed : trimmed.substring(0, 1000);
     }
 
     private String trimToNull(String value) {
