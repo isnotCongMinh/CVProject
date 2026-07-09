@@ -254,7 +254,6 @@ public class RecruiterCreateJobController extends HttpServlet {
 
             request.getRequestDispatcher("/view/recruiter/createjob.jsp").forward(request, response
             );
-
         }
 
     }

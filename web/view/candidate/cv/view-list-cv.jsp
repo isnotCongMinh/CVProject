@@ -203,6 +203,12 @@
 
                                         <div class="d-grid gap-2">
 
+                                            <a href="${pageContext.request.contextPath}/candidate/ai-recommend-jobs?cvId=${cv.cvId}"
+                                               class="btn-ai-match js-ai-recommend">
+                                                <i class="bi bi-stars"></i>
+                                                <span>AI gợi ý việc làm</span>
+                                            </a>
+
                                             <a href="detail-cv?id=${cv.cvId}" class="btn rounded-3" style="background:#eff6ff;
                                                color:#2563eb;">
 
@@ -304,6 +310,103 @@
             </div>
         </c:if>
         <%@ include file="./../../public/notify.jsp" %>
+        <!-- AI Loading Overlay -->
+        <div id="aiLoadingOverlay" class="ai-loading-overlay">
+            <div class="ai-loading-card">
+
+                <div class="ai-loading-icon">
+                    <i class="bi bi-stars"></i>
+                </div>
+
+                <h3 class="ai-loading-title">
+                    AI đang phân tích CV của bạn
+                </h3>
+
+                <p class="ai-loading-subtitle">
+                    Vui lòng chờ trong giây lát, hệ thống đang tìm những công việc phù hợp nhất.
+                </p>
+
+                <div class="ai-loading-spinner"></div>
+
+                <div class="ai-step-list">
+
+                    <div class="ai-step active" id="step1">
+                        <i class="bi bi-file-earmark-person"></i>
+                        <span>Đang đọc thông tin CV...</span>
+                    </div>
+
+                    <div class="ai-step" id="step2">
+                        <i class="bi bi-tools"></i>
+                        <span>Đang phân tích kỹ năng của bạn...</span>
+                    </div>
+
+                    <div class="ai-step" id="step3">
+                        <i class="bi bi-search"></i>
+                        <span>Đang tìm kiếm công việc phù hợp...</span>
+                    </div>
+
+                    <div class="ai-step" id="step4">
+                        <i class="bi bi-bar-chart-line"></i>
+                        <span>Đang chấm điểm mức độ phù hợp...</span>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+        <script>
+            document.addEventListener("DOMContentLoaded", function () {
+
+                const aiButtons = document.querySelectorAll(".js-ai-recommend");
+                const overlay = document.getElementById("aiLoadingOverlay");
+
+                const steps = [
+                    document.getElementById("step1"),
+                    document.getElementById("step2"),
+                    document.getElementById("step3"),
+                    document.getElementById("step4")
+                ];
+
+                aiButtons.forEach(function (button) {
+                    button.addEventListener("click", function (e) {
+                        e.preventDefault();
+
+                        const targetUrl = button.getAttribute("href");
+
+                        overlay.classList.add("show");
+
+                        let currentStep = 0;
+
+                        function updateStep() {
+                            steps.forEach(function (step, index) {
+                                step.classList.remove("active");
+
+                                if (index < currentStep) {
+                                    step.classList.add("done");
+                                }
+
+                                if (index === currentStep) {
+                                    step.classList.add("active");
+                                }
+                            });
+
+                            currentStep++;
+
+                            if (currentStep < steps.length) {
+                                setTimeout(updateStep, 700);
+                            } else {
+                                setTimeout(function () {
+                                    window.location.href = targetUrl;
+                                }, 600);
+                            }
+                        }
+
+                        updateStep();
+                    });
+                });
+
+            });
+        </script>
     </body>
 
 </html>

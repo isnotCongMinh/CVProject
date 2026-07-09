@@ -2,6 +2,7 @@ package model.cvapply;
 
 import enums.ApplyStatus;
 import enums.ApplyType;
+import enums.CvStatus;
 import java.time.LocalDateTime;
 
 public class CvApply {
@@ -16,6 +17,9 @@ public class CvApply {
     private String phoneNumber;
     private String email;
     private String website;
+    private String linkedinUrl;
+    private String githubUrl;
+    private String portfolioUrl;
     private String address;
     private String careerObjective;
     private String hobby;
@@ -23,6 +27,7 @@ public class CvApply {
     private Boolean isReading;
     private ApplyType applyType;
     private ApplyStatus status;
+    private CvStatus cvStatusSnapshot;
     private String attachmentUrl;
     private LocalDateTime applyAt;
     private LocalDateTime dateOfBirth;
@@ -134,6 +139,30 @@ public class CvApply {
         this.website = website;
     }
 
+    public String getLinkedinUrl() {
+        return linkedinUrl;
+    }
+
+    public void setLinkedinUrl(String linkedinUrl) {
+        this.linkedinUrl = linkedinUrl;
+    }
+
+    public String getGithubUrl() {
+        return githubUrl;
+    }
+
+    public void setGithubUrl(String githubUrl) {
+        this.githubUrl = githubUrl;
+    }
+
+    public String getPortfolioUrl() {
+        return portfolioUrl;
+    }
+
+    public void setPortfolioUrl(String portfolioUrl) {
+        this.portfolioUrl = portfolioUrl;
+    }
+
     public String getAddress() {
         return address;
     }
@@ -188,6 +217,14 @@ public class CvApply {
 
     public void setStatus(ApplyStatus status) {
         this.status = status;
+    }
+
+    public CvStatus getCvStatusSnapshot() {
+        return cvStatusSnapshot;
+    }
+
+    public void setCvStatusSnapshot(CvStatus cvStatusSnapshot) {
+        this.cvStatusSnapshot = cvStatusSnapshot;
     }
 
     public String getAttachmentUrl() {

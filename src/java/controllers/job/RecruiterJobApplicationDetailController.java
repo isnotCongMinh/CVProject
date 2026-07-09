@@ -36,6 +36,7 @@ import model.cvapply.EducationApply;
 import model.cvapply.ProjectApply;
 import model.cvapply.ReferenceApply;
 import model.cvapply.WorkExperienceApply;
+import utils.AiMatchingDisplayTextFormatter;
 import utils.RecruiterJobAccessUtils;
 
 @WebServlet(urlPatterns = {"/recruiter/job-application-detail"})
@@ -84,7 +85,15 @@ public class RecruiterJobApplicationDetailController extends HttpServlet {
             boolean isUploadedCv
                     = application.getApplyType() == ApplyType.ATTACHED_CV;
             CvMatchResult matchResult = new CvMatchResultDAO()
-                    .getByCvApplyId(cvApplyId);
+                    .getByCvApplyIdAndJobId(cvApplyId,
+                            application.getJobId());
+            if (application.getScore() != null
+                    && (matchResult == null
+                    || matchResult.getTotalScore() == null)) {
+                System.err.println("AI Matching warning: tb_cv_apply.score exists but "
+                        + "tb_cv_match_results is missing for cvApplyId="
+                        + cvApplyId + ", jobId=" + application.getJobId());
+            }
 
             List<Skill> skills = Collections.emptyList();
             List<WorkExperienceApply> workExperiences = Collections.emptyList();
@@ -98,17 +107,27 @@ public class RecruiterJobApplicationDetailController extends HttpServlet {
             String displayAvatarUrl = application.getAvatarUrl();
             String displayExpectedJobTitle = application.getExpectedJobTitle();
             String displayAddress = application.getAddress();
-            String displayWebsite = application.getWebsite();
+            String displayLinkedinUrl = null;
+            String displayGithubUrl = null;
+            String displayPortfolioUrl = application.getWebsite();
+
+            CandidateDAO candidateDAO = new CandidateDAO();
+            Candidate candidateProfile = candidateDAO
+                    .getCandidateById(application.getCandidateId());
+            User profileUser = candidateProfile == null
+                    || trimToNull(candidateProfile.getUserId()) == null
+                    ? null
+                    : candidateDAO.getUserById(candidateProfile.getUserId());
+
+            if (candidateProfile != null) {
+                displayLinkedinUrl = trimToNull(candidateProfile.getLinkedinUrl());
+                displayGithubUrl = trimToNull(candidateProfile.getGithubUrl());
+                displayPortfolioUrl = firstNonBlank(
+                        displayPortfolioUrl,
+                        candidateProfile.getPortfolioUrl());
+            }
 
             if (isUploadedCv) {
-                CandidateDAO candidateDAO = new CandidateDAO();
-                Candidate candidateProfile = candidateDAO
-                        .getCandidateById(application.getCandidateId());
-                User profileUser = candidateProfile == null
-                        || trimToNull(candidateProfile.getUserId()) == null
-                        ? null
-                        : candidateDAO.getUserById(candidateProfile.getUserId());
-
                 displayAvatarUrl = firstNonBlank(
                         profileUser == null ? null : profileUser.getAvatarUrl(),
                         displayAvatarUrl);
@@ -118,9 +137,6 @@ public class RecruiterJobApplicationDetailController extends HttpServlet {
                 displayAddress = firstNonBlank(
                         profileUser == null ? null : profileUser.getAddress(),
                         displayAddress);
-                displayWebsite = firstNonBlank(
-                        candidateProfile == null ? null : candidateProfile.getPortfolioUrl(),
-                        displayWebsite);
             } else {
                 skills = new SkillDAO().getSkillsByCvApplyId(cvApplyId);
                 workExperiences = new WorkExperienceApplyDAO().getByCvApplyId(cvApplyId);
@@ -132,6 +148,10 @@ public class RecruiterJobApplicationDetailController extends HttpServlet {
                 references = new ReferenceApplyDAO().getByCvApplyId(cvApplyId);
             }
 
+            application.setLinkedinUrl(displayLinkedinUrl);
+            application.setGithubUrl(displayGithubUrl);
+            application.setPortfolioUrl(displayPortfolioUrl);
+
             cvApplyDAO.markAsRead(cvApplyId, application.getJobId());
             application.setIsReading(true);
 
@@ -141,10 +161,22 @@ public class RecruiterJobApplicationDetailController extends HttpServlet {
             request.setAttribute("displayAvatarUrl", displayAvatarUrl);
             request.setAttribute("displayExpectedJobTitle", displayExpectedJobTitle);
             request.setAttribute("displayAddress", displayAddress);
-            request.setAttribute("displayWebsite", displayWebsite);
+            request.setAttribute("displayLinkedinUrl", displayLinkedinUrl);
+            request.setAttribute("displayGithubUrl", displayGithubUrl);
+            request.setAttribute("displayPortfolioUrl", displayPortfolioUrl);
             request.setAttribute("hasMatchingScore",
                     matchResult != null && matchResult.getTotalScore() != null);
             request.setAttribute("matchResult", matchResult);
+            request.setAttribute("displayMatchedSkills",
+                    AiMatchingDisplayTextFormatter.formatMatchedSkills(matchResult));
+            request.setAttribute("displayMissingSkills",
+                    AiMatchingDisplayTextFormatter.formatMissingSkills(matchResult));
+            request.setAttribute("displayStrengths",
+                    AiMatchingDisplayTextFormatter.formatStrengths(matchResult));
+            request.setAttribute("displayWeaknesses",
+                    AiMatchingDisplayTextFormatter.formatWeaknesses(matchResult));
+            request.setAttribute("displayAiSummary",
+                    AiMatchingDisplayTextFormatter.formatSummary(matchResult));
             request.setAttribute("skills", skills);
             request.setAttribute("workExperiences", workExperiences);
             request.setAttribute("educations", educations);
@@ -161,8 +193,12 @@ public class RecruiterJobApplicationDetailController extends HttpServlet {
                     DateTimeFormatter.ofPattern("MM/yyyy"));
             request.setAttribute("dateTimeFormatter",
                     DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm"));
-            request.setAttribute("websiteHref",
-                    resolveWebsite(displayWebsite));
+            request.setAttribute("linkedinHref",
+                    resolveWebsite(displayLinkedinUrl));
+            request.setAttribute("githubHref",
+                    resolveWebsite(displayGithubUrl));
+            request.setAttribute("portfolioHref",
+                    resolveWebsite(displayPortfolioUrl));
             request.setAttribute("attachmentHref",
                     isUploadedCv
                             ? resolveUploadedCvUrl(request, application.getAttachmentUrl())

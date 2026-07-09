@@ -137,29 +137,35 @@ public class AdminJobCategoryManagementServlet extends HttpServlet {
 
         String keyword = normalizeOptionalText(request.getParameter("keyword"));
         JobCategoryStatus statusFilter = parseStatusFilter(request.getParameter("status"));
+        String categoryTypeFilter = resolveListCategoryTypeFilter(request);
         String sortParam = normalizeSort(request.getParameter("sort"));
         int requestedPage = parsePage(request.getParameter("page"));
         boolean hasActiveFilters = keyword != null
                 || statusFilter != null
+                || categoryTypeFilter != null
                 || !"created_desc".equals(sortParam);
 
         request.setAttribute("keywordParam", keyword == null ? "" : keyword);
         request.setAttribute("statusParam",
                 statusFilter == null ? "" : statusFilter.getValue());
+        request.setAttribute("categoryTypeParam",
+                categoryTypeFilter == null ? "" : categoryTypeFilter);
         request.setAttribute("sortParam", sortParam);
         request.setAttribute("hasActiveFilters", hasActiveFilters);
 
         try {
             JobCategoryDAO jobCategoryDAO = new JobCategoryDAO();
             JobCategoryStatusSummary statusSummary
-                    = jobCategoryDAO.getStatusSummary(keyword, statusFilter);
+                    = jobCategoryDAO.getStatusSummary(
+                            keyword, statusFilter, categoryTypeFilter);
             int totalItems = statusSummary.getTotal();
             int totalPages = totalItems == 0 ? 0 : (totalItems + PAGE_SIZE - 1) / PAGE_SIZE;
             int currentPage = normalizeCurrentPage(requestedPage, totalPages);
             int offset = (currentPage - 1) * PAGE_SIZE;
 
             List<JobCategory> jobCategories = jobCategoryDAO
-                    .getListJobCategory(keyword, statusFilter, sortParam, offset, PAGE_SIZE);
+                    .getListJobCategory(keyword, statusFilter,
+                            categoryTypeFilter, sortParam, offset, PAGE_SIZE);
             int startItem = totalItems == 0 ? 0 : offset + 1;
             int endItem = Math.min(currentPage * PAGE_SIZE, totalItems);
 
@@ -198,7 +204,8 @@ public class AdminJobCategoryManagementServlet extends HttpServlet {
 
     private void showCreateForm(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        prepareForm(request, false, null, "", "", Collections.emptyMap());
+        prepareForm(request, false, null, "", "", JobCategory.TYPE_TECHNICAL,
+                Collections.emptyMap());
         request.setAttribute("showCreateCategoryModal", true);
         request.setAttribute("createCategoryRouteMode", true);
         showList(request, response);
@@ -220,7 +227,9 @@ public class AdminJobCategoryManagementServlet extends HttpServlet {
             }
 
             prepareForm(request, true, jobCategoryId, category.getName(),
-                    category.getDescription(), Collections.emptyMap());
+                    category.getDescription(),
+                    normalizeExistingCategoryType(category.getCategoryType()),
+                    Collections.emptyMap());
             request.setAttribute("showEditCategoryModal", true);
             request.setAttribute("editCategoryRouteMode", true);
             showList(request, response);
@@ -586,6 +595,8 @@ public class AdminJobCategoryManagementServlet extends HttpServlet {
     private void createCategory(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         String name = normalizeText(request.getParameter("name"));
+        String categoryType = normalizeExistingCategoryType(
+                request.getParameter("categoryType"));
         String description = normalizeOptionalText(request.getParameter("description"));
         Map<String, String> errors = validateName(name);
 
@@ -596,7 +607,8 @@ public class AdminJobCategoryManagementServlet extends HttpServlet {
             }
 
             if (!errors.isEmpty()) {
-                prepareForm(request, false, null, name, description, errors);
+                prepareForm(request, false, null, name, description,
+                        categoryType, errors);
                 request.setAttribute("showCreateCategoryModal", true);
                 showList(request, response);
                 return;
@@ -606,6 +618,7 @@ public class AdminJobCategoryManagementServlet extends HttpServlet {
             category.setJobCategoryId(UUID.randomUUID().toString());
             category.setName(name);
             category.setDescription(description);
+            category.setCategoryType(categoryType);
             category.setStatus(JobCategoryStatus.ACTIVE);
 
             if (!dao.insert(category)) {
@@ -615,7 +628,8 @@ public class AdminJobCategoryManagementServlet extends HttpServlet {
         } catch (RuntimeException e) {
             request.setAttribute("formError",
                     "Không thể thêm danh mục nghề nghiệp. Vui lòng thử lại.");
-            prepareForm(request, false, null, name, description, errors);
+            prepareForm(request, false, null, name, description,
+                    categoryType, errors);
             request.setAttribute("showCreateCategoryModal", true);
             showList(request, response);
         }
@@ -625,6 +639,9 @@ public class AdminJobCategoryManagementServlet extends HttpServlet {
             throws ServletException, IOException {
         String jobCategoryId = trimToNull(request.getParameter("jobCategoryId"));
         String name = normalizeText(request.getParameter("name"));
+        String submittedCategoryType = normalizeSubmittedCategoryType(
+                request.getParameter("categoryType"));
+        String categoryType = normalizeExistingCategoryType(submittedCategoryType);
         String description = normalizeOptionalText(request.getParameter("description"));
         Map<String, String> errors = validateName(name);
 
@@ -640,14 +657,14 @@ public class AdminJobCategoryManagementServlet extends HttpServlet {
                 response.sendRedirect(managementUrl(request) + "?error=not-found");
                 return;
             }
-
             if (!errors.containsKey("name")
                     && dao.existsByNameExcludingId(name, jobCategoryId)) {
                 errors.put("name", "Tên danh mục nghề nghiệp đã tồn tại.");
             }
 
             if (!errors.isEmpty()) {
-                prepareForm(request, true, jobCategoryId, name, description, errors);
+                prepareForm(request, true, jobCategoryId, name, description,
+                        categoryType, errors);
                 request.setAttribute("showEditCategoryModal", true);
                 showList(request, response);
                 return;
@@ -657,6 +674,7 @@ public class AdminJobCategoryManagementServlet extends HttpServlet {
             category.setJobCategoryId(jobCategoryId);
             category.setName(name);
             category.setDescription(description);
+            category.setCategoryType(categoryType);
 
             if (!dao.update(category)) {
                 response.sendRedirect(managementUrl(request) + "?error=not-found");
@@ -666,7 +684,8 @@ public class AdminJobCategoryManagementServlet extends HttpServlet {
         } catch (RuntimeException e) {
             request.setAttribute("formError",
                     "Không thể cập nhật danh mục nghề nghiệp. Vui lòng thử lại.");
-            prepareForm(request, true, jobCategoryId, name, description, errors);
+            prepareForm(request, true, jobCategoryId, name, description,
+                    categoryType, errors);
             request.setAttribute("showEditCategoryModal", true);
             showList(request, response);
         }
@@ -984,11 +1003,14 @@ public class AdminJobCategoryManagementServlet extends HttpServlet {
 
     private void prepareForm(HttpServletRequest request, boolean editMode,
             String jobCategoryId, String name, String description,
+            String categoryType,
             Map<String, String> fieldErrors) {
         request.setAttribute("editMode", editMode);
         request.setAttribute("jobCategoryId", jobCategoryId);
         request.setAttribute("nameValue", name == null ? "" : name);
         request.setAttribute("descriptionValue", description == null ? "" : description);
+        request.setAttribute("categoryTypeValue",
+                categoryType == null ? "" : categoryType);
         request.setAttribute("fieldErrors", fieldErrors);
     }
 
@@ -1000,6 +1022,35 @@ public class AdminJobCategoryManagementServlet extends HttpServlet {
             errors.put("name", "Tên danh mục nghề nghiệp không được vượt quá 255 ký tự.");
         }
         return errors;
+    }
+
+    private boolean isValidCategoryType(String categoryType) {
+        return JobCategory.TYPE_TECHNICAL.equals(categoryType)
+                || JobCategory.TYPE_LANGUAGE.equals(categoryType);
+    }
+
+    private String normalizeSubmittedCategoryType(String value) {
+        return normalizeText(value).toUpperCase(Locale.ROOT);
+    }
+
+    private String normalizeExistingCategoryType(String value) {
+        String normalized = normalizeSubmittedCategoryType(value);
+        return isValidCategoryType(normalized)
+                ? normalized : JobCategory.TYPE_TECHNICAL;
+    }
+
+    private String parseCategoryTypeFilter(String value) {
+        String normalized = normalizeSubmittedCategoryType(value);
+        return isValidCategoryType(normalized) ? normalized : null;
+    }
+
+    private String resolveListCategoryTypeFilter(HttpServletRequest request) {
+        String action = trimToNull(request.getParameter("action"));
+        if ("POST".equalsIgnoreCase(request.getMethod())
+                && ("create".equals(action) || "update".equals(action))) {
+            return parseCategoryTypeFilter(request.getParameter("filterCategoryType"));
+        }
+        return parseCategoryTypeFilter(request.getParameter("categoryType"));
     }
 
     private void applyFlashMessage(HttpServletRequest request) {
@@ -1195,6 +1246,12 @@ public class AdminJobCategoryManagementServlet extends HttpServlet {
         JobCategoryStatus statusFilter = parseStatusFilter(request.getParameter("status"));
         if (statusFilter != null) {
             appendQueryParameter(url, "status", statusFilter.getValue());
+        }
+
+        String categoryTypeFilter = parseCategoryTypeFilter(
+                request.getParameter("categoryType"));
+        if (categoryTypeFilter != null) {
+            appendQueryParameter(url, "categoryType", categoryTypeFilter);
         }
 
         appendQueryParameter(url, "sort",

@@ -47,6 +47,46 @@ public class CvMatchResultDAO extends DAO {
         }
     }
 
+    public CvMatchResult getByCvApplyIdAndJobId(String cvApplyId,
+            String jobId) {
+        String sql = """
+                SELECT match_result_id,
+                       cv_apply_id,
+                       job_id,
+                       total_score,
+                       skill_score,
+                       experience_score,
+                       project_score,
+                       education_score,
+                       language_score,
+                       matched_skills,
+                       missing_skills,
+                       strengths,
+                       weaknesses,
+                       ai_summary,
+                       recommendation,
+                       status,
+                       error_message,
+                       created_at,
+                       updated_at
+                FROM tb_cv_match_results
+                WHERE cv_apply_id = ?
+                  AND job_id = ?
+                """;
+
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, cvApplyId);
+            ps.setString(2, jobId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? mapResult(rs) : null;
+            }
+        } catch (SQLException e) {
+            status = e.getMessage();
+            throw new IllegalArgumentException(
+                    "KhÃ´ng thá»ƒ táº£i káº¿t quáº£ AI CV Matching.", e);
+        }
+    }
+
     public boolean insert(CvMatchResult result) {
         String sql = """
                 INSERT INTO tb_cv_match_results
@@ -89,6 +129,7 @@ public class CvMatchResultDAO extends DAO {
                     error_message = ?,
                     updated_at = GETDATE()
                 WHERE cv_apply_id = ?
+                  AND job_id = ?
                 """;
 
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
@@ -102,7 +143,8 @@ public class CvMatchResultDAO extends DAO {
     }
 
     public boolean saveOrUpdate(CvMatchResult result) {
-        CvMatchResult existing = getByCvApplyId(result.getCvApplyId());
+        CvMatchResult existing = getByCvApplyIdAndJobId(
+                result.getCvApplyId(), result.getJobId());
         if (existing == null) {
             return insert(result);
         }
@@ -133,7 +175,8 @@ public class CvMatchResultDAO extends DAO {
         ps.setString(index++, result.getStatus());
         ps.setString(index++, result.getErrorMessage());
         if (!inserting) {
-            ps.setString(index, result.getCvApplyId());
+            ps.setString(index++, result.getCvApplyId());
+            ps.setString(index, result.getJobId());
         }
     }
 

@@ -752,7 +752,8 @@
 }
 
 .job-application-section h2,
-.job-application-side-card h2 {
+.job-application-side-card h2,
+.application-links-section h3 {
     align-items: center;
     color: #0f172a;
     display: flex;
@@ -931,13 +932,15 @@
     padding-bottom: 0;
 }
 
-.job-application-info-list dt {
+.job-application-info-list dt,
+.application-link-label {
     color: #64748b;
     font-size: 12px;
     font-weight: 650;
 }
 
-.job-application-info-list dd {
+.job-application-info-list dd,
+.application-link-value {
     color: #0f172a;
     font-size: 13px;
     font-weight: 600;
@@ -952,6 +955,44 @@
 }
 
 .job-application-info-list a:hover {
+    text-decoration: underline;
+}
+
+.application-links-section {
+    border-top: 1px solid #e5e7eb;
+    margin-top: 20px;
+    padding-top: 18px;
+}
+
+.application-link-row {
+    align-items: start;
+    border-bottom: 1px solid #edf1f5;
+    display: grid;
+    gap: 8px;
+    grid-template-columns: 118px minmax(0, 1fr);
+    padding: 11px 0;
+}
+
+.application-link-row:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+}
+
+.application-link-value {
+    word-break: break-word;
+}
+
+.uploaded-cv-candidate-card .application-link-label {
+    color: #475569;
+    font-weight: 700;
+}
+
+.application-link-value a {
+    color: #2563eb;
+    text-decoration: none;
+}
+
+.application-link-value a:hover {
     text-decoration: underline;
 }
 
@@ -1017,11 +1058,6 @@
     padding-top: 0;
 }
 
-.uploaded-cv-candidate-card .job-application-info-list > div:nth-last-child(2) {
-    border-bottom: 0;
-    padding-bottom: 0;
-}
-
 .uploaded-cv-attachment-content {
     align-items: center;
     display: flex;
@@ -1070,8 +1106,9 @@
 .uploaded-cv-ai-header {
     align-items: flex-start;
     display: flex;
-    gap: 24px;
+    gap: 20px;
     justify-content: space-between;
+    margin-bottom: 18px;
 }
 
 .uploaded-cv-ai-header > div:first-child {
@@ -1090,22 +1127,25 @@
     align-items: center;
     background: #f8fafc;
     border: 1px solid #e2e8f0;
-    border-radius: 12px;
+    border-radius: 10px;
     display: flex;
     flex: 0 0 auto;
     flex-direction: column;
     justify-content: center;
-    min-width: 150px;
-    padding: 12px 14px;
+    min-height: 72px;
+    min-width: 128px;
+    padding: 10px 12px;
     text-align: center;
+    width: 128px;
 }
 
 .uploaded-cv-ai-score > span {
     color: #64748b;
     display: block;
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 650;
-    margin-bottom: 5px;
+    line-height: 1.25;
+    margin-bottom: 6px;
 }
 
 .uploaded-cv-ai-score .uploaded-cv-ai-score-label {
@@ -1119,9 +1159,14 @@
     margin: 0;
 }
 
+.uploaded-cv-ai-score .job-application-score {
+    font-size: 26px;
+    line-height: 1;
+}
+
 .uploaded-cv-ai-score .job-application-score-empty {
     color: #64748b;
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 700;
 }
 
@@ -1195,7 +1240,7 @@
 
 .job-application-ai-breakdown {
     display: grid;
-    gap: 10px;
+    gap: 12px;
     grid-template-columns: repeat(5, minmax(0, 1fr));
     margin-bottom: 18px;
 }
@@ -1322,6 +1367,7 @@
     }
 
     .uploaded-cv-ai-score {
+        align-self: flex-start;
         text-align: center;
     }
 }
@@ -1369,6 +1415,11 @@
         grid-template-columns: 1fr;
     }
 
+    .application-link-row {
+        gap: 4px;
+        grid-template-columns: 1fr;
+    }
+
     .job-application-ai-detail-wide {
         grid-column: auto;
     }
@@ -1396,10 +1447,6 @@
         padding-top: 11px;
     }
 
-    .uploaded-cv-candidate-card .job-application-info-list > div:nth-last-child(2) {
-        border-bottom: 1px solid #edf1f5;
-        padding-bottom: 11px;
-    }
 }
 .cv-action-group {
     display: inline-flex;
