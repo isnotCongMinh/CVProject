@@ -393,7 +393,7 @@
                                                                title="Xem chi tiết">
                                                                 <i class="fa-solid fa-eye"></i>
                                                             </a>
-
+<c:if test="${!locked && !job.status.getValue().equalsIgnoreCase('deleted')}">
                                                             <c:if test="${!job.status.getValue().equalsIgnoreCase('approve')}">
                                                                 <a href="${pageContext.request.contextPath}/recruiter/edit-job?id=${job.jobId}"
                                                                    class="btn btn-outline-warning action-square-btn"
@@ -401,7 +401,7 @@
                                                                     <i class="fa-solid fa-pen-to-square"></i>
                                                                 </a>
                                                             </c:if>
-
+           </c:if>
                                                         </div>
                                                     </td>
                                                 </tr>
