@@ -613,7 +613,7 @@
                         </div>
 
                         <div class="d-flex gap-2 flex-wrap">
-                            <a href="${pageContext.request.contextPath}/job/detail?id=${item.jobId}"
+                            <a href="${pageContext.request.contextPath}/job-detail?id=${item.jobId}"
                                class="btn btn-outline-primary btn-view-job">
                                 <i class="bi bi-eye"></i>
                                 Xem chi tiết công việc
