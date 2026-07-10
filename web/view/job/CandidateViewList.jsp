@@ -906,7 +906,7 @@
                                                 </button>
                                             </form>
                                             
-                                        </div>s
+                                        </div>
 
                                         <div class="job-tags">
                                             <span class="job-tag">
