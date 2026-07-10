@@ -112,7 +112,7 @@ public class EditJobController extends HttpServlet {
         //processRequest(request, response);
         try {
             JobDAO dao = new JobDAO();
-            String jobId  = request.getParameter("jobId");
+            String jobId = request.getParameter("jobId");
             Job oldJob = dao.getJobById(jobId);
             if (oldJob == null) {
                 response.sendRedirect(request.getContextPath() + "/recruiter/job-list");
@@ -123,15 +123,15 @@ public class EditJobController extends HttpServlet {
 
             job.setJobId(jobId);
 
-            job.setTitle( request.getParameter("job_title"));
+            job.setTitle(request.getParameter("job_title"));
 
-            job.setSalary( JobSalary.valueOf( request.getParameter("salary")));
+            job.setSalary(JobSalary.valueOf(request.getParameter("salary")));
 
             job.setLocation(request.getParameter("location"));
 
-            job.setExperience(JobExperience.valueOf( request.getParameter("experience")));
+            job.setExperience(JobExperience.valueOf(request.getParameter("experience")));
 
-            job.setLevel( JobLevel.valueOf( request.getParameter("level")));
+            job.setLevel(JobLevel.valueOf(request.getParameter("level")));
 
             String quantityStr = request.getParameter("quantity");
             String[] skillIds = request.getParameterValues("skills");
@@ -141,26 +141,26 @@ public class EditJobController extends HttpServlet {
 
                 if (quantity <= 0) {
                     loadFormData(request, jobId);
-                    request.setAttribute( "error", "Số lượng tuyển phải lớn hơn 0");
-                    request.setAttribute(  "job",oldJob);
-                    request.getRequestDispatcher( "/view/recruiter/edit-job.jsp").forward( request,  response);
+                    request.setAttribute("error", "Số lượng tuyển phải lớn hơn 0");
+                    request.setAttribute("job", oldJob);
+                    request.getRequestDispatcher("/view/recruiter/edit-job.jsp").forward(request, response);
                     return;
                 }
                 job.setQuantity(quantity);
             } catch (NumberFormatException e) {
                 loadFormData(request, jobId);
-                request.setAttribute( "error","Số lượng tuyển không hợp lệ");
+                request.setAttribute("error", "Số lượng tuyển không hợp lệ");
 
-                request.setAttribute( "job",oldJob);
+                request.setAttribute("job", oldJob);
 
-                request.getRequestDispatcher("/view/recruiter/edit-job.jsp").forward( request,response);
+                request.getRequestDispatcher("/view/recruiter/edit-job.jsp").forward(request, response);
                 return;
             }
-            job.setDescription( request.getParameter("description"));
+            job.setDescription(request.getParameter("description"));
 
-            job.setRequirements( request.getParameter("requirements"));
+            job.setRequirements(request.getParameter("requirements"));
 
-            job.setBenefits( request.getParameter("benefits"));
+            job.setBenefits(request.getParameter("benefits"));
             String expiredDateStr = request.getParameter("expired_at");
             LocalDate expiredDate;
             try {
@@ -168,41 +168,31 @@ public class EditJobController extends HttpServlet {
             } catch (Exception e) {
 
                 loadFormData(request, jobId);
-                request.setAttribute( "selectedSkills", skillIds);
-                request.setAttribute( "job",job);
+                request.setAttribute("selectedSkills", skillIds);
+                request.setAttribute("job", job);
                 request.setAttribute("invalidDate", expiredDateStr);
-                request.setAttribute("error","Năm không hợp lệ");
-                request.getRequestDispatcher( "/view/recruiter/edit-job.jsp").forward(request, response);
-                return;
-            }
-
-            job.setExpiredAt( expiredDate.atStartOfDay());
-
-            if (expiredDate.getYear() > 2100) {
-                loadFormData(request, jobId);
-                request.setAttribute( "selectedSkills", skillIds);
-                request.setAttribute("job",job);
-                request.setAttribute( "error","Năm không hợp lệ");
+                request.setAttribute("error", "Năm không hợp lệ");
                 request.getRequestDispatcher("/view/recruiter/edit-job.jsp").forward(request, response);
                 return;
             }
 
-            LocalDate maxDeadline = oldJob.getCreatedAt().toLocalDate().plusDays(30);
-            if (expiredDate.isAfter(maxDeadline)) {
+            job.setExpiredAt(expiredDate.atStartOfDay());
+
+            if (expiredDate.getYear() > 2040) {
                 loadFormData(request, jobId);
-                request.setAttribute("selectedSkills",skillIds);
+                request.setAttribute("selectedSkills", skillIds);
                 request.setAttribute("job", job);
-
-                request.setAttribute( "error","Hạn nộp hồ sơ không được vượt quá ngày hết hạn của tin tuyển dụng");
-
-                request.getRequestDispatcher( "/view/recruiter/edit-job.jsp").forward(request, response);
+                request.setAttribute("error", "Năm không được vượt quá 2040");
+                request.getRequestDispatcher("/view/recruiter/edit-job.jsp").forward(request, response);
                 return;
             }
+
             if (expiredDate.isBefore(LocalDate.now())) {
                 loadFormData(request, jobId);
+                request.setAttribute("selectedSkills", skillIds);
                 request.setAttribute("job", job);
-                request.setAttribute( "error","Hạn nộp hồ sơ phải lớn hơn hoặc bằng ngày hiện tại");
-                request.getRequestDispatcher( "/view/recruiter/edit-job.jsp").forward(request, response);
+                request.setAttribute("error", "Hạn nộp hồ sơ phải lớn hơn hoặc bằng ngày hiện tại");
+                request.getRequestDispatcher("/view/recruiter/edit-job.jsp").forward(request, response);
                 return;
             }
 
@@ -224,15 +214,15 @@ public class EditJobController extends HttpServlet {
                     job.setStatus(JobStatus.DELETED);
                     break;
                 default:
-                    job.setStatus( oldJob.getStatus());
+                    job.setStatus(oldJob.getStatus());
             }
             JobSkillDAO jobSkillDAO = new JobSkillDAO();
 
             List<String> oldSkills = jobSkillDAO.getSkillIdsByJobId(jobId);
 
             List<String> newSkills = skillIds == null
-                            ? new ArrayList<>()
-                            : new ArrayList<>(Arrays.asList(skillIds));
+                    ? new ArrayList<>()
+                    : new ArrayList<>(Arrays.asList(skillIds));
             Collections.sort(oldSkills);
             Collections.sort(newSkills);
             boolean noChange = oldJob.getTitle().equals(job.getTitle())
@@ -248,9 +238,9 @@ public class EditJobController extends HttpServlet {
                     && oldSkills.equals(newSkills);
             if (noChange) {
                 loadFormData(request, jobId);
-                request.setAttribute("error","Bạn chưa thay đổi thông tin nào");
-                request.setAttribute( "job", oldJob);
-                request.getRequestDispatcher( "/view/recruiter/edit-job.jsp").forward( request, response);
+                request.setAttribute("error", "Bạn chưa thay đổi thông tin nào");
+                request.setAttribute("job", oldJob);
+                request.getRequestDispatcher("/view/recruiter/edit-job.jsp").forward(request, response);
                 return;
             }
             boolean success = dao.updateJob(job);
@@ -258,24 +248,24 @@ public class EditJobController extends HttpServlet {
                 jobSkillDAO.deleteData(jobId);
                 if (skillIds != null) {
                     for (String skillId : skillIds) {
-                        jobSkillDAO.insertJobSkill(UUID.randomUUID().toString(),skillId,jobId);
+                        jobSkillDAO.insertJobSkill(UUID.randomUUID().toString(), skillId, jobId);
                     }
                 }
-                response.sendRedirect(request.getContextPath()+ "/recruiter/job-list");
+                response.sendRedirect(request.getContextPath() + "/recruiter/job-list");
             } else {
-                request.setAttribute( "error", "Update Job Failed");
+                request.setAttribute("error", "Update Job Failed");
                 loadFormData(request, jobId);
-                request.setAttribute( "job", oldJob);
-                request.getRequestDispatcher( "/view/recruiter/edit-job.jsp"
-                ).forward( request, response);
+                request.setAttribute("job", oldJob);
+                request.getRequestDispatcher("/view/recruiter/edit-job.jsp"
+                ).forward(request, response);
             }
         } catch (Exception e) {
             e.printStackTrace();
             String jobId = request.getParameter("jobId");
             loadFormData(request, jobId);
-            request.setAttribute( "error", e.getMessage());
-            request.getRequestDispatcher( "/view/recruiter/edit-job.jsp"
-            ).forward( request, response);
+            request.setAttribute("error", e.getMessage());
+            request.getRequestDispatcher("/view/recruiter/edit-job.jsp"
+            ).forward(request, response);
         }
 
     }
@@ -294,7 +284,7 @@ public class EditJobController extends HttpServlet {
 
         SkillDAO skillDAO = new SkillDAO();
         JobSkillDAO jobSkillDAO = new JobSkillDAO();
-        request.setAttribute( "skills", skillDAO.getSkillsForJobEdit(jobId));
-        request.setAttribute( "selectedSkills", jobSkillDAO.getSkillIdsByJobId(jobId));
+        request.setAttribute("skills", skillDAO.getSkillsForJobEdit(jobId));
+        request.setAttribute("selectedSkills", jobSkillDAO.getSkillIdsByJobId(jobId));
     }
 }

@@ -142,7 +142,8 @@ public class RecruiterCreateJobController extends HttpServlet {
                 if (expiredDateStr != null && !expiredDateStr.isBlank()) {
                     job.setExpiredAt(LocalDate.parse(expiredDateStr).atStartOfDay());
                 }
-            } catch (Exception ex) {    }
+            } catch (Exception ex) {
+            }
             int quantity;
             try {
                 quantity = Integer.parseInt(quantityStr);
@@ -187,11 +188,11 @@ public class RecruiterCreateJobController extends HttpServlet {
             }
 
             job.setExpiredAt(expiredDate.atStartOfDay());
-            if (expiredDate.getYear() > 2100) {
+            if (expiredDate.getYear() > 2040) {
                 loadFormData(request);
                 request.setAttribute("job", job);
                 request.setAttribute("selectedSkills", skillIds);
-                request.setAttribute("error", "Năm không hợp lệ");
+                request.setAttribute("error", "Năm không được vượt quá 2040");
 
                 request.getRequestDispatcher("/view/recruiter/createjob.jsp").forward(request, response);
 
@@ -208,15 +209,6 @@ public class RecruiterCreateJobController extends HttpServlet {
 
                 request.getRequestDispatcher("/view/recruiter/createjob.jsp").forward(request, response);
 
-                return;
-            }
-
-            if (expiredDate.isAfter(LocalDate.now().plusDays(30))) {
-                loadFormData(request);
-                request.setAttribute("job", job);
-                request.setAttribute("selectedSkills", skillIds);
-                request.setAttribute("error", "Hạn nộp hồ sơ không được vượt quá 30 ngày kể từ ngày tạo tin");
-                request.getRequestDispatcher("/view/recruiter/createjob.jsp").forward(request, response);
                 return;
             }
 

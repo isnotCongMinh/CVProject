@@ -393,15 +393,23 @@
                                                                title="Xem chi tiết">
                                                                 <i class="fa-solid fa-eye"></i>
                                                             </a>
-<c:if test="${!locked && !job.status.getValue().equalsIgnoreCase('deleted')}">
-                                                            <c:if test="${!job.status.getValue().equalsIgnoreCase('approve')}">
-                                                                <a href="${pageContext.request.contextPath}/recruiter/edit-job?id=${job.jobId}"
-                                                                   class="btn btn-outline-warning action-square-btn"
-                                                                   title="Sửa tin tuyển dụng">
-                                                                    <i class="fa-solid fa-pen-to-square"></i>
-                                                                </a>
+                                                            <c:if test="${!locked && !job.status.getValue().equalsIgnoreCase('deleted')}">
+                                                                <c:if test="${!job.status.getValue().equalsIgnoreCase('approve')}">
+                                                                    <a href="${pageContext.request.contextPath}/recruiter/edit-job?id=${job.jobId}"
+                                                                       class="btn btn-outline-warning action-square-btn"
+                                                                       title="Sửa tin tuyển dụng">
+                                                                        <i class="fa-solid fa-pen-to-square"></i>
+                                                                    </a>
+                                                                </c:if>
                                                             </c:if>
-           </c:if>
+                                                               <c:if test="${job.status == 'EXPIRED'}">
+    
+    <a href="${pageContext.request.contextPath}/recruiter/renew-job?id=${job.jobId}"
+   class="btn btn-outline-success"
+   onclick="return confirm('Bạn có muốn gửi lại tin tuyển dụng để duyệt lại không?')">
+    <i class="fa-solid fa-rotate-right"></i>
+</a>
+</c:if>
                                                         </div>
                                                     </td>
                                                 </tr>

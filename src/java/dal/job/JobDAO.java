@@ -967,5 +967,39 @@ public class JobDAO extends DAO {
         }
         return jobs;
     }
+public boolean renewJob(String jobId) {
 
+    String sql = """
+        UPDATE tb_jobs
+        SET
+            status = ?,
+            approve_at = NULL,
+            updated_at = GETDATE()
+        WHERE job_id = ?
+        """;
+
+    try {
+
+        PreparedStatement st =
+                connection.prepareStatement(sql);
+
+        st.setString(
+                1,
+                JobStatus.PENDING.name()
+        );
+
+        st.setString(
+                2,
+                jobId
+        );
+
+        return st.executeUpdate() > 0;
+
+    } catch (Exception e) {
+
+        e.printStackTrace();
+    }
+
+    return false;
+}
 }
