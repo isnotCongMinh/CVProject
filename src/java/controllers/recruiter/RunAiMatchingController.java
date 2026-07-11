@@ -17,6 +17,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import model.CvExtractedData;
 import model.CvMatchResult;
 import model.User;
@@ -30,6 +32,13 @@ import utils.RecruiterJobAccessUtils;
     "/recruiter/run-ai-matching"
 })
 public class RunAiMatchingController extends HttpServlet {
+
+    private static final Logger LOGGER
+            = Logger.getLogger(RunAiMatchingController.class.getName());
+    private static final int MIN_EXTRACTED_CV_TEXT_LENGTH = 30;
+    private static final String UNREADABLE_CV_MESSAGE
+            = "Không thể đọc nội dung CV đính kèm. "
+            + "Vui lòng kiểm tra lại file CV.";
 
     @Override
     protected void doPost(HttpServletRequest request,
@@ -96,8 +105,12 @@ public class RunAiMatchingController extends HttpServlet {
                     }
                 } catch (Exception e) {
                     failedCount++;
-                    System.err.println("AI Matching failed for cvApplyId="
-                            + application.getCvId() + ": " + e.getMessage());
+                    LOGGER.log(Level.WARNING,
+                            "AI Matching failed for cvApplyId={0}. Error: {1}",
+                            new Object[]{
+                                safeLogValue(application.getCvId()),
+                                safeLogValue(e.getMessage())
+                            });
                 }
             }
 
@@ -128,7 +141,7 @@ public class RunAiMatchingController extends HttpServlet {
     }
 
     /**
-     * Handles attached PDF CVs by extracting text, running Gemini
+     * Handles attached PDF/DOCX CVs by extracting text, running Gemini
      * extraction layer, and then sending normalized data to rule-based scoring.
      */
     private boolean handleAttachedCvMatching(HttpServletRequest request,
@@ -138,10 +151,6 @@ public class RunAiMatchingController extends HttpServlet {
             AiCvExtractionService extractionService,
             String jobId, CvApply application) throws Exception {
         String rawText = extractAttachedCvText(request, application);
-        if (rawText == null || rawText.isBlank()) {
-            throw new IllegalArgumentException(
-                    "Attached CV PDF has no extractable text.");
-        }
 
         CvExtractedData extractedData = extractionService.extractCvData(
                 rawText, "jobId=" + jobId, application.getCvId());
@@ -152,14 +161,46 @@ public class RunAiMatchingController extends HttpServlet {
     }
 
     /**
-     * Resolves the uploaded attached CV path and extracts raw text from PDF.
-     * Only PDF is supported here; OCR and DOC/DOCX are intentionally excluded.
+     * Resolves the uploaded attached CV path and extracts raw text from PDF
+     * or DOCX. DOC and other file types are rejected before Gemini is called.
      */
     private String extractAttachedCvText(HttpServletRequest request,
             CvApply application) throws Exception {
         File file = resolveAttachedCvFile(request,
                 application.getAttachmentUrl());
-        return new CvFileTextExtractor().extractText(file);
+        CvFileTextExtractor extractor = new CvFileTextExtractor();
+        String extension = extractor.getFileExtension(file);
+        String extractionMethod = extractor.getExtractionMethod(file);
+        String cvApplyId = application.getCvId();
+        String fileName = file.getName();
+
+        logCvFileExtractionStart(cvApplyId, fileName,
+                extension, extractionMethod);
+        try {
+            String text = extractor.extractText(file);
+            int textLength = text == null ? 0 : text.trim().length();
+            logCvFileExtractionSuccess(cvApplyId, fileName,
+                    extension, extractionMethod, textLength);
+            if (textLength < MIN_EXTRACTED_CV_TEXT_LENGTH) {
+                LOGGER.log(Level.WARNING,
+                        "CV text extraction rejected because text is too short. "
+                        + "cvApplyId={0}, fileName={1}, extension={2}, "
+                        + "method={3}, extractedTextLength={4}",
+                        new Object[]{
+                            safeLogValue(cvApplyId),
+                            safeLogValue(fileName),
+                            safeLogValue(extension),
+                            safeLogValue(extractionMethod),
+                            textLength
+                        });
+                throw new IllegalArgumentException(UNREADABLE_CV_MESSAGE);
+            }
+            return text.trim();
+        } catch (Exception ex) {
+            logCvFileExtractionFailure(cvApplyId, fileName,
+                    extension, extractionMethod, ex);
+            throw ex;
+        }
     }
 
     private boolean saveSuccessfulResult(CvApplyDAO cvApplyDAO,
@@ -230,7 +271,7 @@ public class RunAiMatchingController extends HttpServlet {
         if (lowerValue.startsWith("http://")
                 || lowerValue.startsWith("https://")) {
             throw new IllegalArgumentException(
-                    "Attached CV file must be a local PDF file.");
+                    "Attached CV file must be a local PDF or DOCX file.");
         }
 
         normalized = normalized.replace("\\", "/");
@@ -304,5 +345,54 @@ public class RunAiMatchingController extends HttpServlet {
             return null;
         }
         return value.trim();
+    }
+
+    private void logCvFileExtractionStart(String cvApplyId, String fileName,
+            String extension, String extractionMethod) {
+        LOGGER.log(Level.INFO,
+                "CV text extraction started. cvApplyId={0}, fileName={1}, "
+                + "extension={2}, method={3}",
+                new Object[]{
+                    safeLogValue(cvApplyId),
+                    safeLogValue(fileName),
+                    safeLogValue(extension),
+                    safeLogValue(extractionMethod)
+                });
+    }
+
+    private void logCvFileExtractionSuccess(String cvApplyId, String fileName,
+            String extension, String extractionMethod, int extractedTextLength) {
+        LOGGER.log(Level.INFO,
+                "CV text extraction completed. cvApplyId={0}, fileName={1}, "
+                + "extension={2}, method={3}, extractedTextLength={4}",
+                new Object[]{
+                    safeLogValue(cvApplyId),
+                    safeLogValue(fileName),
+                    safeLogValue(extension),
+                    safeLogValue(extractionMethod),
+                    extractedTextLength
+                });
+    }
+
+    private void logCvFileExtractionFailure(String cvApplyId, String fileName,
+            String extension, String extractionMethod, Exception exception) {
+        LOGGER.log(Level.WARNING,
+                "CV text extraction failed. cvApplyId={0}, fileName={1}, "
+                + "extension={2}, method={3}, error={4}",
+                new Object[]{
+                    safeLogValue(cvApplyId),
+                    safeLogValue(fileName),
+                    safeLogValue(extension),
+                    safeLogValue(extractionMethod),
+                    safeLogValue(exception == null
+                            ? null : exception.getMessage())
+                });
+    }
+
+    private static String safeLogValue(String value) {
+        if (value == null || value.isBlank()) {
+            return "UNKNOWN";
+        }
+        return value.replaceAll("\\s+", " ").trim();
     }
 }

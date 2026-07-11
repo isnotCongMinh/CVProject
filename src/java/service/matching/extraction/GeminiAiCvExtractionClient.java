@@ -96,6 +96,11 @@ public class GeminiAiCvExtractionClient implements AiCvExtractionClient {
         StringBuilder prompt = new StringBuilder();
         prompt.append("Extract structured information from CV text for IT recruitment matching.\n");
         prompt.append("Do NOT calculate final matching score.\n");
+        prompt.append("Do NOT judge whether the candidate should pass or fail.\n");
+        prompt.append("Extract only evidence explicitly present in the CV text; do not invent missing skills, projects, years, companies, or education.\n");
+        prompt.append("For each project, keep a short evidence-based description and technologies actually mentioned in that project.\n");
+        prompt.append("For languages, put the exact short CV evidence into the evidence field when available.\n");
+        prompt.append("The summary must be an evidence digest only, not a suitability recommendation.\n");
         prompt.append("Technical skills must include only IT technical/job skills.\n");
         prompt.append("Language ability must go only into languages.\n");
         prompt.append("Soft skills go only into softSkills.\n");
@@ -135,7 +140,7 @@ public class GeminiAiCvExtractionClient implements AiCvExtractionClient {
         prompt.append("  ],\n");
         prompt.append("  \"softSkills\": [\"Teamwork\"],\n");
         prompt.append("  \"certificates\": [\"Coursera programming courses\"],\n");
-        prompt.append("  \"summary\": \"Short summary of extracted CV data.\"\n");
+        prompt.append("  \"summary\": \"Evidence digest from the CV: education, technical skills, projects, languages, and work experience if present.\"\n");
         prompt.append("}\n\n");
         if (jobContext != null && !jobContext.isBlank()) {
             prompt.append("Job context:\n");
