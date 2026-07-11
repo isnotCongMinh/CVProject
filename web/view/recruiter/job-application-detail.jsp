@@ -317,11 +317,11 @@
                                             <div class="job-application-ai-breakdown">
                                                 <div>
                                                     <span>Kỹ năng kỹ thuật</span>
-                                                    <strong><fmt:formatNumber value="${matchResult.skillScore}" maxFractionDigits="1" /> / 40</strong>
+                                                    <strong><fmt:formatNumber value="${matchResult.skillScore}" maxFractionDigits="1" /> / 45</strong>
                                                 </div>
                                                 <div>
                                                     <span>Kinh nghiệm</span>
-                                                    <strong><fmt:formatNumber value="${matchResult.experienceScore}" maxFractionDigits="1" /> / 20</strong>
+                                                    <strong><fmt:formatNumber value="${matchResult.experienceScore}" maxFractionDigits="1" /> / 15</strong>
                                                 </div>
                                                 <div>
                                                     <span>Dự án</span>
@@ -431,11 +431,11 @@
                                         <div class="job-application-ai-breakdown">
                                             <div>
                                                 <span>Kỹ năng kỹ thuật</span>
-                                                <strong><fmt:formatNumber value="${matchResult.skillScore}" maxFractionDigits="1" /> / 40</strong>
+                                                <strong><fmt:formatNumber value="${matchResult.skillScore}" maxFractionDigits="1" /> / 45</strong>
                                             </div>
                                             <div>
                                                 <span>Kinh nghiệm</span>
-                                                <strong><fmt:formatNumber value="${matchResult.experienceScore}" maxFractionDigits="1" /> / 20</strong>
+                                                <strong><fmt:formatNumber value="${matchResult.experienceScore}" maxFractionDigits="1" /> / 15</strong>
                                             </div>
                                             <div>
                                                 <span>Dự án</span>

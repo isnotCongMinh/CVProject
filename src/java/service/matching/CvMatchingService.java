@@ -37,8 +37,8 @@ public class CvMatchingService {
 
     private static final String CATEGORY_TYPE_TECHNICAL = "TECHNICAL";
     private static final String CATEGORY_TYPE_LANGUAGE = "LANGUAGE";
-    private static final double TECHNICAL_SKILL_WEIGHT = 40.0;
-    private static final double WORK_EXPERIENCE_WEIGHT = 20.0;
+    private static final double TECHNICAL_SKILL_WEIGHT = 45.0;
+    private static final double WORK_EXPERIENCE_WEIGHT = 15.0;
     private static final double PROJECT_EXPERIENCE_WEIGHT = 15.0;
     private static final double EDUCATION_WEIGHT = 10.0;
     private static final double LANGUAGE_WEIGHT = 15.0;
@@ -531,7 +531,8 @@ public class CvMatchingService {
 
     // Technical skills are scored only from category_type=TECHNICAL.
     // If the job has no technical requirements, the criterion is treated as
-    // not applicable and receives its full 40 points to avoid divide-by-zero.
+    // not applicable and receives full technical-skill points to avoid
+    // divide-by-zero.
     private static SkillMatch calculateTechnicalSkillScore(
             List<Skill> technicalRequiredSkills,
             List<Skill> technicalCandidateSkills) {
