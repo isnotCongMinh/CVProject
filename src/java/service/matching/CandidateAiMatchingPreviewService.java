@@ -349,11 +349,14 @@ public class CandidateAiMatchingPreviewService {
             missingLanguageSkills = extractSkillGroup(
                     result.getMissingSkills(), LANGUAGE_MISSING_PREFIX);
             strengths = CandidateAiMatchingDisplayTextFormatter
-                    .formatStrengthItems(result);
+                    .formatStrengthItems(result, matchedTechnicalSkills,
+                            matchedLanguageSkills);
             weaknesses = CandidateAiMatchingDisplayTextFormatter
-                    .formatImprovementItems(result);
+                    .formatImprovementItems(result, missingTechnicalSkills,
+                            missingLanguageSkills);
             comment = CandidateAiMatchingDisplayTextFormatter
-                    .formatComment(result);
+                    .formatComment(job, result, missingTechnicalSkills,
+                            missingLanguageSkills);
             overview = AiMatchingDisplayTextFormatter.formatOverview(result);
         }
     }

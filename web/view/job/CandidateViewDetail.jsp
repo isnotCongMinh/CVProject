@@ -801,11 +801,11 @@
                             </div>
 
                             <div class="candidate-ai-result-sections">
-                                <section><h6>Kỹ năng phù hợp</h6><ul id="candidateAiMatchedSkills" class="candidate-ai-result-list"><li>—</li></ul></section>
-                                <section><h6>Kỹ năng còn thiếu</h6><ul id="candidateAiMissingSkills" class="candidate-ai-result-list"><li>—</li></ul></section>
-                                <section><h6>Điểm mạnh</h6><ul id="candidateAiStrengths" class="candidate-ai-result-list"><li>—</li></ul></section>
-                                <section><h6>Điểm cần cải thiện</h6><ul id="candidateAiWeaknesses" class="candidate-ai-result-list"><li>—</li></ul></section>
-                                <section class="candidate-ai-result-comment"><h6>Nhận xét</h6><p id="candidateAiComment">—</p></section>
+                                <section data-candidate-result-row="skills"><h6>Kỹ năng phù hợp</h6><ul id="candidateAiMatchedSkills" class="candidate-ai-result-list"></ul></section>
+                                <section data-candidate-result-row="skills"><h6>Kỹ năng còn thiếu</h6><ul id="candidateAiMissingSkills" class="candidate-ai-result-list"></ul></section>
+                                <section data-candidate-result-row="evidence"><h6>Điểm mạnh</h6><ul id="candidateAiStrengths" class="candidate-ai-result-list"></ul></section>
+                                <section data-candidate-result-row="evidence"><h6>Điểm cần cải thiện</h6><ul id="candidateAiWeaknesses" class="candidate-ai-result-list"></ul></section>
+                                <section class="candidate-ai-result-comment" data-candidate-result-row="comment"><h6>Nhận xét</h6><p id="candidateAiComment"></p></section>
                             </div>
                         </div>
 
@@ -1005,36 +1005,99 @@
                         ? value + ' / ' + maximum : '— / ' + maximum;
             }
 
+            function isCandidateResultValuePresent(value) {
+                if (value === null || value === undefined) {
+                    return false;
+                }
+                if (Array.isArray(value)) {
+                    return value.some(isCandidateResultValuePresent);
+                }
+                const normalized = String(value).trim();
+                return normalized !== '' && normalized !== '-'
+                        && normalized !== '—' && normalized !== '--'
+                        && normalized.toUpperCase() !== 'N/A';
+            }
+
+            function getCandidateResultItems(values) {
+                const source = Array.isArray(values) ? values : [values];
+                return source.filter(isCandidateResultValuePresent)
+                        .map(function (value) {
+                            return String(value).trim();
+                        });
+            }
+
+            function setCandidateResultCardVisible(contentElement, visible) {
+                const card = contentElement
+                        ? contentElement.closest('section') : null;
+                if (card) {
+                    card.hidden = !visible;
+                }
+            }
+
+            function updateCandidateResultGridLayout() {
+                const container = document.querySelector(
+                        '#candidateAiMatchingResultModal .candidate-ai-result-sections');
+                if (!container) {
+                    return;
+                }
+                const cards = Array.from(container.querySelectorAll(
+                        'section[data-candidate-result-row]'));
+                const rowNames = new Set(cards.map(function (card) {
+                    return card.dataset.candidateResultRow;
+                }));
+
+                rowNames.forEach(function (rowName) {
+                    const rowCards = cards.filter(function (card) {
+                        return card.dataset.candidateResultRow === rowName;
+                    });
+                    const visibleCards = rowCards.filter(function (card) {
+                        return !card.hidden;
+                    });
+                    rowCards.forEach(function (card) {
+                        card.classList.toggle('candidate-ai-result-card-full',
+                                visibleCards.length === 1 && !card.hidden);
+                    });
+                });
+
+                container.hidden = !cards.some(function (card) {
+                    return !card.hidden;
+                });
+            }
+
             function renderCandidateResultList(elementId, values) {
                 const list = document.getElementById(elementId);
                 if (!list) {
-                    return;
+                    return false;
                 }
                 list.textContent = '';
-                const items = Array.isArray(values) && values.length > 0
-                        ? values : ['—'];
+                const items = getCandidateResultItems(values);
                 items.forEach(function (value) {
                     const item = document.createElement('li');
                     item.textContent = value;
                     list.appendChild(item);
                 });
+                setCandidateResultCardVisible(list, items.length > 0);
+                return items.length > 0;
             }
 
             function renderCandidateSkillGroups(elementId, technicalSkills,
                     languageSkills, technicalLabel, languageLabel) {
                 const list = document.getElementById(elementId);
                 if (!list) {
-                    return;
+                    return false;
                 }
                 list.textContent = '';
 
                 function appendGroup(label, values) {
+                    const items = getCandidateResultItems(values);
+                    if (items.length === 0) {
+                        return;
+                    }
                     const item = document.createElement('li');
                     const heading = document.createElement('strong');
                     heading.textContent = label + ': ';
                     const content = document.createElement('span');
-                    content.textContent = Array.isArray(values)
-                            && values.length > 0 ? values.join(', ') : '—';
+                    content.textContent = items.join(', ');
                     item.appendChild(heading);
                     item.appendChild(content);
                     list.appendChild(item);
@@ -1042,6 +1105,20 @@
 
                 appendGroup(technicalLabel, technicalSkills);
                 appendGroup(languageLabel, languageSkills);
+                const visible = list.childElementCount > 0;
+                setCandidateResultCardVisible(list, visible);
+                return visible;
+            }
+
+            function renderCandidateResultTextBlock(elementId, value) {
+                const element = document.getElementById(elementId);
+                if (!element) {
+                    return false;
+                }
+                const visible = isCandidateResultValuePresent(value);
+                element.textContent = visible ? String(value).trim() : '';
+                setCandidateResultCardVisible(element, visible);
+                return visible;
             }
 
             function openCandidateMatchingResultModal(result) {
@@ -1075,7 +1152,8 @@
                         'Kỹ năng kỹ thuật còn thiếu', 'Ngôn ngữ còn thiếu');
                 renderCandidateResultList('candidateAiStrengths', data.strengths);
                 renderCandidateResultList('candidateAiWeaknesses', data.weaknesses);
-                setCandidateResultText('candidateAiComment', data.comment, '—');
+                renderCandidateResultTextBlock('candidateAiComment', data.comment);
+                updateCandidateResultGridLayout();
 
                 closeCandidateAiPreviewModal();
                 window.setTimeout(function () {
