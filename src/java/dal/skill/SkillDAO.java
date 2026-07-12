@@ -464,43 +464,41 @@ public class SkillDAO extends DAO {
     }
 
     public List<Skill> getListSkillByCvId(String cvId) {
-        try {
-            List<Skill> skillList = new ArrayList<>();
-            String sql = """
-                         SELECT * 
-                         FROM tb_skills
-                         WHERE skill_id IN (
-                            select [skill_id] 
-                            from [tb_cv_skill] 
-                            where [cv_id] = ?
-                         )
-                         """;
-            int index = 1;
-            PreparedStatement ps = this.connection.prepareStatement(sql);
-            ps.setString(index++, cvId);
-            ResultSet rs = ps.executeQuery();
-            while (rs.next()) {
-                Skill skill = new Skill();
+        List<Skill> skillList = new ArrayList<>();
+        String sql = """
+                SELECT s.skill_id,
+                       s.job_category_id,
+                       jc.name AS category_name,
+                       COALESCE(NULLIF(LTRIM(RTRIM(jc.category_type)), ''), 'TECHNICAL') AS category_type,
+                       s.name,
+                       s.status,
+                       s.icon_url,
+                       s.created_at,
+                       s.updated_at
+                FROM dbo.tb_cv_skill cs
+                INNER JOIN dbo.tb_skills s
+                    ON s.skill_id = cs.skill_id
+                LEFT JOIN dbo.tb_job_categories jc
+                    ON jc.job_category_id = s.job_category_id
+                WHERE cs.cv_id = ?
+                ORDER BY s.name ASC, s.skill_id ASC
+                """;
 
-                skill.setSkillId(rs.getString("skill_id"));
-                skill.setJobCategoryId(rs.getString("job_category_id"));
-                skill.setName(rs.getString("name"));
-                skill.setStatus(parseSkillStatus(rs.getString("status")));
-                skill.setIconUrl(rs.getString("icon_url"));
-                skill.setCreatedAt(rs.getTimestamp("created_at").toLocalDateTime());
-                skill.setUpdatedAt(rs.getTimestamp("updated_at").toLocalDateTime());
-
-                skillList.add(skill);
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, cvId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    Skill skill = mapSkill(rs);
+                    mapCategoryMetadata(skill, rs);
+                    skillList.add(skill);
+                }
             }
-
-            rs.close();
-            ps.close();
-
-            return skillList;
-        } catch (Exception e) {
-            this.status = e.getMessage();
-            throw new IllegalArgumentException("Hệ thống lỗi. Vui lòng thử lại sau!");
+        } catch (SQLException e) {
+            status = e.getMessage();
+            throw new IllegalArgumentException(
+                    "Không thể tải kỹ năng trong CV.", e);
         }
+        return skillList;
     }
 
     public List<Skill> getSkillsByCvApplyId(String cvApplyId) {

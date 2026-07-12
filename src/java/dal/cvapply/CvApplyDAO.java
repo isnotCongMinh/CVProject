@@ -171,8 +171,13 @@ public class CvApplyDAO extends DAO {
 
     public List<CvApply> getCvApplicationsByJobId(String jobId,
             String scoreSort) {
+        return getCvApplicationsByJobId(jobId, scoreSort, null, "all");
+    }
+
+    public List<CvApply> getCvApplicationsByJobId(String jobId,
+            String scoreSort, String keyword, String viewStatus) {
         List<CvApply> applications = new ArrayList<>();
-        String sql = """
+        StringBuilder sql = new StringBuilder("""
                 SELECT cv_id,
                        job_id,
                        candidate_id,
@@ -187,10 +192,24 @@ public class CvApplyDAO extends DAO {
                        apply_at
                 FROM tb_cv_apply
                 WHERE job_id = ?
-                """ + resolveApplicationOrderBy(scoreSort);
+                """);
 
-        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+        boolean hasKeyword = keyword != null && !keyword.isBlank();
+        if (hasKeyword) {
+            sql.append(" AND LOWER(full_name) LIKE LOWER(?)");
+        }
+        if ("read".equals(viewStatus)) {
+            sql.append(" AND is_reading = 1");
+        } else if ("unread".equals(viewStatus)) {
+            sql.append(" AND (is_reading = 0 OR is_reading IS NULL)");
+        }
+        sql.append('\n').append(resolveApplicationOrderBy(scoreSort));
+
+        try (PreparedStatement ps = connection.prepareStatement(sql.toString())) {
             ps.setString(1, jobId);
+            if (hasKeyword) {
+                ps.setString(2, "%" + keyword.trim() + "%");
+            }
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     applications.add(mapListItem(rs));

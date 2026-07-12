@@ -2,6 +2,7 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
+<% pageContext.setAttribute("lineBreak", "\n"); %>
 
 <!DOCTYPE html>
 <html lang="vi">
@@ -316,11 +317,11 @@
                                             <div class="job-application-ai-breakdown">
                                                 <div>
                                                     <span>Kỹ năng kỹ thuật</span>
-                                                    <strong><fmt:formatNumber value="${matchResult.skillScore}" maxFractionDigits="1" /> / 40</strong>
+                                                    <strong><fmt:formatNumber value="${matchResult.skillScore}" maxFractionDigits="1" /> / 45</strong>
                                                 </div>
                                                 <div>
                                                     <span>Kinh nghiệm</span>
-                                                    <strong><fmt:formatNumber value="${matchResult.experienceScore}" maxFractionDigits="1" /> / 20</strong>
+                                                    <strong><fmt:formatNumber value="${matchResult.experienceScore}" maxFractionDigits="1" /> / 15</strong>
                                                 </div>
                                                 <div>
                                                     <span>Dự án</span>
@@ -339,19 +340,41 @@
                                             <div class="job-application-ai-details">
                                                 <div>
                                                     <h3>Kỹ năng phù hợp</h3>
-                                                    <p><c:out value="${displayMatchedSkills}" /></p>
+                                                    <ul class="job-application-ai-list">
+                                                        <c:forEach items="${fn:split(displayMatchedSkills, lineBreak)}" var="matchedSkillItem">
+                                                            <c:set var="matchedSkillText" value="${fn:trim(matchedSkillItem)}" />
+                                                            <c:if test="${not empty matchedSkillText}">
+                                                                <li><c:out value="${matchedSkillText}" /></li>
+                                                            </c:if>
+                                                        </c:forEach>
+                                                    </ul>
                                                 </div>
                                                 <div>
                                                     <h3>Kỹ năng còn thiếu</h3>
-                                                    <p><c:out value="${displayMissingSkills}" /></p>
+                                                    <ul class="job-application-ai-list">
+                                                        <c:forEach items="${fn:split(displayMissingSkills, lineBreak)}" var="missingSkillItem">
+                                                            <c:set var="missingSkillText" value="${fn:trim(missingSkillItem)}" />
+                                                            <c:if test="${not empty missingSkillText}">
+                                                                <li><c:out value="${missingSkillText}" /></li>
+                                                            </c:if>
+                                                        </c:forEach>
+                                                    </ul>
                                                 </div>
                                                 <div>
                                                     <h3>Điểm mạnh</h3>
-                                                    <p><c:out value="${displayStrengths}" /></p>
+                                                    <ul class="job-application-ai-list">
+                                                        <c:forEach items="${displayStrengthItems}" var="strengthItem">
+                                                            <li><c:out value="${strengthItem}" /></li>
+                                                        </c:forEach>
+                                                    </ul>
                                                 </div>
                                                 <div>
                                                     <h3>Điểm yếu</h3>
-                                                    <p><c:out value="${displayWeaknesses}" /></p>
+                                                    <ul class="job-application-ai-list">
+                                                        <c:forEach items="${displayWeaknessItems}" var="weaknessItem">
+                                                            <li><c:out value="${weaknessItem}" /></li>
+                                                        </c:forEach>
+                                                    </ul>
                                                 </div>
                                                 <div class="job-application-ai-detail-wide">
                                                     <h3>Nhận xét</h3>
@@ -361,7 +384,7 @@
                                                     <c:choose>
                                                         <c:when test="${matchResult.totalScore < 50}">
                                                             <c:set var="uploadedOverviewScoreClass" value="match-score-low" />
-                                                            <c:set var="uploadedOverviewText" value="Phù hợp thấp - Cần cân nhắc kỹ" />
+                                                            <c:set var="uploadedOverviewText" value="Phù hợp thấp - Cần xem xét kĩ lưỡng" />
                                                         </c:when>
                                                         <c:when test="${matchResult.totalScore <= 75}">
                                                             <c:set var="uploadedOverviewScoreClass" value="match-score-medium" />
@@ -374,7 +397,7 @@
                                                     </c:choose>
                                                     <h3>Tổng quan</h3>
                                                     <p class="job-application-ai-overview ${uploadedOverviewScoreClass}">
-                                                        <c:out value="${uploadedOverviewText}" />
+                                                        <c:out value="${displayOverview}" />
                                                     </p>
                                                 </div>
                                             </div>
@@ -408,11 +431,11 @@
                                         <div class="job-application-ai-breakdown">
                                             <div>
                                                 <span>Kỹ năng kỹ thuật</span>
-                                                <strong><fmt:formatNumber value="${matchResult.skillScore}" maxFractionDigits="1" /> / 40</strong>
+                                                <strong><fmt:formatNumber value="${matchResult.skillScore}" maxFractionDigits="1" /> / 45</strong>
                                             </div>
                                             <div>
                                                 <span>Kinh nghiệm</span>
-                                                <strong><fmt:formatNumber value="${matchResult.experienceScore}" maxFractionDigits="1" /> / 20</strong>
+                                                <strong><fmt:formatNumber value="${matchResult.experienceScore}" maxFractionDigits="1" /> / 15</strong>
                                             </div>
                                             <div>
                                                 <span>Dự án</span>
@@ -431,19 +454,41 @@
                                         <div class="job-application-ai-details">
                                             <div>
                                                 <h3>Kỹ năng phù hợp</h3>
-                                                <p><c:out value="${displayMatchedSkills}" /></p>
+                                                <ul class="job-application-ai-list">
+                                                    <c:forEach items="${fn:split(displayMatchedSkills, lineBreak)}" var="matchedSkillItem">
+                                                        <c:set var="matchedSkillText" value="${fn:trim(matchedSkillItem)}" />
+                                                        <c:if test="${not empty matchedSkillText}">
+                                                            <li><c:out value="${matchedSkillText}" /></li>
+                                                        </c:if>
+                                                    </c:forEach>
+                                                </ul>
                                             </div>
                                             <div>
                                                 <h3>Kỹ năng còn thiếu</h3>
-                                                <p><c:out value="${displayMissingSkills}" /></p>
+                                                <ul class="job-application-ai-list">
+                                                    <c:forEach items="${fn:split(displayMissingSkills, lineBreak)}" var="missingSkillItem">
+                                                        <c:set var="missingSkillText" value="${fn:trim(missingSkillItem)}" />
+                                                        <c:if test="${not empty missingSkillText}">
+                                                            <li><c:out value="${missingSkillText}" /></li>
+                                                        </c:if>
+                                                    </c:forEach>
+                                                </ul>
                                             </div>
                                             <div>
                                                 <h3>Điểm mạnh</h3>
-                                                <p><c:out value="${displayStrengths}" /></p>
+                                                <ul class="job-application-ai-list">
+                                                    <c:forEach items="${displayStrengthItems}" var="strengthItem">
+                                                        <li><c:out value="${strengthItem}" /></li>
+                                                    </c:forEach>
+                                                </ul>
                                             </div>
                                             <div>
                                                 <h3>Điểm yếu</h3>
-                                                <p><c:out value="${displayWeaknesses}" /></p>
+                                                <ul class="job-application-ai-list">
+                                                    <c:forEach items="${displayWeaknessItems}" var="weaknessItem">
+                                                        <li><c:out value="${weaknessItem}" /></li>
+                                                    </c:forEach>
+                                                </ul>
                                             </div>
                                             <div class="job-application-ai-detail-wide">
                                                 <h3>Nhận xét</h3>
@@ -453,7 +498,7 @@
                                                 <c:choose>
                                                     <c:when test="${matchResult.totalScore < 50}">
                                                         <c:set var="overviewScoreClass" value="match-score-low" />
-                                                        <c:set var="overviewText" value="Phù hợp thấp - Cần cân nhắc kỹ" />
+                                                        <c:set var="overviewText" value="Phù hợp thấp - Cần xem xét kĩ lưỡng" />
                                                     </c:when>
                                                     <c:when test="${matchResult.totalScore <= 75}">
                                                         <c:set var="overviewScoreClass" value="match-score-medium" />
@@ -466,7 +511,7 @@
                                                 </c:choose>
                                                 <h3>Tổng quan</h3>
                                                 <p class="job-application-ai-overview ${overviewScoreClass}">
-                                                    <c:out value="${overviewText}" />
+                                                    <c:out value="${displayOverview}" />
                                                 </p>
                                             </div>
                                         </div>

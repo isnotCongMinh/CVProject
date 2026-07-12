@@ -59,7 +59,8 @@
     align-items: center;
     border-bottom: 1px solid #e2e8f0;
     display: flex;
-    gap: 20px;
+    flex-wrap: wrap;
+    gap: 16px;
     justify-content: space-between;
     padding: 20px 22px;
 }
@@ -68,7 +69,15 @@
     color: #0f172a;
     font-size: 18px;
     font-weight: 750;
-    margin: 0 0 4px;
+    margin: 0;
+}
+
+.job-applications-card-heading {
+    align-items: center;
+    display: flex;
+    flex: 0 0 auto;
+    flex-wrap: wrap;
+    gap: 10px;
 }
 
 .job-applications-card-head p {
@@ -82,16 +91,18 @@
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
-    justify-content: flex-end;
+    justify-content: flex-start;
+    margin: 0;
 }
 
 .job-applications-card-tools {
     align-items: center;
     display: flex;
-    flex: 0 0 auto;
-    flex-wrap: wrap;
+    flex: 1 1 760px;
+    flex-wrap: nowrap;
     gap: 10px;
     justify-content: flex-end;
+    min-width: 0;
 }
 
 .job-applications-summary-badge {
@@ -111,52 +122,100 @@
     color: #475569;
 }
 
-.job-applications-sort-form {
+.job-applications-filter-form {
+    align-items: center;
+    display: flex;
+    flex: 1 1 auto;
+    flex-wrap: nowrap;
+    gap: 10px;
+    justify-content: flex-end;
     margin: 0;
 }
 
+.job-applications-search-control,
+.job-applications-select-control,
 .job-applications-sort-control {
     align-items: center;
     background: #ffffff;
-    border: 1px solid #cbd5e1;
-    border-radius: 10px;
+    border: 1px solid #dbe3ef;
+    border-radius: 12px;
     display: inline-flex;
-    min-height: 38px;
-    min-width: 240px;
+    height: 42px;
+    min-width: 0;
     position: relative;
 }
 
+.job-applications-search-control {
+    flex: 0 0 230px;
+    width: 230px;
+}
+
+.job-applications-select-control {
+    flex: 0 0 180px;
+    width: 180px;
+}
+
+.job-applications-sort-control {
+    flex: 0 0 220px;
+    width: 220px;
+}
+
+.job-applications-control-icon,
 .job-applications-sort-icon {
     color: #64748b;
     left: 11px;
     pointer-events: none;
     position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
 }
 
+.job-applications-search-input,
+.job-applications-control-select,
 .job-applications-sort-select {
     appearance: none;
     background: transparent;
     border: 0;
     color: #334155;
     cursor: pointer;
-    font-size: 13px;
-    font-weight: 700;
-    min-height: 38px;
+    font-size: 14px;
+    font-weight: 600;
+    height: 40px;
     outline: none;
-    padding: 8px 34px 8px 34px;
+    padding: 0 34px 0 36px;
     width: 100%;
 }
 
+.job-applications-search-input {
+    cursor: text;
+    font-weight: 600;
+    padding-right: 14px;
+}
+
+.job-applications-search-input::placeholder {
+    color: #94a3b8;
+    font-weight: 500;
+}
+
+.job-applications-search-input::-webkit-search-cancel-button {
+    cursor: pointer;
+}
+
+.job-applications-search-control:focus-within,
+.job-applications-select-control:focus-within,
 .job-applications-sort-control:focus-within {
     border-color: #2563eb;
     box-shadow: 0 0 0 3px rgba(37, 99, 235, .1);
 }
 
+.job-applications-control-chevron,
 .job-applications-sort-chevron {
     color: #64748b;
     pointer-events: none;
     position: absolute;
     right: 11px;
+    top: 50%;
+    transform: translateY(-50%);
 }
 
 .job-applications-table {
@@ -220,27 +279,29 @@
 }
 
 .job-applications-candidate-cell {
-    text-align: center !important;
+    text-align: left !important;
     vertical-align: middle !important;
 }
 
 .job-applications-candidate {
-    align-items: center;
+    align-items: flex-start;
     display: flex;
     flex-direction: column;
     justify-content: center;
+    max-width: 100%;
     min-width: 0;
-    text-align: center;
+    text-align: left;
     width: 100%;
 }
 
 .job-applications-candidate-info {
-    align-items: center;
+    align-items: flex-start;
     display: flex;
     flex-direction: column;
     justify-content: center;
+    max-width: 100%;
     min-width: 0;
-    text-align: center;
+    text-align: left;
     width: 100%;
 }
 
@@ -251,7 +312,7 @@
     font-weight: 750;
     line-height: 1.4;
     overflow-wrap: anywhere;
-    text-align: center;
+    text-align: left;
     width: 100%;
 }
 
@@ -266,7 +327,7 @@
     line-height: 1.45;
     margin-top: 4px;
     overflow-wrap: anywhere;
-    text-align: center;
+    text-align: left;
     width: 100%;
 }
 
@@ -289,9 +350,9 @@
 }
 
 .job-applications-badge.is-read {
-    background: #f8fafc;
-    border-color: #e2e8f0;
-    color: #64748b;
+    background: #ecfdf5;
+    border-color: #bbf7d0;
+    color: #166534;
 }
 
 .job-applications-badge.is-pending {
@@ -311,13 +372,6 @@
     background: #fef2f2;
     border-color: #fecaca;
     color: #dc2626;
-}
-
-.job-applications-dot {
-    background: currentColor;
-    border-radius: 50%;
-    height: 6px;
-    width: 6px;
 }
 
 .job-applications-score {
@@ -466,7 +520,7 @@
     gap: 7px;
     justify-content: center;
     min-width: 126px;
-    min-height: 38px;
+    height: 42px;
     padding: 8px 12px;
     transition:
         background-color .2s ease,
@@ -1295,6 +1349,39 @@
     white-space: pre-line;
 }
 
+.job-application-ai-list {
+    color: #475569;
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.65;
+    list-style: none;
+    margin: 0;
+    padding-left: 0;
+}
+
+.job-application-ai-list li {
+    color: inherit;
+    font-size: inherit;
+    font-weight: inherit;
+    line-height: inherit;
+    margin: 0 0 4px;
+    overflow-wrap: anywhere;
+    padding-left: 14px;
+    position: relative;
+}
+
+.job-application-ai-list li::before {
+    color: inherit;
+    content: "-";
+    left: 0;
+    position: absolute;
+    top: 0;
+}
+
+.job-application-ai-list li:last-child {
+    margin-bottom: 0;
+}
+
 .job-application-ai-detail-wide {
     grid-column: 1 / -1;
 }
@@ -1337,8 +1424,20 @@
     }
 
     .job-applications-card-tools {
+        flex-wrap: wrap;
         justify-content: flex-start;
         width: 100%;
+    }
+
+    .job-applications-filter-form {
+        flex-wrap: wrap;
+        justify-content: flex-start;
+        width: 100%;
+    }
+
+    .job-applications-search-control {
+        flex: 1 1 230px;
+        width: auto;
     }
 
     .job-applications-sort-control {
@@ -1386,7 +1485,18 @@
         width: 100%;
     }
 
+    .job-applications-search-control,
+    .job-applications-select-control,
     .job-applications-sort-control {
+        flex: 1 1 100%;
+        max-width: none;
+        min-width: 0;
+        width: 100%;
+    }
+
+    .job-applications-ai-form,
+    .job-applications-ai-tooltip,
+    .job-applications-ai-action {
         width: 100%;
     }
 
