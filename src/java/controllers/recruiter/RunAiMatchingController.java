@@ -13,9 +13,6 @@ import java.io.File;
 import java.io.IOException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -26,6 +23,8 @@ import model.cvapply.CvApply;
 import service.matching.CvMatchingService;
 import service.matching.extraction.AiCvExtractionService;
 import utils.CvFileTextExtractor;
+import utils.CvFileResourceResolver;
+import utils.CvFileResourceResolver.ResolvedCvFile;
 import utils.RecruiterJobAccessUtils;
 
 @WebServlet(name = "RunAiMatchingController", urlPatterns = {
@@ -166,40 +165,44 @@ public class RunAiMatchingController extends HttpServlet {
      */
     private String extractAttachedCvText(HttpServletRequest request,
             CvApply application) throws Exception {
-        File file = resolveAttachedCvFile(request,
-                application.getAttachmentUrl());
-        CvFileTextExtractor extractor = new CvFileTextExtractor();
-        String extension = extractor.getFileExtension(file);
-        String extractionMethod = extractor.getExtractionMethod(file);
-        String cvApplyId = application.getCvId();
-        String fileName = file.getName();
+        try (ResolvedCvFile resolvedFile
+                = CvFileResourceResolver.resolveStoredFile(
+                        getServletContext(), request.getContextPath(),
+                        application.getAttachmentUrl(), false)) {
+            File file = resolvedFile.getFile();
+            CvFileTextExtractor extractor = new CvFileTextExtractor();
+            String extension = extractor.getFileExtension(file);
+            String extractionMethod = extractor.getExtractionMethod(file);
+            String cvApplyId = application.getCvId();
+            String fileName = resolvedFile.getFileName();
 
-        logCvFileExtractionStart(cvApplyId, fileName,
-                extension, extractionMethod);
-        try {
-            String text = extractor.extractText(file);
-            int textLength = text == null ? 0 : text.trim().length();
-            logCvFileExtractionSuccess(cvApplyId, fileName,
-                    extension, extractionMethod, textLength);
-            if (textLength < MIN_EXTRACTED_CV_TEXT_LENGTH) {
-                LOGGER.log(Level.WARNING,
-                        "CV text extraction rejected because text is too short. "
-                        + "cvApplyId={0}, fileName={1}, extension={2}, "
-                        + "method={3}, extractedTextLength={4}",
-                        new Object[]{
-                            safeLogValue(cvApplyId),
-                            safeLogValue(fileName),
-                            safeLogValue(extension),
-                            safeLogValue(extractionMethod),
-                            textLength
-                        });
-                throw new IllegalArgumentException(UNREADABLE_CV_MESSAGE);
+            logCvFileExtractionStart(cvApplyId, fileName,
+                    extension, extractionMethod);
+            try {
+                String text = extractor.extractText(file);
+                int textLength = text == null ? 0 : text.trim().length();
+                logCvFileExtractionSuccess(cvApplyId, fileName,
+                        extension, extractionMethod, textLength);
+                if (textLength < MIN_EXTRACTED_CV_TEXT_LENGTH) {
+                    LOGGER.log(Level.WARNING,
+                            "CV text extraction rejected because text is too short. "
+                            + "cvApplyId={0}, fileName={1}, extension={2}, "
+                            + "method={3}, extractedTextLength={4}",
+                            new Object[]{
+                                safeLogValue(cvApplyId),
+                                safeLogValue(fileName),
+                                safeLogValue(extension),
+                                safeLogValue(extractionMethod),
+                                textLength
+                            });
+                    throw new IllegalArgumentException(UNREADABLE_CV_MESSAGE);
+                }
+                return text.trim();
+            } catch (Exception ex) {
+                logCvFileExtractionFailure(cvApplyId, fileName,
+                        extension, extractionMethod, ex);
+                throw ex;
             }
-            return text.trim();
-        } catch (Exception ex) {
-            logCvFileExtractionFailure(cvApplyId, fileName,
-                    extension, extractionMethod, ex);
-            throw ex;
         }
     }
 
@@ -212,112 +215,6 @@ public class RunAiMatchingController extends HttpServlet {
                         application.getCvId(),
                         result.getTotalScore());
         return resultSaved && scoreUpdated;
-    }
-
-    private File resolveAttachedCvFile(HttpServletRequest request,
-            String attachmentUrl) {
-        String resourcePath = toResourcePath(request, attachmentUrl);
-        if (resourcePath == null) {
-            throw new IllegalArgumentException("Attached CV file is missing.");
-        }
-
-        String relativePath = resourcePath.startsWith("/")
-                ? resourcePath.substring(1)
-                : resourcePath;
-        Path normalizedRelativePath = Path.of(relativePath).normalize();
-        if (normalizedRelativePath.isAbsolute()
-                || normalizedRelativePath.startsWith("..")) {
-            throw new IllegalArgumentException("Attached CV file path is invalid.");
-        }
-
-        List<Path> roots = new ArrayList<>();
-        String realRoot = getServletContext().getRealPath("/");
-        if (realRoot != null) {
-            roots.add(Path.of(realRoot));
-        }
-        roots.add(resolveSourceWebRoot(Path.of(System.getProperty("user.dir"))));
-        try {
-            roots.add(resolveSourceWebRoot(Path.of(
-                    RunAiMatchingController.class
-                            .getProtectionDomain()
-                            .getCodeSource()
-                            .getLocation()
-                            .toURI())));
-        } catch (Exception ignored) {
-        }
-
-        for (Path root : roots) {
-            if (root == null) {
-                continue;
-            }
-            Path normalizedRoot = root.toAbsolutePath().normalize();
-            Path candidate = normalizedRoot
-                    .resolve(normalizedRelativePath)
-                    .normalize();
-            if (candidate.startsWith(normalizedRoot)
-                    && Files.isRegularFile(candidate)) {
-                return candidate.toFile();
-            }
-        }
-        throw new IllegalArgumentException("Attached CV file does not exist.");
-    }
-
-    private String toResourcePath(HttpServletRequest request, String value) {
-        String normalized = trimToNull(value);
-        if (normalized == null) {
-            return null;
-        }
-        String lowerValue = normalized.toLowerCase();
-        if (lowerValue.startsWith("http://")
-                || lowerValue.startsWith("https://")) {
-            throw new IllegalArgumentException(
-                    "Attached CV file must be a local PDF or DOCX file.");
-        }
-
-        normalized = normalized.replace("\\", "/");
-        String contextPath = request.getContextPath();
-        if (!contextPath.isBlank()
-                && (normalized.equals(contextPath)
-                || normalized.startsWith(contextPath + "/"))) {
-            normalized = normalized.substring(contextPath.length());
-        } else {
-            String contextName = contextPath.startsWith("/")
-                    ? contextPath.substring(1)
-                    : contextPath;
-            if (!contextName.isBlank()
-                    && normalized.startsWith(contextName + "/")) {
-                normalized = normalized.substring(contextName.length());
-            }
-        }
-        if (!normalized.startsWith("/")) {
-            normalized = "/" + normalized;
-        }
-
-        Path resourcePath = Path.of(normalized.substring(1)).normalize();
-        if (resourcePath.isAbsolute() || resourcePath.startsWith("..")) {
-            return null;
-        }
-        return "/" + resourcePath.toString().replace("\\", "/");
-    }
-
-    private Path resolveSourceWebRoot(Path start) {
-        Path projectRoot = findProjectRoot(start);
-        return projectRoot == null ? null : projectRoot.resolve("web");
-    }
-
-    private Path findProjectRoot(Path start) {
-        Path current = start.toAbsolutePath().normalize();
-        if (!Files.isDirectory(current)) {
-            current = current.getParent();
-        }
-        for (int i = 0; current != null && i < 10; i++) {
-            if (Files.isDirectory(current.resolve("web"))
-                    && Files.isDirectory(current.resolve("src"))) {
-                return current;
-            }
-            current = current.getParent();
-        }
-        return null;
     }
 
     private void redirectToApplications(HttpServletRequest request,

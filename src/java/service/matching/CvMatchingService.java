@@ -27,6 +27,7 @@ import model.Job;
 import model.LanguageData;
 import model.ProjectExperienceData;
 import model.Skill;
+import model.cv.Cv;
 import model.cvapply.CertificateApply;
 import model.cvapply.CvApply;
 import model.cvapply.EducationApply;
@@ -72,6 +73,34 @@ public class CvMatchingService {
         "React", "Node.js", "Python", "C/C++", "Arduino", "RFID",
         "Servo Motor", "Ultrasonic Sensor"
     };
+
+    private static final String[] MOBILE_TITLE_PHRASES = {
+        "mobile developer", "mobile engineer",
+        "android developer", "android engineer",
+        "flutter developer", "flutter engineer",
+        "ios developer", "ios engineer",
+        "react native developer", "react native engineer"
+    };
+
+    private static final String[] MOBILE_BODY_PHRASES = {
+        "mobile app development", "mobile application development",
+        "develop mobile applications", "develop mobile apps",
+        "android application", "android app development",
+        "ios application", "ios app development",
+        "flutter application", "flutter app development",
+        "react native application", "react native app development",
+        "phat trien ung dung mobile", "phat trien ung dung di dong"
+    };
+
+    private static final Set<String> MOBILE_SPECIFIC_SKILLS = Set.of(
+            "android", "flutter", "dart", "firebase", "react native",
+            "ios", "swift");
+    private static final Set<String> BACKEND_SPECIFIC_SKILLS = Set.of(
+            "spring boot", "rest api", "restful api", "docker", "mysql",
+            "sql", "node js", "asp.net");
+    private static final Set<String> WEB_SPECIFIC_SKILLS = Set.of(
+            "html", "css", "javascript", "angular", "react",
+            "bootstrap", "jsp", "servlet");
 
     static {
         SKILL_ALIASES.put("js", "javascript");
@@ -151,6 +180,21 @@ public class CvMatchingService {
 
         Job job = getJob(jobId);
         List<Skill> jobSkills = getJobSkills(jobId);
+        return matchExtractedCv(job, cvApply, jobSkills, extractedData);
+    }
+
+    /**
+     * Scores already-normalized uploaded CV data without loading or saving an
+     * application. Recruiter and candidate preview share this rule-based path.
+     */
+    public static CvMatchResult matchExtractedCv(Job job, CvApply cvApply,
+            List<Skill> jobSkills, CvExtractedData extractedData) {
+        if (job == null || job.getJobId() == null
+                || job.getJobId().isBlank() || cvApply == null
+                || cvApply.getCvId() == null || cvApply.getCvId().isBlank()) {
+            throw new IllegalArgumentException(
+                    "Dữ liệu CV hoặc tin tuyển dụng không hợp lệ.");
+        }
         validateExtractedDataForScoring(extractedData);
         ScoringInput scoringInput = convertExtractedDataToScoringInput(
                 cvApply.getCvId(), extractedData);
@@ -164,6 +208,100 @@ public class CvMatchingService {
                 result.getAiSummary(), extractedData));
         result.setErrorMessage(buildExtractionErrorMessage(extractedData));
         return result;
+    }
+
+    /**
+     * Scores a candidate-owned system CV with the same rule-based core used
+     * by recruiter AI Matching. All supplied data is read-only and no match
+     * result is persisted by this method.
+     */
+    public static CvMatchResult matchSystemCv(Job job, Cv cv,
+            List<Skill> jobSkills, List<Skill> cvSkills,
+            List<model.cv.WorkExperience> experiences,
+            List<model.cv.Project> projects,
+            List<model.cv.Education> educations,
+            List<model.cv.Certificate> certificates) {
+        if (job == null || job.getJobId() == null
+                || job.getJobId().isBlank() || cv == null
+                || cv.getCvId() == null || cv.getCvId().isBlank()) {
+            throw new IllegalArgumentException(
+                    "Dữ liệu CV hoặc tin tuyển dụng không hợp lệ.");
+        }
+
+        CvApply cvApply = new CvApply();
+        cvApply.setCvId(cv.getCvId());
+        cvApply.setJobId(job.getJobId());
+        cvApply.setCandidateId(cv.getCandidateId());
+        cvApply.setFullName(cv.getFullName());
+        cvApply.setExpectedJobTitle(cv.getExpectedJobTitle());
+
+        return calculateRuleBased(job, cvApply, jobSkills, cvSkills,
+                convertSystemExperiences(experiences),
+                convertSystemProjects(projects),
+                convertSystemEducations(educations),
+                convertSystemCertificates(certificates));
+    }
+
+    private static List<WorkExperienceApply> convertSystemExperiences(
+            List<model.cv.WorkExperience> experiences) {
+        List<WorkExperienceApply> converted = new ArrayList<>();
+        for (model.cv.WorkExperience experience : safeList(experiences)) {
+            if (experience == null) {
+                continue;
+            }
+            converted.add(new WorkExperienceApply(
+                    experience.getExperienceId(), experience.getCvId(),
+                    experience.getDateStart(), experience.getDateEnd(),
+                    experience.getCompanyName(), experience.getPosition(),
+                    experience.getDescription()));
+        }
+        return converted;
+    }
+
+    private static List<ProjectApply> convertSystemProjects(
+            List<model.cv.Project> projects) {
+        List<ProjectApply> converted = new ArrayList<>();
+        for (model.cv.Project project : safeList(projects)) {
+            if (project == null) {
+                continue;
+            }
+            converted.add(new ProjectApply(
+                    project.getProjectId(), project.getCvId(),
+                    project.getDateStart(), project.getDateEnd(),
+                    project.getProjectName(), project.getPosition(),
+                    project.getDescription()));
+        }
+        return converted;
+    }
+
+    private static List<EducationApply> convertSystemEducations(
+            List<model.cv.Education> educations) {
+        List<EducationApply> converted = new ArrayList<>();
+        for (model.cv.Education education : safeList(educations)) {
+            if (education == null) {
+                continue;
+            }
+            converted.add(new EducationApply(
+                    education.getEducationId(), education.getCvId(),
+                    education.getDateStart(), education.getDateEnd(),
+                    education.getSchoolName(), education.getMajor(),
+                    education.getDescription()));
+        }
+        return converted;
+    }
+
+    private static List<CertificateApply> convertSystemCertificates(
+            List<model.cv.Certificate> certificates) {
+        List<CertificateApply> converted = new ArrayList<>();
+        for (model.cv.Certificate certificate : safeList(certificates)) {
+            if (certificate == null) {
+                continue;
+            }
+            converted.add(new CertificateApply(
+                    certificate.getCertificateId(), certificate.getCvId(),
+                    certificate.getIssueDate(), certificate.getName()));
+        }
+        return converted;
     }
 
     /**
@@ -1190,9 +1328,9 @@ public class CvMatchingService {
 
         if (containsAny(jobText, COORDINATION_JOB_KEYWORDS)
                 && experienceRelevance < 0.80) {
-            weaknesses.add("JD có dấu hiệu yêu cầu BrSE/Project Leader/Business Analysis, "
-                    + "nhưng CV chưa thể hiện rõ kinh nghiệm điều phối, phân tích yêu cầu "
-                    + "hoặc làm việc trực tiếp với khách hàng.");
+            weaknesses.add("JD có yêu cầu liên quan đến "
+                    + describeCoordinationRequirements(jobText) + ", "
+                    + "nhưng CV chưa thể hiện rõ kinh nghiệm thực tế đáp ứng phạm vi trách nhiệm điều phối hoặc trao đổi chuyên môn của vai trò này.");
         } else if (experienceRelevance < 0.50) {
             String experienceEvidence = experiences.isEmpty()
                     ? "CV chưa thể hiện rõ kinh nghiệm làm việc thực tế"
@@ -1206,24 +1344,12 @@ public class CvMatchingService {
             weaknesses.add("CV chưa thể hiện project để đối chiếu với yêu cầu kỹ thuật "
                     + "và kinh nghiệm thực hành của JD.");
         } else if (profile.mobileJob && !hasMobileProject(projects)) {
-            weaknesses.add("CV chưa có project mobile app, nên kinh nghiệm dự án "
-                    + "chỉ liên quan gián tiếp đến "
-                    + describeJob(job) + ".");
-            weaknesses.add("Các project trong CV thiên về web và IoT, vì vậy nhà tuyển dụng cần kiểm tra thêm khả năng chuyển sang phát triển ứng dụng mobile.");
-            if (containsCanonicalSkill(skillMatch.missing, "REST API")) {
-                weaknesses.add("CV chưa thể hiện rõ kinh nghiệm tích hợp ứng dụng mobile với backend/API trong bối cảnh dự án thực tế.");
-            }
+            weaknesses.add("CV chưa thể hiện project mobile phù hợp trực tiếp với "
+                    + describeJob(job)
+                    + ". Nhà tuyển dụng cần kiểm tra thêm khả năng áp dụng kinh nghiệm dự án hiện có vào yêu cầu phát triển ứng dụng mobile của vị trí.");
         } else if (projectRelevance < 0.80 && !skillMatch.missing.isEmpty()) {
-            ProjectEvidence projectEvidence = findBestProjectEvidence(
-                    projects, skillMatch.matched, skillMatch.matched,
-                    skillMatch.missing, profile);
-            String projectText = projectEvidence == null
-                    ? "các project hiện có"
-                    : "project " + projectEvidence.name
-                    + projectEvidence.technologyPhrase();
-            weaknesses.add("CV có " + projectText
-                    + ", nhưng nội dung này chỉ liên quan "
-                    + indirectRelationText(projectRelevance) + " đến yêu cầu của JD.");
+            weaknesses.add("Các project trong CV chưa thể hiện rõ kinh nghiệm thực hành trực tiếp tương ứng với định hướng kỹ thuật của tin tuyển dụng. "
+                    + "Nhà tuyển dụng cần kiểm tra thêm khả năng áp dụng kiến thức của ứng viên vào các yêu cầu chuyên môn của vị trí.");
         }
 
         if (educations.isEmpty()) {
@@ -1273,16 +1399,16 @@ public class CvMatchingService {
                 educations);
 
         if (profile.mobileJob) {
-            return buildMobileSummary(totalScore, job, skillMatch,
-                    languageMatch, educationEvidence, projects);
+            return buildMobileSummary(totalScore, job,
+                    educationEvidence, projects);
         }
         if (profile.backendJob) {
             return buildBackendSummary(totalScore, job, skillMatch,
-                    projects);
+                    projects, profile);
         }
         if (profile.javaWebJob || profile.webJob) {
             return buildWebSummary(totalScore, job, skillMatch,
-                    projects);
+                    projects, profile);
         }
         return buildGeneralSummary(totalScore, job, skillMatch,
                 languageMatch, candidateTechnical, educationEvidence);
@@ -1333,8 +1459,7 @@ public class CvMatchingService {
 
     private static String buildProjectStrength(ProjectEvidence project,
             JobProfile profile, double projectRelevance) {
-        String projectLabel = "Project " + project.name
-                + project.technologyPhrase();
+        String projectLabel = "Project " + project.name;
         if (profile.mobileJob) {
             if (project.domain == ProjectDomain.MOBILE) {
                 return projectLabel
@@ -1366,51 +1491,28 @@ public class CvMatchingService {
     }
 
     private static String buildMobileSummary(double totalScore, Job job,
-            SkillMatch skillMatch, SkillMatch languageMatch,
             EducationEvidence educationEvidence,
             List<ProjectApply> projects) {
-        String foundation = educationEvidence == null
-                ? "Ứng viên có nền tảng lập trình phù hợp với vị trí intern"
-                : "Ứng viên có nền tảng lập trình và học vấn phù hợp với vị trí intern";
-        StringBuilder summary = new StringBuilder(foundation);
-        if (!hasMobileProject(projects)) {
-            summary.append(", nhưng kinh nghiệm dự án hiện tại chưa trực tiếp gắn với phát triển mobile. ");
-        } else {
-            summary.append(" và đã có tín hiệu dự án liên quan đến mobile. ");
+        StringBuilder summary = new StringBuilder();
+        summary.append("Ứng viên ")
+                .append(scoreLevelText(totalScore))
+                .append(" với ")
+                .append(describeJob(job));
+        if (educationEvidence != null) {
+            summary.append(" và có nền tảng học vấn liên quan");
         }
-        summary.append("Nhà tuyển dụng có thể xem xét nếu vị trí chấp nhận đào tạo thêm, "
-                + "đồng thời nên phỏng vấn kỹ về khả năng học công nghệ mobile "
-                + "và áp dụng vào dự án thực tế.");
+        if (!hasMobileProject(projects)) {
+            summary.append(", nhưng các project hiện tại chưa thể hiện rõ kinh nghiệm phát triển ứng dụng mobile. ");
+        } else {
+            summary.append(" và đã có project thể hiện kinh nghiệm phát triển ứng dụng mobile. ");
+        }
+        summary.append("Nhà tuyển dụng nên xác nhận thêm mức độ tham gia và khả năng áp dụng kinh nghiệm này vào yêu cầu thực tế của vị trí.");
         return summary.toString();
     }
 
     private static String buildBackendSummary(double totalScore, Job job,
-            SkillMatch skillMatch, List<ProjectApply> projects) {
-        JobProfile profile = buildJobProfile(job, new ArrayList<>());
-        ProjectEvidence project = findBestProjectEvidence(projects,
-                skillMatch.matched, skillMatch.matched, skillMatch.missing,
-                profile);
-        StringBuilder summary = new StringBuilder();
-        summary.append("Ứng viên ")
-                .append(totalScore >= 65.0 ? "phù hợp khá" : "phù hợp trung bình khá")
-                .append(" với ")
-                .append(describeJob(job))
-                .append(" nhờ nền tảng lập trình và project web liên quan");
-        if (project != null) {
-            summary.append(" như project ")
-                    .append(project.name);
-        }
-        summary.append(". ");
-        if (!skillMatch.missing.isEmpty()) {
-            summary.append("CV vẫn cần được kiểm tra thêm về khả năng làm backend hiện đại. ");
-        }
-        summary.append("Nên tiếp tục xem xét nếu phỏng vấn xác nhận được khả năng áp dụng vào dự án thực tế.");
-        return summary.toString();
-    }
-
-    private static String buildWebSummary(double totalScore, Job job,
-            SkillMatch skillMatch, List<ProjectApply> projects) {
-        JobProfile profile = buildJobProfile(job, new ArrayList<>());
+            SkillMatch skillMatch, List<ProjectApply> projects,
+            JobProfile profile) {
         ProjectEvidence project = findBestProjectEvidence(projects,
                 skillMatch.matched, skillMatch.matched, skillMatch.missing,
                 profile);
@@ -1418,18 +1520,40 @@ public class CvMatchingService {
         summary.append("Ứng viên ")
                 .append(scoreLevelText(totalScore))
                 .append(" với ")
-                .append(describeJob(job))
-                .append(" nhờ nền tảng phát triển Java/web và kinh nghiệm project liên quan");
-        if (project != null) {
-            summary.append(" như project ")
-                    .append(project.name);
+                .append(describeJob(job));
+        if (project != null && (project.domain == ProjectDomain.BACKEND
+                || project.domain == ProjectDomain.WEB)) {
+            summary.append("; project ")
+                    .append(project.name)
+                    .append(" cung cấp bằng chứng thực hành có liên quan");
+        } else {
+            summary.append("; dữ liệu project hiện chưa thể hiện rõ kinh nghiệm backend trực tiếp");
         }
         summary.append(". ");
-        if (!skillMatch.missing.isEmpty()) {
-            summary.append("Cần kiểm tra thêm một vài yêu cầu kỹ thuật nếu các mục đó là bắt buộc trong JD.");
+        summary.append("Nên xác nhận thêm khả năng áp dụng kinh nghiệm của ứng viên vào yêu cầu thực tế trong phỏng vấn kỹ thuật.");
+        return summary.toString();
+    }
+
+    private static String buildWebSummary(double totalScore, Job job,
+            SkillMatch skillMatch, List<ProjectApply> projects,
+            JobProfile profile) {
+        ProjectEvidence project = findBestProjectEvidence(projects,
+                skillMatch.matched, skillMatch.matched, skillMatch.missing,
+                profile);
+        StringBuilder summary = new StringBuilder();
+        summary.append("Ứng viên ")
+                .append(scoreLevelText(totalScore))
+                .append(" với ")
+                .append(describeJob(job));
+        if (project != null && project.domain == ProjectDomain.WEB) {
+            summary.append("; project ")
+                    .append(project.name)
+                    .append(" cung cấp bằng chứng thực hành có liên quan");
         } else {
-            summary.append("Nhà tuyển dụng nên ưu tiên xem xét và xác nhận thêm trong phỏng vấn kỹ thuật.");
+            summary.append("; dữ liệu project hiện chưa thể hiện rõ kinh nghiệm web trực tiếp");
         }
+        summary.append(". ");
+        summary.append("Nhà tuyển dụng nên xác nhận thêm khả năng áp dụng kinh nghiệm của ứng viên vào yêu cầu thực tế trong phỏng vấn kỹ thuật.");
         return summary.toString();
     }
 
@@ -1557,23 +1681,86 @@ public class CvMatchingService {
         return domain == ProjectDomain.GENERAL ? 0 : 10;
     }
 
+    private static String describeCoordinationRequirements(String jobText) {
+        List<String> roles = new ArrayList<>();
+        if (containsAny(jobText, "bridge engineer", "brse")) {
+            roles.add("Bridge Engineer/BrSE");
+        }
+        if (containsKeyword(jobText, "project leader")) {
+            roles.add("Project Leader");
+        }
+        if (containsKeyword(jobText, "project manager")) {
+            roles.add("Project Manager");
+        }
+        if (containsAny(jobText, "business analyst", "business analysis")) {
+            roles.add("Business Analysis");
+        }
+        return roles.isEmpty()
+                ? "vai trò điều phối được nêu trong JD"
+                : String.join(", ", roles);
+    }
+
     private static JobProfile buildJobProfile(Job job,
             List<String> requiredTechnicalSkills) {
-        String jobText = normalizeText(joinText(
-                job == null ? null : job.getTitle(),
+        String titleText = normalizeText(
+                job == null ? null : job.getTitle());
+        String bodyText = normalizeText(joinText(
                 job == null ? null : job.getDescription(),
-                job == null ? null : job.getRequirements(),
-                String.join(" ", safeList(requiredTechnicalSkills))));
-        boolean mobile = containsAny(jobText,
-                "mobile", "android", "flutter", "dart", "firebase");
-        boolean backend = containsAny(jobText,
-                "backend", "spring boot", "rest api", "restful api",
-                "docker", "mysql");
-        boolean web = containsAny(jobText,
-                "web", "website", "jsp", "servlet", "html", "css",
-                "bootstrap");
-        boolean javaWeb = web && containsKeyword(jobText, "java");
+                job == null ? null : job.getRequirements()));
+        List<String> technicalSkills = safeList(requiredTechnicalSkills);
+
+        boolean explicitMobileTitle = containsAny(
+                titleText, MOBILE_TITLE_PHRASES);
+        boolean explicitMobileBody = containsAny(
+                bodyText, MOBILE_BODY_PHRASES);
+        boolean mobileSkillEvidence = hasStrongDomainSkillEvidence(
+                technicalSkills, MOBILE_SPECIFIC_SKILLS);
+        boolean mobile = explicitMobileTitle
+                || explicitMobileBody || mobileSkillEvidence;
+
+        boolean explicitBackend = containsAny(titleText,
+                "backend", "back end", "server side")
+                || containsAny(bodyText,
+                        "backend", "back end development",
+                        "server side development", "phat trien backend",
+                        "xay dung backend");
+        boolean backend = explicitBackend || hasStrongDomainSkillEvidence(
+                technicalSkills, BACKEND_SPECIFIC_SKILLS);
+
+        boolean explicitWeb = containsAny(titleText,
+                "web developer", "web engineer", "frontend developer",
+                "front end developer", "full stack developer")
+                || containsAny(bodyText,
+                        "web application development", "website development",
+                        "frontend development", "front end development",
+                        "phat trien ung dung web", "phat trien website");
+        boolean web = explicitWeb || hasStrongDomainSkillEvidence(
+                technicalSkills, WEB_SPECIFIC_SKILLS);
+        boolean javaEvidence = containsKeyword(titleText, "java")
+                || containsCanonicalSkill(technicalSkills, "Java");
+        boolean javaWeb = web && javaEvidence;
         return new JobProfile(mobile, backend, web, javaWeb);
+    }
+
+    private static boolean hasStrongDomainSkillEvidence(
+            List<String> requiredTechnicalSkills,
+            Set<String> domainSkills) {
+        Set<String> uniqueSkills = new HashSet<>();
+        int domainSkillCount = 0;
+        for (String skill : safeList(requiredTechnicalSkills)) {
+            String canonicalName = canonicalSkillName(skill);
+            if (canonicalName.isEmpty() || !uniqueSkills.add(canonicalName)) {
+                continue;
+            }
+            if (domainSkills.contains(canonicalName)) {
+                domainSkillCount++;
+            }
+        }
+        if (uniqueSkills.isEmpty() || domainSkillCount < 2) {
+            return false;
+        }
+        double domainRatio = (double) domainSkillCount / uniqueSkills.size();
+        return domainSkillCount >= 3 || domainRatio >= 0.40;
     }
 
     private static ProjectDomain classifyProject(ProjectApply project) {
