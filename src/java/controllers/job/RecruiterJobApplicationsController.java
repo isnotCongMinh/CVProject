@@ -38,6 +38,9 @@ public class RecruiterJobApplicationsController extends HttpServlet {
         }
         String scoreSort = normalizeScoreSort(
                 request.getParameter("scoreSort"));
+        String keyword = trimToNull(request.getParameter("keyword"));
+        String viewStatus = normalizeViewStatus(
+                request.getParameter("viewStatus"));
 
         try {
             JobDAO jobDAO = new JobDAO();
@@ -55,13 +58,18 @@ public class RecruiterJobApplicationsController extends HttpServlet {
 
             CvApplyDAO cvApplyDAO = new CvApplyDAO();
             List<CvApply> applications
-                    = cvApplyDAO.getCvApplicationsByJobId(jobId, scoreSort);
+                    = cvApplyDAO.getCvApplicationsByJobId(
+                            jobId, scoreSort, keyword, viewStatus);
             CvApplySummary summary = cvApplyDAO.getSummaryByJobId(jobId);
 
             request.setAttribute("job", job);
             request.setAttribute("applications", applications);
             request.setAttribute("applicationSummary", summary);
             request.setAttribute("scoreSort", scoreSort);
+            request.setAttribute("keyword", keyword == null ? "" : keyword);
+            request.setAttribute("viewStatus", viewStatus);
+            request.setAttribute("hasApplicationFilters",
+                    keyword != null || !"all".equals(viewStatus));
             request.setAttribute("recruiterHasPro",
                     RecruiterJobAccessUtils.hasActiveProMembership(recruiter));
             request.getRequestDispatcher(VIEW).forward(request, response);
@@ -87,5 +95,12 @@ public class RecruiterJobApplicationsController extends HttpServlet {
             return value;
         }
         return "newest";
+    }
+
+    private String normalizeViewStatus(String value) {
+        if ("read".equals(value) || "unread".equals(value)) {
+            return value;
+        }
+        return "all";
     }
 }
