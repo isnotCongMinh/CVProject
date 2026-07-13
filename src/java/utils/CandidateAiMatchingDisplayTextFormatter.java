@@ -1,9 +1,11 @@
 package utils;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import model.CvMatchResult;
 import model.Job;
@@ -169,6 +171,38 @@ public final class CandidateAiMatchingDisplayTextFormatter {
         return limit(improvements, 3);
     }
 
+    public static List<String> formatMissingSkillItems(
+            List<String> missingTechnicalSkills,
+            List<String> missingLanguageSkills) {
+        Set<String> seenSkills = new LinkedHashSet<>();
+        List<String> technicalSkills = uniqueSkills(
+                missingTechnicalSkills, seenSkills);
+        List<String> languageSkills = uniqueSkills(
+                missingLanguageSkills, seenSkills);
+        List<String> items = new ArrayList<>();
+
+        if (technicalSkills.size() == 1) {
+            items.add("Kỹ năng kỹ thuật còn thiếu: "
+                    + technicalSkills.get(0));
+        } else if (technicalSkills.size() > 1) {
+            Map<SkillDomain, List<String>> groupedSkills
+                    = groupTechnicalSkills(technicalSkills);
+            for (SkillDomain domain : SkillDomain.values()) {
+                List<String> skills = groupedSkills.get(domain);
+                if (skills != null && !skills.isEmpty()) {
+                    items.add(domain.displayLabel + " còn thiếu: "
+                            + String.join(", ", skills));
+                }
+            }
+        }
+
+        if (!languageSkills.isEmpty()) {
+            items.add("Ngôn ngữ còn thiếu: "
+                    + String.join(", ", languageSkills));
+        }
+        return items;
+    }
+
     public static String formatComment(Job job, CvMatchResult result,
             List<String> missingTechnicalSkills,
             List<String> missingLanguageSkills) {
@@ -224,56 +258,71 @@ public final class CandidateAiMatchingDisplayTextFormatter {
     }
 
     private static String buildGroupedTechnicalGap(List<String> missingSkills) {
-        Set<String> groups = new LinkedHashSet<>();
+        Set<SkillDomain> groups = new LinkedHashSet<>();
         for (String skill : missingSkills) {
-            String group = technicalGroup(skill);
-            if (group != null) {
-                groups.add(group);
-            }
+            groups.add(technicalGroup(skill));
         }
         String gapDescription;
         if (groups.isEmpty()) {
             gapDescription = "một số yêu cầu kỹ thuật quan trọng";
         } else if (groups.size() == 1) {
-            gapDescription = "nhóm công nghệ " + groups.iterator().next();
+            gapDescription = "nhóm công nghệ "
+                    + groups.iterator().next().adviceLabel;
         } else {
+            List<String> groupLabels = new ArrayList<>();
+            for (SkillDomain group : groups) {
+                groupLabels.add(group.adviceLabel);
+            }
             gapDescription = "các nhóm công nghệ "
-                    + joinVietnamese(new ArrayList<>(groups));
+                    + joinVietnamese(groupLabels);
         }
         return "CV còn thiếu bằng chứng thực hành với " + gapDescription
                 + " được yêu cầu trong JD. Bạn nên bổ sung project liên quan hoặc mô tả rõ phần việc đã trực tiếp thực hiện nếu có.";
     }
 
-    private static String technicalGroup(String value) {
+    private static Map<SkillDomain, List<String>> groupTechnicalSkills(
+            List<String> skills) {
+        Map<SkillDomain, List<String>> groups = new LinkedHashMap<>();
+        for (String skill : skills) {
+            SkillDomain domain = technicalGroup(skill);
+            groups.computeIfAbsent(domain, ignored -> new ArrayList<>())
+                    .add(skill);
+        }
+        return groups;
+    }
+
+    private static SkillDomain technicalGroup(String value) {
         String skill = clean(value);
         if (skill == null) {
-            return null;
+            return SkillDomain.OTHER;
         }
         String normalized = skill.toLowerCase(Locale.ROOT);
         if (containsAny(normalized, "spring", "java", "rest", "api",
                 "mysql", "sql server", "postgres", "hibernate", "jpa",
                 ".net", "asp.net", "node", "express", "backend")) {
-            return "backend và cơ sở dữ liệu";
+            return SkillDomain.BACKEND_DATABASE;
         }
         if (containsAny(normalized, "react", "angular", "vue", "html",
                 "css", "javascript", "typescript", "frontend")) {
-            return "frontend";
+            return SkillDomain.FRONTEND;
         }
         if (containsAny(normalized, "android", "flutter", "dart", "ios",
                 "swift", "react native", "mobile")) {
-            return "mobile";
+            return SkillDomain.MOBILE;
         }
         if (containsAny(normalized, "docker", "kubernetes", "aws",
-                "azure", "gcp", "ci/cd", "jenkins", "devops")) {
-            return "triển khai và hạ tầng";
+                "azure", "gcp", "ci/cd", "jenkins", "devops",
+                "active directory", "windows server", "linux",
+                "network")) {
+            return SkillDomain.INFRASTRUCTURE_DEPLOYMENT;
         }
         if (containsAny(normalized, "python", "machine learning",
                 "artificial intelligence", "data", "pandas",
                 "tensorflow", "pytorch")
                 || normalized.equals("ai")) {
-            return "dữ liệu và AI";
+            return SkillDomain.DATA_AI;
         }
-        return null;
+        return SkillDomain.OTHER;
     }
 
     private static String buildStrongCriteriaSummary(double technicalRatio,
@@ -447,6 +496,25 @@ public final class CandidateAiMatchingDisplayTextFormatter {
         return items;
     }
 
+    private static List<String> uniqueSkills(List<String> values,
+            Set<String> seenSkills) {
+        List<String> skills = new ArrayList<>();
+        if (values == null) {
+            return skills;
+        }
+        for (String value : values) {
+            String skill = clean(value);
+            if (skill == null) {
+                continue;
+            }
+            String key = skill.toLowerCase(Locale.ROOT);
+            if (seenSkills.add(key)) {
+                skills.add(skill);
+            }
+        }
+        return skills;
+    }
+
     private static boolean hasItems(List<String> values) {
         return values != null && values.stream().anyMatch(
                 value -> clean(value) != null);
@@ -490,5 +558,24 @@ public final class CandidateAiMatchingDisplayTextFormatter {
     private static double ratio(double value, double maximum) {
         return maximum <= 0.0 ? 0.0
                 : Math.max(0.0, Math.min(1.0, value / maximum));
+    }
+
+    private enum SkillDomain {
+        BACKEND_DATABASE("Backend/Cơ sở dữ liệu",
+                "backend và cơ sở dữ liệu"),
+        FRONTEND("Frontend", "frontend"),
+        MOBILE("Mobile", "mobile"),
+        INFRASTRUCTURE_DEPLOYMENT("Hạ tầng/Triển khai",
+                "triển khai và hạ tầng"),
+        DATA_AI("Dữ liệu/AI", "dữ liệu và AI"),
+        OTHER("Khác", "các kỹ năng khác");
+
+        private final String displayLabel;
+        private final String adviceLabel;
+
+        private SkillDomain(String displayLabel, String adviceLabel) {
+            this.displayLabel = displayLabel;
+            this.adviceLabel = adviceLabel;
+        }
     }
 }

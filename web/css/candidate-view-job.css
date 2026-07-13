@@ -770,14 +770,26 @@
 }
 
 .candidate-ai-result-total {
-    background: linear-gradient(135deg, #eff6ff, #eef2ff) !important;
-    border-color: #bfdbfe !important;
+    background: #f8fafc !important;
+    border-color: #e2e8f0 !important;
     text-align: center;
 }
 
 .candidate-ai-result-total strong {
-    color: #2563eb;
+    color: #0f172a;
     font-size: 24px;
+}
+
+#candidateAiMatchingResultModal .candidate-ai-result-total strong.match-score-low {
+    color: #dc2626;
+}
+
+#candidateAiMatchingResultModal .candidate-ai-result-total strong.match-score-medium {
+    color: #d97706;
+}
+
+#candidateAiMatchingResultModal .candidate-ai-result-total strong.match-score-high {
+    color: #16a34a;
 }
 
 .candidate-ai-score-grid {

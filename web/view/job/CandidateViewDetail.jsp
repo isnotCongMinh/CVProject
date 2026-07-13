@@ -1005,6 +1005,34 @@
                         ? value + ' / ' + maximum : '— / ' + maximum;
             }
 
+            function getCandidateMatchScoreClass(value) {
+                const score = Number(value);
+                if (!Number.isFinite(score)) {
+                    return null;
+                }
+                if (score < 50) {
+                    return 'match-score-low';
+                }
+                if (score <= 75) {
+                    return 'match-score-medium';
+                }
+                return 'match-score-high';
+            }
+
+            function applyCandidateMatchScoreClass(value) {
+                const scoreElement = document.getElementById(
+                        'candidateAiResultTotalScore');
+                if (!scoreElement) {
+                    return;
+                }
+                scoreElement.classList.remove('match-score-low',
+                        'match-score-medium', 'match-score-high');
+                const scoreClass = getCandidateMatchScoreClass(value);
+                if (scoreClass) {
+                    scoreElement.classList.add(scoreClass);
+                }
+            }
+
             function isCandidateResultValuePresent(value) {
                 if (value === null || value === undefined) {
                     return false;
@@ -1081,7 +1109,8 @@
             }
 
             function renderCandidateSkillGroups(elementId, technicalSkills,
-                    languageSkills, technicalLabel, languageLabel) {
+                    languageSkills, technicalLabel, languageLabel,
+                    emptyMessage) {
                 const list = document.getElementById(elementId);
                 if (!list) {
                     return false;
@@ -1105,6 +1134,12 @@
 
                 appendGroup(technicalLabel, technicalSkills);
                 appendGroup(languageLabel, languageSkills);
+                if (list.childElementCount === 0
+                        && isCandidateResultValuePresent(emptyMessage)) {
+                    const emptyItem = document.createElement('li');
+                    emptyItem.textContent = String(emptyMessage).trim();
+                    list.appendChild(emptyItem);
+                }
                 const visible = list.childElementCount > 0;
                 setCandidateResultCardVisible(list, visible);
                 return visible;
@@ -1133,6 +1168,7 @@
                 setCandidateResultText('candidateAiResultTotalScore',
                         data.totalScore !== null && data.totalScore !== undefined
                                 ? data.totalScore + '%' : null, '—');
+                applyCandidateMatchScoreClass(data.totalScore);
                 setCandidateResultText('candidateAiTechnicalScore',
                         formatCandidateResultScore(data.skillScore, 45), '— / 45');
                 setCandidateResultText('candidateAiExperienceScore',
@@ -1146,10 +1182,18 @@
 
                 renderCandidateSkillGroups('candidateAiMatchedSkills',
                         data.matchedTechnicalSkills, data.matchedLanguageSkills,
-                        'Kỹ năng kỹ thuật phù hợp', 'Ngôn ngữ phù hợp');
-                renderCandidateSkillGroups('candidateAiMissingSkills',
-                        data.missingTechnicalSkills, data.missingLanguageSkills,
-                        'Kỹ năng kỹ thuật còn thiếu', 'Ngôn ngữ còn thiếu');
+                        'Kỹ năng kỹ thuật phù hợp', 'Ngôn ngữ phù hợp',
+                        'Chưa phát hiện kỹ năng phù hợp.');
+                if (Array.isArray(data.missingSkillItems)) {
+                    renderCandidateResultList('candidateAiMissingSkills',
+                            data.missingSkillItems);
+                } else {
+                    renderCandidateSkillGroups('candidateAiMissingSkills',
+                            data.missingTechnicalSkills,
+                            data.missingLanguageSkills,
+                            'Kỹ năng kỹ thuật còn thiếu',
+                            'Ngôn ngữ còn thiếu');
+                }
                 renderCandidateResultList('candidateAiStrengths', data.strengths);
                 renderCandidateResultList('candidateAiWeaknesses', data.weaknesses);
                 renderCandidateResultTextBlock('candidateAiComment', data.comment);

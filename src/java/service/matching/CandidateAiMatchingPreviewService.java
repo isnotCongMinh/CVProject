@@ -322,6 +322,7 @@ public class CandidateAiMatchingPreviewService {
         private final List<String> matchedLanguageSkills;
         private final List<String> missingTechnicalSkills;
         private final List<String> missingLanguageSkills;
+        private final List<String> missingSkillItems;
         private final List<String> strengths;
         private final List<String> weaknesses;
         private final String comment;
@@ -348,6 +349,9 @@ public class CandidateAiMatchingPreviewService {
                     result.getMissingSkills(), TECHNICAL_MISSING_PREFIX);
             missingLanguageSkills = extractSkillGroup(
                     result.getMissingSkills(), LANGUAGE_MISSING_PREFIX);
+            missingSkillItems = CandidateAiMatchingDisplayTextFormatter
+                    .formatMissingSkillItems(missingTechnicalSkills,
+                            missingLanguageSkills);
             strengths = CandidateAiMatchingDisplayTextFormatter
                     .formatStrengthItems(result, matchedTechnicalSkills,
                             matchedLanguageSkills);
