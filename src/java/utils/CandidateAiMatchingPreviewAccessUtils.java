@@ -29,14 +29,17 @@ public final class CandidateAiMatchingPreviewAccessUtils {
         if (candidate == null
                 || candidate.getRole() != Role.CANDIDATE
                 || candidate.getMembershipLevel() == null
-                || candidate.getMembershipLevel().isBlank()
-                || candidate.getMembershipExpiredAt() == null) {
+                || candidate.getMembershipLevel().isBlank()) {
             return false;
         }
 
-        return !FREE_PACKAGE_NAME.equalsIgnoreCase(
-                candidate.getMembershipLevel().trim())
-                && candidate.getMembershipExpiredAt()
+        if (FREE_PACKAGE_NAME.equalsIgnoreCase(
+                candidate.getMembershipLevel().trim())) {
+            return false;
+        }
+
+        return candidate.getMembershipExpiredAt() == null
+                || candidate.getMembershipExpiredAt()
                         .isAfter(LocalDateTime.now());
     }
 }
