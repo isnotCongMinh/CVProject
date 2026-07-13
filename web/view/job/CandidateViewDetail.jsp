@@ -213,6 +213,10 @@
                                         <span>${applied ? 'Đã ứng tuyển' : 'Ứng tuyển ngay'}</span>
                                     </button>
 
+                                    
+                                    
+                                    
+                                    
                                     <!--icon heat-->
                                     <form action="${pageContext.request.contextPath}/saved-jobs" method="post"
                                           onsubmit="this.currentUrl.value = window.location.href">
