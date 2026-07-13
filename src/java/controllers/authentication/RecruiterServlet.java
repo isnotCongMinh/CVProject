@@ -13,7 +13,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import utils.ValidationUtils;
 import dal.UserDAO;
-import dal.CompanyDAO;
+import dal.company.CompanyDAO;
 import jakarta.servlet.annotation.MultipartConfig;
 import jakarta.servlet.http.Part;
 import java.io.File;
@@ -197,7 +197,7 @@ public class RecruiterServlet extends HttpServlet {
             keepFormData(request, fullName, username, email, password, companyName, taxCode, companySize, address, companyEmail, phoneNumber, websiteUrl, description);
             request.setAttribute(
                     "error",
-                    "Tên người đại diện không được chứa số và kí tự đặc biệt"
+                    "Tên người đại diện không được để trống, chứa số và kí tự đặc biệt"
             );
 
             request.getRequestDispatcher(
@@ -223,7 +223,7 @@ public class RecruiterServlet extends HttpServlet {
             keepFormData(request, fullName, username, email, password, companyName, taxCode, companySize, address, companyEmail, phoneNumber, websiteUrl, description);
             request.setAttribute(
                     "error",
-                    "Lỗi định dạng email!"
+                    "Email để trống hoặc sai định dạng email!"
             );
 
             request.getRequestDispatcher(
@@ -248,7 +248,7 @@ public class RecruiterServlet extends HttpServlet {
         if (!ValidationUtils.isValidCompanyName(companyName)) {
             keepFormData(request, fullName, username, email, password, companyName, taxCode, companySize, address, companyEmail, phoneNumber, websiteUrl, description);
             request.setAttribute("error",
-                    "Tên công ty không hợp lệ. Vui lòng chỉ sử dụng chữ cái, số và các ký tự . , & ( ) - _ /");
+                    "Tên công ty để trống hoặc không hợp lệ. Vui lòng chỉ sử dụng chữ cái, số và các ký tự . , & ( ) - _ /");
             request.getRequestDispatcher("/view/authentication/recruiter-register.jsp")
                     .forward(request, response);
             return;
@@ -257,7 +257,7 @@ public class RecruiterServlet extends HttpServlet {
         if (!ValidationUtils.isValidTaxCode(taxCode)) {
             keepFormData(request, fullName, username, email, password, companyName, taxCode, companySize, address, companyEmail, phoneNumber, websiteUrl, description);
             request.setAttribute("error",
-                    "Mã số thuế không hợp lệ.\n" + "Ví dụ hợp lệ: 0102575014 hoặc 0102575014-001");
+                    "Mã số thuế để trống hoặc không hợp lệ.\n" + "Ví dụ hợp lệ: 0102575014 hoặc 0102575014-001");
             request.getRequestDispatcher("/view/authentication/recruiter-register.jsp")
                     .forward(request, response);
             return;
@@ -266,7 +266,7 @@ public class RecruiterServlet extends HttpServlet {
         if (!ValidationUtils.isValidEmail(companyEmail)) {
             keepFormData(request, fullName, username, email, password, companyName, taxCode, companySize, address, companyEmail, phoneNumber, websiteUrl, description);
             request.setAttribute("error",
-                    "Sai định dạng email!");
+                    "Email công ty để trống hoặc sai định dạng email!");
             request.getRequestDispatcher("/view/authentication/recruiter-register.jsp")
                     .forward(request, response);
             return;

@@ -612,7 +612,7 @@
                 Tìm CV
             </span>
         </a>
-        <a href="${pageContext.request.contextPath}/packagesRecruiter"
+        <a href="${pageContext.request.contextPath}/recruiter/packagesRecruiter"
            class="nav-link ${isRecruiterPackagePage ? 'active' : ''}">
             <i class="bi bi-clock-history"></i>
             <span class="menu-text">

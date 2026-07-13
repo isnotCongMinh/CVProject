@@ -2,6 +2,7 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
+<% pageContext.setAttribute("lineBreak", "\n"); %>
 
 <!DOCTYPE html>
 <html lang="vi">
@@ -178,29 +179,64 @@
                                                     </c:choose>
                                                 </dd>
                                             </div>
-                                            <div>
-                                                <dt class="uploaded-cv-info-label">Địa chỉ</dt>
-                                                <dd><c:out value="${empty displayAddress ? '--' : displayAddress}" /></dd>
-                                            </div>
-                                            <div>
-                                                <dt class="uploaded-cv-info-label">Website</dt>
-                                                <dd>
+                                        </dl>
+                                        <div class="application-links-section">
+                                            <h3>Liên kết cá nhân</h3>
+                                            <div class="application-link-row">
+                                                <span class="application-link-label">LinkedIn</span>
+                                                <span class="application-link-value">
                                                     <c:choose>
-                                                        <c:when test="${not empty websiteHref}">
-                                                            <a href="${fn:escapeXml(websiteHref)}"
+                                                        <c:when test="${not empty linkedinHref}">
+                                                            <a href="${fn:escapeXml(linkedinHref)}"
                                                                target="_blank"
                                                                rel="noopener noreferrer">
-                                                                <c:out value="${displayWebsite}" />
+                                                                <c:out value="${displayLinkedinUrl}" />
                                                             </a>
                                                         </c:when>
-                                                        <c:when test="${not empty displayWebsite}">
-                                                            <c:out value="${displayWebsite}" />
+                                                        <c:when test="${not empty displayLinkedinUrl}">
+                                                            <c:out value="${displayLinkedinUrl}" />
                                                         </c:when>
                                                         <c:otherwise>--</c:otherwise>
                                                     </c:choose>
-                                                </dd>
+                                                </span>
                                             </div>
-                                        </dl>
+                                            <div class="application-link-row">
+                                                <span class="application-link-label">GitHub</span>
+                                                <span class="application-link-value">
+                                                    <c:choose>
+                                                        <c:when test="${not empty githubHref}">
+                                                            <a href="${fn:escapeXml(githubHref)}"
+                                                               target="_blank"
+                                                               rel="noopener noreferrer">
+                                                                <c:out value="${displayGithubUrl}" />
+                                                            </a>
+                                                        </c:when>
+                                                        <c:when test="${not empty displayGithubUrl}">
+                                                            <c:out value="${displayGithubUrl}" />
+                                                        </c:when>
+                                                        <c:otherwise>--</c:otherwise>
+                                                    </c:choose>
+                                                </span>
+                                            </div>
+                                            <div class="application-link-row">
+                                                <span class="application-link-label">Portfolio</span>
+                                                <span class="application-link-value">
+                                                    <c:choose>
+                                                        <c:when test="${not empty portfolioHref}">
+                                                            <a href="${fn:escapeXml(portfolioHref)}"
+                                                               target="_blank"
+                                                               rel="noopener noreferrer">
+                                                                <c:out value="${displayPortfolioUrl}" />
+                                                            </a>
+                                                        </c:when>
+                                                        <c:when test="${not empty displayPortfolioUrl}">
+                                                            <c:out value="${displayPortfolioUrl}" />
+                                                        </c:when>
+                                                        <c:otherwise>--</c:otherwise>
+                                                    </c:choose>
+                                                </span>
+                                            </div>
+                                        </div>
                                     </section>
 
                                     <section class="job-application-side-card uploaded-cv-attachment-card">
@@ -270,10 +306,103 @@
                                         </div>
                                     </div>
 
-                                    <div class="job-application-ai-empty">
-                                        <strong>Chưa có dữ liệu phân tích AI CV Matching.</strong>
-                                        <p>Kết quả phân tích sẽ được hiển thị sau khi tính năng AI Matching được thực hiện.</p>
-                                    </div>
+                                    <c:choose>
+                                        <c:when test="${matchResult == null or matchResult.totalScore == null}">
+                                            <div class="job-application-ai-empty">
+                                                <strong>Chưa có dữ liệu phân tích AI CV Matching.</strong>
+                                                <p>Kết quả phân tích sẽ được hiển thị sau khi tính năng AI Matching được thực hiện.</p>
+                                            </div>
+                                        </c:when>
+                                        <c:otherwise>
+                                            <div class="job-application-ai-breakdown">
+                                                <div>
+                                                    <span>Kỹ năng kỹ thuật</span>
+                                                    <strong><fmt:formatNumber value="${matchResult.skillScore}" maxFractionDigits="1" /> / 45</strong>
+                                                </div>
+                                                <div>
+                                                    <span>Kinh nghiệm</span>
+                                                    <strong><fmt:formatNumber value="${matchResult.experienceScore}" maxFractionDigits="1" /> / 15</strong>
+                                                </div>
+                                                <div>
+                                                    <span>Dự án</span>
+                                                    <strong><fmt:formatNumber value="${matchResult.projectScore}" maxFractionDigits="1" /> / 15</strong>
+                                                </div>
+                                                <div>
+                                                    <span>Học vấn</span>
+                                                    <strong><fmt:formatNumber value="${matchResult.educationScore}" maxFractionDigits="1" /> / 10</strong>
+                                                </div>
+                                                <div>
+                                                    <span>Ngôn ngữ</span>
+                                                    <strong><fmt:formatNumber value="${matchResult.languageScore}" maxFractionDigits="1" /> / 15</strong>
+                                                </div>
+                                            </div>
+
+                                            <div class="job-application-ai-details">
+                                                <div>
+                                                    <h3>Kỹ năng phù hợp</h3>
+                                                    <ul class="job-application-ai-list">
+                                                        <c:forEach items="${fn:split(displayMatchedSkills, lineBreak)}" var="matchedSkillItem">
+                                                            <c:set var="matchedSkillText" value="${fn:trim(matchedSkillItem)}" />
+                                                            <c:if test="${not empty matchedSkillText}">
+                                                                <li><c:out value="${matchedSkillText}" /></li>
+                                                            </c:if>
+                                                        </c:forEach>
+                                                    </ul>
+                                                </div>
+                                                <div>
+                                                    <h3>Kỹ năng còn thiếu</h3>
+                                                    <ul class="job-application-ai-list">
+                                                        <c:forEach items="${fn:split(displayMissingSkills, lineBreak)}" var="missingSkillItem">
+                                                            <c:set var="missingSkillText" value="${fn:trim(missingSkillItem)}" />
+                                                            <c:if test="${not empty missingSkillText}">
+                                                                <li><c:out value="${missingSkillText}" /></li>
+                                                            </c:if>
+                                                        </c:forEach>
+                                                    </ul>
+                                                </div>
+                                                <div>
+                                                    <h3>Điểm mạnh</h3>
+                                                    <ul class="job-application-ai-list">
+                                                        <c:forEach items="${displayStrengthItems}" var="strengthItem">
+                                                            <li><c:out value="${strengthItem}" /></li>
+                                                        </c:forEach>
+                                                    </ul>
+                                                </div>
+                                                <div>
+                                                    <h3>Điểm yếu</h3>
+                                                    <ul class="job-application-ai-list">
+                                                        <c:forEach items="${displayWeaknessItems}" var="weaknessItem">
+                                                            <li><c:out value="${weaknessItem}" /></li>
+                                                        </c:forEach>
+                                                    </ul>
+                                                </div>
+                                                <div class="job-application-ai-detail-wide">
+                                                    <h3>Nhận xét</h3>
+                                                    <p><c:out value="${displayAiSummary}" /></p>
+                                                </div>
+                                                <div class="job-application-ai-detail-wide">
+                                                    <c:choose>
+                                                        <c:when test="${matchResult.totalScore < 50}">
+                                                            <c:set var="uploadedOverviewScoreClass" value="match-score-low" />
+                                                            <c:set var="uploadedOverviewText" value="Phù hợp thấp - Cần xem xét kĩ lưỡng" />
+                                                        </c:when>
+                                                        <c:when test="${matchResult.totalScore <= 75}">
+                                                            <c:set var="uploadedOverviewScoreClass" value="match-score-medium" />
+                                                            <c:set var="uploadedOverviewText" value="Phù hợp trung bình - Có thể xem xét" />
+                                                        </c:when>
+                                                        <c:otherwise>
+                                                            <c:set var="uploadedOverviewScoreClass" value="match-score-high" />
+                                                            <c:set var="uploadedOverviewText" value="Phù hợp cao - Ưu tiên xem xét" />
+                                                        </c:otherwise>
+                                                    </c:choose>
+                                                    <h3>Tổng quan</h3>
+                                                    <p class="job-application-ai-overview ${uploadedOverviewScoreClass}">
+                                                        <c:out value="${displayOverview}" />
+                                                    </p>
+                                                </div>
+                                            </div>
+                                        </c:otherwise>
+                                    </c:choose>
 
                                 </section>
                             </div>
@@ -286,7 +415,7 @@
                                     <div>
                                         <h2><i class="bi bi-stars"></i>Phân tích AI CV Matching</h2>
                                         <p class="job-application-ai-description">
-                                            Kết quả chấm điểm rule-based theo dữ liệu CV và yêu cầu của tin tuyển dụng.
+                                            Kết quả phân tích dựa trên dữ liệu CV và yêu cầu của tin tuyển dụng.
                                         </p>
                                     </div>
                                 </div>
@@ -301,53 +430,75 @@
                                     <c:otherwise>
                                         <div class="job-application-ai-breakdown">
                                             <div>
-                                                <span>Kỹ năng</span>
-                                                <strong><fmt:formatNumber value="${matchResult.skillScore}" maxFractionDigits="1" /> / 40</strong>
+                                                <span>Kỹ năng kỹ thuật</span>
+                                                <strong><fmt:formatNumber value="${matchResult.skillScore}" maxFractionDigits="1" /> / 45</strong>
                                             </div>
                                             <div>
                                                 <span>Kinh nghiệm</span>
-                                                <strong><fmt:formatNumber value="${matchResult.experienceScore}" maxFractionDigits="1" /> / 20</strong>
+                                                <strong><fmt:formatNumber value="${matchResult.experienceScore}" maxFractionDigits="1" /> / 15</strong>
                                             </div>
                                             <div>
                                                 <span>Dự án</span>
-                                                <strong><fmt:formatNumber value="${matchResult.projectScore}" maxFractionDigits="1" /> / 20</strong>
+                                                <strong><fmt:formatNumber value="${matchResult.projectScore}" maxFractionDigits="1" /> / 15</strong>
                                             </div>
                                             <div>
                                                 <span>Học vấn</span>
                                                 <strong><fmt:formatNumber value="${matchResult.educationScore}" maxFractionDigits="1" /> / 10</strong>
                                             </div>
                                             <div>
-                                                <span>Ngôn ngữ / yếu tố phụ</span>
-                                                <strong><fmt:formatNumber value="${matchResult.languageScore}" maxFractionDigits="1" /> / 10</strong>
+                                                <span>Ngôn ngữ</span>
+                                                <strong><fmt:formatNumber value="${matchResult.languageScore}" maxFractionDigits="1" /> / 15</strong>
                                             </div>
                                         </div>
 
                                         <div class="job-application-ai-details">
                                             <div>
                                                 <h3>Kỹ năng phù hợp</h3>
-                                                <p><c:out value="${empty matchResult.matchedSkills ? 'Không có' : matchResult.matchedSkills}" /></p>
+                                                <ul class="job-application-ai-list">
+                                                    <c:forEach items="${fn:split(displayMatchedSkills, lineBreak)}" var="matchedSkillItem">
+                                                        <c:set var="matchedSkillText" value="${fn:trim(matchedSkillItem)}" />
+                                                        <c:if test="${not empty matchedSkillText}">
+                                                            <li><c:out value="${matchedSkillText}" /></li>
+                                                        </c:if>
+                                                    </c:forEach>
+                                                </ul>
                                             </div>
                                             <div>
                                                 <h3>Kỹ năng còn thiếu</h3>
-                                                <p><c:out value="${empty matchResult.missingSkills ? 'Không có' : matchResult.missingSkills}" /></p>
+                                                <ul class="job-application-ai-list">
+                                                    <c:forEach items="${fn:split(displayMissingSkills, lineBreak)}" var="missingSkillItem">
+                                                        <c:set var="missingSkillText" value="${fn:trim(missingSkillItem)}" />
+                                                        <c:if test="${not empty missingSkillText}">
+                                                            <li><c:out value="${missingSkillText}" /></li>
+                                                        </c:if>
+                                                    </c:forEach>
+                                                </ul>
                                             </div>
                                             <div>
                                                 <h3>Điểm mạnh</h3>
-                                                <p><c:out value="${matchResult.strengths}" /></p>
+                                                <ul class="job-application-ai-list">
+                                                    <c:forEach items="${displayStrengthItems}" var="strengthItem">
+                                                        <li><c:out value="${strengthItem}" /></li>
+                                                    </c:forEach>
+                                                </ul>
                                             </div>
                                             <div>
                                                 <h3>Điểm yếu</h3>
-                                                <p><c:out value="${matchResult.weaknesses}" /></p>
+                                                <ul class="job-application-ai-list">
+                                                    <c:forEach items="${displayWeaknessItems}" var="weaknessItem">
+                                                        <li><c:out value="${weaknessItem}" /></li>
+                                                    </c:forEach>
+                                                </ul>
                                             </div>
                                             <div class="job-application-ai-detail-wide">
                                                 <h3>Nhận xét</h3>
-                                                <p><c:out value="${matchResult.aiSummary}" /></p>
+                                                <p><c:out value="${displayAiSummary}" /></p>
                                             </div>
                                             <div class="job-application-ai-detail-wide">
                                                 <c:choose>
                                                     <c:when test="${matchResult.totalScore < 50}">
                                                         <c:set var="overviewScoreClass" value="match-score-low" />
-                                                        <c:set var="overviewText" value="Phù hợp thấp - Cần cân nhắc kỹ" />
+                                                        <c:set var="overviewText" value="Phù hợp thấp - Cần xem xét kĩ lưỡng" />
                                                     </c:when>
                                                     <c:when test="${matchResult.totalScore <= 75}">
                                                         <c:set var="overviewScoreClass" value="match-score-medium" />
@@ -360,7 +511,7 @@
                                                 </c:choose>
                                                 <h3>Tổng quan</h3>
                                                 <p class="job-application-ai-overview ${overviewScoreClass}">
-                                                    <c:out value="${overviewText}" />
+                                                    <c:out value="${displayOverview}" />
                                                 </p>
                                             </div>
                                         </div>
@@ -707,25 +858,64 @@
                                         <dt>Địa chỉ</dt>
                                         <dd><c:out value="${empty displayAddress ? '--' : displayAddress}" /></dd>
                                     </div>
-                                    <div>
-                                        <dt>Website</dt>
-                                        <dd>
+                                </dl>
+                                <div class="application-links-section">
+                                    <h3>Liên kết cá nhân</h3>
+                                    <div class="application-link-row">
+                                        <span class="application-link-label">LinkedIn</span>
+                                        <span class="application-link-value">
                                             <c:choose>
-                                                <c:when test="${not empty websiteHref}">
-                                                    <a href="${fn:escapeXml(websiteHref)}"
+                                                <c:when test="${not empty linkedinHref}">
+                                                    <a href="${fn:escapeXml(linkedinHref)}"
                                                        target="_blank"
                                                        rel="noopener noreferrer">
-                                                        <c:out value="${displayWebsite}" />
+                                                        <c:out value="${displayLinkedinUrl}" />
                                                     </a>
                                                 </c:when>
-                                                <c:when test="${not empty displayWebsite}">
-                                                    <c:out value="${displayWebsite}" />
+                                                <c:when test="${not empty displayLinkedinUrl}">
+                                                    <c:out value="${displayLinkedinUrl}" />
                                                 </c:when>
                                                 <c:otherwise>--</c:otherwise>
                                             </c:choose>
-                                        </dd>
+                                        </span>
                                     </div>
-                                </dl>
+                                    <div class="application-link-row">
+                                        <span class="application-link-label">GitHub</span>
+                                        <span class="application-link-value">
+                                            <c:choose>
+                                                <c:when test="${not empty githubHref}">
+                                                    <a href="${fn:escapeXml(githubHref)}"
+                                                       target="_blank"
+                                                       rel="noopener noreferrer">
+                                                        <c:out value="${displayGithubUrl}" />
+                                                    </a>
+                                                </c:when>
+                                                <c:when test="${not empty displayGithubUrl}">
+                                                    <c:out value="${displayGithubUrl}" />
+                                                </c:when>
+                                                <c:otherwise>--</c:otherwise>
+                                            </c:choose>
+                                        </span>
+                                    </div>
+                                    <div class="application-link-row">
+                                        <span class="application-link-label">Portfolio</span>
+                                        <span class="application-link-value">
+                                            <c:choose>
+                                                <c:when test="${not empty portfolioHref}">
+                                                    <a href="${fn:escapeXml(portfolioHref)}"
+                                                       target="_blank"
+                                                       rel="noopener noreferrer">
+                                                        <c:out value="${displayPortfolioUrl}" />
+                                                    </a>
+                                                </c:when>
+                                                <c:when test="${not empty displayPortfolioUrl}">
+                                                    <c:out value="${displayPortfolioUrl}" />
+                                                </c:when>
+                                                <c:otherwise>--</c:otherwise>
+                                            </c:choose>
+                                        </span>
+                                    </div>
+                                </div>
                             </section>
 
                             <section class="job-application-side-card">

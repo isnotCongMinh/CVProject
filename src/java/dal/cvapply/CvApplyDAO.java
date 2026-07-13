@@ -3,6 +3,8 @@ package dal.cvapply;
 import dal.DAO;
 import enums.ApplyStatus;
 import enums.ApplyType;
+import enums.CvStatus;
+import java.text.Normalizer;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -15,6 +17,8 @@ import model.cvapply.CvApply;
 import model.cvapply.CvApplySummary;
 
 public class CvApplyDAO extends DAO {
+
+    private static volatile boolean cvStatusSnapshotColumnChecked;
 
     public boolean hasApplied(String jobId, String candidateId) {
         try {
@@ -43,14 +47,78 @@ public class CvApplyDAO extends DAO {
         }
     }
 
+    public CvApply getAppliedCvInfoByCandidateAndJob(String candidateId, String jobId) {
+        String sql = """
+                SELECT TOP 1
+                       cva.cv_id,
+                       cva.job_id,
+                       cva.candidate_id,
+                       cva.full_name,
+                       cva.expected_job_title,
+                       cva.avatar_url,
+                       cva.gender,
+                       cva.phone_number,
+                       cva.email,
+                       cva.website,
+                       cva.address,
+                       cva.career_objective,
+                       cva.hobby,
+                       cva.score,
+                       cva.is_reading,
+                       cva.apply_type,
+                       cva.status,
+                       COALESCE(cva.cv_status_snapshot, fallback_cv.status) AS cv_status_snapshot,
+                       cva.attachment_url,
+                       cva.apply_at,
+                       cva.date_of_birth
+                FROM tb_cv_apply cva
+                OUTER APPLY (
+                    SELECT TOP 1 cv.status
+                    FROM tb_cv cv
+                    WHERE cv.candidate_id = cva.candidate_id
+                      AND (
+                          cv.cv_id = cva.cv_id
+                          OR (
+                              ISNULL(cv.full_name, '') = ISNULL(cva.full_name, '')
+                              AND ISNULL(cv.expected_job_title, '') = ISNULL(cva.expected_job_title, '')
+                              AND ISNULL(cv.email, '') = ISNULL(cva.email, '')
+                              AND ISNULL(cv.phone_number, '') = ISNULL(cva.phone_number, '')
+                          )
+                      )
+                    ORDER BY CASE WHEN cv.cv_id = cva.cv_id THEN 0 ELSE 1 END,
+                             cv.updated_at DESC
+                ) fallback_cv
+                WHERE cva.candidate_id = ?
+                  AND cva.job_id = ?
+                ORDER BY cva.apply_at DESC, cva.cv_id ASC
+                """;
+
+        try {
+            ensureCvStatusSnapshotColumn();
+            try (PreparedStatement ps = connection.prepareStatement(sql)) {
+                ps.setString(1, candidateId);
+                ps.setString(2, jobId);
+                try (ResultSet rs = ps.executeQuery()) {
+                    return rs.next() ? mapDetail(rs) : null;
+                }
+            }
+        } catch (SQLException e) {
+            status = e.getMessage();
+            throw new IllegalArgumentException(
+                    "Khong the tai thong tin CV da ung tuyen.", e);
+        }
+    }
+
     public void create(CvApply cvApply) {
         try {
+            ensureCvStatusSnapshotColumn();
             String sql = """
                     INSERT INTO tb_cv_apply
                     (cv_id, job_id, candidate_id, full_name, expected_job_title, avatar_url,
                      gender, phone_number, email, website, address, career_objective, hobby,
-                     score, is_reading, apply_type, status, attachment_url, apply_at, date_of_birth)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                     score, is_reading, apply_type, status, cv_status_snapshot, attachment_url,
+                     apply_at, date_of_birth)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """;
             PreparedStatement ps = this.connection.prepareStatement(sql);
             int index = 1;
@@ -79,6 +147,7 @@ public class CvApplyDAO extends DAO {
             ps.setBoolean(index++, Boolean.TRUE.equals(cvApply.getIsReading()));
             ps.setString(index++, getApplyTypeValue(cvApply.getApplyType()));
             ps.setString(index++, getApplyStatusValue(cvApply.getStatus()));
+            ps.setString(index++, getCvStatusValue(cvApply.getCvStatusSnapshot()));
             ps.setString(index++, cvApply.getAttachmentUrl());
             ps.setTimestamp(index++, Timestamp.valueOf(cvApply.getApplyAt()));
             if (cvApply.getDateOfBirth() == null) {
@@ -102,8 +171,13 @@ public class CvApplyDAO extends DAO {
 
     public List<CvApply> getCvApplicationsByJobId(String jobId,
             String scoreSort) {
+        return getCvApplicationsByJobId(jobId, scoreSort, null, "all");
+    }
+
+    public List<CvApply> getCvApplicationsByJobId(String jobId,
+            String scoreSort, String keyword, String viewStatus) {
         List<CvApply> applications = new ArrayList<>();
-        String sql = """
+        StringBuilder sql = new StringBuilder("""
                 SELECT cv_id,
                        job_id,
                        candidate_id,
@@ -114,13 +188,28 @@ public class CvApplyDAO extends DAO {
                        is_reading,
                        apply_type,
                        status,
+                       attachment_url,
                        apply_at
                 FROM tb_cv_apply
                 WHERE job_id = ?
-                """ + resolveApplicationOrderBy(scoreSort);
+                """);
 
-        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+        boolean hasKeyword = keyword != null && !keyword.isBlank();
+        if (hasKeyword) {
+            sql.append(" AND LOWER(full_name) LIKE LOWER(?)");
+        }
+        if ("read".equals(viewStatus)) {
+            sql.append(" AND is_reading = 1");
+        } else if ("unread".equals(viewStatus)) {
+            sql.append(" AND (is_reading = 0 OR is_reading IS NULL)");
+        }
+        sql.append('\n').append(resolveApplicationOrderBy(scoreSort));
+
+        try (PreparedStatement ps = connection.prepareStatement(sql.toString())) {
             ps.setString(1, jobId);
+            if (hasKeyword) {
+                ps.setString(2, "%" + keyword.trim() + "%");
+            }
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     applications.add(mapListItem(rs));
@@ -186,34 +275,54 @@ public class CvApplyDAO extends DAO {
 
     public CvApply getById(String cvApplyId) {
         String sql = """
-                SELECT cv_id,
-                       job_id,
-                       candidate_id,
-                       full_name,
-                       expected_job_title,
-                       avatar_url,
-                       gender,
-                       phone_number,
-                       email,
-                       website,
-                       address,
-                       career_objective,
-                       hobby,
-                       score,
-                       is_reading,
-                       apply_type,
-                       status,
-                       attachment_url,
-                       apply_at,
-                       date_of_birth
-                FROM tb_cv_apply
-                WHERE cv_id = ?
+                SELECT cva.cv_id,
+                       cva.job_id,
+                       cva.candidate_id,
+                       cva.full_name,
+                       cva.expected_job_title,
+                       cva.avatar_url,
+                       cva.gender,
+                       cva.phone_number,
+                       cva.email,
+                       cva.website,
+                       cva.address,
+                       cva.career_objective,
+                       cva.hobby,
+                       cva.score,
+                       cva.is_reading,
+                       cva.apply_type,
+                       cva.status,
+                       COALESCE(cva.cv_status_snapshot, fallback_cv.status) AS cv_status_snapshot,
+                       cva.attachment_url,
+                       cva.apply_at,
+                       cva.date_of_birth
+                FROM tb_cv_apply cva
+                OUTER APPLY (
+                    SELECT TOP 1 cv.status
+                    FROM tb_cv cv
+                    WHERE cv.candidate_id = cva.candidate_id
+                      AND (
+                          cv.cv_id = cva.cv_id
+                          OR (
+                              ISNULL(cv.full_name, '') = ISNULL(cva.full_name, '')
+                              AND ISNULL(cv.expected_job_title, '') = ISNULL(cva.expected_job_title, '')
+                              AND ISNULL(cv.email, '') = ISNULL(cva.email, '')
+                              AND ISNULL(cv.phone_number, '') = ISNULL(cva.phone_number, '')
+                          )
+                      )
+                    ORDER BY CASE WHEN cv.cv_id = cva.cv_id THEN 0 ELSE 1 END,
+                             cv.updated_at DESC
+                ) fallback_cv
+                WHERE cva.cv_id = ?
                 """;
 
-        try (PreparedStatement ps = connection.prepareStatement(sql)) {
-            ps.setString(1, cvApplyId);
-            try (ResultSet rs = ps.executeQuery()) {
-                return rs.next() ? mapDetail(rs) : null;
+        try {
+            ensureCvStatusSnapshotColumn();
+            try (PreparedStatement ps = connection.prepareStatement(sql)) {
+                ps.setString(1, cvApplyId);
+                try (ResultSet rs = ps.executeQuery()) {
+                    return rs.next() ? mapDetail(rs) : null;
+                }
             }
         } catch (SQLException e) {
             status = e.getMessage();
@@ -276,6 +385,7 @@ public class CvApplyDAO extends DAO {
         application.setIsReading(rs.wasNull() ? null : reading);
         application.setApplyType(parseApplyType(rs.getString("apply_type")));
         application.setStatus(parseApplyStatus(rs.getString("status")));
+        application.setAttachmentUrl(rs.getString("attachment_url"));
 
         Timestamp applyAt = rs.getTimestamp("apply_at");
         if (applyAt != null) {
@@ -296,6 +406,7 @@ public class CvApplyDAO extends DAO {
         application.setCareerObjective(rs.getString("career_objective"));
         application.setHobby(rs.getString("hobby"));
         application.setApplyType(parseApplyType(rs.getString("apply_type")));
+        application.setCvStatusSnapshot(parseCvStatus(rs.getString("cv_status_snapshot")));
         application.setAttachmentUrl(rs.getString("attachment_url"));
 
         Timestamp dateOfBirth = rs.getTimestamp("date_of_birth");
@@ -341,6 +452,57 @@ public class CvApplyDAO extends DAO {
 
     private String getApplyStatusValue(ApplyStatus status) {
         return status == null ? null : status.getValue();
+    }
+
+    private CvStatus parseCvStatus(String rawStatus) {
+        if (rawStatus == null || rawStatus.isBlank()) {
+            return null;
+        }
+
+        String normalized = Normalizer.normalize(rawStatus.trim(), Normalizer.Form.NFD)
+                .replaceAll("\\p{M}", "")
+                .toLowerCase(Locale.ROOT)
+                .replace("-", "_")
+                .replace(" ", "_");
+        if ("public".equals(normalized)
+                || "cong_khai".equals(normalized)
+                || "congkhai".equals(normalized)) {
+            return CvStatus.PUBLIC;
+        }
+        if ("private".equals(normalized)
+                || "rieng_tu".equals(normalized)
+                || "riengtu".equals(normalized)) {
+            return CvStatus.PRIVATE;
+        }
+        return null;
+    }
+
+    private String getCvStatusValue(CvStatus cvStatus) {
+        return cvStatus == null ? CvStatus.PRIVATE.name() : cvStatus.name();
+    }
+
+    private void ensureCvStatusSnapshotColumn() throws SQLException {
+        if (cvStatusSnapshotColumnChecked) {
+            return;
+        }
+
+        synchronized (CvApplyDAO.class) {
+            if (cvStatusSnapshotColumnChecked) {
+                return;
+            }
+
+            String sql = """
+                    IF COL_LENGTH('tb_cv_apply', 'cv_status_snapshot') IS NULL
+                    BEGIN
+                        ALTER TABLE tb_cv_apply
+                        ADD cv_status_snapshot NVARCHAR(20) NULL
+                    END
+                    """;
+            try (PreparedStatement ps = connection.prepareStatement(sql)) {
+                ps.execute();
+            }
+            cvStatusSnapshotColumnChecked = true;
+        }
     }
     public boolean updateStatus(
         String cvId,

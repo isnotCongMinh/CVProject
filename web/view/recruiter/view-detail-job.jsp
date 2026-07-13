@@ -286,13 +286,7 @@
                             <div class="d-flex align-items-center gap-2 flex-wrap">
 
 
-        <c:if test="${!job.status.getValue().equalsIgnoreCase('approve')}">
-            <a href="${pageContext.request.contextPath}/recruiter/edit-job?id=${job.jobId}"
-               class="btn btn-outline-warning">
-                <i class="fa-solid fa-pen-to-square me-1"></i>
-                Sửa tin tuyển dụng
-            </a>
-        </c:if>
+       
 
         <a href="${pageContext.request.contextPath}/recruiter/delete-job?id=${job.jobId}"
            class="btn btn-outline-danger"

@@ -25,6 +25,7 @@ import dal.skill.SkillDAO;
 import dal.wishlist.WishListDAO;
 import enums.ApplyStatus;
 import enums.ApplyType;
+import enums.CvStatus;
 import java.io.IOException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -38,6 +39,8 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.Part;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import model.Candidate;
@@ -63,6 +66,7 @@ import model.cvapply.EducationApply;
 import model.cvapply.ProjectApply;
 import model.cvapply.ReferenceApply;
 import model.cvapply.WorkExperienceApply;
+import utils.RecruiterJobAccessUtils;
 import utils.UploadFileUtils;
 import static utils.UploadFileUtils.MAX_FILE_SIZE;
 
@@ -83,7 +87,9 @@ public class CandidateJobDetailController extends HttpServlet {
             throws ServletException, IOException {
         User user = (User) request.getSession().getAttribute("user");
 
-        Candidate candidate = user == null ? null : new CandidateDAO().getCandidateDetailByUserId(user.getUserId());
+        Candidate candidate = isCandidateUser(user)
+                ? new CandidateDAO().getCandidateDetailByUserId(user.getUserId())
+                : null;
         try {
 
             String id = request.getParameter("id");
@@ -114,12 +120,18 @@ public class CandidateJobDetailController extends HttpServlet {
             
             List<Cv> systemCvList = new ArrayList<>();
             List<CvAttachment> attachedCvList = new ArrayList<>();
+            CvApply appliedCvInfo = null;
             //check apply cv
             boolean applied = false;
-            if (candidate != null) {
+            if (candidate != null && candidate.getCandidateId() != null) {
                 systemCvList = new CvDAO().getAllCV("", "", 1, 100, candidate.getCandidateId());
                 attachedCvList = new CvAttachmentDAO().getListCvAttachmentByCandidateId(candidate.getCandidateId());
-                applied = new CvApplyDAO().hasApplied(job.getJobId(), candidate.getCandidateId());
+                CvApplyDAO cvApplyDAO = new CvApplyDAO();
+                applied = cvApplyDAO.hasApplied(job.getJobId(), candidate.getCandidateId());
+                if (applied) {
+                    appliedCvInfo = getAppliedCvInfoSafely(
+                            cvApplyDAO, candidate.getCandidateId(), job.getJobId());
+                }
             }
             
             boolean added = false;
@@ -140,6 +152,9 @@ public class CandidateJobDetailController extends HttpServlet {
             request.setAttribute("systemCvList", systemCvList);
             request.setAttribute("attachedCvList", attachedCvList);
             request.setAttribute("applied", applied);
+            request.setAttribute("candidateHasPro",
+                    hasCandidateAiPreviewAccess(user));
+            setSubmittedCvAttributes(request, appliedCvInfo, formatter);
         } catch (IllegalArgumentException e) {
             System.err.println("Error: " + e.getMessage());
             request.setAttribute("type", "error");
@@ -229,6 +244,7 @@ public class CandidateJobDetailController extends HttpServlet {
                 cvApply.setCareerObjective(cv.getCareerObjective());
                 cvApply.setHobby(cv.getHobby());
                 cvApply.setDateOfBirth(cv.getDateOfBirth());
+                cvApply.setCvStatusSnapshot(cv.getStatus());
                 cvApply.setApplyType(ApplyType.SYSTEM_CV);
                 cvApply.setAttachmentUrl(null);
 
@@ -398,6 +414,7 @@ public class CandidateJobDetailController extends HttpServlet {
                 cvApply.setCareerObjective(candidate.getAboutMe());
                 cvApply.setHobby(null);
                 cvApply.setDateOfBirth(user.getDateOfBirth() == null ? null : user.getDateOfBirth().atStartOfDay());
+                cvApply.setCvStatusSnapshot(CvStatus.PRIVATE);
                 cvApply.setApplyType(ApplyType.ATTACHED_CV);
                 cvApply.setAttachmentUrl(uploadedAttachment.getUrl());
                 cvApplyDAO.create(cvApply);
@@ -422,6 +439,7 @@ public class CandidateJobDetailController extends HttpServlet {
                 cvApply.setCareerObjective(candidate.getAboutMe());
                 cvApply.setHobby(null);
                 cvApply.setDateOfBirth(user.getDateOfBirth() == null ? null : user.getDateOfBirth().atStartOfDay());
+                cvApply.setCvStatusSnapshot(CvStatus.PRIVATE);
                 cvApply.setApplyType(ApplyType.ATTACHED_CV);
                 cvApply.setAttachmentUrl(fileAttachment.getUrl());
                 cvApplyDAO.create(cvApply);
@@ -476,9 +494,21 @@ public class CandidateJobDetailController extends HttpServlet {
         Company company = new CompanyDAO().getDetailCompany(job.getCompanyId());
         List<Skill> skillList = new SkillDAO().getListSkillByJobId(job.getJobId());
 
-        List<Cv> systemCvList = new CvDAO().getAllCV("", "", 1, 100, candidate.getCandidateId());
-        List<CvAttachment> attachedCvList = new CvAttachmentDAO().getListCvAttachmentByCandidateId(candidate.getCandidateId());
-        boolean applied = new CvApplyDAO().hasApplied(job.getJobId(), candidate.getCandidateId());
+        List<Cv> systemCvList = new ArrayList<>();
+        List<CvAttachment> attachedCvList = new ArrayList<>();
+        CvApply appliedCvInfo = null;
+        boolean applied = false;
+
+        if (candidate != null && candidate.getCandidateId() != null) {
+            systemCvList = new CvDAO().getAllCV("", "", 1, 100, candidate.getCandidateId());
+            attachedCvList = new CvAttachmentDAO().getListCvAttachmentByCandidateId(candidate.getCandidateId());
+            CvApplyDAO cvApplyDAO = new CvApplyDAO();
+            applied = cvApplyDAO.hasApplied(job.getJobId(), candidate.getCandidateId());
+            if (applied) {
+                appliedCvInfo = getAppliedCvInfoSafely(
+                        cvApplyDAO, candidate.getCandidateId(), job.getJobId());
+            }
+        }
 
         request.setAttribute("skillList", skillList);
         request.setAttribute("company", company);
@@ -490,6 +520,9 @@ public class CandidateJobDetailController extends HttpServlet {
         request.setAttribute("systemCvList", systemCvList);
         request.setAttribute("attachedCvList", attachedCvList);
         request.setAttribute("applied", applied);
+        request.setAttribute("candidateHasPro",
+                hasCandidateAiPreviewAccess(user));
+        setSubmittedCvAttributes(request, appliedCvInfo, formatter);
     }
 
     // return type file (ex... file.xml => return is .xml)
@@ -498,5 +531,62 @@ public class CandidateJobDetailController extends HttpServlet {
             return "";
         }
         return fileName.substring(fileName.lastIndexOf("."));
+    }
+
+    private boolean isCandidateUser(User user) {
+        return user != null
+                && user.getRole() != null
+                && "candidate".equalsIgnoreCase(user.getRole().getValue());
+    }
+
+    private boolean hasCandidateAiPreviewAccess(User user) {
+        return isCandidateUser(user)
+                && RecruiterJobAccessUtils.hasActiveProMembership(user);
+    }
+
+    private CvApply getAppliedCvInfoSafely(CvApplyDAO cvApplyDAO, String candidateId, String jobId) {
+        try {
+            return cvApplyDAO.getAppliedCvInfoByCandidateAndJob(candidateId, jobId);
+        } catch (IllegalArgumentException e) {
+            System.err.println("Error load applied CV info: " + e.getMessage());
+            return null;
+        }
+    }
+
+    private void setSubmittedCvAttributes(HttpServletRequest request, CvApply appliedCvInfo,
+            DateTimeFormatter formatter) {
+        request.setAttribute("appliedCvInfo", appliedCvInfo);
+
+        if (appliedCvInfo == null) {
+            request.setAttribute("appliedCvDateFormatted", null);
+            request.setAttribute("submittedCvDetailUrl", null);
+            request.setAttribute("submittedCvUrl", null);
+            request.setAttribute("submittedCvOpenInNewTab", false);
+            return;
+        }
+
+        String encodedCvApplyId = URLEncoder.encode(
+                appliedCvInfo.getCvId(), StandardCharsets.UTF_8);
+        boolean openInNewTab = appliedCvInfo.getApplyType() == ApplyType.ATTACHED_CV;
+        String submittedCvUrl = null;
+        if (openInNewTab) {
+            if (appliedCvInfo.getAttachmentUrl() != null
+                    && !appliedCvInfo.getAttachmentUrl().isBlank()) {
+                submittedCvUrl = request.getContextPath()
+                        + "/candidate/view-submitted-cv-file?cvApplyId="
+                        + encodedCvApplyId;
+            }
+        } else {
+            submittedCvUrl = request.getContextPath()
+                    + "/candidate/submitted-cv-detail?cvApplyId="
+                    + encodedCvApplyId;
+        }
+
+        request.setAttribute("appliedCvDateFormatted",
+                appliedCvInfo.getApplyAt() == null ? ""
+                        : appliedCvInfo.getApplyAt().format(formatter));
+        request.setAttribute("submittedCvUrl", submittedCvUrl);
+        request.setAttribute("submittedCvDetailUrl", submittedCvUrl);
+        request.setAttribute("submittedCvOpenInNewTab", openInNewTab);
     }
 }

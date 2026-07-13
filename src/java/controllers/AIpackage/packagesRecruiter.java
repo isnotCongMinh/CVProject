@@ -1,6 +1,7 @@
 package controllers.AIpackage;
 
 import dal.PackageDAO;
+import dal.company.CompanyDAO;
 import enums.Role;
 import java.io.IOException;
 import java.io.PrintWriter;
@@ -13,10 +14,12 @@ import jakarta.servlet.http.HttpSession;
 import model.User;
 import enums.AiPackageFeature;
 import enums.AiPackageStatus;
+import enums.CompanyStatus;
 import java.util.List;
 import model.AiPackage;
+import model.Company;
 
-@WebServlet(name = "packagesRecruiter", urlPatterns = {"/packagesRecruiter"})
+@WebServlet(name = "packagesRecruiter", urlPatterns = {"/recruiter/packagesRecruiter"})
 public class packagesRecruiter extends HttpServlet {
 
     private static final String ACTIVE_MENU = "recruiter-packages";
@@ -59,13 +62,16 @@ public class packagesRecruiter extends HttpServlet {
 
         List<AiPackage> packages
                 = dao.getActivePackagesByFeature(feature);
+        CompanyDAO companyDAO = new CompanyDAO();
 
+        Company company = companyDAO.getCompanyByUserID(user.getUserId());
+
+        boolean companyLocked = company != null
+                && company.getStatus() == CompanyStatus.LOCKED;
         request.setAttribute(
                 "aipackages",
                 packages);
         request.setAttribute("activeMenu", ACTIVE_MENU);
-        
-        
 
         request.getRequestDispatcher(
                 "/view/recruiter/view-package.jsp")

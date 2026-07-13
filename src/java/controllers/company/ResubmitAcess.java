@@ -1,6 +1,6 @@
 package controllers.company;
 
-import dal.TokenDAO;
+import dal.token.TokenDAO;
 import dal.UserDAO;
 import java.io.IOException;
 import java.io.PrintWriter;

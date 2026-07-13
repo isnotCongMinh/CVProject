@@ -1,7 +1,7 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fn"
-uri="http://java.sun.com/jsp/jstl/functions" %>
+           uri="http://java.sun.com/jsp/jstl/functions" %>
 <!DOCTYPE html>
 <html>
     <head>
@@ -11,7 +11,7 @@ uri="http://java.sun.com/jsp/jstl/functions" %>
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
         <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.css" rel="stylesheet">
         <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" rel="stylesheet">
-<link href="https://cdn.jsdelivr.net/npm/tom-select/dist/css/tom-select.bootstrap5.min.css" rel="stylesheet">
+        <link href="https://cdn.jsdelivr.net/npm/tom-select/dist/css/tom-select.bootstrap5.min.css" rel="stylesheet">
         <style>
             body {
                 background: #f8fafc;
@@ -229,25 +229,25 @@ uri="http://java.sun.com/jsp/jstl/functions" %>
                                     </div>
                                 </c:if>
                                 <script>
-document
-.getElementById("createForm")
-.addEventListener(
-    "submit",
-    function(e) {
+                                    document
+                                            .getElementById("createForm")
+                                            .addEventListener(
+                                                    "submit",
+                                                    function (e) {
 
-        const validDate =
-                validateDeadline();
+                                                        const validDate =
+                                                                validateDeadline();
 
-        const validQuantity =
-                quantityError.innerText === "";
+                                                        const validQuantity =
+                                                                quantityError.innerText === "";
 
-        if (!validDate || !validQuantity) {
+                                                        if (!validDate || !validQuantity) {
 
-            e.preventDefault();
-        }
-    }
-);
-</script>
+                                                            e.preventDefault();
+                                                        }
+                                                    }
+                                            );
+                                </script>
                                 <form id="createForm" action="${pageContext.request.contextPath}/recruiter/createjob" method="post">
 
                                     <div class="form-section-title mt-0"><i class="bi bi-info-circle me-2"></i>Thông tin chung</div>
@@ -339,56 +339,57 @@ document
                                         </div>
 
                                         <div class="col-md-4">
-    <label class="form-label fw-medium text-dark">
-        Hạn nộp hồ sơ
-        <span class="text-danger">*</span>
-    </label>
+                                            <label class="form-label fw-medium text-dark">
+                                                Hạn nộp hồ sơ
+                                                <span class="text-danger">*</span>
+                                            </label>
 
-    <input type="date"
-           id="expiredAt"
-           class="form-control"
-           value="${not empty invalidDate
-                ? invalidDate
-                : job.expiredAt.toLocalDate()}"
-           name="expired_at"
-           required>
+                                            <input type="date"
+                                                   id="expiredAt"
+                                                   class="form-control"
+                                                   value="${not empty invalidDate
+                                                            ? invalidDate
+                                                            : job.expiredAt.toLocalDate()}"
+                                                   name="expired_at"
+                                                   max="2040-12-31"
+                                                   required>
 
-    <small id="expiredAtError"
-           class="text-danger"></small>
-</div>
-                                   </div>
-<label class="form-label fw-bold">
-    Kĩ năng
-</label>
+                                            <small id="expiredAtError"
+                                                   class="text-danger"></small>
+                                        </div>
+                                    </div>
+                                    <label class="form-label fw-bold">
+                                        Kĩ năng
+                                    </label>
 
-<select
-    id="skills"
-    multiple
-        class="form-select"
-        name="skills">
+                                    <select
+                                        id="skills"
+                                        multiple
+                                        class="form-select"
+                                        name="skills">
 
-   <c:forEach items="${skills}" var="s">
+                                        <c:forEach items="${skills}" var="s">
 
-    <c:set var="checked" value="false"/>
+                                            <c:set var="checked" value="false"/>
 
-    <c:forEach items="${selectedSkills}" var="selected">
+                                            <c:forEach items="${selectedSkills}" var="selected">
 
-        <c:if test="${selected eq s.skillId}">
-            <c:set var="checked" value="true"/>
-        </c:if>
+                                                <c:if test="${selected eq s.skillId}">
+                                                    <c:set var="checked" value="true"/>
+                                                </c:if>
 
-    </c:forEach>
+                                            </c:forEach>
 
-    <option value="${s.skillId}"
-            <c:if test="${checked}">
-                selected="selected"
-            </c:if>>
-        ${s.name}
-    </option>
+                                            <option value="${s.skillId}"
+                                                    <c:if test="${checked}">
+                                                        selected="selected"
+                                                    </c:if>>
+                                                ${s.name}
+                                            </option>
 
-</c:forEach>
+                                        </c:forEach>
 
-</select>
+                                    </select>
                                     <div class="form-section-title mt-5"><i class="bi bi-wallet2 me-2"></i>Lương & Kinh nghiệm</div>
                                     <div class="row g-4 mb-4">
 
@@ -668,18 +669,18 @@ document
 
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"></script>
         <script>
-            function toggleSidebar() {
-                const sidebar = document.getElementById("sidebar");
-                const icon = document.getElementById("collapseIcon");
-                sidebar.classList.toggle("collapsed");
-                if (sidebar.classList.contains("collapsed")) {
-                    icon.classList.remove("bi-chevron-left");
-                    icon.classList.add("bi-chevron-right");
-                } else {
-                    icon.classList.remove("bi-chevron-right");
-                    icon.classList.add("bi-chevron-left");
-                }
-            }
+                                    function toggleSidebar() {
+                                        const sidebar = document.getElementById("sidebar");
+                                        const icon = document.getElementById("collapseIcon");
+                                        sidebar.classList.toggle("collapsed");
+                                        if (sidebar.classList.contains("collapsed")) {
+                                            icon.classList.remove("bi-chevron-left");
+                                            icon.classList.add("bi-chevron-right");
+                                        } else {
+                                            icon.classList.remove("bi-chevron-right");
+                                            icon.classList.add("bi-chevron-left");
+                                        }
+                                    }
         </script>
         <script>
             const citySelect = document.getElementById("city");
@@ -744,74 +745,65 @@ document
             });
         </script>
         <script>
-const expiredAt =
-        document.getElementById("expiredAt");
+            const expiredAt =
+                    document.getElementById("expiredAt");
 
-const expiredAtError =
-        document.getElementById("expiredAtError");
+            const expiredAtError =
+                    document.getElementById("expiredAtError");
 
-function validateDeadline() {
+            function validateDeadline() {
 
-    if (!expiredAt.value) {
+                if (!expiredAt.value) {
 
-        expiredAtError.innerText = "";
-        return false;
-    }
+                    expiredAtError.innerText = "";
+                    return false;
+                }
 
-    const selected =
-            new Date(expiredAt.value);
+                const selected =
+                        new Date(expiredAt.value);
 
-    selected.setHours(0,0,0,0);
+                selected.setHours(0, 0, 0, 0);
 
-    const today =
-            new Date();
+                const today =
+                        new Date();
 
-    today.setHours(0,0,0,0);
+                today.setHours(0, 0, 0, 0);
 
-    const maxDate =
-            new Date();
+                if (selected < today) {
 
-    maxDate.setHours(0,0,0,0);
+                    expiredAtError.innerText =
+                            "Hạn nộp hồ sơ phải lớn hơn hoặc bằng ngày hiện tại";
 
-    maxDate.setDate(
-            maxDate.getDate() + 30
-    );
+                    return false;
+                }
 
-    if (selected < today) {
+                if (selected.getFullYear() > 2040) {
 
-        expiredAtError.innerText =
-                "Hạn nộp hồ sơ phải lớn hơn hoặc bằng ngày hiện tại";
+                    expiredAtError.innerText =
+                            "Năm không được vượt quá 2040";
 
-        return false;
-    }
+                    return false;
+                }
 
-    if (selected > maxDate) {
+                expiredAtError.innerText = "";
 
-        expiredAtError.innerText =
-                "Hạn nộp hồ sơ không được vượt quá 30 ngày";
+                return true;
+            }
 
-        return false;
-    }
-
-    expiredAtError.innerText = "";
-
-    return true;
-}
-
-expiredAt.addEventListener(
-        "change",
-        validateDeadline
-);
-</script>
+            expiredAt.addEventListener(
+                    "change",
+                    validateDeadline
+                    );
+        </script>
         <script src="https://cdn.jsdelivr.net/npm/tom-select/dist/js/tom-select.complete.min.js"></script>
         <script>
-new TomSelect("#skills", {
-    plugins: ['remove_button'],
-    create: false,
-    maxItems: null,
-    placeholder: "Tìm và chọn kỹ năng..."
-});
-</script>
-        
+            new TomSelect("#skills", {
+                plugins: ['remove_button'],
+                create: false,
+                maxItems: null,
+                placeholder: "Tìm và chọn kỹ năng..."
+            });
+        </script>
+
     </body>
 </html>

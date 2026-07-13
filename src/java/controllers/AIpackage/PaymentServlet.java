@@ -3,6 +3,8 @@ package controllers.AIpackage;
 import config.VNPayConfig;
 import dal.PackageDAO;
 import dal.PaymentDAO;
+import dal.company.CompanyDAO;
+import enums.CompanyStatus;
 import java.io.IOException;
 import java.io.PrintWriter;
 import jakarta.servlet.ServletException;
@@ -12,6 +14,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import model.AiPackage;
+import model.Company;
 import model.Payment;
 import model.User;
 
@@ -39,7 +42,32 @@ public class PaymentServlet extends HttpServlet {
             }
 
             User user = (User) session.getAttribute("user");
+            if (user.getRole().name().equalsIgnoreCase("RECRUITER")) {
 
+                CompanyDAO companyDAO = new CompanyDAO();
+                Company company = companyDAO.getCompanyByUserID(user.getUserId());
+
+                if (company == null
+                        || company.getStatus() == CompanyStatus.LOCKED) {
+
+                    request.setAttribute("type", "error");
+                    request.setAttribute(
+                            "mess",
+                            "Công ty của bạn đang bị khóa nên không thể thanh toán gói dịch vụ."
+                    );
+
+                    request.setAttribute(
+                            "href",
+                            request.getContextPath() + "/recruiter/packagesRecruiter"
+                    );
+
+                    request.getRequestDispatcher(
+                            "/recruiter/packagesRecruiter"
+                    ).forward(request, response);
+
+                    return;
+                }
+            }
             // =========================
             // 3. GET PACKAGE
             // =========================
@@ -60,8 +88,8 @@ public class PaymentServlet extends HttpServlet {
                 request.setAttribute("mess", "Bạn đang sử dụng gói này rồi, không thể đăng ký lại.");
 
                 if (user.getRole().name().equalsIgnoreCase("RECRUITER")) {
-                    request.setAttribute("href", request.getContextPath() + "/packagesRecruiter");
-                    request.getRequestDispatcher("/packagesRecruiter")
+                    request.setAttribute("href", request.getContextPath() + "/recruiter/packagesRecruiter");
+                    request.getRequestDispatcher("/recruiter/packagesRecruiter")
                             .forward(request, response);
                 } else {
                     request.setAttribute("href", request.getContextPath() + "/packages");

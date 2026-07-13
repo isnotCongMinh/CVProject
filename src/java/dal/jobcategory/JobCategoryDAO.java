@@ -20,32 +20,27 @@ public class JobCategoryDAO extends DAO {
 
     public List<JobCategory> getListJobCategory(String keyword,
             JobCategoryStatus filterStatus, String sortOption) {
+        return getListJobCategory(keyword, filterStatus, null, sortOption);
+    }
+
+    public List<JobCategory> getListJobCategory(String keyword,
+            JobCategoryStatus filterStatus, String categoryType, String sortOption) {
         List<JobCategory> jobCategories = new ArrayList<>();
         StringBuilder sql = new StringBuilder("""
                 SELECT job_category_id,
                        name,
                        description,
                        icon_url,
+                       category_type,
                        status,
                        created_at,
                        updated_at
-                FROM tb_job_categories
-                WHERE LOWER(LTRIM(RTRIM(status))) IN (LOWER(?), LOWER(?))
+                FROM dbo.tb_job_categories
+                WHERE 1 = 1
                 """);
         List<String> parameters = new ArrayList<>();
-        parameters.add(JobCategoryStatus.ACTIVE.getValue());
-        parameters.add(JobCategoryStatus.INACTIVE.getValue());
 
-        if (keyword != null && !keyword.isBlank()) {
-            sql.append(" AND LOWER(name) LIKE LOWER(?)");
-            parameters.add("%" + keyword.trim() + "%");
-        }
-
-        if (filterStatus != null) {
-            sql.append(" AND LOWER(LTRIM(RTRIM(status))) = LOWER(?)");
-            parameters.add(filterStatus.getValue());
-        }
-
+        appendFilters(sql, parameters, keyword, filterStatus, categoryType);
         sql.append(resolveOrderBy(sortOption));
 
         try (PreparedStatement ps = connection.prepareStatement(sql.toString())) {
@@ -69,21 +64,29 @@ public class JobCategoryDAO extends DAO {
     public List<JobCategory> getListJobCategory(String keyword,
             JobCategoryStatus filterStatus, String sortOption,
             int offset, int pageSize) {
+        return getListJobCategory(keyword, filterStatus, null,
+                sortOption, offset, pageSize);
+    }
+
+    public List<JobCategory> getListJobCategory(String keyword,
+            JobCategoryStatus filterStatus, String categoryType, String sortOption,
+            int offset, int pageSize) {
         List<JobCategory> jobCategories = new ArrayList<>();
         StringBuilder sql = new StringBuilder("""
                 SELECT job_category_id,
                        name,
                        description,
                        icon_url,
+                       category_type,
                        status,
                        created_at,
                        updated_at
-                FROM tb_job_categories
+                FROM dbo.tb_job_categories
                 WHERE 1 = 1
                 """);
         List<String> parameters = new ArrayList<>();
 
-        appendFilters(sql, parameters, keyword, filterStatus);
+        appendFilters(sql, parameters, keyword, filterStatus, categoryType);
         sql.append(resolveOrderBy(sortOption));
         sql.append(" OFFSET ? ROWS FETCH NEXT ? ROWS ONLY");
 
@@ -109,14 +112,19 @@ public class JobCategoryDAO extends DAO {
     }
 
     public int countJobCategories(String keyword, JobCategoryStatus filterStatus) {
+        return countJobCategories(keyword, filterStatus, null);
+    }
+
+    public int countJobCategories(String keyword, JobCategoryStatus filterStatus,
+            String categoryType) {
         StringBuilder sql = new StringBuilder("""
                 SELECT COUNT(*)
-                FROM tb_job_categories
+                FROM dbo.tb_job_categories
                 WHERE 1 = 1
                 """);
         List<String> parameters = new ArrayList<>();
 
-        appendFilters(sql, parameters, keyword, filterStatus);
+        appendFilters(sql, parameters, keyword, filterStatus, categoryType);
 
         try (PreparedStatement ps = connection.prepareStatement(sql.toString())) {
             for (int i = 0; i < parameters.size(); i++) {
@@ -134,6 +142,11 @@ public class JobCategoryDAO extends DAO {
 
     public JobCategoryStatusSummary getStatusSummary(String keyword,
             JobCategoryStatus filterStatus) {
+        return getStatusSummary(keyword, filterStatus, null);
+    }
+
+    public JobCategoryStatusSummary getStatusSummary(String keyword,
+            JobCategoryStatus filterStatus, String categoryType) {
         StringBuilder sql = new StringBuilder("""
                 SELECT COUNT(*) AS total_count,
                        COALESCE(SUM(CASE
@@ -144,13 +157,13 @@ public class JobCategoryDAO extends DAO {
                            WHEN LOWER(LTRIM(RTRIM(status))) = LOWER(?) THEN 1
                            ELSE 0
                        END), 0) AS inactive_count
-                FROM tb_job_categories
+                FROM dbo.tb_job_categories
                 WHERE 1 = 1
                 """);
         List<String> parameters = new ArrayList<>();
         parameters.add(JobCategoryStatus.ACTIVE.getValue());
         parameters.add(JobCategoryStatus.INACTIVE.getValue());
-        appendFilters(sql, parameters, keyword, filterStatus);
+        appendFilters(sql, parameters, keyword, filterStatus, categoryType);
 
         try (PreparedStatement ps = connection.prepareStatement(sql.toString())) {
             for (int i = 0; i < parameters.size(); i++) {
@@ -174,7 +187,7 @@ public class JobCategoryDAO extends DAO {
     }
 
     private void appendFilters(StringBuilder sql, List<String> parameters,
-            String keyword, JobCategoryStatus filterStatus) {
+            String keyword, JobCategoryStatus filterStatus, String categoryType) {
         sql.append("""
                  AND LOWER(LTRIM(RTRIM(status))) IN (LOWER(?), LOWER(?))
                 """);
@@ -189,6 +202,21 @@ public class JobCategoryDAO extends DAO {
         if (filterStatus != null) {
             sql.append(" AND LOWER(LTRIM(RTRIM(status))) = LOWER(?)");
             parameters.add(filterStatus.getValue());
+        }
+
+        String normalizedCategoryType = normalizeCategoryType(categoryType);
+        if (JobCategory.TYPE_TECHNICAL.equals(normalizedCategoryType)) {
+            sql.append("""
+                     AND (
+                         category_type IS NULL
+                         OR LTRIM(RTRIM(category_type)) = ''
+                         OR UPPER(LTRIM(RTRIM(category_type))) = ?
+                     )
+                    """);
+            parameters.add(JobCategory.TYPE_TECHNICAL);
+        } else if (JobCategory.TYPE_LANGUAGE.equals(normalizedCategoryType)) {
+            sql.append(" AND UPPER(LTRIM(RTRIM(category_type))) = ?");
+            parameters.add(JobCategory.TYPE_LANGUAGE);
         }
     }
 
@@ -211,10 +239,11 @@ public class JobCategoryDAO extends DAO {
                        name,
                        description,
                        icon_url,
+                       category_type,
                        status,
                        created_at,
                        updated_at
-                FROM tb_job_categories
+                FROM dbo.tb_job_categories
                 WHERE job_category_id = ?
                 """;
 
@@ -236,7 +265,7 @@ public class JobCategoryDAO extends DAO {
     public boolean existsByNameExcludingId(String name, String excludedId) {
         StringBuilder sql = new StringBuilder("""
                 SELECT COUNT(*)
-                FROM tb_job_categories
+                FROM dbo.tb_job_categories
                 WHERE LOWER(LTRIM(RTRIM(name))) = LOWER(?)
                 """);
         if (excludedId != null && !excludedId.isBlank()) {
@@ -259,16 +288,17 @@ public class JobCategoryDAO extends DAO {
 
     public boolean insert(JobCategory category) {
         String sql = """
-                INSERT INTO tb_job_categories
-                    (job_category_id, name, description, icon_url, status, created_at, updated_at)
-                VALUES (?, ?, ?, NULL, ?, GETDATE(), NULL)
+                INSERT INTO dbo.tb_job_categories
+                    (job_category_id, name, description, icon_url, category_type, status, created_at, updated_at)
+                VALUES (?, ?, ?, NULL, ?, ?, GETDATE(), NULL)
                 """;
 
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setString(1, category.getJobCategoryId());
             ps.setString(2, category.getName());
             ps.setString(3, category.getDescription());
-            ps.setString(4, category.getStatus().getValue());
+            ps.setString(4, category.getCategoryType());
+            ps.setString(5, category.getStatus().getValue());
             return ps.executeUpdate() == 1;
         } catch (SQLException e) {
             status = e.getMessage();
@@ -278,9 +308,10 @@ public class JobCategoryDAO extends DAO {
 
     public boolean update(JobCategory category) {
         String sql = """
-                UPDATE tb_job_categories
+                UPDATE dbo.tb_job_categories
                 SET name = ?,
                     description = ?,
+                    category_type = ?,
                     updated_at = GETDATE()
                 WHERE job_category_id = ?
                   AND LOWER(LTRIM(RTRIM(status))) IN (LOWER(?), LOWER(?))
@@ -289,9 +320,10 @@ public class JobCategoryDAO extends DAO {
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setString(1, category.getName());
             ps.setString(2, category.getDescription());
-            ps.setString(3, category.getJobCategoryId());
-            ps.setString(4, JobCategoryStatus.ACTIVE.getValue());
-            ps.setString(5, JobCategoryStatus.INACTIVE.getValue());
+            ps.setString(3, category.getCategoryType());
+            ps.setString(4, category.getJobCategoryId());
+            ps.setString(5, JobCategoryStatus.ACTIVE.getValue());
+            ps.setString(6, JobCategoryStatus.INACTIVE.getValue());
             return ps.executeUpdate() == 1;
         } catch (SQLException e) {
             status = e.getMessage();
@@ -301,7 +333,7 @@ public class JobCategoryDAO extends DAO {
 
     public boolean softDeleteCategory(String jobCategoryId) {
         String sql = """
-                UPDATE tb_job_categories
+                UPDATE dbo.tb_job_categories
                 SET status = ?,
                     updated_at = GETDATE()
                 WHERE job_category_id = ?
@@ -330,7 +362,7 @@ public class JobCategoryDAO extends DAO {
         JobCategoryStatus currentStatus = targetStatus == JobCategoryStatus.ACTIVE
                 ? JobCategoryStatus.INACTIVE : JobCategoryStatus.ACTIVE;
         String sql = """
-                UPDATE tb_job_categories
+                UPDATE dbo.tb_job_categories
                 SET status = ?,
                     updated_at = GETDATE()
                 WHERE job_category_id = ?
@@ -355,6 +387,7 @@ public class JobCategoryDAO extends DAO {
         category.setName(rs.getString("name"));
         category.setDescription(rs.getString("description"));
         category.setIconUrl(rs.getString("icon_url"));
+        category.setCategoryType(parseCategoryTypeOrDefault(rs.getString("category_type")));
         category.setStatus(parseStatus(rs.getString("status")));
 
         Timestamp createdAt = rs.getTimestamp("created_at");
@@ -379,5 +412,35 @@ public class JobCategoryDAO extends DAO {
         } catch (IllegalArgumentException e) {
             return null;
         }
+    }
+
+    private String parseCategoryTypeOrDefault(String rawCategoryType) {
+        if (rawCategoryType == null || rawCategoryType.isBlank()) {
+            return JobCategory.TYPE_TECHNICAL;
+        }
+
+        String normalized = rawCategoryType.trim().toUpperCase(Locale.ROOT);
+        if (JobCategory.TYPE_LANGUAGE.equals(normalized)) {
+            return JobCategory.TYPE_LANGUAGE;
+        }
+        if (JobCategory.TYPE_TECHNICAL.equals(normalized)) {
+            return JobCategory.TYPE_TECHNICAL;
+        }
+        return JobCategory.TYPE_TECHNICAL;
+    }
+
+    private String normalizeCategoryType(String rawCategoryType) {
+        if (rawCategoryType == null || rawCategoryType.isBlank()) {
+            return null;
+        }
+
+        String normalized = rawCategoryType.trim().toUpperCase(Locale.ROOT);
+        if (JobCategory.TYPE_LANGUAGE.equals(normalized)) {
+            return JobCategory.TYPE_LANGUAGE;
+        }
+        if (JobCategory.TYPE_TECHNICAL.equals(normalized)) {
+            return JobCategory.TYPE_TECHNICAL;
+        }
+        return null;
     }
 }

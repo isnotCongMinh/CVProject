@@ -114,62 +114,53 @@
             <ul class="navbar-nav mx-auto">
 
                 <li class="nav-item">
-
                     <a class="nav-link
-                       ${pageContext.request.requestURI.contains('home') ? 'active-nav' : ''}"
+                       ${(not empty requestScope.activeMenu and requestScope.activeMenu == 'home')
+                         or (empty requestScope.activeMenu and pageContext.request.requestURI.contains('home'))
+                         ? 'active-nav' : ''}"
                        href="${pageContext.request.contextPath}/home">
-
                         Trang chủ
-
                     </a>
-
                 </li>
 
                 <li class="nav-item">
-
                     <a class="nav-link
-                       ${pageContext.request.requestURI.contains('job') ? 'active-nav' : ''}"
+                       ${(not empty requestScope.activeMenu and requestScope.activeMenu == 'job')
+                         or (empty requestScope.activeMenu and pageContext.request.requestURI.contains('job'))
+                         ? 'active-nav' : ''}"
                        href="${pageContext.request.contextPath}/jobs">
-
                         Việc làm
-
                     </a>
-
                 </li>
 
                 <li class="nav-item">
-
                     <a class="nav-link
-                       ${pageContext.request.requestURI.contains('companies') ? 'active-nav' : ''}"
-                       href="companies">
-
+                       ${(not empty requestScope.activeMenu and requestScope.activeMenu == 'company')
+                         or (empty requestScope.activeMenu and pageContext.request.requestURI.contains('companies'))
+                         ? 'active-nav' : ''}"
+                       href="${pageContext.request.contextPath}/companies">
                         Công ty
-
                     </a>
-
                 </li>
 
                 <li class="nav-item">
-
-                    <a class="nav-link ${fn:contains(pageContext.request.requestURI, 'blog') or fn:contains(pageContext.request.requestURI, 'Blog') ? 'active-nav' : ''}"
+                    <a class="nav-link
+                       ${(not empty requestScope.activeMenu and requestScope.activeMenu == 'blog')
+                         or (empty requestScope.activeMenu and (fn:contains(pageContext.request.requestURI, 'blog') or fn:contains(pageContext.request.requestURI, 'Blog')))
+                         ? 'active-nav' : ''}"
                        href="${pageContext.request.contextPath}/blog">
                         Cộng đồng
                     </a>
-
-
                 </li>
-                
+
                 <li class="nav-item">
-
-                    <a class="nav-link 
-                                ${pageContext.request.requestURI.contains('cv') ? 'active-nav' : ''}"
-                         href="${pageContext.request.contextPath}/cv">
-
-                          CV của tôi
-
-                      </a>
-                       
-
+                    <a class="nav-link
+                       ${(not empty requestScope.activeMenu and requestScope.activeMenu == 'cv')
+                         or (empty requestScope.activeMenu and pageContext.request.requestURI.contains('cv'))
+                         ? 'active-nav' : ''}"
+                       href="${pageContext.request.contextPath}/cv">
+                        CV của tôi
+                    </a>
                 </li>
 
             </ul>
@@ -188,7 +179,7 @@
                         </button>
 
                         <button
-                            onclick="location.href='${pageContext.request.contextPath}/login'"
+                            onclick="location.href = '${pageContext.request.contextPath}/login'"
                             class="btn btn-outline-secondary rounded-pill px-3 d-flex align-items-center gap-2">
 
                             <i class="bi bi-person"></i>
@@ -255,132 +246,132 @@
 
                     <div class="dropdown">
 
-                        <!-- Nút user -->
-                        <button class="btn btn-outline-primary rounded-pill px-3 d-flex align-items-center gap-2 dropdown-toggle"
-                                type="button"
-                                data-bs-toggle="dropdown"
-                                data-bs-auto-close="outside">
+                            <!-- Nút user -->
+                            <button class="btn btn-outline-primary rounded-pill px-3 d-flex align-items-center gap-2 dropdown-toggle"
+                                    type="button"
+                                    data-bs-toggle="dropdown"
+                                    data-bs-auto-close="outside">
 
-                            <i class="bi bi-person-circle"></i>
-                            ${sessionScope.user.username}
+                                <i class="bi bi-person-circle"></i>
+                                ${sessionScope.user.username}
 
-                        </button>
+                            </button>
 
-                        <!-- Dropdown -->
-                        <ul class="dropdown-menu dropdown-menu-end shadow border-0 p-2"
-                            style="min-width:260px; border-radius:16px;">
+                            <!-- Dropdown -->
+                            <ul class="dropdown-menu dropdown-menu-end shadow border-0 p-2"
+                                style="min-width:260px; border-radius:16px;">
 
-                            <!-- Hồ sơ -->
-                            <li>
-                                <a class="dropdown-item rounded-3"
-                                   href="${pageContext.request.contextPath}${sessionScope.user.role.value == 'recruiter' ? '/recruiter/profile' : '/candidate/profile'}">
-
-                                    <i class="bi bi-person me-2"></i>
-                                    Hồ sơ cá nhân
-
-                                </a>
-                            </li>
-
-                            <li><hr class="dropdown-divider"></li>
-
-                            <!-- Quản lý tìm việc -->
-                            <li>
-
-                                <button class="dropdown-item d-flex justify-content-between align-items-center rounded-3 parent-menu"
-                                        type="button"
-                                        data-bs-toggle="collapse"
-                                        data-bs-target="#jobManagement">
-
-                                    <span>
-                                        <i class="bi bi-briefcase me-2"></i>
-                                        Quản lý tìm việc
-                                    </span>
-
-                                    <i class="bi bi-chevron-down"></i>
-
-                                </button>
-
-                                <div class="collapse ps-3" id="jobManagement">
-
+                                <!-- Hồ sơ -->
+                                <li>
                                     <a class="dropdown-item rounded-3"
-                                       href="${pageContext.request.contextPath}/saved-jobs">
+                                       href="${pageContext.request.contextPath}${sessionScope.user.role.value == 'recruiter' ? '/recruiter/profile' : '/candidate/profile'}">
 
-                                        <i class="bi bi-bookmark-heart me-2"></i>
-                                        Việc làm đã lưu
+                                        <i class="bi bi-person me-2"></i>
+                                        Hồ sơ cá nhân
 
                                     </a>
+                                </li>
 
-                                </div>
+                                <li><hr class="dropdown-divider"></li>
 
-                            </li>
+                                <!-- Quản lý tìm việc -->
+                                <li>
 
-                            <!-- Quản lý CV -->
-                            <li>
+                                    <button class="dropdown-item d-flex justify-content-between align-items-center rounded-3 parent-menu"
+                                            type="button"
+                                            data-bs-toggle="collapse"
+                                            data-bs-target="#jobManagement">
 
-                                <button class="dropdown-item d-flex justify-content-between align-items-center rounded-3 parent-menu"
-                                        type="button"
-                                        data-bs-toggle="collapse"
-                                        data-bs-target="#cvManagement">
+                                        <span>
+                                            <i class="bi bi-briefcase me-2"></i>
+                                            Quản lý tìm việc
+                                        </span>
 
-                                    <span>
-                                        <i class="bi bi-file-earmark-text me-2"></i>
-                                        Quản lý CV
-                                    </span>
+                                        <i class="bi bi-chevron-down"></i>
 
-                                    <i class="bi bi-chevron-down"></i>
+                                    </button>
 
-                                </button>
+                                    <div class="collapse ps-3" id="jobManagement">
 
-                                <div class="collapse ps-3" id="cvManagement">
+                                        <a class="dropdown-item rounded-3"
+                                           href="${pageContext.request.contextPath}/saved-jobs">
 
+                                            <i class="bi bi-bookmark-heart me-2"></i>
+                                            Việc làm đã lưu
+
+                                        </a>
+
+                                    </div>
+
+                                </li>
+
+                                <!-- Quản lý CV -->
+                                <li>
+
+                                    <button class="dropdown-item d-flex justify-content-between align-items-center rounded-3 parent-menu"
+                                            type="button"
+                                            data-bs-toggle="collapse"
+                                            data-bs-target="#cvManagement">
+
+                                        <span>
+                                            <i class="bi bi-file-earmark-text me-2"></i>
+                                            Quản lý CV
+                                        </span>
+
+                                        <i class="bi bi-chevron-down"></i>
+
+                                    </button>
+
+                                    <div class="collapse ps-3" id="cvManagement">
+
+                                        <a class="dropdown-item rounded-3"
+                                           href="${pageContext.request.contextPath}/cv">
+
+                                            <i class="bi bi-file-person me-2"></i>
+                                            CV của tôi
+
+                                        </a>
+
+                                        <a class="dropdown-item rounded-3"
+                                           href="${pageContext.request.contextPath}/candidate/applied-cv">
+
+                                            <i class="bi bi-send-check me-2"></i>
+                                            CV đã ứng tuyển
+
+                                        </a>
+
+                                    </div>
+
+                                </li>
+
+                                <li>
                                     <a class="dropdown-item rounded-3"
-                                       href="${pageContext.request.contextPath}/cv">
+                                       href="${pageContext.request.contextPath}/packages">
 
-                                        <i class="bi bi-file-person me-2"></i>
-                                        CV của tôi
+                                        <i class="bi bi-boxes me-2"></i>
+                                        Danh sách gói dịch vụ
 
                                     </a>
+                                </li>
 
-                                    <a class="dropdown-item rounded-3"
-                                       href="${pageContext.request.contextPath}/candidate/applied-cv">
+                                <li><hr class="dropdown-divider"></li>
 
-                                        <i class="bi bi-send-check me-2"></i>
-                                        CV đã ứng tuyển
+                                <!-- Logout -->
+                                <li>
+                                    <a class="dropdown-item text-danger rounded-3"
+                                       href="${pageContext.request.contextPath}/logout">
+
+                                        <i class="bi bi-box-arrow-right me-2"></i>
+                                        Logout
 
                                     </a>
+                                </li>
 
-                                </div>
+                            </ul>
 
-                            </li>
-                            
-                            <li>
-                                <a class="dropdown-item rounded-3"
-                                   href="${pageContext.request.contextPath}/packages">
+                        </div>
 
-                                    <i class="bi bi-boxes me-2"></i>
-                                    Danh sách gói dịch vụ
-
-                                </a>
-                            </li>
-
-                            <li><hr class="dropdown-divider"></li>
-
-                            <!-- Logout -->
-                            <li>
-                                <a class="dropdown-item text-danger rounded-3"
-                                   href="${pageContext.request.contextPath}/logout">
-
-                                    <i class="bi bi-box-arrow-right me-2"></i>
-                                    Logout
-
-                                </a>
-                            </li>
-
-                        </ul>
-
-                    </div>
-
-                </c:otherwise>
+                    </c:otherwise>
 
                 </c:choose>
 
@@ -391,15 +382,15 @@
     </div>
 
 </nav>
-                       
+
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"></script>
 <script>
-    // Không đóng dropdown khi click menu cha
-    document.querySelectorAll('.parent-menu').forEach(item => {
-        item.addEventListener('click', function (e) {
-            e.stopPropagation();
-        });
-    });
+                            // Không đóng dropdown khi click menu cha
+                            document.querySelectorAll('.parent-menu').forEach(item => {
+                                item.addEventListener('click', function (e) {
+                                    e.stopPropagation();
+                                });
+                            });
 </script>
 <jsp:include page="/view/public/modal.jsp"/>
 

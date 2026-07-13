@@ -192,7 +192,14 @@
                                                                 Đang sử dụng
                                                             </button>
                                                         </c:when>
+                                                        <c:when test="${company.status.getValue().equalsIgnoreCase('locked')}">
 
+        <button class="btn btn-secondary w-100" disabled>
+            <i class="fa-solid fa-ban"></i>
+            Công ty đang bị khóa không thể thanh toán
+        </button>
+
+    </c:when>
                                                         <c:otherwise>
                                                             <a href="${pageContext.request.contextPath}/payment/vnpay/create?packageId=${p.packageId}"
                                                                class="btn btn-primary btn-lg rounded-3">

@@ -1,6 +1,6 @@
 package controllers.job;
 
-import dal.CompanyDAO;
+import dal.company.CompanyDAO;
 import dal.cvapply.CvApplyDAO;
 import dal.job.JobDAO;
 import dal.skill.SkillDAO;

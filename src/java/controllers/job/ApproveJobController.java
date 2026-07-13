@@ -2,7 +2,6 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/JSP_Servlet/Servlet.java to edit this template
  */
-
 package controllers.job;
 
 import dal.NotificationDAO;
@@ -25,37 +24,40 @@ import utils.MailUtil;
  *
  * @author THIS PC
  */
-@WebServlet(name="ApproveJobController", urlPatterns={"/admin/approve-job"})
+@WebServlet(name = "ApproveJobController", urlPatterns = {"/admin/approve-job"})
 public class ApproveJobController extends HttpServlet {
     private final NotificationDAO notificationDAO = new NotificationDAO();
-   
-    /** 
-     * Processes requests for both HTTP <code>GET</code> and <code>POST</code> methods.
+
+    /**
+     * Processes requests for both HTTP <code>GET</code> and <code>POST</code>
+     * methods.
+     *
      * @param request servlet request
      * @param response servlet response
      * @throws ServletException if a servlet-specific error occurs
      * @throws IOException if an I/O error occurs
      */
     protected void processRequest(HttpServletRequest request, HttpServletResponse response)
-    throws ServletException, IOException {
+            throws ServletException, IOException {
         response.setContentType("text/html;charset=UTF-8");
         try (PrintWriter out = response.getWriter()) {
             /* TODO output your page here. You may use following sample code. */
             out.println("<!DOCTYPE html>");
             out.println("<html>");
             out.println("<head>");
-            out.println("<title>Servlet ApproveJobController</title>");  
+            out.println("<title>Servlet ApproveJobController</title>");
             out.println("</head>");
             out.println("<body>");
-            out.println("<h1>Servlet ApproveJobController at " + request.getContextPath () + "</h1>");
+            out.println("<h1>Servlet ApproveJobController at " + request.getContextPath() + "</h1>");
             out.println("</body>");
             out.println("</html>");
         }
-    } 
+    }
 
     // <editor-fold defaultstate="collapsed" desc="HttpServlet methods. Click on the + sign on the left to edit the code.">
-    /** 
+    /**
      * Handles the HTTP <code>GET</code> method.
+     *
      * @param request servlet request
      * @param response servlet response
      * @throws ServletException if a servlet-specific error occurs
@@ -63,62 +65,63 @@ public class ApproveJobController extends HttpServlet {
      */
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
-    throws ServletException, IOException {
+            throws ServletException, IOException {
         //processRequest(request, response);
-           String jobId = request.getParameter("id");
-JobDAO dao = new JobDAO();
+        String jobId = request.getParameter("id");
+        JobDAO dao = new JobDAO();
 
-Job job = dao.getJobById(jobId);
-if (job.getExpiredAt() != null
-        && job.getExpiredAt().toLocalDate().isBefore(LocalDate.now())) {
+        Job job = dao.getJobById(jobId);
+        if (job.getExpiredAt() != null
+                && job.getExpiredAt().toLocalDate().isBefore(LocalDate.now())) {
 
-    response.sendRedirect(
-            request.getContextPath()
-            + "/admin/list-job?type=error&mess=Hạn nộp hồ sơ đã qua, không thể duyệt tin này"
-    );
+            response.sendRedirect(
+                    request.getContextPath()
+                    + "/admin/list-job?type=error&mess=Application deadline expired"
+            );
 
-    return;
-}
-boolean success = dao.approveJob(jobId);
-if (success) {
+            return;
+        }
+        boolean success = dao.approveJob(jobId);
+        if (success) {
 
-    UserDAO userDAO = new UserDAO();
+            UserDAO userDAO = new UserDAO();
 
-    User recruiter =
-            userDAO.getUserById(job.getUserCreated());
+            User recruiter
+                    = userDAO.getUserById(job.getUserCreated());
 
-    MailUtil.sendEmail(
-            recruiter.getEmail(),
-            "Tin tuyển dụng đã được phê duyệt",
-            EmailTemplateUtil.jobApproved(
-                    job.getTitle()
-            )
-    );
-    User admin = (User) request.getSession().getAttribute("user");
-    notificationDAO.createNotification(
-            recruiter.getUserId(),
-            admin == null ? null : admin.getUserId(),
-            "JOB_APPROVED",
-            "Tin tuyen dung da duoc duyet",
-            "Tin \"" + job.getTitle() + "\" da duoc admin phe duyet.",
-            "/recruiter/detail-job?id=" + jobId
-    );
+            MailUtil.sendEmail(
+                    recruiter.getEmail(),
+                    "Tin tuyển dụng đã được phê duyệt",
+                    EmailTemplateUtil.jobApproved(
+                            job.getTitle()
+                    )
+            );
+            User admin = (User) request.getSession().getAttribute("user");
+            notificationDAO.createNotification(
+                    recruiter.getUserId(),
+                    admin == null ? null : admin.getUserId(),
+                    "JOB_APPROVED",
+                    "Tin tuyen dung da duoc duyet",
+                    "Tin \"" + job.getTitle() + "\" da duoc admin phe duyet.",
+                    "/recruiter/detail-job?id=" + jobId
+            );
 
-    response.sendRedirect(
-            request.getContextPath()
-            + "/admin/list-job?type=success&mess=Approve success");
+            response.sendRedirect(
+                    request.getContextPath()
+                    + "/admin/list-job?type=success&mess=Approve success");
 
-} else {
+        } else {
 
-    response.sendRedirect(
-            request.getContextPath()
-            + "/admin/list-job?type=error&mess=Approve failed");
-}
-      
-    } 
+            response.sendRedirect(
+                    request.getContextPath()
+                    + "/admin/list-job?type=error&mess=Approve failed");
+        }
 
-    /** 
+    }
+
+    /**
      * Handles the HTTP <code>POST</code> method.
+     *
      * @param request servlet request
      * @param response servlet response
      * @throws ServletException if a servlet-specific error occurs
@@ -126,12 +129,13 @@ if (success) {
      */
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
-    throws ServletException, IOException {
+            throws ServletException, IOException {
         //processRequest(request, response);
     }
 
-    /** 
+    /**
      * Returns a short description of the servlet.
+     *
      * @return a String containing servlet description
      */
     @Override

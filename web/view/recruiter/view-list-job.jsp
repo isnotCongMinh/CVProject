@@ -205,7 +205,23 @@
                 background: #eff6ff;
                 color: #2563eb;
             }
+            .action-square-btn {
+                width: 38px;
+                height: 38px;
+                padding: 0 !important;
+                border-radius: 6px;
 
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+
+                font-size: 15px;
+                line-height: 1;
+            }
+
+            .action-square-btn i {
+                margin: 0 !important;
+            }
         </style>
 
     </head>
@@ -369,15 +385,32 @@
                                                         }
                                                     </td>
                                                     <td>
+                                                        <div class="d-flex align-items-center gap-2">
 
-                                                        <!-- View luôn được phép -->
-                                                        <a href="detail-job?id=${job.jobId}"
-                                                           class="btn btn-outline-primary btn-sm">
-                                                            <i class="fa-solid fa-eye"></i>
-                                                        </a>
-
-
-
+                                                            <!-- View luôn được phép -->
+                                                            <a href="detail-job?id=${job.jobId}"
+                                                               class="btn btn-outline-primary action-square-btn"
+                                                               title="Xem chi tiết">
+                                                                <i class="fa-solid fa-eye"></i>
+                                                            </a>
+                                                            <c:if test="${!locked && !job.status.getValue().equalsIgnoreCase('deleted')}">
+                                                                <c:if test="${!job.status.getValue().equalsIgnoreCase('approve')}">
+                                                                    <a href="${pageContext.request.contextPath}/recruiter/edit-job?id=${job.jobId}"
+                                                                       class="btn btn-outline-warning action-square-btn"
+                                                                       title="Sửa tin tuyển dụng">
+                                                                        <i class="fa-solid fa-pen-to-square"></i>
+                                                                    </a>
+                                                                </c:if>
+                                                            </c:if>
+                                                               <c:if test="${job.status == 'EXPIRED'}">
+    
+    <a href="${pageContext.request.contextPath}/recruiter/renew-job?id=${job.jobId}"
+   class="btn btn-outline-success"
+   onclick="return confirm('Bạn có muốn gửi lại tin tuyển dụng để duyệt lại không?')">
+    <i class="fa-solid fa-rotate-right"></i>
+</a>
+</c:if>
+                                                        </div>
                                                     </td>
                                                 </tr>
                                             </c:forEach>
