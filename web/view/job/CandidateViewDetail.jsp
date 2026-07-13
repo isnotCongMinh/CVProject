@@ -235,7 +235,7 @@
                                         <i class="bi bi-share fs-5"></i>
                                     </button>
                                 </div>
-                                <c:if test="${candidateHasPro}">
+                                <c:if test="${candidateHasAiPreviewAccess}">
                                     <div class="candidate-ai-preview-entry">
                                         <button id="candidateAiPreviewButton"
                                                 type="button"
@@ -569,7 +569,7 @@
             </div>
         </c:if>
 
-        <c:if test="${candidateHasPro and not empty job}">
+        <c:if test="${candidateHasAiPreviewAccess and not empty job}">
             <div class="modal fade candidate-ai-modal"
                  id="candidateAiPreviewModal"
                  tabindex="-1"
