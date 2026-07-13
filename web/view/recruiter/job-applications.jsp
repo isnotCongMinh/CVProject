@@ -42,7 +42,14 @@
                                 Đã phân tích <c:out value="${param.systemMatched}" /> CV tạo trên hệ thống.
                                 Đã phân tích <c:out value="${param.attachedMatched}" /> CV đính kèm.
                                 <c:if test="${param.unprocessed > 0}">
-                                    Bỏ qua <c:out value="${param.unprocessed}" /> CV không hỗ trợ hoặc lỗi.
+                                    <c:choose>
+                                        <c:when test="${param.unprocessed == 1}">
+                                            Bỏ qua 1 CV vì định dạng file chưa được hỗ trợ. Hệ thống hiện chỉ hỗ trợ PDF và DOCX.
+                                        </c:when>
+                                        <c:otherwise>
+                                            Bỏ qua <c:out value="${param.unprocessed}" /> CV vì định dạng file chưa được hỗ trợ hoặc không thể đọc nội dung.
+                                        </c:otherwise>
+                                    </c:choose>
                                 </c:if>
                             </span>
                         </div>
@@ -54,7 +61,14 @@
                                 <strong>AI Matching hoàn tất một phần.</strong>
                                 Đã phân tích <c:out value="${param.systemMatched}" /> CV tạo trên hệ thống.
                                 Đã phân tích <c:out value="${param.attachedMatched}" /> CV đính kèm.
-                                Bỏ qua <c:out value="${param.unprocessed}" /> CV không hỗ trợ hoặc lỗi.
+                                <c:choose>
+                                    <c:when test="${param.unprocessed == 1}">
+                                        Bỏ qua 1 CV vì định dạng file chưa được hỗ trợ. Hệ thống hiện chỉ hỗ trợ PDF và DOCX.
+                                    </c:when>
+                                    <c:otherwise>
+                                        Bỏ qua <c:out value="${param.unprocessed}" /> CV vì định dạng file chưa được hỗ trợ hoặc không thể đọc nội dung.
+                                    </c:otherwise>
+                                </c:choose>
                             </span>
                         </div>
                     </c:if>
@@ -79,10 +93,8 @@
 
                     <section class="job-applications-card">
                         <div class="job-applications-card-head">
-                            <div>
+                            <div class="job-applications-card-heading">
                                 <h2>Hồ sơ đã ứng tuyển</h2>
-                            </div>
-                            <div class="job-applications-card-tools">
                                 <div class="job-applications-summary">
                                     <span class="job-applications-summary-badge">
                                         <c:out value="${applicationSummary.total}" /> hồ sơ
@@ -91,10 +103,41 @@
                                         <c:out value="${applicationSummary.unread}" /> chưa xem
                                     </span>
                                 </div>
+                            </div>
+                            <div class="job-applications-card-tools">
                                 <form method="get"
-                                      class="job-applications-sort-form"
+                                      id="applicationSearchForm"
+                                      class="job-applications-filter-form"
                                       action="${pageContext.request.contextPath}/recruiter/job-applications">
                                     <input type="hidden" name="jobId" value="<c:out value='${job.jobId}' />">
+                                    <div class="job-applications-search-control">
+                                        <i class="bi bi-search job-applications-control-icon"></i>
+                                        <input type="search"
+                                               id="candidateSearchInput"
+                                               name="keyword"
+                                               class="job-applications-search-input"
+                                               value="<c:out value='${keyword}' />"
+                                               placeholder="Tìm kiếm ứng viên..."
+                                               aria-label="Tìm kiếm ứng viên theo tên">
+                                    </div>
+                                    <label class="job-applications-select-control job-applications-view-filter-control">
+                                        <i class="bi bi-eye job-applications-control-icon"></i>
+                                        <select name="viewStatus"
+                                                class="job-applications-control-select"
+                                                aria-label="Lọc theo trạng thái xem"
+                                                onchange="this.form.submit()">
+                                            <option value="all" ${viewStatus == 'all' ? 'selected' : ''}>
+                                                Tất cả trạng thái xem
+                                            </option>
+                                            <option value="read" ${viewStatus == 'read' ? 'selected' : ''}>
+                                                Đã xem
+                                            </option>
+                                            <option value="unread" ${viewStatus == 'unread' ? 'selected' : ''}>
+                                                Chưa xem
+                                            </option>
+                                        </select>
+                                        <i class="bi bi-chevron-down job-applications-control-chevron"></i>
+                                    </label>
                                     <label class="job-applications-sort-control">
                                         <i class="bi bi-sort-down job-applications-sort-icon"></i>
                                         <select id="jobApplicationScoreSort"
@@ -155,9 +198,18 @@
                             <c:when test="${empty applications}">
                                 <div class="job-applications-empty">
                                     <span class="job-applications-empty-icon">
-                                        <i class="bi bi-file-earmark-person"></i>
+                                        <i class="bi ${hasApplicationFilters ? 'bi-search' : 'bi-file-earmark-person'}"></i>
                                     </span>
-                                    <strong>Tin tuyển dụng này chưa có CV ứng tuyển.</strong>
+                                    <strong>
+                                        <c:choose>
+                                            <c:when test="${hasApplicationFilters}">
+                                                Không tìm thấy hồ sơ ứng tuyển phù hợp.
+                                            </c:when>
+                                            <c:otherwise>
+                                                Tin tuyển dụng này chưa có CV ứng tuyển.
+                                            </c:otherwise>
+                                        </c:choose>
+                                    </strong>
                                 </div>
                             </c:when>
                             <c:otherwise>
@@ -206,7 +258,6 @@
                                                             </c:when>
                                                             <c:otherwise>
                                                                 <span class="job-applications-badge is-unread">
-                                                                    <span class="job-applications-dot"></span>
                                                                     Chưa xem
                                                                 </span>
                                                             </c:otherwise>
@@ -372,6 +423,49 @@
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"></script>
         <script>
             document.addEventListener("DOMContentLoaded", function () {
+                const searchForm = document.getElementById("applicationSearchForm");
+                const searchInput = document.getElementById("candidateSearchInput");
+                let searchTimer;
+                let isComposing = false;
+
+                function submitRealtimeSearch() {
+                    clearTimeout(searchTimer);
+                    searchTimer = setTimeout(function () {
+                        try {
+                            sessionStorage.setItem("jobApplicationsSearchFocus", "true");
+                        } catch (ignored) {
+                        }
+                        searchForm.submit();
+                    }, 300);
+                }
+
+                if (searchForm && searchInput) {
+                    try {
+                        if (sessionStorage.getItem("jobApplicationsSearchFocus") === "true") {
+                            sessionStorage.removeItem("jobApplicationsSearchFocus");
+                            searchInput.focus();
+                            searchInput.setSelectionRange(
+                                    searchInput.value.length,
+                                    searchInput.value.length);
+                        }
+                    } catch (ignored) {
+                    }
+
+                    searchInput.addEventListener("compositionstart", function () {
+                        isComposing = true;
+                        clearTimeout(searchTimer);
+                    });
+                    searchInput.addEventListener("compositionend", function () {
+                        isComposing = false;
+                        submitRealtimeSearch();
+                    });
+                    searchInput.addEventListener("input", function () {
+                        if (!isComposing) {
+                            submitRealtimeSearch();
+                        }
+                    });
+                }
+
                 const aiForm = document.querySelector(".ai-matching-form");
                 const aiButton = document.querySelector(".ai-matching-btn");
                 const aiOverlay = document.getElementById("aiMatchingOverlay");

@@ -65,6 +65,7 @@ import model.cvapply.EducationApply;
 import model.cvapply.ProjectApply;
 import model.cvapply.ReferenceApply;
 import model.cvapply.WorkExperienceApply;
+import utils.RecruiterJobAccessUtils;
 import utils.UploadFileUtils;
 import static utils.UploadFileUtils.MAX_FILE_SIZE;
 
@@ -149,6 +150,8 @@ public class CandidateJobDetailController extends HttpServlet {
             request.setAttribute("systemCvList", systemCvList);
             request.setAttribute("attachedCvList", attachedCvList);
             request.setAttribute("applied", applied);
+            request.setAttribute("candidateHasPro",
+                    hasCandidateAiPreviewAccess(user));
             setSubmittedCvAttributes(request, appliedCvInfo, formatter);
         } catch (IllegalArgumentException e) {
             System.err.println("Error: " + e.getMessage());
@@ -507,6 +510,8 @@ public class CandidateJobDetailController extends HttpServlet {
         request.setAttribute("systemCvList", systemCvList);
         request.setAttribute("attachedCvList", attachedCvList);
         request.setAttribute("applied", applied);
+        request.setAttribute("candidateHasPro",
+                hasCandidateAiPreviewAccess(user));
         setSubmittedCvAttributes(request, appliedCvInfo, formatter);
     }
 
@@ -522,6 +527,11 @@ public class CandidateJobDetailController extends HttpServlet {
         return user != null
                 && user.getRole() != null
                 && "candidate".equalsIgnoreCase(user.getRole().getValue());
+    }
+
+    private boolean hasCandidateAiPreviewAccess(User user) {
+        return isCandidateUser(user)
+                && RecruiterJobAccessUtils.hasActiveProMembership(user);
     }
 
     private CvApply getAppliedCvInfoSafely(CvApplyDAO cvApplyDAO, String candidateId, String jobId) {

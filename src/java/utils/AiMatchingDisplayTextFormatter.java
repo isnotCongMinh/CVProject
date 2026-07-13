@@ -1,5 +1,7 @@
 package utils;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import model.CvMatchResult;
@@ -81,11 +83,36 @@ public final class AiMatchingDisplayTextFormatter {
         return blankToDefault(normalizeCommon(text), "Không có điểm yếu đáng chú ý.");
     }
 
+    public static List<String> formatStrengthItems(CvMatchResult result) {
+        return splitDisplayItems(formatStrengths(result));
+    }
+
+    public static List<String> formatWeaknessItems(CvMatchResult result) {
+        return splitDisplayItems(formatWeaknesses(result));
+    }
+
     public static String formatSummary(CvMatchResult result) {
         if (result == null || result.getTotalScore() == null) {
             return "Không có nhận xét bổ sung.";
         }
 
+        String storedSummary = normalizeCommon(result.getAiSummary());
+        if (trimToNull(storedSummary) != null) {
+            return storedSummary;
+        }
+
+        return buildDefaultSummary(result);
+    }
+
+    public static String formatOverview(CvMatchResult result) {
+        if (result == null || result.getTotalScore() == null) {
+            return "Chưa có dữ liệu đánh giá phù hợp.";
+        }
+
+        return overviewLabel(result.getTotalScore());
+    }
+
+    private static String buildDefaultSummary(CvMatchResult result) {
         double score = result.getTotalScore();
         String level;
         String detail;
@@ -106,6 +133,16 @@ public final class AiMatchingDisplayTextFormatter {
         return "Ứng viên có mức độ " + level + " với vị trí này. "
                 + detail
                 + " Nhà tuyển dụng nên tiếp tục xem xét CV chi tiết trước khi đưa ra quyết định.";
+    }
+
+    private static String overviewLabel(double score) {
+        if (score < 50.0) {
+            return "Phù hợp thấp - Cần xem xét kĩ lưỡng";
+        }
+        if (score <= 75.0) {
+            return "Phù hợp trung bình - Có thể xem xét";
+        }
+        return "Phù hợp cao - Ưu tiên xem xét";
     }
 
     private static String normalizeCommon(String value) {
@@ -133,7 +170,6 @@ public final class AiMatchingDisplayTextFormatter {
         text = text.replace("Technical skill", "Kỹ năng kỹ thuật");
         text = text.replace("software development", "phát triển phần mềm");
         text = text.replace("Software development", "Phát triển phần mềm");
-        text = text.replace("JD", "yêu cầu tuyển dụng");
         text = text.replace("recruiter", "nhà tuyển dụng");
         text = text.replace("Recruiter", "Nhà tuyển dụng");
         text = text.replace("Gemini API", "");
@@ -169,6 +205,28 @@ public final class AiMatchingDisplayTextFormatter {
         String text = value == null ? "" : value;
         return text.replaceAll("(?m)^\\Q" + label + "\\E\\s*$",
                 Matcher.quoteReplacement(replacement));
+    }
+
+    private static List<String> splitDisplayItems(String value) {
+        List<String> items = new ArrayList<>();
+        String text = trimToNull(value);
+        if (text == null) {
+            return items;
+        }
+        for (String line : text.split("\\r?\\n")) {
+            String item = trimToNull(line);
+            if (item == null) {
+                continue;
+            }
+            item = item.replaceFirst("^[-•]\\s*", "").trim();
+            if (!item.isEmpty()) {
+                items.add(item);
+            }
+        }
+        if (items.isEmpty()) {
+            items.add(text);
+        }
+        return items;
     }
 
     private static String blankToDefault(String value, String defaultText) {

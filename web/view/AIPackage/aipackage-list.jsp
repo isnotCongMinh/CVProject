@@ -60,7 +60,7 @@
                 </h1>
 
                 <p class="mt-3 mb-0">
-                    Nâng cấp tài khoản để sử dụng nhiều tính năng hơn
+                    Nâng cấp tài khoản để sử dụng tính năng AI Matching Preview và AI Jobs Recommend
                 </p>
 
             </div>

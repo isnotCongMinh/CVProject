@@ -258,6 +258,17 @@
                 padding:10px 20px;
                 border-radius:6px;
             }
+            .company-locked-text {
+                color: #dc3545;
+                font-size: 13px;
+                font-weight: 600;
+                margin-top: 3px;
+                white-space: nowrap;
+            }
+
+            .company-locked-text i {
+                font-size: 12px;
+            }
         </style>
 
     </head>
@@ -411,23 +422,32 @@
 
                                                     </td>
 
-                                                    <td>
+                                                    <c:set var="company"
+                                                           value="${companyDAO.getDetailCompany(job.companyId)}"/>
 
+                                                    <td>
                                                         <div class="d-flex align-items-center gap-2">
 
-                                                            <img src="${companyDAO.getDetailCompany(job.companyId).getLogoUrl()}"
-                                                                 class="company-logo">
+                                                            <img src="${company.logoUrl}"
+                                                                 class="company-logo"
+                                                                 alt="Logo công ty">
 
                                                             <div>
 
                                                                 <div class="fw-semibold small">
-                                                                    ${companyDAO.getDetailCompany(job.companyId).getCompanyName()}
+                                                                    <c:out value="${company.companyName}"/>
                                                                 </div>
+
+                                                                <c:if test="${company.status.value eq 'LOCKED'}">
+                                                                    <div class="company-locked-text">
+                                                                        <i class="fa-solid fa-lock me-1"></i>
+                                                                        Công ty đã bị cấm
+                                                                    </div>
+                                                                </c:if>
 
                                                             </div>
 
                                                         </div>
-
                                                     </td>
                                                     <td>
                                                         ${job.quantity}
@@ -461,7 +481,7 @@
 
                                                                 <a href="${pageContext.request.contextPath}/admin/approve-job?id=${job.jobId}"
                                                                    class="btn btn-success btn-sm"
-                                                                   onclick="return confirm('Bạn có chắc muốn phê duyệt?')">
+                                                                   onclick="return confirmApproveJob(${company.status.value eq 'LOCKED'});">
 
                                                                     Phê duyệt
 
@@ -641,5 +661,14 @@
 
             document.getElementById("rejectForm").submit();
         }
+        function confirmApproveJob(isCompanyLocked) {
+    if (isCompanyLocked) {
+        return confirm(
+            "Công ty này đã bị khóa. Bạn có chắc vẫn muốn phê duyệt tin tuyển dụng này?"
+        );
+    }
+
+    return confirm("Bạn có chắc muốn phê duyệt tin tuyển dụng này?");
+}
     </script>
 </html>

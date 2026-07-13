@@ -173,10 +173,16 @@ public class RecruiterJobApplicationDetailController extends HttpServlet {
                     AiMatchingDisplayTextFormatter.formatMissingSkills(matchResult));
             request.setAttribute("displayStrengths",
                     AiMatchingDisplayTextFormatter.formatStrengths(matchResult));
+            request.setAttribute("displayStrengthItems",
+                    AiMatchingDisplayTextFormatter.formatStrengthItems(matchResult));
             request.setAttribute("displayWeaknesses",
                     AiMatchingDisplayTextFormatter.formatWeaknesses(matchResult));
+            request.setAttribute("displayWeaknessItems",
+                    AiMatchingDisplayTextFormatter.formatWeaknessItems(matchResult));
             request.setAttribute("displayAiSummary",
                     AiMatchingDisplayTextFormatter.formatSummary(matchResult));
+            request.setAttribute("displayOverview",
+                    AiMatchingDisplayTextFormatter.formatOverview(matchResult));
             request.setAttribute("skills", skills);
             request.setAttribute("workExperiences", workExperiences);
             request.setAttribute("educations", educations);

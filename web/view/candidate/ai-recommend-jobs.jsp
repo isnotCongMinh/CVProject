@@ -619,11 +619,11 @@
                                 Xem chi tiết công việc
                             </a>
 
-                            <a href="${pageContext.request.contextPath}/candidate/apply?jobId=${item.jobId}&cvId=${cvId}"
+<!--                            <a href="${pageContext.request.contextPath}/candidate/apply?jobId=${item.jobId}&cvId=${cvId}"
                                class="btn btn-primary btn-view-job">
                                 <i class="bi bi-send"></i>
                                 Ứng tuyển ngay
-                            </a>
+                            </a>-->
                         </div>
 
                     </div>
