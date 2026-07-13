@@ -20,7 +20,6 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import model.Skill;
-import model.User;
 import model.cv.Activity;
 import model.cv.Award;
 import model.cv.Certificate;

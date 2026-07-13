@@ -750,6 +750,11 @@
                                                     ${companyDAO.getDetailCompany(job.companyId).getCompanyName()}
                                                 </p>
                                             </div>
+                                                
+                                                
+                                                
+                                                
+                                                
                                              <!--icon heat-->
                                              
                                             <form action="${pageContext.request.contextPath}/saved-jobs" method="post"

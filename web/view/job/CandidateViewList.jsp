@@ -891,6 +891,10 @@
                                                 </p>
                                             </div>
                                                 
+                                                
+                                                
+                                                
+                                                
                                             <!--icon heat-->
                                             <c:set var="added" value="${wishListDao.checkAddToWishlist(user, job.jobId)}" />
                                             <form action="${pageContext.request.contextPath}/saved-jobs" method="post"
