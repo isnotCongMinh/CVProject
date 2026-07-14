@@ -5,6 +5,7 @@
 package controllers.job;
 
 import dal.JobSkillDAO;
+import dal.NotificationDAO;
 import dal.job.JobDAO;
 import dal.skill.SkillDAO;
 import enums.CompanyStatus;
@@ -27,6 +28,7 @@ import java.util.List;
 import java.util.UUID;
 import model.Company;
 import model.Job;
+import model.User;
 
 /**
  *
@@ -34,6 +36,7 @@ import model.Job;
  */
 @WebServlet(name = "EditJobController", urlPatterns = {"/recruiter/edit-job"})
 public class EditJobController extends HttpServlet {
+    private final NotificationDAO notificationDAO = new NotificationDAO();
 
     /**
      * Processes requests for both HTTP <code>GET</code> and <code>POST</code>
@@ -251,6 +254,11 @@ public class EditJobController extends HttpServlet {
                         jobSkillDAO.insertJobSkill(UUID.randomUUID().toString(), skillId, jobId);
                     }
                 }
+                if (job.getStatus() == JobStatus.PENDING
+                        && oldJob.getStatus() != JobStatus.PENDING) {
+                    User user = (User) request.getSession().getAttribute("user");
+                    notifyAdminsNewJobPending(user, job);
+                }
                 response.sendRedirect(request.getContextPath() + "/recruiter/job-list");
             } else {
                 request.setAttribute("error", "Update Job Failed");
@@ -286,5 +294,21 @@ public class EditJobController extends HttpServlet {
         JobSkillDAO jobSkillDAO = new JobSkillDAO();
         request.setAttribute("skills", skillDAO.getSkillsForJobEdit(jobId));
         request.setAttribute("selectedSkills", jobSkillDAO.getSkillIdsByJobId(jobId));
+    }
+
+    private void notifyAdminsNewJobPending(User user, Job job) {
+        if (user == null) {
+            return;
+        }
+        for (String adminId : notificationDAO.getSystemAdminUserIds()) {
+            notificationDAO.createNotification(
+                    adminId,
+                    user.getUserId(),
+                    "NEW_JOB_PENDING",
+                    "Tin tuyen dung cho duyet",
+                    user.getFullName() + " da cap nhat tin tuyen dung cho duyet: " + job.getTitle(),
+                    "/admin/list-job?statusFilter=PENDING"
+            );
+        }
     }
 }

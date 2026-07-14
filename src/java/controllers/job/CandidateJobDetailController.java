@@ -19,6 +19,7 @@ import dal.cvapply.EducationApplyDAO;
 import dal.cvapply.ProjectApplyDAO;
 import dal.cvapply.ReferenceApplyDAO;
 import dal.cvapply.WorkExperienceApplyDAO;
+import dal.NotificationDAO;
 import dal.job.JobDAO;
 import dal.skill.SkillDAO;
 import dal.wishlist.WishListDAO;
@@ -79,6 +80,7 @@ public class CandidateJobDetailController extends HttpServlet {
 
     private final String URL_FE = "/view/job/CandidateViewDetail.jsp";
     private static final String UPLOAD_NEW_VALUE = "__upload_new__";
+    private final NotificationDAO notificationDAO = new NotificationDAO();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
@@ -444,6 +446,14 @@ public class CandidateJobDetailController extends HttpServlet {
                 cvApply.setAttachmentUrl(fileAttachment.getUrl());
                 cvApplyDAO.create(cvApply);
             }
+            notificationDAO.createNotification(
+                    job.getUserCreated(),
+                    user.getUserId(),
+                    "JOB_APPLIED",
+                    "Co ung vien moi",
+                    user.getFullName() + " da ung tuyen vao tin: " + job.getTitle(),
+                    "/recruiter/job-applications?jobId=" + jobId
+            );
             request.setAttribute("type", "success");
             request.setAttribute("mess", "Ứng tuyển thành công.");
         } catch (Exception e) {

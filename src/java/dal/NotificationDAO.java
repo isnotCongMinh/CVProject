@@ -4,6 +4,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import model.Notification;
@@ -53,10 +54,105 @@ public class NotificationDAO extends DAO {
         return list;
     }
 
+    public List<Notification> getByUserId(String userId) {
+        List<Notification> list = new ArrayList<>();
+        String sql = """
+            SELECT id, user_id, sender_id, type, title, message, action_url, is_read, created_at
+            FROM tb_notifications
+            WHERE user_id = ?
+            ORDER BY created_at DESC
+            """;
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, userId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    list.add(mapRow(rs));
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return list;
+    }
+
+    public List<Notification> getLatestByUserIdAndTypePrefix(String userId, String typePrefix, int limit) {
+        List<Notification> list = new ArrayList<>();
+        String sql = """
+            SELECT TOP (?) id, user_id, sender_id, type, title, message, action_url, is_read, created_at
+            FROM tb_notifications
+            WHERE user_id = ? AND type LIKE ?
+            ORDER BY created_at DESC
+            """;
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setInt(1, limit);
+            ps.setString(2, userId);
+            ps.setString(3, likePrefix(typePrefix));
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    list.add(mapRow(rs));
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return list;
+    }
+
+    public List<Notification> getLatestByUserIdExcludingTypePrefix(String userId, String typePrefix, int limit) {
+        List<Notification> list = new ArrayList<>();
+        String sql = """
+            SELECT TOP (?) id, user_id, sender_id, type, title, message, action_url, is_read, created_at
+            FROM tb_notifications
+            WHERE user_id = ? AND (type IS NULL OR type NOT LIKE ?)
+            ORDER BY created_at DESC
+            """;
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setInt(1, limit);
+            ps.setString(2, userId);
+            ps.setString(3, likePrefix(typePrefix));
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    list.add(mapRow(rs));
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return list;
+    }
+
     public int countUnreadByUserId(String userId) {
         String sql = "SELECT COUNT(*) FROM tb_notifications WHERE user_id = ? AND is_read = 0";
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setString(1, userId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) return rs.getInt(1);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return 0;
+    }
+
+    public int countUnreadByUserIdAndTypePrefix(String userId, String typePrefix) {
+        String sql = "SELECT COUNT(*) FROM tb_notifications WHERE user_id = ? AND is_read = 0 AND type LIKE ?";
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, userId);
+            ps.setString(2, likePrefix(typePrefix));
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) return rs.getInt(1);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return 0;
+    }
+
+    public int countUnreadByUserIdExcludingTypePrefix(String userId, String typePrefix) {
+        String sql = "SELECT COUNT(*) FROM tb_notifications WHERE user_id = ? AND is_read = 0 AND (type IS NULL OR type NOT LIKE ?)";
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, userId);
+            ps.setString(2, likePrefix(typePrefix));
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) return rs.getInt(1);
             }
@@ -94,6 +190,55 @@ public class NotificationDAO extends DAO {
             e.printStackTrace();
         }
         return null;
+    }
+
+    public boolean existsByUserIdAndTypeAfter(String userId, String type, LocalDateTime after) {
+        if (userId == null || userId.isBlank() || type == null || type.isBlank() || after == null) {
+            return false;
+        }
+        String sql = """
+            SELECT 1
+            FROM tb_notifications
+            WHERE user_id = ?
+              AND type = ?
+              AND created_at >= ?
+            """;
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, userId);
+            ps.setString(2, type);
+            ps.setTimestamp(3, Timestamp.valueOf(after));
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return false;
+    }
+
+    public boolean existsByUserIdAndTypeAndActionUrl(String userId, String type, String actionUrl) {
+        if (userId == null || userId.isBlank() || type == null || type.isBlank()
+                || actionUrl == null || actionUrl.isBlank()) {
+            return false;
+        }
+        String sql = """
+            SELECT 1
+            FROM tb_notifications
+            WHERE user_id = ?
+              AND type = ?
+              AND action_url = ?
+            """;
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, userId);
+            ps.setString(2, type);
+            ps.setString(3, actionUrl);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return false;
     }
 
     public String markAsReadAndGetActionUrl(long notificationId, String userId) {
@@ -149,5 +294,9 @@ public class NotificationDAO extends DAO {
         Timestamp createdAt = rs.getTimestamp("created_at");
         if (createdAt != null) n.setCreatedAt(createdAt.toLocalDateTime());
         return n;
+    }
+
+    private String likePrefix(String typePrefix) {
+        return (typePrefix == null ? "" : typePrefix) + "%";
     }
 }

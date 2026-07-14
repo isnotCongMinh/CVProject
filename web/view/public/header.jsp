@@ -33,6 +33,48 @@
         box-shadow: none;
     }
 
+    .header-notification-btn {
+        width: 42px;
+        height: 42px;
+        position: relative;
+    }
+
+    .header-notification-badge {
+        position: absolute;
+        top: -4px;
+        right: -4px;
+        min-width: 18px;
+        height: 18px;
+        border-radius: 999px;
+        background: #dc3545;
+        color: #fff;
+        font-size: 11px;
+        font-weight: 700;
+        line-height: 18px;
+        text-align: center;
+        padding: 0 5px;
+    }
+
+    .header-notification-menu {
+        width: 340px;
+        max-width: calc(100vw - 24px);
+        border-radius: 16px;
+    }
+
+    .header-notification-item {
+        white-space: normal;
+    }
+
+    .header-notification-item.unread {
+        background: #eff6ff;
+    }
+
+    .header-notification-message {
+        color: #64748b;
+        font-size: 12px;
+        line-height: 1.35;
+    }
+
 </style>
 
 <nav class="navbar navbar-expand-lg bg-white border-bottom shadow-sm sticky-top py-2">
@@ -157,7 +199,52 @@
 
                     <c:otherwise>
 
-                        <div class="dropdown">
+                    <div class="dropdown">
+                        <button class="btn btn-light rounded-circle border-0 p-2 header-notification-btn"
+                                type="button"
+                                data-bs-toggle="dropdown"
+                                data-bs-auto-close="outside"
+                                aria-expanded="false"
+                                title="Thong bao">
+                            <i class="bi bi-bell fs-5 text-secondary"></i>
+                            <c:if test="${headerUnreadNotifications > 0}">
+                                <span class="header-notification-badge">
+                                    ${headerUnreadNotifications > 99 ? '99+' : headerUnreadNotifications}
+                                </span>
+                            </c:if>
+                        </button>
+
+                        <ul class="dropdown-menu dropdown-menu-end shadow border-0 p-2 header-notification-menu">
+                            <li class="px-3 py-2 border-bottom">
+                                <div class="fw-semibold text-dark">Thong bao</div>
+                            </li>
+
+                            <c:choose>
+                                <c:when test="${empty headerNotifications}">
+                                    <li class="px-3 py-4 text-center text-muted small">
+                                        Chua co thong bao nao.
+                                    </li>
+                                </c:when>
+                                <c:otherwise>
+                                    <c:forEach items="${headerNotifications}" var="noti">
+                                        <li>
+                                            <a class="dropdown-item rounded-3 py-2 header-notification-item ${noti.isRead ? '' : 'unread'}"
+                                               href="${pageContext.request.contextPath}/notification/read?id=${noti.id}">
+                                                <div class="fw-semibold text-dark">
+                                                    <c:out value="${noti.title}"/>
+                                                </div>
+                                                <div class="header-notification-message">
+                                                    <c:out value="${noti.message}"/>
+                                                </div>
+                                            </a>
+                                        </li>
+                                    </c:forEach>
+                                </c:otherwise>
+                            </c:choose>
+                        </ul>
+                    </div>
+
+                    <div class="dropdown">
 
                             <!-- Nút user -->
                             <button class="btn btn-outline-primary rounded-pill px-3 d-flex align-items-center gap-2 dropdown-toggle"

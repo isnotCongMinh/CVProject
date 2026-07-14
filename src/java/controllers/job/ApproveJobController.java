@@ -4,6 +4,7 @@
  */
 package controllers.job;
 
+import dal.NotificationDAO;
 import dal.user.UserDAO;
 import dal.job.JobDAO;
 import java.io.IOException;
@@ -25,6 +26,7 @@ import utils.MailUtil;
  */
 @WebServlet(name = "ApproveJobController", urlPatterns = {"/admin/approve-job"})
 public class ApproveJobController extends HttpServlet {
+    private final NotificationDAO notificationDAO = new NotificationDAO();
 
     /**
      * Processes requests for both HTTP <code>GET</code> and <code>POST</code>
@@ -93,6 +95,15 @@ public class ApproveJobController extends HttpServlet {
                     EmailTemplateUtil.jobApproved(
                             job.getTitle()
                     )
+            );
+            User admin = (User) request.getSession().getAttribute("user");
+            notificationDAO.createNotification(
+                    recruiter.getUserId(),
+                    admin == null ? null : admin.getUserId(),
+                    "JOB_APPROVED",
+                    "Tin tuyen dung da duoc duyet",
+                    "Tin \"" + job.getTitle() + "\" da duoc admin phe duyet.",
+                    "/recruiter/detail-job?id=" + jobId
             );
 
             response.sendRedirect(
