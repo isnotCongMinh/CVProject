@@ -53,32 +53,32 @@ public class RecruiterCvFindController extends HttpServlet {
                 return;
             }
             CompanyDAO companyDAO = new CompanyDAO();
-Company company = companyDAO.getDetailCompanyByUserId(user.getUserId());
+            Company company = companyDAO.getDetailCompanyByUserId(user.getUserId());
 
-boolean locked = false;
+            boolean locked = false;
 
-if (company != null && company.getStatus() != null) {
-    locked = company.getStatus().toString().equalsIgnoreCase("LOCKED");
-}
+            if (company != null && company.getStatus() != null) {
+                locked = company.getStatus().toString().equalsIgnoreCase("LOCKED");
+            }
 
-if (locked) {
-    request.setAttribute("type", "error");
-    request.setAttribute("mess", "Công ty của bạn đã bị khóa, bạn không thể xem và thao tác trên trang này.");
-    request.setAttribute("href", request.getContextPath() + "/recruiter/job-list");
+            if (locked) {
+                request.setAttribute("type", "error");
+                request.setAttribute("mess", "Công ty của bạn đã bị khóa, bạn không thể xem và thao tác trên trang này.");
+                request.setAttribute("href", request.getContextPath() + "/recruiter/job-list");
 
-    request.setAttribute("locked", true);
-    request.setAttribute("cvs", Collections.emptyList());
-    request.setAttribute("skillMap", new HashMap<String, List<Skill>>());
-    request.setAttribute("categorys", Collections.emptyList());
-    request.setAttribute("keyword", "");
-    request.setAttribute("category", "");
-    request.setAttribute("currentPage", 1);
-    request.setAttribute("totalPages", 0);
-    request.setAttribute("totalCv", 0);
-    request.setAttribute("formatter", DateTimeFormatter.ofPattern("dd/MM/yyyy"));
+                request.setAttribute("locked", true);
+                request.setAttribute("cvs", Collections.emptyList());
+                request.setAttribute("skillMap", new HashMap<String, List<Skill>>());
+                request.setAttribute("categorys", Collections.emptyList());
+                request.setAttribute("keyword", "");
+                request.setAttribute("category", "");
+                request.setAttribute("currentPage", 1);
+                request.setAttribute("totalPages", 0);
+                request.setAttribute("totalCv", 0);
+                request.setAttribute("formatter", DateTimeFormatter.ofPattern("dd/MM/yyyy"));
 
-    return;
-}
+                return;
+            }
             String keyword = request.getParameter("keyword");
             String category = request.getParameter("category");
 

@@ -24,9 +24,9 @@ import service.matching.CandidateAiMatchingPreviewService;
 import service.matching.CandidateAiMatchingPreviewService.PreviewAccessDeniedException;
 import service.matching.CandidateAiMatchingPreviewService.PreviewNotFoundException;
 import service.matching.CandidateAiMatchingPreviewService.PreviewOperationException;
+import utils.CandidateAiMatchingPreviewAccessUtils;
 import utils.CvFileResourceResolver;
 import utils.CvFileResourceResolver.UnsupportedCvFileException;
-import utils.RecruiterJobAccessUtils;
 
 @WebServlet(name = "CandidateAiMatchingPreviewController", urlPatterns = {
     "/candidate/ai-matching-preview"
@@ -74,10 +74,10 @@ public class CandidateAiMatchingPreviewController extends HttpServlet {
                     "Chức năng này chỉ dành cho tài khoản ứng viên.");
             return;
         }
-        if (!RecruiterJobAccessUtils.hasActiveProMembership(user)) {
+        if (!CandidateAiMatchingPreviewAccessUtils.hasAccess(user)) {
             writeError(response, HttpServletResponse.SC_FORBIDDEN,
-                    "pro_required",
-                    "AI Matching Preview chỉ dành cho ứng viên PRO còn hiệu lực.");
+                    "active_package_required",
+                    "AI Matching Preview yêu cầu gói nâng cấp còn hiệu lực.");
             return;
         }
 

@@ -43,7 +43,7 @@ public class RunAiMatchingController extends HttpServlet {
     protected void doPost(HttpServletRequest request,
             HttpServletResponse response) throws ServletException, IOException {
         User recruiter = RecruiterJobAccessUtils
-                .getAuthenticatedRecruiter(request);
+                .getCurrentAuthenticatedRecruiter(request);
         if (recruiter == null) {
             response.sendRedirect(request.getContextPath() + "/login");
             return;

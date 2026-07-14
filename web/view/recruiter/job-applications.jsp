@@ -1,6 +1,7 @@
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
+<c:url var="recruiterPackagesUrl" value="/recruiter/packagesRecruiter" />
 
 <!DOCTYPE html>
 <html lang="vi">
@@ -177,18 +178,16 @@
                                         </form>
                                     </c:when>
                                     <c:otherwise>
-                                        <span class="job-applications-ai-tooltip"
-                                              title="Nâng cấp tài khoản Pro để sử dụng tính năng AI CV Matching."
-                                              tabindex="0">
-                                            <button type="button"
-                                                    class="job-applications-ai-action"
-                                                    disabled
-                                                    aria-disabled="true"
-                                                    aria-label="Nâng cấp tài khoản Pro để sử dụng tính năng AI CV Matching.">
-                                                <i class="bi bi-lock-fill"></i>
-                                                <span>AI Matching</span>
-                                            </button>
-                                        </span>
+                                        <button type="button"
+                                                class="job-applications-ai-action job-applications-ai-upgrade-trigger"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#aiMatchingUpgradeModal"
+                                                aria-haspopup="dialog"
+                                                aria-controls="aiMatchingUpgradeModal"
+                                                aria-label="Mở thông báo nâng cấp gói PRO để sử dụng AI Matching">
+                                            <i class="bi bi-stars"></i>
+                                            <span>AI Matching</span>
+                                        </button>
                                     </c:otherwise>
                                 </c:choose>
                             </div>
@@ -411,6 +410,40 @@
 
 </div>
         </div>
+
+        <c:if test="${not recruiterHasPro}">
+            <div class="modal fade pro-upgrade-modal"
+                 id="aiMatchingUpgradeModal"
+                 tabindex="-1"
+                 aria-labelledby="aiMatchingUpgradeModalTitle"
+                 aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered pro-upgrade-dialog">
+                    <div class="modal-content pro-upgrade-content">
+                        <div class="pro-upgrade-inner">
+                            <div class="pro-upgrade-top">
+                                <span class="pro-upgrade-icon" aria-hidden="true">
+                                    <i class="bi bi-gem"></i>
+                                </span>
+                                <button type="button"
+                                        class="btn-close pro-upgrade-close"
+                                        data-bs-dismiss="modal"
+                                        aria-label="Đóng"></button>
+                            </div>
+                            <h2 class="pro-upgrade-title" id="aiMatchingUpgradeModalTitle">
+                                Nâng cấp gói
+                            </h2>
+                            <p class="pro-upgrade-description">
+                                AI Matching là tính năng dành riêng cho Recruiter sử dụng gói PRO. Để sử dụng tính năng này, bạn cần nâng cấp lên gói PRO.
+                            </p>
+                            <a href="${recruiterPackagesUrl}"
+                               class="pro-upgrade-button">
+                                <span>Nâng cấp gói</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </c:if>
 
         <div class="job-applications-ai-overlay" id="aiMatchingOverlay" aria-hidden="true">
             <div class="job-applications-ai-loading-card" role="status" aria-live="polite">

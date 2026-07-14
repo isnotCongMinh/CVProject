@@ -1,5 +1,6 @@
 package utils;
 
+import dal.UserDAO;
 import dal.job.JobDAO;
 import enums.Role;
 import jakarta.servlet.http.HttpServletRequest;
@@ -21,6 +22,20 @@ public final class RecruiterJobAccessUtils {
 
         User user = (User) session.getAttribute("user");
         return user.getRole() == Role.RECRUITER ? user : null;
+    }
+
+    public static User getCurrentAuthenticatedRecruiter(
+            HttpServletRequest request) {
+        User sessionRecruiter = getAuthenticatedRecruiter(request);
+        if (sessionRecruiter == null) {
+            return null;
+        }
+
+        User currentRecruiter = new UserDAO()
+                .getUserById(sessionRecruiter.getUserId());
+        return currentRecruiter != null
+                && currentRecruiter.getRole() == Role.RECRUITER
+                ? currentRecruiter : null;
     }
 
     public static boolean canManageJob(HttpServletRequest request,

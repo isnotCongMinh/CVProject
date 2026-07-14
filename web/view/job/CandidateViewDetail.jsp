@@ -2,6 +2,7 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt" %>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/functions" prefix="fn" %>
+<c:url var="candidatePackagesUrl" value="/packages" />
 
 <!DOCTYPE html>
 <html lang="vi">
@@ -213,6 +214,10 @@
                                         <span>${applied ? 'Đã ứng tuyển' : 'Ứng tuyển ngay'}</span>
                                     </button>
 
+                                    
+                                    
+                                    
+                                    
                                     <!--icon heat-->
                                     <form action="${pageContext.request.contextPath}/saved-jobs" method="post"
                                           onsubmit="this.currentUrl.value = window.location.href">
@@ -235,12 +240,13 @@
                                         <i class="bi bi-share fs-5"></i>
                                     </button>
                                 </div>
-                                <c:if test="${candidateHasPro}">
+                                <c:if test="${candidateLoggedIn}">
                                     <div class="candidate-ai-preview-entry">
                                         <button id="candidateAiPreviewButton"
                                                 type="button"
                                                 class="candidate-ai-preview-button"
-                                                onclick="openCandidateAiPreviewModal()">
+                                                data-can-use-preview="${candidateHasAiPreviewAccess}"
+                                                onclick="handleCandidateAiPreviewClick()">
                                             <i class="bi bi-stars" aria-hidden="true"></i>
                                             <span>AI Matching Preview</span>
                                         </button>
@@ -569,7 +575,43 @@
             </div>
         </c:if>
 
-        <c:if test="${candidateHasPro and not empty job}">
+        <c:if test="${candidateLoggedIn and not candidateHasAiPreviewAccess and not empty job}">
+            <div class="modal fade candidate-ai-upgrade-modal"
+                 id="candidateAiPreviewUpgradeModal"
+                 tabindex="-1"
+                 aria-labelledby="candidateAiPreviewUpgradeModalLabel"
+                 aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content candidate-ai-upgrade-content">
+                        <div class="candidate-ai-upgrade-inner">
+                            <div class="candidate-ai-upgrade-top">
+                                <span class="candidate-ai-upgrade-icon" aria-hidden="true">
+                                    <i class="bi bi-gem"></i>
+                                </span>
+                                <button type="button"
+                                        class="btn-close candidate-ai-upgrade-close"
+                                        data-bs-dismiss="modal"
+                                        aria-label="Đóng"></button>
+                            </div>
+                            <h2 class="candidate-ai-upgrade-title"
+                                id="candidateAiPreviewUpgradeModalLabel">
+                                Nâng cấp gói
+                            </h2>
+                            <p class="candidate-ai-upgrade-description">
+                                AI Matching Preview yêu cầu Candidate sử dụng một gói nâng cấp còn hiệu lực. Hãy nâng cấp gói để sử dụng tính năng này.
+                            </p>
+                            <a href="${candidatePackagesUrl}"
+                               class="candidate-ai-upgrade-action">
+                                <span>Nâng cấp gói</span>
+                                <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </c:if>
+
+        <c:if test="${candidateHasAiPreviewAccess and not empty job}">
             <div class="modal fade candidate-ai-modal"
                  id="candidateAiPreviewModal"
                  tabindex="-1"
@@ -889,6 +931,25 @@
             function getCandidateBootstrapModal(modalId) {
                 const element = document.getElementById(modalId);
                 return element ? bootstrap.Modal.getOrCreateInstance(element) : null;
+            }
+
+            function handleCandidateAiPreviewClick() {
+                const button = document.getElementById(
+                        'candidateAiPreviewButton');
+                if (!button) {
+                    return;
+                }
+
+                if (button.dataset.canUsePreview === 'true') {
+                    openCandidateAiPreviewModal();
+                    return;
+                }
+
+                const upgradeModal = getCandidateBootstrapModal(
+                        'candidateAiPreviewUpgradeModal');
+                if (upgradeModal) {
+                    upgradeModal.show();
+                }
             }
 
             function openCandidateAiPreviewModal() {

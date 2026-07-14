@@ -25,7 +25,7 @@ public class RecruiterJobApplicationsController extends HttpServlet {
     protected void doGet(HttpServletRequest request,
             HttpServletResponse response) throws ServletException, IOException {
         User recruiter = RecruiterJobAccessUtils
-                .getAuthenticatedRecruiter(request);
+                .getCurrentAuthenticatedRecruiter(request);
         if (recruiter == null) {
             response.sendRedirect(request.getContextPath() + "/login");
             return;
