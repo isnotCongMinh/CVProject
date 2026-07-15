@@ -76,8 +76,8 @@ public class VNPayReturnServlet extends HttpServlet {
 
                 packagePage = request.getContextPath() + "/recruiter/packagesRecruiter";
 
-                packagePage = request.getContextPath() + "/packagesRecruiter";
-                packageActionUrl = "/packagesRecruiter";
+                
+                packageActionUrl = "/recruiter/packagesRecruiter";
 
             }
 
