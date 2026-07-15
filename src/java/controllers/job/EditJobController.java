@@ -281,6 +281,9 @@ public class EditJobController extends HttpServlet {
                 request.getRequestDispatcher("/view/recruiter/edit-job.jsp").forward(request, response);
                 return;
             }
+            if (oldJob.getStatus() == JobStatus.EXPIRED) {
+                job.setStatus(JobStatus.PENDING);
+            }
             boolean success = dao.updateJob(job);
             if (success) {
                 jobSkillDAO.deleteData(jobId);
