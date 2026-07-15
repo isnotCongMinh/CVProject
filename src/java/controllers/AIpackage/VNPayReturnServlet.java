@@ -69,7 +69,7 @@ public class VNPayReturnServlet extends HttpServlet {
             String packagePage = request.getContextPath() + "/packages";
 
             if ("RECRUITER".equalsIgnoreCase(role)) {
-                packagePage = request.getContextPath() + "/packagesRecruiter";
+                packagePage = request.getContextPath() + "/recruiter/packagesRecruiter";
             }
 
             if ("SUCCESS".equalsIgnoreCase(payment.getStatus())) {
@@ -116,7 +116,7 @@ public class VNPayReturnServlet extends HttpServlet {
                 request.getRequestDispatcher("/packages")
                         .forward(request, response);
             } else if ("RECRUITER".equalsIgnoreCase(role)) {
-                request.getRequestDispatcher("/packagesRecruiter")
+                request.getRequestDispatcher("/recruiter/packagesRecruiter")
                         .forward(request, response);
             } else {
                 response.sendRedirect(request.getContextPath());
