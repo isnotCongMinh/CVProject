@@ -72,12 +72,12 @@
                             </span>
                         </div>
                     </c:if>
-                    <c:if test="${param.matchingStatus == 'pro-required'}">
+                    <c:if test="${param.matchingStatus == 'upgrade-required'}">
                         <div class="alert alert-warning job-applications-alert" role="alert">
                             <i class="bi bi-lock-fill job-applications-alert-icon"></i>
                             <span>
                                 <strong>Không thể chạy AI Matching.</strong>
-                                Tính năng AI CV Matching chỉ dành cho tài khoản Recruiter Pro còn hiệu lực.
+                                AI CV Matching yêu cầu Recruiter sử dụng một gói nâng cấp còn hiệu lực.
                             </span>
                         </div>
                     </c:if>
@@ -171,7 +171,7 @@
                                     </label>
                                 </form>
                                 <c:choose>
-                                    <c:when test="${recruiterHasPro}">
+                                    <c:when test="${recruiterHasAiMatchingAccess}">
                                         <form method="post"
                                               class="job-applications-ai-form ai-matching-form"
                                               action="${pageContext.request.contextPath}/recruiter/run-ai-matching">
@@ -192,7 +192,7 @@
                                                 data-bs-target="#aiMatchingUpgradeModal"
                                                 aria-haspopup="dialog"
                                                 aria-controls="aiMatchingUpgradeModal"
-                                                aria-label="Mở thông báo nâng cấp gói PRO để sử dụng AI Matching">
+                                                aria-label="Mở thông báo nâng cấp gói để sử dụng AI Matching">
                                             <i class="bi bi-stars"></i>
                                             <span>AI Matching</span>
                                         </button>
@@ -419,7 +419,7 @@
 </div>
         </div>
 
-        <c:if test="${not recruiterHasPro}">
+        <c:if test="${not recruiterHasAiMatchingAccess}">
             <div class="modal fade pro-upgrade-modal"
                  id="aiMatchingUpgradeModal"
                  tabindex="-1"
@@ -441,7 +441,7 @@
                                 Nâng cấp gói
                             </h2>
                             <p class="pro-upgrade-description">
-                                AI Matching là tính năng dành riêng cho Recruiter sử dụng gói PRO. Để sử dụng tính năng này, bạn cần nâng cấp lên gói PRO.
+                                Gói FREE chưa hỗ trợ tính năng AI Matching. Vui lòng nâng cấp gói để tiếp tục.
                             </p>
                             <a href="${recruiterPackagesUrl}"
                                class="pro-upgrade-button">
