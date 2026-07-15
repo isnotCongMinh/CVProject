@@ -13,10 +13,12 @@ import model.JobMatchResult;
 import model.User;
 import dal.matching.CandidateAiUsageDAO;
 import dal.matching.CandidateJobRecommendDAO;
+import dal.job.JobAnalyticsDAO;
 import jakarta.servlet.http.HttpSession;
 import java.util.List;
 import model.AiRecommendConfig;
 import model.Candidate;
+import utils.JobAnalyticsUtils;
 
 @WebServlet(name = "CandidateAiRecommendJobServlet", urlPatterns = {"/candidate/ai-recommend-jobs"})
 public class CandidateAiRecommendJobServlet extends HttpServlet {
@@ -124,6 +126,7 @@ public class CandidateAiRecommendJobServlet extends HttpServlet {
         }
 
         List<JobMatchResult> results = recommendDAO.getRecommendedJobsByCv(cvId, recommendLimit);
+        trackImpressions(request, results);
 
         usageDAO.insertUsage(candidateId, cvId, packageId);
 
@@ -151,6 +154,22 @@ public class CandidateAiRecommendJobServlet extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+    }
+
+    private void trackImpressions(HttpServletRequest request,
+            List<JobMatchResult> results) {
+        if (results == null || results.isEmpty()) {
+            return;
+        }
+        try {
+            List<String> jobIds = results.stream()
+                    .map(JobMatchResult::getJobId)
+                    .toList();
+            new JobAnalyticsDAO().recordImpressionsByJobIds(
+                    jobIds, JobAnalyticsUtils.getVisitorKey(request));
+        } catch (IllegalArgumentException e) {
+            System.err.println("Job analytics error: " + e.getMessage());
+        }
     }
 
     @Override

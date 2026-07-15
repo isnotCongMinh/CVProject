@@ -1,10 +1,10 @@
 package controllers.AIpackage;
 
 import config.VNPaySecure;
-import dal.NotificationDAO;
 import dal.PackageDAO;
 import dal.PaymentDAO;
 import dal.UserDAO;
+import enums.NotificationType;
 import java.io.IOException;
 import java.io.PrintWriter;
 import jakarta.servlet.ServletException;
@@ -16,10 +16,12 @@ import jakarta.servlet.http.HttpSession;
 import model.AiPackage;
 import model.Payment;
 import model.User;
+import service.NotificationService;
+import utils.NotificationRoutes;
 
 @WebServlet(name = "VNPayReturnServlet", urlPatterns = {"/payment/vnpay/return"})
 public class VNPayReturnServlet extends HttpServlet {
-    private final NotificationDAO notificationDAO = new NotificationDAO();
+    private final NotificationService notificationService = new NotificationService();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
@@ -69,13 +71,8 @@ public class VNPayReturnServlet extends HttpServlet {
             // =========================
             String role = dao.getUserRoleByPaymentId(txnRef);
 
-            String packagePage = request.getContextPath() + "/packages";
-            String packageActionUrl = "/packages";
-
-            if ("RECRUITER".equalsIgnoreCase(role)) {
-                packagePage = request.getContextPath() + "/packagesRecruiter";
-                packageActionUrl = "/packagesRecruiter";
-            }
+            String packageActionUrl = NotificationRoutes.packagePage(role);
+            String packagePage = request.getContextPath() + packageActionUrl;
 
             if ("SUCCESS".equalsIgnoreCase(payment.getStatus())) {
                 response.sendRedirect(packagePage);
@@ -95,18 +92,10 @@ public class VNPayReturnServlet extends HttpServlet {
                 dao.updateUserMembership(txnRef);
                 AiPackage pack = new PackageDAO().getPackageById(payment.getPackageId());
                 String packageName = pack == null ? "AI" : pack.getName();
-                notificationDAO.createNotification(
+                notificationService.send(
                         payment.getUserId(),
                         null,
-                        "PAYMENT_SUCCESS",
-                        "Thanh toan thanh cong",
-                        "Thanh toan cho goi " + packageName + " da thanh cong.",
-                        packageActionUrl
-                );
-                notificationDAO.createNotification(
-                        payment.getUserId(),
-                        null,
-                        "PACKAGE_PURCHASED",
+                        NotificationType.PACKAGE_PURCHASED,
                         "Mua goi thanh cong",
                         "Ban da kich hoat goi " + packageName + ".",
                         packageActionUrl
@@ -131,10 +120,10 @@ public class VNPayReturnServlet extends HttpServlet {
                 dao.updatePaymentFailed(txnRef);
                 AiPackage pack = new PackageDAO().getPackageById(payment.getPackageId());
                 String packageName = pack == null ? "AI" : pack.getName();
-                notificationDAO.createNotification(
+                notificationService.send(
                         payment.getUserId(),
                         null,
-                        "PAYMENT_FAILED",
+                        NotificationType.PAYMENT_FAILED,
                         "Thanh toan that bai",
                         "Thanh toan cho goi " + packageName + " that bai.",
                         packageActionUrl
@@ -145,11 +134,9 @@ public class VNPayReturnServlet extends HttpServlet {
                 request.setAttribute("href", packagePage);
             }
 
-            if ("CANDIDATE".equalsIgnoreCase(role)) {
-                request.getRequestDispatcher("/packages")
-                        .forward(request, response);
-            } else if ("RECRUITER".equalsIgnoreCase(role)) {
-                request.getRequestDispatcher("/packagesRecruiter")
+            if ("CANDIDATE".equalsIgnoreCase(role)
+                    || "RECRUITER".equalsIgnoreCase(role)) {
+                request.getRequestDispatcher(packageActionUrl)
                         .forward(request, response);
             } else {
                 response.sendRedirect(request.getContextPath());

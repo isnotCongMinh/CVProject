@@ -175,6 +175,7 @@ public class JobDAO extends DAO {
                 job.setLevel(JobLevel.valueOf(rs.getString("level")));
                 job.setQuantity(rs.getInt("quantity"));
                 job.setCompanyId(rs.getString("company_id"));
+                job.setUserCreated(rs.getString("user_created"));
                 Timestamp expiredAt = rs.getTimestamp("expired_at");
                 job.setRejectReason(rs.getString("reject_reason"));
                 job.setJobCategoryId(rs.getString("job_category_id"));

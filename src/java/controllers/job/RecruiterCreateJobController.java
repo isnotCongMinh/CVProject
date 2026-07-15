@@ -13,6 +13,7 @@ import enums.JobExperience;
 import enums.JobLevel;
 import enums.JobSalary;
 import enums.JobStatus;
+import enums.NotificationType;
 import java.io.IOException;
 import java.io.PrintWriter;
 import jakarta.servlet.ServletException;
@@ -26,6 +27,8 @@ import java.util.UUID;
 import model.Company;
 import model.Job;
 import model.User;
+import service.NotificationService;
+import utils.NotificationRoutes;
 
 /**
  *
@@ -34,6 +37,7 @@ import model.User;
 @WebServlet(name = "RecruiterCreateJobController", urlPatterns = {"/recruiter/createjob"})
 public class RecruiterCreateJobController extends HttpServlet {
     private final NotificationDAO notificationDAO = new NotificationDAO();
+    private final NotificationService notificationService = new NotificationService();
 
     /**
      * Processes requests for both HTTP <code>GET</code> and <code>POST</code>
@@ -273,13 +277,13 @@ public class RecruiterCreateJobController extends HttpServlet {
 
     private void notifyAdminsNewJobPending(User user, Job job) {
         for (String adminId : notificationDAO.getSystemAdminUserIds()) {
-            notificationDAO.createNotification(
+            notificationService.send(
                     adminId,
                     user.getUserId(),
-                    "NEW_JOB_PENDING",
+                    NotificationType.NEW_JOB_PENDING,
                     "Tin tuyen dung cho duyet",
                     user.getFullName() + " da tao tin tuyen dung moi: " + job.getTitle(),
-                    "/admin/list-job?statusFilter=PENDING"
+                    NotificationRoutes.adminPendingJobs()
             );
         }
     }

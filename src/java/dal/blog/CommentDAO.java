@@ -49,13 +49,15 @@ public class CommentDAO extends DAO {
     public boolean createComment(String commentId, String postId, String userId, String content) {
         String sql = """
             INSERT INTO tb_comments (comment_id, post_id, user_created, content, created_at)
-            VALUES (?, ?, ?, ?, GETDATE())
+            SELECT ?, p.post_id, ?, ?, GETDATE()
+            FROM tb_posts p
+            WHERE p.post_id = ? AND LOWER(p.status) = 'approve'
             """;
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setString(1, commentId);
-            ps.setString(2, postId);
-            ps.setString(3, userId);
-            ps.setString(4, content);
+            ps.setString(2, userId);
+            ps.setString(3, content);
+            ps.setString(4, postId);
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
             e.printStackTrace();

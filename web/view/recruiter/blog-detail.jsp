@@ -133,6 +133,7 @@
                                 <strong>${commentCount}</strong>&nbsp;Bình luận
                             </div>
 
+                            <c:if test="${post.status.name() eq 'APPROVE'}">
                             <div class="cmt-form-wrap">
                                 <div class="post-avatar" style="flex-shrink:0">
                                     <c:choose>
@@ -163,6 +164,13 @@
                                     </div>
                                 </form>
                             </div>
+                            </c:if>
+                            <c:if test="${post.status.name() ne 'APPROVE'}">
+                                <div class="cmt-login-notice">
+                                    <i class="bi bi-hourglass-split me-2"></i>
+                                    Bài viết cần được duyệt trước khi có thể bình luận.
+                                </div>
+                            </c:if>
 
                             <hr class="form-divider mx-4">
 
