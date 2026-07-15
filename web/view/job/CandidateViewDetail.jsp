@@ -214,22 +214,22 @@
                                         <span>${applied ? 'Đã ứng tuyển' : 'Ứng tuyển ngay'}</span>
                                     </button>
 
-                                    
-                                    
-                                    
-                                    
+
+
+
+
                                     <!--icon heat-->
                                     <form action="${pageContext.request.contextPath}/saved-jobs" method="post"
                                           onsubmit="this.currentUrl.value = window.location.href">
                                         <input type="hidden" name="currentUrl"/>
                                         <input type="hidden" name="jobId" value="${job.jobId}"/>
                                         <input type="hidden" name="added" value="${added}"/>
-                                        
+
                                         <button id="btnSave" 
                                                 type="submit" 
                                                 class="btn btn-outline-secondary border d-flex
-                                                    justify-content-center align-items-center 
-                                                    ${added == true ? " btn-saved" : "" }" 
+                                                justify-content-center align-items-center
+                                                ${added == true ? " btn-saved" : "" }" 
                                                 style="width: 44px; height: 44px;">
                                             <i class="bi ${added == true ? "bi-heart-fill" : "bi-heart" }  fs-5"></i>
                                         </button>
@@ -523,20 +523,13 @@
                                                     <input class="form-check-input mt-1" type="radio" name="selectedCvId" value="${attachedCv.cvAttachmentsId}|upload" ${empty systemCvList && loop.first ? 'checked' : ''}>
                                                     <input type="hidden" class="cv-apply-type" value="attached_cv">
                                                     <span class="flex-grow-1">
+                                                        <c:set var="parts" value="${fn:split(attachedCv.url, '/')}" />
                                                         <span class="d-flex align-items-center gap-2 fw-semibold">
                                                             <i class="bi bi-paperclip text-primary"></i>
-                                                            CV upload
+                                                            ${parts[fn:length(parts)-1]}
                                                         </span>
-                                                        <span class="d-block text-muted small mt-1 text-break">${attachedCv.url}</span>
                                                     </span>
-                                                    <c:choose>
-                                                        <c:when test="${fn:startsWith(attachedCv.url, 'http')}">
-                                                            <a href="${attachedCv.url}" target="_blank" class="btn btn-sm btn-outline-primary rounded-pill" onclick="event.stopPropagation();">Xem</a>
-                                                        </c:when>
-                                                        <c:otherwise>
-                                                            <a href="${pageContext.request.contextPath}${attachedCv.url}" target="_blank" class="btn btn-sm btn-outline-primary rounded-pill" onclick="event.stopPropagation();">Xem</a>
-                                                        </c:otherwise>
-                                                    </c:choose>
+                                                    <a href="${pageContext.request.contextPath}/${attachedCv.url}" target="_blank" class="btn btn-sm btn-outline-primary rounded-pill" onclick="event.stopPropagation();">Xem </a>
                                                 </label>
                                             </c:forEach>
                                         </div>
@@ -1249,7 +1242,7 @@
                         data.jobTitle || (form ? form.dataset.jobName : null), '—');
                 setCandidateResultText('candidateAiResultTotalScore',
                         data.totalScore !== null && data.totalScore !== undefined
-                                ? data.totalScore + '%' : null, '—');
+                        ? data.totalScore + '%' : null, '—');
                 applyCandidateMatchScoreClass(data.totalScore);
                 setCandidateCriterionScore('candidateAiTechnicalScore',
                         data.skillScore, data.technicalWeight,
@@ -1392,8 +1385,8 @@
                 } catch (error) {
                     setCandidatePreviewFeedback(
                             error && error.message
-                                    ? error.message
-                                    : 'Không thể phân tích CV lúc này.',
+                            ? error.message
+                            : 'Không thể phân tích CV lúc này.',
                             'error');
                 } finally {
                     isCandidatePreviewMatching = false;
