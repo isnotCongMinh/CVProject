@@ -30,6 +30,11 @@ public class Job {
     private String companyPhone;
     private String jobCategoryId;
     private String rejectReason;
+    private boolean technicalImportant;
+    private boolean experienceImportant;
+    private boolean projectImportant;
+    private boolean educationImportant;
+    private boolean languageImportant;
     
 
     public Job(String jobId, String companyId, String title, String userCreated, JobSalary salary, String location, JobExperience experience, JobLevel level, int quantity, LocalDateTime expiredAt, String description, String requirements, String benefits, JobStatus status, LocalDateTime approveAt, LocalDateTime createdAt, LocalDateTime updatedAt, String companyName, String companyLogo, String companyPhone, String jobCategoryId, String rejectReason) {
@@ -234,6 +239,46 @@ public class Job {
 
     public void setRejectReason(String rejectReason) {
         this.rejectReason = rejectReason;
+    }
+
+    public boolean isTechnicalImportant() {
+        return technicalImportant;
+    }
+
+    public void setTechnicalImportant(boolean technicalImportant) {
+        this.technicalImportant = technicalImportant;
+    }
+
+    public boolean isExperienceImportant() {
+        return experienceImportant;
+    }
+
+    public void setExperienceImportant(boolean experienceImportant) {
+        this.experienceImportant = experienceImportant;
+    }
+
+    public boolean isProjectImportant() {
+        return projectImportant;
+    }
+
+    public void setProjectImportant(boolean projectImportant) {
+        this.projectImportant = projectImportant;
+    }
+
+    public boolean isEducationImportant() {
+        return educationImportant;
+    }
+
+    public void setEducationImportant(boolean educationImportant) {
+        this.educationImportant = educationImportant;
+    }
+
+    public boolean isLanguageImportant() {
+        return languageImportant;
+    }
+
+    public void setLanguageImportant(boolean languageImportant) {
+        this.languageImportant = languageImportant;
     }
 
    

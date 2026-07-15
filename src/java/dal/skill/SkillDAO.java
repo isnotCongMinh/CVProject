@@ -577,6 +577,48 @@ public class SkillDAO extends DAO {
         return skills;
     }
 
+    public List<Skill> getSkillsByIds(String[] skillIds) {
+        List<Skill> skills = new ArrayList<>();
+        if (skillIds == null || skillIds.length == 0) {
+            return skills;
+        }
+        String placeholders = String.join(", ",
+                java.util.Collections.nCopies(skillIds.length, "?"));
+        String sql = """
+                SELECT s.skill_id,
+                       s.job_category_id,
+                       jc.name AS category_name,
+                       COALESCE(NULLIF(LTRIM(RTRIM(jc.category_type)), ''), 'TECHNICAL') AS category_type,
+                       s.name,
+                       s.status,
+                       s.icon_url,
+                       s.created_at,
+                       s.updated_at
+                FROM dbo.tb_skills s
+                LEFT JOIN dbo.tb_job_categories jc
+                    ON jc.job_category_id = s.job_category_id
+                WHERE s.skill_id IN (%s)
+                ORDER BY s.name ASC, s.skill_id ASC
+                """.formatted(placeholders);
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            for (int i = 0; i < skillIds.length; i++) {
+                ps.setString(i + 1, skillIds[i]);
+            }
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    Skill skill = mapSkill(rs);
+                    mapCategoryMetadata(skill, rs);
+                    skills.add(skill);
+                }
+            }
+        } catch (SQLException e) {
+            status = e.getMessage();
+            throw new IllegalArgumentException(
+                    "Không thể tải kỹ năng đã chọn của tin tuyển dụng.", e);
+        }
+        return skills;
+    }
+
     public void deleteCvSkillByCvId(String id) {
         try {
             String sql = """
@@ -601,6 +643,9 @@ public class SkillDAO extends DAO {
 
     String sql = """
         SELECT s.skill_id,
+               s.job_category_id,
+               jc.name AS category_name,
+               COALESCE(NULLIF(LTRIM(RTRIM(jc.category_type)), ''), 'TECHNICAL') AS category_type,
                s.name
         FROM tb_skills s
         INNER JOIN tb_job_categories jc
@@ -632,6 +677,9 @@ public class SkillDAO extends DAO {
             skill.setName(
                     rs.getString("name")
             );
+            skill.setJobCategoryId(rs.getString("job_category_id"));
+            skill.setCategoryName(rs.getString("category_name"));
+            skill.setCategoryType(rs.getString("category_type"));
 
             list.add(skill);
         }
@@ -647,6 +695,9 @@ public class SkillDAO extends DAO {
         List<Skill> list = new ArrayList<>();
         String sql = """
                 SELECT s.skill_id,
+                       s.job_category_id,
+                       jc.name AS category_name,
+                       COALESCE(NULLIF(LTRIM(RTRIM(jc.category_type)), ''), 'TECHNICAL') AS category_type,
                        s.name
                 FROM tb_skills s
                 INNER JOIN tb_job_categories jc
@@ -673,6 +724,9 @@ public class SkillDAO extends DAO {
                 while (rs.next()) {
                     Skill skill = new Skill();
                     skill.setSkillId(rs.getString("skill_id"));
+                    skill.setJobCategoryId(rs.getString("job_category_id"));
+                    skill.setCategoryName(rs.getString("category_name"));
+                    skill.setCategoryType(rs.getString("category_type"));
                     skill.setName(rs.getString("name"));
                     list.add(skill);
                 }

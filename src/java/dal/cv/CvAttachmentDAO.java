@@ -15,7 +15,7 @@ public class CvAttachmentDAO extends DAO {
         List<CvAttachment> attachments = new ArrayList<>();
         try {
             String sql = """
-                    SELECT *
+                    SELECT TOP (1) *
                     FROM tb_cv_attachments
                     WHERE candidate_id = ?
                     ORDER BY updated_at DESC
