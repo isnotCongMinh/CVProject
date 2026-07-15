@@ -171,6 +171,8 @@ public class RecruiterJobApplicationDetailController extends HttpServlet {
                     AiMatchingDisplayTextFormatter.formatMatchedSkills(matchResult));
             request.setAttribute("displayMissingSkills",
                     AiMatchingDisplayTextFormatter.formatMissingSkills(matchResult));
+            request.setAttribute("displayRelatedSkillItems",
+                    AiMatchingDisplayTextFormatter.formatRelatedSkillItems(matchResult));
             request.setAttribute("displayStrengths",
                     AiMatchingDisplayTextFormatter.formatStrengths(matchResult));
             request.setAttribute("displayStrengthItems",

@@ -603,7 +603,6 @@
                             <a href="${candidatePackagesUrl}"
                                class="candidate-ai-upgrade-action">
                                 <span>Nâng cấp gói</span>
-                                <i class="bi bi-arrow-right" aria-hidden="true"></i>
                             </a>
                         </div>
                     </div>
@@ -835,15 +834,16 @@
                             </div>
 
                             <div class="candidate-ai-score-grid">
-                                <div><span>Kỹ năng kỹ thuật</span><strong id="candidateAiTechnicalScore">— / 45</strong></div>
-                                <div><span>Kinh nghiệm</span><strong id="candidateAiExperienceScore">— / 15</strong></div>
-                                <div><span>Dự án</span><strong id="candidateAiProjectScore">— / 15</strong></div>
-                                <div><span>Học vấn</span><strong id="candidateAiEducationScore">— / 10</strong></div>
-                                <div><span>Ngôn ngữ</span><strong id="candidateAiLanguageScore">— / 15</strong></div>
+                                <div><span>Kỹ năng kỹ thuật</span><strong id="candidateAiTechnicalScore">—</strong></div>
+                                <div><span>Kinh nghiệm</span><strong id="candidateAiExperienceScore">—</strong></div>
+                                <div><span>Dự án</span><strong id="candidateAiProjectScore">—</strong></div>
+                                <div><span>Học vấn</span><strong id="candidateAiEducationScore">—</strong></div>
+                                <div><span>Ngôn ngữ</span><strong id="candidateAiLanguageScore">—</strong></div>
                             </div>
 
                             <div class="candidate-ai-result-sections">
                                 <section data-candidate-result-row="skills"><h6>Kỹ năng phù hợp</h6><ul id="candidateAiMatchedSkills" class="candidate-ai-result-list"></ul></section>
+                                <section data-candidate-result-row="skills"><h6>Kỹ năng liên quan</h6><ul id="candidateAiRelatedSkills" class="candidate-ai-result-list"></ul></section>
                                 <section data-candidate-result-row="skills"><h6>Kỹ năng còn thiếu</h6><ul id="candidateAiMissingSkills" class="candidate-ai-result-list"></ul></section>
                                 <section data-candidate-result-row="evidence"><h6>Điểm mạnh</h6><ul id="candidateAiStrengths" class="candidate-ai-result-list"></ul></section>
                                 <section data-candidate-result-row="evidence"><h6>Điểm cần cải thiện</h6><ul id="candidateAiWeaknesses" class="candidate-ai-result-list"></ul></section>
@@ -1062,8 +1062,29 @@
             }
 
             function formatCandidateResultScore(value, maximum) {
+                const formatScoreNumber = number => {
+                    const parsed = Number(number);
+                    return Number.isFinite(parsed)
+                            ? parsed.toFixed(2).replace(/0$/, '') : '—';
+                };
                 return value !== null && value !== undefined
-                        ? value + ' / ' + maximum : '— / ' + maximum;
+                        ? formatScoreNumber(value) + ' / '
+                        + formatScoreNumber(maximum)
+                        : '— / ' + formatScoreNumber(maximum);
+            }
+
+            function setCandidateCriterionScore(elementId, value, weight,
+                    active) {
+                const element = document.getElementById(elementId);
+                if (!element) {
+                    return;
+                }
+                const visible = active !== false && Number(weight) > 0;
+                if (element.parentElement) {
+                    element.parentElement.hidden = !visible;
+                }
+                element.textContent = visible
+                        ? formatCandidateResultScore(value, weight) : '';
             }
 
             function getCandidateMatchScoreClass(value) {
@@ -1230,21 +1251,28 @@
                         data.totalScore !== null && data.totalScore !== undefined
                                 ? data.totalScore + '%' : null, '—');
                 applyCandidateMatchScoreClass(data.totalScore);
-                setCandidateResultText('candidateAiTechnicalScore',
-                        formatCandidateResultScore(data.skillScore, 45), '— / 45');
-                setCandidateResultText('candidateAiExperienceScore',
-                        formatCandidateResultScore(data.experienceScore, 15), '— / 15');
-                setCandidateResultText('candidateAiProjectScore',
-                        formatCandidateResultScore(data.projectScore, 15), '— / 15');
-                setCandidateResultText('candidateAiEducationScore',
-                        formatCandidateResultScore(data.educationScore, 10), '— / 10');
-                setCandidateResultText('candidateAiLanguageScore',
-                        formatCandidateResultScore(data.languageScore, 15), '— / 15');
+                setCandidateCriterionScore('candidateAiTechnicalScore',
+                        data.skillScore, data.technicalWeight,
+                        data.technicalActive);
+                setCandidateCriterionScore('candidateAiExperienceScore',
+                        data.experienceScore, data.experienceWeight,
+                        data.experienceActive);
+                setCandidateCriterionScore('candidateAiProjectScore',
+                        data.projectScore, data.projectWeight,
+                        data.projectActive);
+                setCandidateCriterionScore('candidateAiEducationScore',
+                        data.educationScore, data.educationWeight,
+                        data.educationActive);
+                setCandidateCriterionScore('candidateAiLanguageScore',
+                        data.languageScore, data.languageWeight,
+                        data.languageActive);
 
                 renderCandidateSkillGroups('candidateAiMatchedSkills',
                         data.matchedTechnicalSkills, data.matchedLanguageSkills,
                         'Kỹ năng kỹ thuật phù hợp', 'Ngôn ngữ phù hợp',
                         'Chưa phát hiện kỹ năng phù hợp.');
+                renderCandidateResultList('candidateAiRelatedSkills',
+                        data.relatedSkillItems);
                 if (Array.isArray(data.missingSkillItems)) {
                     renderCandidateResultList('candidateAiMissingSkills',
                             data.missingSkillItems);
