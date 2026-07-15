@@ -273,54 +273,40 @@
                             <c:url var="jobApplicationsUrl" value="/recruiter/job-applications">
                                 <c:param name="jobId" value="${job.jobId}" />
                             </c:url>
-                                     <!-- Chỉ hiện khi company chưa bị khóa -->
-     <c:if test="${!locked && !job.status.getValue().equalsIgnoreCase('deleted')}">
-                            <a href="${jobApplicationsUrl}"
-                               class="btn btn-primary">
-                                <i class="bi bi-file-earmark-person me-2"></i>
-                                Xem danh sách CV ứng tuyển
-                                (<c:out value="${applicationCount}" />)
-                            </a>
-                            
-                        </div>
+                            <!-- Chỉ hiện khi company chưa bị khóa -->
+                            <c:if test="${!locked && !job.status.getValue().equalsIgnoreCase('deleted')}">
+                                <a href="${jobApplicationsUrl}"
+                                   class="btn btn-primary">
+                                    <i class="bi bi-file-earmark-person me-2"></i>
+                                    Xem danh sách CV ứng tuyển
+                                    (<c:out value="${applicationCount}" />)
+                                </a>
+
+                            </div>
                             <div class="d-flex align-items-center gap-2 flex-wrap">
 
 
-       
 
-        <a href="${pageContext.request.contextPath}/recruiter/delete-job?id=${job.jobId}"
-           class="btn btn-outline-danger"
-           onclick="return confirm('Bạn có chắc muốn xóa tin tuyển dụng này không?')">
-            <i class="fa-solid fa-trash me-1"></i>
-            Xóa tin tuyển dụng
-        </a>
 
-    
+                                <a href="${pageContext.request.contextPath}/recruiter/delete-job?id=${job.jobId}"
+                                   class="btn btn-outline-danger"
+                                   onclick="return confirm('Bạn có chắc muốn xóa tin tuyển dụng này không?')">
+                                    <i class="fa-solid fa-trash me-1"></i>
+                                    Xóa tin tuyển dụng
+                                </a>
+
+
                             </div>
-           </c:if>
+                        </c:if>
                     </div>
 
-                                <c:if test="${job.status.getValue().equalsIgnoreCase('reject')}">
-                                <div class="card border-0 shadow-sm mb-4 reject-card">
-                                    <div class="card-body p-4">
-                                        <div class="d-flex align-items-start">
-                                            <!-- Icon -->
-                                            <div class="reject-icon me-3">
-                                                <i class="bi bi-x-circle-fill"></i>
-                                            </div>
-                                            <!-- Content -->
-                                            <div class="flex-grow-1">
-                                                <h5 class="mb-2 text-danger fw-bold">
-                                                    Lý do từ chối
-                                                </h5>
-
-                                                <div class="reject-reason-box">
-                                                    <div class="text-secondary user-content"><c:out value="${empty job.rejectReason ? 'Chưa có lý do cụ thể' : job.rejectReason}"/></div>
-                                                </div>
-                                            </div>
-
-                                        </div>
-
+                    <c:if test="${job.status.getValue().equalsIgnoreCase('reject')}">
+                        <div class="card border-0 shadow-sm mb-4 reject-card">
+                            <div class="card-body p-4">
+                                <div class="d-flex align-items-start">
+                                    <!-- Icon -->
+                                    <div class="reject-icon me-3">
+                                        <i class="bi bi-x-circle-fill"></i>
                                     </div>
                                     <!-- Content -->
                                     <div class="flex-grow-1">
@@ -329,307 +315,307 @@
                                         </h5>
 
                                         <div class="reject-reason-box">
-                                            <div class="text-secondary">
-                                                ${empty job.rejectReason
-                                                  ? 'Chưa có lý do cụ thể'
-                                                  : job.rejectReason}
-                                            </div>
-                                        </div>
+                                    <div class="text-secondary">
+                                        ${empty job.rejectReason
+                                          ? 'Chưa có lý do cụ thể'
+                                          : job.rejectReason}
                                     </div>
-
                                 </div>
-
-                            </div>
-                        </div>
-                    </c:if>
-                    <div class="row g-4">
-
-                        <!-- LEFT -->
-                        <div class="col-lg-8">
-
-                            <div class="card mb-4">
-
-                                <div class="card-body">
-
-                                    <h5 class="fw-bold mb-3">
-                                        Kỹ năng
-                                    </h5>
-
-                                    <div class="job-content">
-                                        ${skills}
-                                    </div>
-
-                                </div>
-
-                            </div>
-
-                            <!-- DESCRIPTION -->
-                            <div class="card mb-4">
-
-                                <div class="card-body">
-
-                                    <h5 class="fw-bold mb-3">
-                                        Mô tả công việc
-                                    </h5>
-
-                                    <div class="job-content user-content"><c:out value="${job.description}"/></div>
-
-                                </div>
-
-                            </div>
-
-                            <!-- REQUIREMENT -->
-                            <div class="card mb-4">
-
-                                <div class="card-body">
-
-                                    <h5 class="fw-bold mb-3">
-                                        Yêu cầu ứng viên
-                                    </h5>
-
-                                    <div class="job-content user-content"><c:out value="${job.requirements}"/></div>
-
-                                </div>
-
-                            </div>
-
-                            <!-- BENEFIT -->
-                            <div class="card">
-
-                                <div class="card-body">
-
-                                    <h5 class="fw-bold mb-3">
-                                        Quyền lợi
-                                    </h5>
-
-                                    <div class="job-content user-content"><c:out value="${job.benefits}"/></div>
-
-                                </div>
-
                             </div>
 
                         </div>
 
-                        <!-- RIGHT -->
-                        <div class="col-lg-4">
-
-                            <!-- JOB INFO -->
-                            <div class="card mb-4">
-
-                                <div class="card-body">
-
-                                    <h5 class="fw-bold mb-4">
-                                        Thông tin tuyển dụng
-                                    </h5>
-
-                                    <div class="d-flex gap-3 mb-4">
-
-                                        <div class="info-icon">
-                                            <i class="fa-solid fa-money-bill"></i>
-                                        </div>
-
-                                        <div>
-                                            <small class="text-muted">
-                                                Mức lương
-                                            </small>
-                                            <div class="fw-semibold">
-                                                ${job.salary.getValue()}
-                                            </div>
-                                        </div>
-
-                                    </div>
-
-                                    <div class="d-flex gap-3 mb-4">
-
-                                        <div class="info-icon">
-                                            <i class="fa-solid fa-location-dot"></i>
-                                        </div>
-
-                                        <div>
-                                            <small class="text-muted">
-                                                Địa điểm
-                                            </small>
-                                            <div class="fw-semibold">
-                                                ${job.location}
-                                            </div>
-                                        </div>
-
-                                    </div>
-
-                                    <div class="d-flex gap-3 mb-4">
-
-                                        <div class="info-icon">
-                                            <i class="fa-solid fa-briefcase"></i>
-                                        </div>
-
-                                        <div>
-                                            <small class="text-muted">
-                                                Kinh nghiệm
-                                            </small>
-                                            <div class="fw-semibold">
-                                                ${job.experience.getValue()}
-                                            </div>
-                                        </div>
-
-                                    </div>
-
-                                    <div class="d-flex gap-3 mb-4">
-
-                                        <div class="info-icon">
-                                            <i class="fa-solid fa-users"></i>
-                                        </div>
-
-                                        <div>
-                                            <small class="text-muted">
-                                                Số lượng tuyển
-                                            </small>
-                                            <div class="fw-semibold">
-                                                ${job.quantity} người
-                                            </div>
-                                        </div>
-
-                                    </div>
-
-                                </div>
-
-                            </div>
-
-                            <!-- TIMELINE -->
-                            <div class="card">
-
-                                <div class="card-body">
-
-                                    <h5 class="fw-bold mb-4">
-                                        Thời gian
-                                    </h5>
-
-                                    <div class="mb-3">
-                                        <small class="text-muted">
-                                            Ngày tạo
-                                        </small>
-                                        <div class="fw-medium">
-                                            ${createdAtAtFormatted}
-                                        </div>
-                                    </div>
-
-                                    <div class="mb-3">
-                                        <small class="text-muted">
-                                            Cập nhật lần cuối
-                                        </small>
-                                        <div class="fw-medium">
-                                            ${updatedAtFormatted}
-                                        </div>
-                                    </div>
-
-                                    <div>
-                                        <small class="text-muted">
-                                            Hạn nộp hồ sơ
-                                        </small>
-                                        <div class="fw-medium">
-                                            ${expiredAtFormatted}
-                                        </div>
-                                    </div>
-
-                                </div>
-
-                            </div>
-
-                        </div>
-
-                    </div>
-
-                </main>
-
+                </div>
             </div>
+        </c:if>
+        <div class="row g-4">
 
-        </div>
+            <!-- LEFT -->
+            <div class="col-lg-8">
 
-        <!-- REJECT MODAL -->
-        <div class="modal fade"
-             id="rejectModal"
-             tabindex="-1">
+                <div class="card mb-4">
 
-            <div class="modal-dialog">
+                    <div class="card-body">
 
-                <form action="reject-job"
-                      method="post"
-                      class="modal-content">
-
-                    <input type="hidden"
-                           name="jobId"
-                           value="${job.jobId}">
-
-                    <div class="modal-header">
-
-                        <h5 class="modal-title">
-                            Từ chối tin tuyển dụng
+                        <h5 class="fw-bold mb-3">
+                            Kỹ năng
                         </h5>
 
-                        <button type="button"
-                                class="btn-close"
-                                data-bs-dismiss="modal"></button>
+                        <div class="job-content">
+                            ${skills}
+                        </div>
 
                     </div>
 
-                    <div class="modal-body">
+                </div>
 
-                        <label class="form-label">
-                            Lý do từ chối
-                        </label>
+                <!-- DESCRIPTION -->
+                <div class="card mb-4">
 
-                        <textarea class="form-control"
-                                  name="reason"
-                                  rows="5"
-                                  required></textarea>
+                    <div class="card-body">
 
-                    </div>
+                        <h5 class="fw-bold mb-3">
+                            Mô tả công việc
+                        </h5>
 
-                    <div class="modal-footer">
-
-                        <button type="button"
-                                class="btn btn-light"
-                                data-bs-dismiss="modal">
-
-                            Hủy
-
-                        </button>
-
-                        <button type="submit"
-                                class="btn btn-danger">
-
-                            Xác nhận từ chối
-
-                        </button>
+                        <div class="job-content user-content"><c:out value="${job.description}"/></div>
 
                     </div>
 
-                </form>
+                </div>
+
+                <!-- REQUIREMENT -->
+                <div class="card mb-4">
+
+                    <div class="card-body">
+
+                        <h5 class="fw-bold mb-3">
+                            Yêu cầu ứng viên
+                        </h5>
+
+                        <div class="job-content user-content"><c:out value="${job.requirements}"/></div>
+
+                    </div>
+
+                </div>
+
+                <!-- BENEFIT -->
+                <div class="card">
+
+                    <div class="card-body">
+
+                        <h5 class="fw-bold mb-3">
+                            Quyền lợi
+                        </h5>
+
+                        <div class="job-content user-content"><c:out value="${job.benefits}"/></div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- RIGHT -->
+            <div class="col-lg-4">
+
+                <!-- JOB INFO -->
+                <div class="card mb-4">
+
+                    <div class="card-body">
+
+                        <h5 class="fw-bold mb-4">
+                            Thông tin tuyển dụng
+                        </h5>
+
+                        <div class="d-flex gap-3 mb-4">
+
+                            <div class="info-icon">
+                                <i class="fa-solid fa-money-bill"></i>
+                            </div>
+
+                            <div>
+                                <small class="text-muted">
+                                    Mức lương
+                                </small>
+                                <div class="fw-semibold">
+                                    ${job.salary.getValue()}
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <div class="d-flex gap-3 mb-4">
+
+                            <div class="info-icon">
+                                <i class="fa-solid fa-location-dot"></i>
+                            </div>
+
+                            <div>
+                                <small class="text-muted">
+                                    Địa điểm
+                                </small>
+                                <div class="fw-semibold">
+                                    ${job.location}
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <div class="d-flex gap-3 mb-4">
+
+                            <div class="info-icon">
+                                <i class="fa-solid fa-briefcase"></i>
+                            </div>
+
+                            <div>
+                                <small class="text-muted">
+                                    Kinh nghiệm
+                                </small>
+                                <div class="fw-semibold">
+                                    ${job.experience.getValue()}
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <div class="d-flex gap-3 mb-4">
+
+                            <div class="info-icon">
+                                <i class="fa-solid fa-users"></i>
+                            </div>
+
+                            <div>
+                                <small class="text-muted">
+                                    Số lượng tuyển
+                                </small>
+                                <div class="fw-semibold">
+                                    ${job.quantity} người
+                                </div>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- TIMELINE -->
+                <div class="card">
+
+                    <div class="card-body">
+
+                        <h5 class="fw-bold mb-4">
+                            Thời gian
+                        </h5>
+
+                        <div class="mb-3">
+                            <small class="text-muted">
+                                Ngày tạo
+                            </small>
+                            <div class="fw-medium">
+                                ${createdAtAtFormatted}
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <small class="text-muted">
+                                Cập nhật lần cuối
+                            </small>
+                            <div class="fw-medium">
+                                ${updatedAtFormatted}
+                            </div>
+                        </div>
+
+                        <div>
+                            <small class="text-muted">
+                                Hạn nộp hồ sơ
+                            </small>
+                            <div class="fw-medium">
+                                ${expiredAtFormatted}
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
 
             </div>
 
         </div>
 
-        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"></script>
-        <script>
-            function toggleSidebar() {
-                const sidebar = document.getElementById("sidebar");
-                const icon = document.getElementById("collapseIcon");
-                sidebar.classList.toggle("collapsed");
+    </main>
 
-                if (sidebar.classList.contains("collapsed")) {
+</div>
 
-                    icon.classList.remove("bi-chevron-left");
-                    icon.classList.add("bi-chevron-right");
+</div>
 
-                } else {
+<!-- REJECT MODAL -->
+<div class="modal fade"
+     id="rejectModal"
+     tabindex="-1">
 
-                    icon.classList.remove("bi-chevron-right");
-                    icon.classList.add("bi-chevron-left");
+    <div class="modal-dialog">
 
-                }
+        <form action="reject-job"
+              method="post"
+              class="modal-content">
 
-            }
+            <input type="hidden"
+                   name="jobId"
+                   value="${job.jobId}">
 
-        </script>
-    </body>
+            <div class="modal-header">
+
+                <h5 class="modal-title">
+                    Từ chối tin tuyển dụng
+                </h5>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"></button>
+
+            </div>
+
+            <div class="modal-body">
+
+                <label class="form-label">
+                    Lý do từ chối
+                </label>
+
+                <textarea class="form-control"
+                          name="reason"
+                          rows="5"
+                          required></textarea>
+
+            </div>
+
+            <div class="modal-footer">
+
+                <button type="button"
+                        class="btn btn-light"
+                        data-bs-dismiss="modal">
+
+                    Hủy
+
+                </button>
+
+                <button type="submit"
+                        class="btn btn-danger">
+
+                    Xác nhận từ chối
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+                                       function toggleSidebar() {
+                                           const sidebar = document.getElementById("sidebar");
+                                           const icon = document.getElementById("collapseIcon");
+                                           sidebar.classList.toggle("collapsed");
+
+                                           if (sidebar.classList.contains("collapsed")) {
+
+                                               icon.classList.remove("bi-chevron-left");
+                                               icon.classList.add("bi-chevron-right");
+
+                                           } else {
+
+                                               icon.classList.remove("bi-chevron-right");
+                                               icon.classList.add("bi-chevron-left");
+
+                                           }
+
+                                       }
+
+</script>
+</body>
 </html>
