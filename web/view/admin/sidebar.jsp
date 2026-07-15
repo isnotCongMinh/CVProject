@@ -184,8 +184,19 @@
                 Lịch sử mua gói
             </span>
         </a>        
+        <a href="${pageContext.request.contextPath}/admin/noti-list"
+           class="nav-link ${activeMenu eq 'notifications' or pageContext.request.requestURI.contains('/admin/noti-list') ? 'active' : ''}">
+            <i class="bi bi-bell"></i>
+            <span class="menu-text">
+                Thông Báo
+            </span>
+            <c:if test="${sidebarUnreadNotifications > 0}">
+                <span class="badge rounded-pill bg-danger ms-auto menu-text">
+                    ${sidebarUnreadNotifications > 99 ? '99+' : sidebarUnreadNotifications}
+                </span>
+            </c:if>
+        </a>
     </div>
-
     <!-- FOOTER -->
     <div class="sidebar-footer border-top p-3">
 

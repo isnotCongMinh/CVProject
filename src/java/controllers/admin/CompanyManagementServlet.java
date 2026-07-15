@@ -1,5 +1,6 @@
 package controllers.admin;
 
+import dal.NotificationDAO;
 import dal.company.CompanyDAO;
 import dal.UserDAO;
 import enums.CompanyStatus;
@@ -22,6 +23,7 @@ import java.util.UUID;
 
 @WebServlet(name = "CompanyManagementServlet", urlPatterns = {"/admin/company-management"})
 public class CompanyManagementServlet extends HttpServlet {
+    private final NotificationDAO notificationDAO = new NotificationDAO();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
@@ -163,6 +165,15 @@ public class CompanyManagementServlet extends HttpServlet {
                     "Đăng kí công ty thành công!",
                     EmailTemplateUtil.companyApproved()
             );
+            User admin = (User) request.getSession().getAttribute("user");
+            notificationDAO.createNotification(
+                    user.getUserId(),
+                    admin == null ? null : admin.getUserId(),
+                    "COMPANY_APPROVED",
+                    "Cong ty da duoc duyet",
+                    "Cong ty \"" + company.getCompanyName() + "\" da duoc admin phe duyet.",
+                    "/recruiter/detail-companies"
+            );
         }
         if ("reject".equals(action)) {
 
@@ -225,6 +236,15 @@ public class CompanyManagementServlet extends HttpServlet {
                     user.getEmail(),
                     "Đăng kí công ty bị từ chối!",
                     EmailTemplateUtil.companyRejected(reason, link)
+            );
+            User admin = (User) request.getSession().getAttribute("user");
+            notificationDAO.createNotification(
+                    user.getUserId(),
+                    admin == null ? null : admin.getUserId(),
+                    "COMPANY_REJECTED",
+                    "Cong ty bi tu choi",
+                    "Cong ty \"" + company.getCompanyName() + "\" bi tu choi. Ly do: " + reason,
+                    "/resubmit-company"
             );
         }
 

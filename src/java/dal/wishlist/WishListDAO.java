@@ -1,8 +1,12 @@
 package dal.wishlist;
 
 import dal.DAO;
+import enums.JobStatus;
 import java.sql.*;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
+import model.Job;
 import model.User;
 
 public class WishListDAO extends DAO {
@@ -75,4 +79,45 @@ public class WishListDAO extends DAO {
         }
     }
 
+    public List<Job> getUnavailableSavedJobs(String userId) {
+        List<Job> jobs = new ArrayList<>();
+        if (userId == null || userId.isBlank()) {
+            return jobs;
+        }
+
+        String sql = """
+            SELECT DISTINCT j.job_id, j.title, j.status, j.expired_at
+            FROM tb_jobs j
+            INNER JOIN tb_wishlists w ON w.job_id = j.job_id
+            WHERE w.user_id = ?
+              AND (
+                    UPPER(j.status) IN ('EXPIRED', 'DELETED')
+                    OR (j.expired_at IS NOT NULL AND j.expired_at < GETDATE())
+                  )
+            """;
+
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, userId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    Job job = new Job();
+                    job.setJobId(rs.getString("job_id"));
+                    job.setTitle(rs.getString("title"));
+                    String jobStatus = rs.getString("status");
+                    if (jobStatus != null) {
+                        job.setStatus(JobStatus.valueOf(jobStatus.toUpperCase()));
+                    }
+                    Timestamp expiredAt = rs.getTimestamp("expired_at");
+                    if (expiredAt != null) {
+                        job.setExpiredAt(expiredAt.toLocalDateTime());
+                    }
+                    jobs.add(job);
+                }
+            }
+        } catch (SQLException e) {
+            status = e.getMessage();
+            throw new IllegalArgumentException("Khong the lay wishlist het han", e);
+        }
+        return jobs;
+    }
 }

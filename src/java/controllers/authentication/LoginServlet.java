@@ -234,7 +234,7 @@ public class LoginServlet extends HttpServlet {
                 // APPROVED
                 response.sendRedirect(
                         request.getContextPath()
-                        + "/recruiter/job-list"
+                        + "/recruiter/dashboard"
                 );
 
                 return;

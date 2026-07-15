@@ -62,14 +62,13 @@
                                 <strong>AI Matching hoàn tất một phần.</strong>
                                 Đã phân tích <c:out value="${param.systemMatched}" /> CV tạo trên hệ thống.
                                 Đã phân tích <c:out value="${param.attachedMatched}" /> CV đính kèm.
-                                <c:choose>
-                                    <c:when test="${param.unprocessed == 1}">
-                                        Bỏ qua 1 CV vì định dạng file chưa được hỗ trợ. Hệ thống hiện chỉ hỗ trợ PDF và DOCX.
-                                    </c:when>
-                                    <c:otherwise>
-                                        Bỏ qua <c:out value="${param.unprocessed}" /> CV vì định dạng file chưa được hỗ trợ hoặc không thể đọc nội dung.
-                                    </c:otherwise>
-                                </c:choose>
+                                <c:if test="${param.failed > 0}">
+                                    Không thể hoàn tất AI Matching cho
+                                    <c:out value="${param.failed}" /> CV tại thời điểm này. Vui lòng thử lại sau.
+                                </c:if>
+                                <c:if test="${param.skipped > 0}">
+                                    Bỏ qua <c:out value="${param.skipped}" /> CV vì nguồn hoặc định dạng chưa được hỗ trợ.
+                                </c:if>
                             </span>
                         </div>
                     </c:if>
@@ -82,12 +81,21 @@
                             </span>
                         </div>
                     </c:if>
+                    <c:if test="${param.matchingStatus == 'configuration-error'}">
+                        <div class="alert alert-warning job-applications-alert" role="alert">
+                            <i class="bi bi-sliders job-applications-alert-icon"></i>
+                            <span>
+                                <strong>Không thể chạy AI Matching.</strong>
+                                Tin tuyển dụng chưa có tiêu chí đánh giá. Vui lòng cập nhật yêu cầu tuyển dụng trước khi thử lại.
+                            </span>
+                        </div>
+                    </c:if>
                     <c:if test="${param.matchingStatus == 'error'}">
                         <div class="alert alert-danger job-applications-alert" role="alert">
                             <i class="bi bi-x-circle-fill job-applications-alert-icon"></i>
                             <span>
                                 <strong>AI Matching thất bại.</strong>
-                                Không thể chạy AI CV Matching lúc này. Vui lòng thử lại sau.
+                                Không thể hoàn tất AI CV Matching tại thời điểm này. Vui lòng thử lại sau.
                             </span>
                         </div>
                     </c:if>
