@@ -159,7 +159,7 @@ public class AuthorizationFilter implements Filter {
 
     private String getPackageUrl(User user) {
         if (isRecruiter(user)) {
-            return "/packagesRecruiter";
+            return "/recruiter/packagesRecruiter";
         }
         return "/packages";
     }

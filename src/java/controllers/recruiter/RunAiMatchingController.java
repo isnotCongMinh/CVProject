@@ -65,9 +65,9 @@ public class RunAiMatchingController extends HttpServlet {
             return;
         }
 
-        if (!RecruiterJobAccessUtils.hasActiveProMembership(recruiter)) {
+        if (!RecruiterJobAccessUtils.hasAiMatchingAccess(recruiter)) {
             redirectToApplications(request, response, jobId,
-                    "pro-required", 0, 0, 0, 0);
+                    "upgrade-required", 0, 0, 0, 0);
             return;
         }
 

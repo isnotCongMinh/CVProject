@@ -11,6 +11,8 @@ import model.User;
 
 public final class RecruiterJobAccessUtils {
 
+    private static final String FREE_PACKAGE_NAME = "FREE";
+
     private RecruiterJobAccessUtils() {
     }
 
@@ -50,10 +52,16 @@ public final class RecruiterJobAccessUtils {
                 jobId, recruiter.getUserId(), companyId);
     }
 
-    public static boolean hasActiveProMembership(User recruiter) {
+    public static boolean hasAiMatchingAccess(User recruiter) {
         if (recruiter == null
+                || recruiter.getRole() != Role.RECRUITER
                 || recruiter.getMembershipLevel() == null
-                || !"pro".equalsIgnoreCase(recruiter.getMembershipLevel().trim())) {
+                || recruiter.getMembershipLevel().isBlank()) {
+            return false;
+        }
+
+        if (FREE_PACKAGE_NAME.equalsIgnoreCase(
+                recruiter.getMembershipLevel().trim())) {
             return false;
         }
 

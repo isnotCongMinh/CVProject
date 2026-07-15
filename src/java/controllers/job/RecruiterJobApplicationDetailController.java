@@ -193,8 +193,6 @@ public class RecruiterJobApplicationDetailController extends HttpServlet {
             request.setAttribute("certificates", certificates);
             request.setAttribute("awards", awards);
             request.setAttribute("references", references);
-            request.setAttribute("isProRecruiter",
-                    RecruiterJobAccessUtils.hasActiveProMembership(recruiter));
             request.setAttribute("dateFormatter",
                     DateTimeFormatter.ofPattern("dd/MM/yyyy"));
             request.setAttribute("monthFormatter",
