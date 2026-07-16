@@ -6,7 +6,7 @@ public enum JobStatus {
     APPROVE("approve"),
     REJECT("reject"),    
     EXPIRED("expired"),
-    DELETED("deleted"),
+    DELETED("deleted")
     ;
     
     private final String value;
