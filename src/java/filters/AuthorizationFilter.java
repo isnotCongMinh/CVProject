@@ -81,7 +81,9 @@ public class AuthorizationFilter implements Filter {
                 == CompanyStatus.REJECTED) {
 
             boolean allowed
-                    = uri.contains("/resubmit-company");
+                    = uri.contains("/resubmit-company")
+                    || path.equals("/logout");
+                    
 
             if (!allowed) {
                 authorized = false;
