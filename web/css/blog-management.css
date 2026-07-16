@@ -6,6 +6,35 @@
 .page-header h5 { font-size: 20px; font-weight: 700; color: #0f172a; margin: 0 0 4px; }
 .page-header p  { font-size: 13px; color: #64748b; margin: 0; }
 
+.btn-create-post {
+    height: 42px;
+    padding: 0 18px;
+    border-radius: 10px;
+    background: #4f46e5;
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex-shrink: 0;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1;
+    text-decoration: none;
+    box-shadow: 0 4px 12px rgba(79, 70, 229, .2);
+    transition: background .15s, box-shadow .15s, transform .15s;
+}
+.btn-create-post:hover {
+    background: #4338ca;
+    color: #fff;
+    box-shadow: 0 6px 16px rgba(79, 70, 229, .28);
+    transform: translateY(-1px);
+}
+.btn-create-post:focus-visible {
+    outline: 3px solid rgba(79, 70, 229, .25);
+    outline-offset: 2px;
+}
+
 /* ── Stats row ── */
 .stats-row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 24px; }
 .stat-card {
@@ -45,6 +74,7 @@
 }
 .status-tab:hover { border-color: #4f46e5; color: #4f46e5; }
 .status-tab.tab-all     { background: #0f172a; color: #fff; border-color: #0f172a; }
+.status-tab.tab-mine    { background: #4f46e5; color: #fff; border-color: #4f46e5; }
 .status-tab.tab-pending { background: #fef9c3; color: #854d0e; border-color: #fcd34d; }
 .status-tab.tab-approve { background: #dcfce7; color: #166534; border-color: #86efac; }
 .status-tab.tab-reject  { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
@@ -201,4 +231,16 @@
     flex: 1;
     min-width: 0;
     overflow-y: auto;
+}
+
+@media (max-width: 576px) {
+    .recruiter-blog-header {
+        align-items: stretch !important;
+        flex-direction: column;
+        gap: 14px;
+    }
+
+    .recruiter-blog-header .btn-create-post {
+        width: 100%;
+    }
 }

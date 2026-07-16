@@ -13,7 +13,10 @@ import model.User;
 import dal.NotificationDAO;
 import dal.company.CompanyDAO;
 import enums.CompanyStatus;
+import enums.NotificationType;
 import model.Company;
+import service.NotificationService;
+import utils.NotificationRoutes;
 import utils.ValidationUtils;
 import jakarta.servlet.annotation.MultipartConfig;
 
@@ -25,6 +28,7 @@ import jakarta.servlet.annotation.MultipartConfig;
 @WebServlet(name = "CompanyRegisterServlet", urlPatterns = {"/company-register"})
 public class CompanyRegisterServlet extends HttpServlet {
     private final NotificationDAO notificationDAO = new NotificationDAO();
+    private final NotificationService notificationService = new NotificationService();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
@@ -210,21 +214,13 @@ public class CompanyRegisterServlet extends HttpServlet {
 
     private void notifyAdminsCompanySubmitted(User user, String companyName) {
         for (String adminId : notificationDAO.getSystemAdminUserIds()) {
-            notificationDAO.createNotification(
+            notificationService.send(
                     adminId,
                     user.getUserId(),
-                    "COMPANY_SUBMITTED",
+                    NotificationType.COMPANY_SUBMITTED,
                     "Cong ty cho duyet",
                     user.getFullName() + " da gui thong tin cong ty: " + companyName,
-                    "/admin/company-management?status=PENDING"
-            );
-            notificationDAO.createNotification(
-                    adminId,
-                    user.getUserId(),
-                    "NEW_COMPANY_PENDING",
-                    "Cong ty moi cho duyet",
-                    user.getFullName() + " da gui thong tin cong ty moi: " + companyName,
-                    "/admin/company-management?status=PENDING"
+                    NotificationRoutes.adminPendingCompanies()
             );
         }
     }

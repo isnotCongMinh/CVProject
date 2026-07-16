@@ -873,6 +873,15 @@
         <script>
             function checkLoginAndApply() {
 
+                fetch('${pageContext.request.contextPath}/analytics/job-event', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8'},
+                    body: 'jobId=${job.jobId}&eventType=apply_click',
+                    keepalive: true
+                }).catch(function () {
+                    // Thống kê không được phép làm gián đoạn luồng ứng tuyển.
+                });
+
                 const isLoggedIn = ${sessionScope.user != null};
 
                 if (!isLoggedIn) {

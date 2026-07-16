@@ -1,9 +1,9 @@
 package controllers.admin;
 
-import dal.NotificationDAO;
 import dal.company.CompanyDAO;
 import dal.UserDAO;
 import enums.CompanyStatus;
+import enums.NotificationType;
 import enums.UserStatus;
 import java.io.IOException;
 import java.io.PrintWriter;
@@ -16,6 +16,8 @@ import model.Company;
 import model.User;
 import utils.EmailTemplateUtil;
 import utils.MailUtil;
+import service.NotificationService;
+import utils.NotificationRoutes;
 import dal.token.TokenDAO;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
@@ -23,7 +25,7 @@ import java.util.UUID;
 
 @WebServlet(name = "CompanyManagementServlet", urlPatterns = {"/admin/company-management"})
 public class CompanyManagementServlet extends HttpServlet {
-    private final NotificationDAO notificationDAO = new NotificationDAO();
+    private final NotificationService notificationService = new NotificationService();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
@@ -166,13 +168,13 @@ public class CompanyManagementServlet extends HttpServlet {
                     EmailTemplateUtil.companyApproved()
             );
             User admin = (User) request.getSession().getAttribute("user");
-            notificationDAO.createNotification(
+            notificationService.send(
                     user.getUserId(),
                     admin == null ? null : admin.getUserId(),
-                    "COMPANY_APPROVED",
+                    NotificationType.COMPANY_APPROVED,
                     "Cong ty da duoc duyet",
                     "Cong ty \"" + company.getCompanyName() + "\" da duoc admin phe duyet.",
-                    "/recruiter/detail-companies"
+                    NotificationRoutes.recruiterCompanyDetail()
             );
         }
         if ("reject".equals(action)) {
@@ -238,13 +240,13 @@ public class CompanyManagementServlet extends HttpServlet {
                     EmailTemplateUtil.companyRejected(reason, link)
             );
             User admin = (User) request.getSession().getAttribute("user");
-            notificationDAO.createNotification(
+            notificationService.send(
                     user.getUserId(),
                     admin == null ? null : admin.getUserId(),
-                    "COMPANY_REJECTED",
+                    NotificationType.COMPANY_REJECTED,
                     "Cong ty bi tu choi",
                     "Cong ty \"" + company.getCompanyName() + "\" bi tu choi. Ly do: " + reason,
-                    "/resubmit-company"
+                    NotificationRoutes.resubmitCompany()
             );
         }
 

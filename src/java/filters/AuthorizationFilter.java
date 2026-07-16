@@ -3,6 +3,7 @@ package filters;
 import dal.NotificationDAO;
 import dal.company.CompanyDAO;
 import enums.CompanyStatus;
+import enums.NotificationType;
 import jakarta.servlet.*;
 import jakarta.servlet.annotation.WebFilter;
 import jakarta.servlet.http.*;
@@ -10,11 +11,14 @@ import java.io.IOException;
 import java.time.LocalDateTime;
 import model.Company;
 import model.User;
+import service.NotificationService;
+import utils.NotificationRoutes;
 
 @WebFilter("/*")
 public class AuthorizationFilter implements Filter {
 
     private final NotificationDAO notificationDAO = new NotificationDAO();
+    private final NotificationService notificationService = new NotificationService();
 
     @Override
     public void doFilter(ServletRequest request,
@@ -142,17 +146,17 @@ public class AuthorizationFilter implements Filter {
 
         boolean existed = notificationDAO.existsByUserIdAndTypeAfter(
                 user.getUserId(),
-                "PACKAGE_EXPIRED",
+                NotificationType.PACKAGE_EXPIRED.name(),
                 user.getMembershipExpiredAt()
         );
         if (existed) {
             return;
         }
 
-        notificationDAO.createNotification(
+        notificationService.send(
                 user.getUserId(),
                 null,
-                "PACKAGE_EXPIRED",
+                NotificationType.PACKAGE_EXPIRED,
                 "Goi da het han",
                 "Goi " + user.getMembershipLevel() + " cua ban da het han.",
                 getPackageUrl(user)
@@ -160,10 +164,9 @@ public class AuthorizationFilter implements Filter {
     }
 
     private String getPackageUrl(User user) {
-        if (isRecruiter(user)) {
-            return "/recruiter/packagesRecruiter";
-        }
-        return "/packages";
+        String role = user != null && user.getRole() != null
+                ? user.getRole().name() : null;
+        return NotificationRoutes.packagePage(role);
     }
 
     private boolean isCandidateGuestPage(String path) {

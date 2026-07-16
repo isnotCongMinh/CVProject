@@ -19,13 +19,14 @@ import dal.cvapply.EducationApplyDAO;
 import dal.cvapply.ProjectApplyDAO;
 import dal.cvapply.ReferenceApplyDAO;
 import dal.cvapply.WorkExperienceApplyDAO;
-import dal.NotificationDAO;
 import dal.job.JobDAO;
+import dal.job.JobAnalyticsDAO;
 import dal.skill.SkillDAO;
 import dal.wishlist.WishListDAO;
 import enums.ApplyStatus;
 import enums.ApplyType;
 import enums.CvStatus;
+import enums.NotificationType;
 import java.io.IOException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -66,8 +67,11 @@ import model.cvapply.EducationApply;
 import model.cvapply.ProjectApply;
 import model.cvapply.ReferenceApply;
 import model.cvapply.WorkExperienceApply;
+import service.NotificationService;
+import utils.NotificationRoutes;
 import utils.CandidateAiMatchingPreviewAccessUtils;
 import utils.UploadFileUtils;
+import utils.JobAnalyticsUtils;
 import static utils.UploadFileUtils.MAX_FILE_SIZE;
 
 @WebServlet(urlPatterns = {"/job-detail"})
@@ -80,7 +84,7 @@ public class CandidateJobDetailController extends HttpServlet {
 
     private final String URL_FE = "/view/job/CandidateViewDetail.jsp";
     private static final String UPLOAD_NEW_VALUE = "__upload_new__";
-    private final NotificationDAO notificationDAO = new NotificationDAO();
+    private final NotificationService notificationService = new NotificationService();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
@@ -109,6 +113,7 @@ public class CandidateJobDetailController extends HttpServlet {
                 request.setAttribute("href", request.getContextPath() + "/jobs");
                 return;
             }
+            trackView(request, job.getJobId());
 
             DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
             String expiredAtFormatted = job.getExpiredAt().format(formatter);
@@ -446,13 +451,13 @@ public class CandidateJobDetailController extends HttpServlet {
                 cvApply.setAttachmentUrl(fileAttachment.getUrl());
                 cvApplyDAO.create(cvApply);
             }
-            notificationDAO.createNotification(
+            notificationService.send(
                     job.getUserCreated(),
                     user.getUserId(),
-                    "JOB_APPLIED",
+                    NotificationType.JOB_APPLIED,
                     "Co ung vien moi",
                     user.getFullName() + " da ung tuyen vao tin: " + job.getTitle(),
-                    "/recruiter/job-applications?jobId=" + jobId
+                    NotificationRoutes.recruiterJobApplications(jobId)
             );
             request.setAttribute("type", "success");
             request.setAttribute("mess", "Ứng tuyển thành công.");
@@ -545,6 +550,17 @@ public class CandidateJobDetailController extends HttpServlet {
     private boolean hasCandidateAiPreviewAccess(User user) {
         return isCandidateUser(user)
                 && CandidateAiMatchingPreviewAccessUtils.hasAccess(user);
+    }
+
+    private void trackView(HttpServletRequest request, String jobId) {
+        try {
+            new JobAnalyticsDAO().recordEvent(
+                    jobId,
+                    JobAnalyticsDAO.EVENT_VIEW,
+                    JobAnalyticsUtils.getVisitorKey(request));
+        } catch (IllegalArgumentException e) {
+            System.err.println("Job analytics error: " + e.getMessage());
+        }
     }
 
     private CvApply getAppliedCvInfoSafely(CvApplyDAO cvApplyDAO, String candidateId, String jobId) {

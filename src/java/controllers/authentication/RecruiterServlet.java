@@ -64,7 +64,7 @@ public class RecruiterServlet extends HttpServlet {
         if (certificatePart == null || certificatePart.getSize() == 0) {
             keepFormData(request, fullName, username, email, password,
                     companyName, taxCode, companySize, address,
-                    companyEmail, phoneNumber, websiteUrl, description);
+                    companyEmail, phoneNumber, websiteUrl, description, registrationCertificatePath);
 
             request.setAttribute("error", "Vui lòng upload giấy chứng nhận đăng ký doanh nghiệp.");
 
@@ -91,7 +91,7 @@ public class RecruiterServlet extends HttpServlet {
 
             keepFormData(request, fullName, username, email, password,
                     companyName, taxCode, companySize, address,
-                    companyEmail, phoneNumber, websiteUrl, description);
+                    companyEmail, phoneNumber, websiteUrl, description, registrationCertificatePath);
 
             request.setAttribute("error", "Chỉ được upload file JPG, PNG hoặc PDF.");
 
@@ -119,7 +119,7 @@ public class RecruiterServlet extends HttpServlet {
         CompanyDAO companyDAO = new CompanyDAO();
 
         if (!password.equals(confirmPassword)) {
-            keepFormData(request, fullName, username, email, password, companyName, taxCode, companySize, address, companyEmail, phoneNumber, websiteUrl, description);
+            keepFormData(request, fullName, username, email, password, companyName, taxCode, companySize, address, companyEmail, phoneNumber, websiteUrl, description, registrationCertificatePath);
             request.setAttribute("passwordError",
                     "Mật khẩu xác nhận không khớp!");
 
@@ -129,7 +129,7 @@ public class RecruiterServlet extends HttpServlet {
         }
 
         if (userDAO.isEmailExist(email)) {
-            keepFormData(request, fullName, username, email, password, companyName, taxCode, companySize, address, companyEmail, phoneNumber, websiteUrl, description);
+            keepFormData(request, fullName, username, email, password, companyName, taxCode, companySize, address, companyEmail, phoneNumber, websiteUrl, description, registrationCertificatePath);
 
             request.setAttribute("error", "Email đã tồn tại!Hãy đăng nhập");
             request.getRequestDispatcher("/view/authentication/recruiter-register.jsp")
@@ -138,7 +138,7 @@ public class RecruiterServlet extends HttpServlet {
         }
 
         if (companyDAO.checkExistNameCompany(companyName)) {
-            keepFormData(request, fullName, username, email, password, companyName, taxCode, companySize, address, companyEmail, phoneNumber, websiteUrl, description);
+            keepFormData(request, fullName, username, email, password, companyName, taxCode, companySize, address, companyEmail, phoneNumber, websiteUrl, description, registrationCertificatePath);
 
             request.setAttribute(
                     "error",
@@ -152,7 +152,7 @@ public class RecruiterServlet extends HttpServlet {
         }
 
         if (companyDAO.checkExistEmailCompany(companyEmail)) {
-            keepFormData(request, fullName, username, email, password, companyName, taxCode, companySize, address, companyEmail, phoneNumber, websiteUrl, description);
+            keepFormData(request, fullName, username, email, password, companyName, taxCode, companySize, address, companyEmail, phoneNumber, websiteUrl, description, registrationCertificatePath);
 
             request.setAttribute(
                     "error",
@@ -166,11 +166,13 @@ public class RecruiterServlet extends HttpServlet {
         }
 
         if (companyDAO.checkExistTaxCodeCompany(taxCode)) {
-            keepFormData(request, fullName, username, email, password, companyName, taxCode, companySize, address, companyEmail, phoneNumber, websiteUrl, description);
+            keepFormData(request, fullName, username, email, password, companyName, taxCode, companySize, address, companyEmail, phoneNumber, websiteUrl, description, registrationCertificatePath);
 
             request.setAttribute(
                     "error",
                     "Mã số thuế đã tồn tại");
+            
+            
 
             request.getRequestDispatcher(
                     "/view/authentication/recruiter-register.jsp")
@@ -180,7 +182,7 @@ public class RecruiterServlet extends HttpServlet {
         }
 
         if (companyDAO.checkExistPhoneNumberCompany(phoneNumber)) {
-            keepFormData(request, fullName, username, email, password, companyName, taxCode, companySize, address, companyEmail, phoneNumber, websiteUrl, description);
+            keepFormData(request, fullName, username, email, password, companyName, taxCode, companySize, address, companyEmail, phoneNumber, websiteUrl, description, registrationCertificatePath);
 
             request.setAttribute(
                     "error",
@@ -194,7 +196,7 @@ public class RecruiterServlet extends HttpServlet {
         }
 
         if (!ValidationUtils.isValidFullName(fullName)) {
-            keepFormData(request, fullName, username, email, password, companyName, taxCode, companySize, address, companyEmail, phoneNumber, websiteUrl, description);
+            keepFormData(request, fullName, username, email, password, companyName, taxCode, companySize, address, companyEmail, phoneNumber, websiteUrl, description, registrationCertificatePath);
             request.setAttribute(
                     "error",
                     "Tên người đại diện không được để trống, chứa số và kí tự đặc biệt"
@@ -207,7 +209,7 @@ public class RecruiterServlet extends HttpServlet {
         };
 
         if (!ValidationUtils.isValidUsername(username)) {
-            keepFormData(request, fullName, username, email, password, companyName, taxCode, companySize, address, companyEmail, phoneNumber, websiteUrl, description);
+            keepFormData(request, fullName, username, email, password, companyName, taxCode, companySize, address, companyEmail, phoneNumber, websiteUrl, description, registrationCertificatePath);
             request.setAttribute(
                     "error",
                     "Tên người dùng phải có chữ, có thể có số và _"
@@ -220,7 +222,7 @@ public class RecruiterServlet extends HttpServlet {
         }
 
         if (!ValidationUtils.isValidEmail(email)) {
-            keepFormData(request, fullName, username, email, password, companyName, taxCode, companySize, address, companyEmail, phoneNumber, websiteUrl, description);
+            keepFormData(request, fullName, username, email, password, companyName, taxCode, companySize, address, companyEmail, phoneNumber, websiteUrl, description, registrationCertificatePath);
             request.setAttribute(
                     "error",
                     "Email để trống hoặc sai định dạng email!"
@@ -233,7 +235,7 @@ public class RecruiterServlet extends HttpServlet {
         }
 
         if (!ValidationUtils.isValidPassword(password)) {
-            keepFormData(request, fullName, username, email, password, companyName, taxCode, companySize, address, companyEmail, phoneNumber, websiteUrl, description);
+            keepFormData(request, fullName, username, email, password, companyName, taxCode, companySize, address, companyEmail, phoneNumber, websiteUrl, description, registrationCertificatePath);
             request.setAttribute(
                     "error",
                     "Mật khẩu phải có ít nhất 1 chữ hoa, 1 chữ thường, 1 số và tối thiểu 8 kí tự!"
@@ -246,7 +248,7 @@ public class RecruiterServlet extends HttpServlet {
         }
 
         if (!ValidationUtils.isValidCompanyName(companyName)) {
-            keepFormData(request, fullName, username, email, password, companyName, taxCode, companySize, address, companyEmail, phoneNumber, websiteUrl, description);
+            keepFormData(request, fullName, username, email, password, companyName, taxCode, companySize, address, companyEmail, phoneNumber, websiteUrl, description, registrationCertificatePath);
             request.setAttribute("error",
                     "Tên công ty để trống hoặc không hợp lệ. Vui lòng chỉ sử dụng chữ cái, số và các ký tự . , & ( ) - _ /");
             request.getRequestDispatcher("/view/authentication/recruiter-register.jsp")
@@ -255,7 +257,7 @@ public class RecruiterServlet extends HttpServlet {
         }
 
         if (!ValidationUtils.isValidTaxCode(taxCode)) {
-            keepFormData(request, fullName, username, email, password, companyName, taxCode, companySize, address, companyEmail, phoneNumber, websiteUrl, description);
+            keepFormData(request, fullName, username, email, password, companyName, taxCode, companySize, address, companyEmail, phoneNumber, websiteUrl, description, registrationCertificatePath);
             request.setAttribute("error",
                     "Mã số thuế để trống hoặc không hợp lệ.\n" + "Ví dụ hợp lệ: 0102575014 hoặc 0102575014-001");
             request.getRequestDispatcher("/view/authentication/recruiter-register.jsp")
@@ -264,7 +266,7 @@ public class RecruiterServlet extends HttpServlet {
         }
 
         if (!ValidationUtils.isValidEmail(companyEmail)) {
-            keepFormData(request, fullName, username, email, password, companyName, taxCode, companySize, address, companyEmail, phoneNumber, websiteUrl, description);
+            keepFormData(request, fullName, username, email, password, companyName, taxCode, companySize, address, companyEmail, phoneNumber, websiteUrl, description, registrationCertificatePath);
             request.setAttribute("error",
                     "Email công ty để trống hoặc sai định dạng email!");
             request.getRequestDispatcher("/view/authentication/recruiter-register.jsp")
@@ -273,7 +275,7 @@ public class RecruiterServlet extends HttpServlet {
         }
 
         if (!ValidationUtils.isValidAddress(address)) {
-            keepFormData(request, fullName, username, email, password, companyName, taxCode, companySize, address, companyEmail, phoneNumber, websiteUrl, description);
+            keepFormData(request, fullName, username, email, password, companyName, taxCode, companySize, address, companyEmail, phoneNumber, websiteUrl, description, registrationCertificatePath);
             request.setAttribute("error",
                     "Địa chỉ phải từ 5-255 ký tự");
             request.getRequestDispatcher("/view/authentication/recruiter-register.jsp")
@@ -352,7 +354,10 @@ public class RecruiterServlet extends HttpServlet {
             String companyEmail,
             String phoneNumber,
             String websiteUrl,
-            String description) {
+            String description,
+            String registrationCertificatePath) {
+        
+        
 
         request.setAttribute("companyName", companyName);
         request.setAttribute("taxCode", taxCode);
@@ -362,6 +367,7 @@ public class RecruiterServlet extends HttpServlet {
         request.setAttribute("phoneNumber", phoneNumber);
         request.setAttribute("websiteUrl", websiteUrl);
         request.setAttribute("description", description);
+        request.setAttribute("savedCertificatePath",registrationCertificatePath);
     }
 
     @Override

@@ -241,6 +241,18 @@
                                     </c:forEach>
                                 </c:otherwise>
                             </c:choose>
+                            <c:set var="notificationListUrl"
+                                   value="${sessionScope.user.role.value eq 'system_admin'
+                                            ? '/admin/noti-list'
+                                            : sessionScope.user.role.value eq 'recruiter'
+                                            ? '/recruiter/noti-list'
+                                            : '/candidate/noti-list'}" />
+                            <li class="border-top mt-2 pt-2">
+                                <a class="dropdown-item rounded-3 py-2 text-center fw-semibold text-primary"
+                                   href="${pageContext.request.contextPath}${notificationListUrl}">
+                                    Xem tất cả thông báo
+                                </a>
+                            </li>
                         </ul>
                     </div>
 

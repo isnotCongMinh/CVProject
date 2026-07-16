@@ -160,6 +160,33 @@
                 grid-template-columns: minmax(0, 1fr) auto;
             }
 
+            .performance-table {
+                margin: 0;
+                min-width: 780px;
+            }
+
+            .performance-table th {
+                border-bottom-color: #e2e8f0;
+                color: #64748b;
+                font-size: 12px;
+                font-weight: 700;
+                padding: 12px 14px;
+                white-space: nowrap;
+            }
+
+            .performance-table td {
+                border-bottom-color: #eef2f7;
+                color: #334155;
+                font-size: 13px;
+                padding: 14px;
+                vertical-align: middle;
+            }
+
+            .conversion-value {
+                color: #2563eb;
+                font-weight: 800;
+            }
+
             .row-title {
                 color: #0f172a;
                 font-size: 14px;
@@ -339,6 +366,60 @@
                                 <div class="metric-value">${averageScore}%</div>
                                 <p class="metric-note">${pendingApplications} CV đang chờ quyết định</p>
                             </article>
+                        </section>
+
+                        <section class="dashboard-panel mb-4">
+                            <div class="d-flex flex-wrap align-items-start justify-content-between gap-3 mb-3">
+                                <div>
+                                    <h2 class="panel-title">Hiệu quả theo vị trí tuyển dụng</h2>
+                                    <p class="panel-note">Tỷ lệ chuyển đổi = số người bấm ứng tuyển / lượt xem chi tiết.</p>
+                                </div>
+                            </div>
+
+                            <c:choose>
+                                <c:when test="${empty jobPerformance}">
+                                    <div class="empty-state">Chưa có tin tuyển dụng để thống kê.</div>
+                                </c:when>
+                                <c:otherwise>
+                                    <div class="table-responsive">
+                                        <table class="table performance-table">
+                                            <thead>
+                                                <tr>
+                                                    <th>Vị trí tuyển dụng</th>
+                                                    <th>Trạng thái</th>
+                                                    <th class="text-end">Lượt hiển thị</th>
+                                                    <th class="text-end">Lượt xem</th>
+                                                    <th class="text-end">Người bấm ứng tuyển</th>
+                                                    <th class="text-end">Chuyển đổi</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <c:forEach items="${jobPerformance}" var="job">
+                                                    <tr>
+                                                        <td>
+                                                            <a class="row-title text-decoration-none"
+                                                               href="${pageContext.request.contextPath}/recruiter/detail-job?id=${job.jobId}">
+                                                                <c:out value="${job.title}"/>
+                                                            </a>
+                                                        </td>
+                                                        <td>
+                                                            <span class="status-badge ${job.status eq 'approve' ? 'status-approve' : job.status eq 'pending' ? 'status-pending' : job.status eq 'reject' ? 'status-reject' : 'status-muted'}">
+                                                                <c:out value="${job.status}"/>
+                                                            </span>
+                                                        </td>
+                                                        <td class="text-end"><fmt:formatNumber value="${job.impressionCount}"/></td>
+                                                        <td class="text-end"><fmt:formatNumber value="${job.viewCount}"/></td>
+                                                        <td class="text-end"><fmt:formatNumber value="${job.applyClickCount}"/></td>
+                                                        <td class="text-end conversion-value">
+                                                            <fmt:formatNumber value="${job.conversionRate}" maxFractionDigits="1"/>%
+                                                        </td>
+                                                    </tr>
+                                                </c:forEach>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </c:otherwise>
+                            </c:choose>
                         </section>
 
                         <div class="row g-4 mb-4">

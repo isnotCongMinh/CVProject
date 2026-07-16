@@ -2,6 +2,7 @@ package controllers.job;
 
 import dal.company.CompanyDAO;
 import dal.job.JobDAO;
+import dal.job.JobAnalyticsDAO;
 import dal.jobcategory.JobCategoryDAO;
 import dal.wishlist.WishListDAO;
 import enums.JobExperience;
@@ -20,6 +21,7 @@ import java.util.List;
 import model.Job;
 import model.JobCategory;
 import model.User;
+import utils.JobAnalyticsUtils;
 
 @WebServlet(urlPatterns = {"/jobs"})
 public class CandidateJobListController extends HttpServlet {
@@ -68,6 +70,7 @@ public class CandidateJobListController extends HttpServlet {
             
             // query có phân trang
             List<Job> jobs = jobDao.getAllJobs( keyword, category, location, experience, level, salary, JobStatus.APPROVE.getValue(), "created_at", page, pageSize, "" );
+            trackImpressions(request, jobs);
             
             
             CompanyDAO companyDAO = new CompanyDAO();
@@ -118,6 +121,15 @@ public class CandidateJobListController extends HttpServlet {
             request.setAttribute("mess", "The system error. Please try again!");
         } finally {
             request.getRequestDispatcher(URL_FE).forward(request, response);
+        }
+    }
+
+    private void trackImpressions(HttpServletRequest request, List<Job> jobs) {
+        try {
+            new JobAnalyticsDAO().recordImpressions(
+                    jobs, JobAnalyticsUtils.getVisitorKey(request));
+        } catch (IllegalArgumentException e) {
+            System.err.println("Job analytics error: " + e.getMessage());
         }
     }
 }
