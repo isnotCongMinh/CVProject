@@ -5,6 +5,8 @@
 
 package controllers.cv;
 
+import dal.CandidateDAO;
+import enums.NotificationType;
 import dal.cvapply.CvApplyDAO;
 import enums.ApplyStatus;
 import java.io.IOException;
@@ -14,6 +16,11 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
+import model.Candidate;
+import model.User;
+import service.NotificationService;
+import utils.NotificationRoutes;
 import model.cvapply.CvApply;
 import utils.EmailTemplateUtil;
 import utils.MailUtil;
@@ -24,6 +31,8 @@ import utils.MailUtil;
  */
 @WebServlet(name="RecruiterRejectCVController", urlPatterns={"/recruiter/reject-application"})
 public class RecruiterRejectCVController extends HttpServlet {
+
+    private final NotificationService notificationService = new NotificationService();
    
     /** 
      * Processes requests for both HTTP <code>GET</code> and <code>POST</code> methods.
@@ -92,6 +101,11 @@ protected void doPost(HttpServletRequest request, HttpServletResponse response)
             );
         }
 
+    notifyCandidateOfStatus(request, apply, NotificationType.CV_REJECTED, "CV bi tu choi",
+            reason == null || reason.isBlank()
+                    ? "Ho so ung tuyen cua ban chua phu hop."
+                    : "Ho so ung tuyen cua ban chua phu hop. Ly do: " + reason);
+
     response.sendRedirect(request.getContextPath() + "/recruiter/job-applications?jobId=" + jobId);
 }
 
@@ -103,5 +117,33 @@ protected void doPost(HttpServletRequest request, HttpServletResponse response)
     public String getServletInfo() {
         return "Short description";
     }// </editor-fold>
+
+    private void notifyCandidateOfStatus(HttpServletRequest request, CvApply apply,
+            NotificationType type, String title, String message) {
+        if (apply == null || apply.getCandidateId() == null
+                || apply.getCandidateId().isBlank()) {
+            return;
+        }
+
+        Candidate candidate = new CandidateDAO().getCandidateById(apply.getCandidateId());
+        if (candidate == null || candidate.getUserId() == null
+                || candidate.getUserId().isBlank()) {
+            return;
+        }
+
+        String senderId = null;
+        HttpSession session = request.getSession(false);
+        if (session != null && session.getAttribute("user") instanceof User) {
+            senderId = ((User) session.getAttribute("user")).getUserId();
+        }
+
+        notificationService.send(
+                candidate.getUserId(),
+                senderId,
+                type,
+                title,
+                message,
+                NotificationRoutes.candidateJobDetail(apply.getJobId()));
+    }
 
 }

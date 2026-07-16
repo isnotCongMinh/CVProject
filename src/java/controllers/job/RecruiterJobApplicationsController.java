@@ -25,7 +25,7 @@ public class RecruiterJobApplicationsController extends HttpServlet {
     protected void doGet(HttpServletRequest request,
             HttpServletResponse response) throws ServletException, IOException {
         User recruiter = RecruiterJobAccessUtils
-                .getAuthenticatedRecruiter(request);
+                .getCurrentAuthenticatedRecruiter(request);
         if (recruiter == null) {
             response.sendRedirect(request.getContextPath() + "/login");
             return;
@@ -70,8 +70,8 @@ public class RecruiterJobApplicationsController extends HttpServlet {
             request.setAttribute("viewStatus", viewStatus);
             request.setAttribute("hasApplicationFilters",
                     keyword != null || !"all".equals(viewStatus));
-            request.setAttribute("recruiterHasPro",
-                    RecruiterJobAccessUtils.hasActiveProMembership(recruiter));
+            request.setAttribute("recruiterHasAiMatchingAccess",
+                    RecruiterJobAccessUtils.hasAiMatchingAccess(recruiter));
             request.getRequestDispatcher(VIEW).forward(request, response);
         } catch (RuntimeException e) {
             redirectToJobList(request, response);

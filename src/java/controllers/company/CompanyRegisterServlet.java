@@ -10,9 +10,13 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import model.User;
+import dal.NotificationDAO;
 import dal.company.CompanyDAO;
 import enums.CompanyStatus;
+import enums.NotificationType;
 import model.Company;
+import service.NotificationService;
+import utils.NotificationRoutes;
 import utils.ValidationUtils;
 import jakarta.servlet.annotation.MultipartConfig;
 
@@ -23,6 +27,8 @@ import jakarta.servlet.annotation.MultipartConfig;
 )
 @WebServlet(name = "CompanyRegisterServlet", urlPatterns = {"/company-register"})
 public class CompanyRegisterServlet extends HttpServlet {
+    private final NotificationDAO notificationDAO = new NotificationDAO();
+    private final NotificationService notificationService = new NotificationService();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
@@ -186,6 +192,7 @@ public class CompanyRegisterServlet extends HttpServlet {
             return;
         }
         if (success) {
+            notifyAdminsCompanySubmitted(user, companyName);
             session.invalidate();
             response.sendRedirect(
                     request.getContextPath()
@@ -203,6 +210,19 @@ public class CompanyRegisterServlet extends HttpServlet {
         request.getRequestDispatcher(
                 "/view/info/company-info.jsp"
         ).forward(request, response);
+    }
+
+    private void notifyAdminsCompanySubmitted(User user, String companyName) {
+        for (String adminId : notificationDAO.getSystemAdminUserIds()) {
+            notificationService.send(
+                    adminId,
+                    user.getUserId(),
+                    NotificationType.COMPANY_SUBMITTED,
+                    "Cong ty cho duyet",
+                    user.getFullName() + " da gui thong tin cong ty: " + companyName,
+                    NotificationRoutes.adminPendingCompanies()
+            );
+        }
     }
 
     private void keepFormData(HttpServletRequest request,

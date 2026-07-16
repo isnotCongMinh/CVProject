@@ -1,6 +1,7 @@
 package model;
 
 import java.time.LocalDateTime;
+import utils.TimeAgoUtil;
 
 public class Notification {
 
@@ -101,5 +102,9 @@ public class Notification {
 
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public String getCreatedAtDisplay() {
+        return TimeAgoUtil.formatRelative(createdAt);
     }
 }

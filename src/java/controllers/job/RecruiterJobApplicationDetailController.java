@@ -171,6 +171,8 @@ public class RecruiterJobApplicationDetailController extends HttpServlet {
                     AiMatchingDisplayTextFormatter.formatMatchedSkills(matchResult));
             request.setAttribute("displayMissingSkills",
                     AiMatchingDisplayTextFormatter.formatMissingSkills(matchResult));
+            request.setAttribute("displayRelatedSkillItems",
+                    AiMatchingDisplayTextFormatter.formatRelatedSkillItems(matchResult));
             request.setAttribute("displayStrengths",
                     AiMatchingDisplayTextFormatter.formatStrengths(matchResult));
             request.setAttribute("displayStrengthItems",
@@ -191,8 +193,6 @@ public class RecruiterJobApplicationDetailController extends HttpServlet {
             request.setAttribute("certificates", certificates);
             request.setAttribute("awards", awards);
             request.setAttribute("references", references);
-            request.setAttribute("isProRecruiter",
-                    RecruiterJobAccessUtils.hasActiveProMembership(recruiter));
             request.setAttribute("dateFormatter",
                     DateTimeFormatter.ofPattern("dd/MM/yyyy"));
             request.setAttribute("monthFormatter",

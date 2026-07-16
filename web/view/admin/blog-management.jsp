@@ -29,49 +29,6 @@
                     </div>
 
                     <%-- Stats — tính từ danh sách hiện tại --%>
-                    <div class="d-flex justify-content-end mb-3">
-                        <div class="dropdown">
-                            <button class="btn btn-light position-relative shadow-sm"
-                                    id="adminBlogNotificationBtn"
-                                    type="button"
-                                    data-notification-toggle="dropdown"
-                                    data-bs-auto-close="outside"
-                                    title="Thong bao">
-                                <i class="bi bi-bell"></i>
-                                <c:if test="${blogUnreadNotifications > 0}">
-                                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
-                                        ${blogUnreadNotifications}
-                                    </span>
-                                </c:if>
-                            </button>
-                            <div class="dropdown-menu dropdown-menu-end shadow border-0 p-2"
-                                 id="adminBlogNotificationMenu"
-                                 style="min-width:320px;border-radius:14px">
-                                <div class="fw-semibold px-2 py-2">Thong bao</div>
-                                <c:choose>
-                                    <c:when test="${empty blogNotifications}">
-                                        <div class="text-muted px-2 py-3" style="font-size:13px">
-                                            Chua co thong bao nao.
-                                        </div>
-                                    </c:when>
-                                    <c:otherwise>
-                                        <c:forEach items="${blogNotifications}" var="noti">
-                                            <a class="dropdown-item rounded-3 py-2 ${noti.isRead ? '' : 'fw-semibold bg-light'}"
-                                               href="${pageContext.request.contextPath}/notification/read?id=${noti.id}">
-                                                <div class="fw-semibold" style="font-size:13px">
-                                                    <c:out value="${noti.title}"/>
-                                                </div>
-                                                <div class="text-muted" style="font-size:12px;white-space:normal">
-                                                    <c:out value="${noti.message}"/>
-                                                </div>
-                                            </a>
-                                        </c:forEach>
-                                    </c:otherwise>
-                                </c:choose>
-                            </div>
-                        </div>
-                    </div>
-
                     <c:set var="cntPending" value="0"/>
                     <c:set var="cntApprove" value="0"/>
                     <c:set var="cntReject"  value="0"/>
@@ -304,20 +261,6 @@
         <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script>
         <script>
                                                                 document.addEventListener('DOMContentLoaded', function () {
-                                                                    const btn = document.getElementById('adminBlogNotificationBtn');
-                                                                    const menu = document.getElementById('adminBlogNotificationMenu');
-                                                                    if (btn && menu) {
-                                                                        btn.addEventListener('click', function (event) {
-                                                                            event.preventDefault();
-                                                                            event.stopPropagation();
-                                                                            if (window.bootstrap && window.bootstrap.Dropdown) {
-                                                                                window.bootstrap.Dropdown.getOrCreateInstance(btn).toggle();
-                                                                                return;
-                                                                            }
-                                                                            menu.classList.toggle('show');
-                                                                        });
-                                                                    }
-
                                                                     const accountBtn = document.querySelector('.account-dropdown .account-trigger');
                                                                     const accountMenu = document.querySelector('.account-dropdown .account-menu');
                                                                     if (accountBtn && accountMenu) {
@@ -334,11 +277,6 @@
                                                                     }
 
                                                                     document.addEventListener('click', function (event) {
-                                                                        if (menu && menu.classList.contains('show')
-                                                                                && !menu.contains(event.target)
-                                                                                && !btn.contains(event.target)) {
-                                                                            menu.classList.remove('show');
-                                                                        }
                                                                         if (accountMenu && accountMenu.classList.contains('show')
                                                                                 && !accountMenu.contains(event.target)
                                                                                 && !accountBtn.contains(event.target)) {

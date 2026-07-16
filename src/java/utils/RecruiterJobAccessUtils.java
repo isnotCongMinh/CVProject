@@ -1,5 +1,6 @@
 package utils;
 
+import dal.UserDAO;
 import dal.job.JobDAO;
 import enums.Role;
 import jakarta.servlet.http.HttpServletRequest;
@@ -9,6 +10,8 @@ import model.Company;
 import model.User;
 
 public final class RecruiterJobAccessUtils {
+
+    private static final String FREE_PACKAGE_NAME = "FREE";
 
     private RecruiterJobAccessUtils() {
     }
@@ -23,6 +26,20 @@ public final class RecruiterJobAccessUtils {
         return user.getRole() == Role.RECRUITER ? user : null;
     }
 
+    public static User getCurrentAuthenticatedRecruiter(
+            HttpServletRequest request) {
+        User sessionRecruiter = getAuthenticatedRecruiter(request);
+        if (sessionRecruiter == null) {
+            return null;
+        }
+
+        User currentRecruiter = new UserDAO()
+                .getUserById(sessionRecruiter.getUserId());
+        return currentRecruiter != null
+                && currentRecruiter.getRole() == Role.RECRUITER
+                ? currentRecruiter : null;
+    }
+
     public static boolean canManageJob(HttpServletRequest request,
             JobDAO jobDAO, String jobId, User recruiter) {
         HttpSession session = request.getSession(false);
@@ -35,10 +52,16 @@ public final class RecruiterJobAccessUtils {
                 jobId, recruiter.getUserId(), companyId);
     }
 
-    public static boolean hasActiveProMembership(User recruiter) {
+    public static boolean hasAiMatchingAccess(User recruiter) {
         if (recruiter == null
+                || recruiter.getRole() != Role.RECRUITER
                 || recruiter.getMembershipLevel() == null
-                || !"pro".equalsIgnoreCase(recruiter.getMembershipLevel().trim())) {
+                || recruiter.getMembershipLevel().isBlank()) {
+            return false;
+        }
+
+        if (FREE_PACKAGE_NAME.equalsIgnoreCase(
+                recruiter.getMembershipLevel().trim())) {
             return false;
         }
 

@@ -5,6 +5,7 @@
 package controllers.job;
 
 import dal.JobSkillDAO;
+import dal.NotificationDAO;
 import dal.job.JobDAO;
 import dal.skill.SkillDAO;
 import enums.CompanyStatus;
@@ -12,6 +13,7 @@ import enums.JobExperience;
 import enums.JobLevel;
 import enums.JobSalary;
 import enums.JobStatus;
+import enums.NotificationType;
 import java.io.IOException;
 import java.io.PrintWriter;
 import jakarta.servlet.ServletException;
@@ -27,6 +29,13 @@ import java.util.List;
 import java.util.UUID;
 import model.Company;
 import model.Job;
+import model.Skill;
+import model.User;
+
+import service.NotificationService;
+import utils.NotificationRoutes;
+import service.matching.JobMatchingCriteria;
+
 
 /**
  *
@@ -34,6 +43,8 @@ import model.Job;
  */
 @WebServlet(name = "EditJobController", urlPatterns = {"/recruiter/edit-job"})
 public class EditJobController extends HttpServlet {
+    private final NotificationDAO notificationDAO = new NotificationDAO();
+    private final NotificationService notificationService = new NotificationService();
 
     /**
      * Processes requests for both HTTP <code>GET</code> and <code>POST</code>
@@ -79,6 +90,10 @@ public class EditJobController extends HttpServlet {
         JobDAO dao = new JobDAO();
 
         Job job = dao.getJobById(jobId);
+        if (job != null) {
+            JobMatchingCriteria.normalizeImportance(job,
+                    new SkillDAO().getJobSkills(jobId));
+        }
 
         Company company = (Company) request.getSession().getAttribute("company");
 
@@ -161,6 +176,7 @@ public class EditJobController extends HttpServlet {
             job.setRequirements(request.getParameter("requirements"));
 
             job.setBenefits(request.getParameter("benefits"));
+            applyRequestedImportance(request, job);
             String expiredDateStr = request.getParameter("expired_at");
             LocalDate expiredDate;
             try {
@@ -223,6 +239,24 @@ public class EditJobController extends HttpServlet {
             List<String> newSkills = skillIds == null
                     ? new ArrayList<>()
                     : new ArrayList<>(Arrays.asList(skillIds));
+            SkillDAO skillDAO = new SkillDAO();
+            List<Skill> selectedSkillModels
+                    = skillDAO.getSkillsByIds(skillIds);
+            JobMatchingCriteria.normalizeImportance(job,
+                    selectedSkillModels);
+            try {
+                JobMatchingCriteria.requireAnyActive(job,
+                        selectedSkillModels);
+            } catch (IllegalArgumentException e) {
+                loadFormData(request, jobId);
+                request.setAttribute("selectedSkills", skillIds);
+                request.setAttribute("job", job);
+                request.setAttribute("error", e.getMessage());
+                request.getRequestDispatcher(
+                        "/view/recruiter/edit-job.jsp")
+                        .forward(request, response);
+                return;
+            }
             Collections.sort(oldSkills);
             Collections.sort(newSkills);
             boolean noChange = oldJob.getTitle().equals(job.getTitle())
@@ -235,6 +269,16 @@ public class EditJobController extends HttpServlet {
                     && oldJob.getDescription().equals(job.getDescription())
                     && oldJob.getRequirements().equals(job.getRequirements())
                     && oldJob.getBenefits().equals(job.getBenefits())
+                    && oldJob.isTechnicalImportant()
+                    == job.isTechnicalImportant()
+                    && oldJob.isExperienceImportant()
+                    == job.isExperienceImportant()
+                    && oldJob.isProjectImportant()
+                    == job.isProjectImportant()
+                    && oldJob.isEducationImportant()
+                    == job.isEducationImportant()
+                    && oldJob.isLanguageImportant()
+                    == job.isLanguageImportant()
                     && oldSkills.equals(newSkills);
             if (noChange) {
                 loadFormData(request, jobId);
@@ -243,6 +287,9 @@ public class EditJobController extends HttpServlet {
                 request.getRequestDispatcher("/view/recruiter/edit-job.jsp").forward(request, response);
                 return;
             }
+            if (oldJob.getStatus() == JobStatus.EXPIRED) {
+                job.setStatus(JobStatus.PENDING);
+            }
             boolean success = dao.updateJob(job);
             if (success) {
                 jobSkillDAO.deleteData(jobId);
@@ -250,6 +297,11 @@ public class EditJobController extends HttpServlet {
                     for (String skillId : skillIds) {
                         jobSkillDAO.insertJobSkill(UUID.randomUUID().toString(), skillId, jobId);
                     }
+                }
+                if (job.getStatus() == JobStatus.PENDING
+                        && oldJob.getStatus() != JobStatus.PENDING) {
+                    User user = (User) request.getSession().getAttribute("user");
+                    notifyAdminsNewJobPending(user, job);
                 }
                 response.sendRedirect(request.getContextPath() + "/recruiter/job-list");
             } else {
@@ -286,5 +338,35 @@ public class EditJobController extends HttpServlet {
         JobSkillDAO jobSkillDAO = new JobSkillDAO();
         request.setAttribute("skills", skillDAO.getSkillsForJobEdit(jobId));
         request.setAttribute("selectedSkills", jobSkillDAO.getSkillIdsByJobId(jobId));
+    }
+
+    private void applyRequestedImportance(HttpServletRequest request,
+            Job job) {
+        job.setTechnicalImportant(
+                request.getParameter("technical_important") != null);
+        job.setExperienceImportant(
+                request.getParameter("experience_important") != null);
+        job.setProjectImportant(
+                request.getParameter("project_important") != null);
+        job.setEducationImportant(
+                request.getParameter("education_important") != null);
+        job.setLanguageImportant(
+                request.getParameter("language_important") != null);
+    }
+
+    private void notifyAdminsNewJobPending(User user, Job job) {
+        if (user == null) {
+            return;
+        }
+        for (String adminId : notificationDAO.getSystemAdminUserIds()) {
+            notificationService.send(
+                    adminId,
+                    user.getUserId(),
+                    NotificationType.NEW_JOB_PENDING,
+                    "Tin tuyen dung cho duyet",
+                    user.getFullName() + " da cap nhat tin tuyen dung cho duyet: " + job.getTitle(),
+                    NotificationRoutes.adminPendingJobs()
+            );
+        }
     }
 }

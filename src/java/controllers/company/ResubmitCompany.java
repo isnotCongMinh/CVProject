@@ -1,5 +1,6 @@
 package controllers.company;
 
+import dal.NotificationDAO;
 import dal.company.CompanyDAO;
 import java.io.IOException;
 import jakarta.servlet.ServletException;
@@ -13,8 +14,11 @@ import jakarta.servlet.http.Part;
 import java.io.File;
 import java.nio.file.Path;
 import java.util.UUID;
+import enums.NotificationType;
 import model.Company;
 import model.User;
+import service.NotificationService;
+import utils.NotificationRoutes;
 
 @WebServlet(name = "ResubmitCompany", urlPatterns = {"/resubmit-company"})
 @MultipartConfig(
@@ -23,6 +27,8 @@ import model.User;
         maxRequestSize = 10 * 1024 * 1024
 )
 public class ResubmitCompany extends HttpServlet {
+    private final NotificationDAO notificationDAO = new NotificationDAO();
+    private final NotificationService notificationService = new NotificationService();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
@@ -202,6 +208,8 @@ public class ResubmitCompany extends HttpServlet {
         if (success) {
 
             HttpSession session = request.getSession(false);
+            User user = session == null ? null : (User) session.getAttribute("user");
+            notifyAdminsCompanySubmitted(user, company.getCompanyName());
 
             if (session != null) {
                 session.invalidate();
@@ -241,6 +249,22 @@ public class ResubmitCompany extends HttpServlet {
                     "/view/info/resubmit-company-info.jsp"
             ).forward(request, response);
 
+        }
+    }
+
+    private void notifyAdminsCompanySubmitted(User user, String companyName) {
+        if (user == null) {
+            return;
+        }
+        for (String adminId : notificationDAO.getSystemAdminUserIds()) {
+            notificationService.send(
+                    adminId,
+                    user.getUserId(),
+                    NotificationType.COMPANY_SUBMITTED,
+                    "Cong ty cho duyet",
+                    user.getFullName() + " da gui lai thong tin cong ty: " + companyName,
+                    NotificationRoutes.adminPendingCompanies()
+            );
         }
     }
 }

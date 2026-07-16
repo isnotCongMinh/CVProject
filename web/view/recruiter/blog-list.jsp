@@ -22,56 +22,16 @@
                 <div class="page-content">
 
                     <%-- Header --%>
-                    <div class="page-header d-flex align-items-center justify-content-between">
+                    <div class="page-header recruiter-blog-header d-flex align-items-center justify-content-between">
                         <div>
                             <h5><i class="bi bi-journals text-primary me-2"></i>Bài đăng</h5>
                             <p>Xem và quản lý bài đăng cộng đồng</p>
                         </div>
-                        
-                        <div class="dropdown me-2">
-                            <button class="btn btn-light position-relative shadow-sm"
-                                    id="recruiterBlogNotificationBtn"
-                                    type="button"
-                                    data-notification-toggle="dropdown"
-                                    data-bs-auto-close="outside"
-                                    title="Thong bao">
-                                <i class="bi bi-bell"></i>
-                                <c:if test="${blogUnreadNotifications > 0}">
-                                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
-                                        ${blogUnreadNotifications}
-                                    </span>
-                                </c:if>
-                            </button>
-                            <div class="dropdown-menu dropdown-menu-end shadow border-0 p-2"
-                                 id="recruiterBlogNotificationMenu"
-                                 style="min-width:320px;border-radius:14px">
-                                <div class="fw-semibold px-2 py-2">Thong bao</div>
-                                <c:choose>
-                                    <c:when test="${empty blogNotifications}">
-                                        <div class="text-muted px-2 py-3" style="font-size:13px">
-                                            Chua co thong bao nao.
-                                        </div>
-                                    </c:when>
-                                    <c:otherwise>
-                                        <c:forEach items="${blogNotifications}" var="noti">
-                                            <a class="dropdown-item rounded-3 py-2 ${noti.isRead ? '' : 'fw-semibold bg-light'}"
-                                               href="${pageContext.request.contextPath}/notification/read?id=${noti.id}">
-                                                <div class="fw-semibold" style="font-size:13px">
-                                                    <c:out value="${noti.title}"/>
-                                                </div>
-                                                <div class="text-muted" style="font-size:12px;white-space:normal">
-                                                    <c:out value="${noti.message}"/>
-                                                </div>
-                                            </a>
-                                        </c:forEach>
-                                    </c:otherwise>
-                                </c:choose>
-                            </div>
-                        </div>
                         <c:if test="${locked != true}">
                             <a href="${pageContext.request.contextPath}/recruiter/blog/form" 
-                               class="btn-create">
-                                <i class="bi bi-lock-fill me-1"></i> Tạo bài mới
+                               class="btn-create-post">
+                                <i class="bi bi-plus-lg"></i>
+                                <span>Tạo bài mới</span>
                             </a>
                         </c:if>
                     </div>
@@ -83,7 +43,7 @@
                             <i class="bi bi-grid me-1"></i>Tất cả
                         </a>
                         <a href="${pageContext.request.contextPath}/recruiter/blog?mine=1&keyword=${fn:escapeXml(param.keyword)}&sort=${param.sort}"
-                           class="status-tab ${mine eq '1' ? 'tab-approve' : ''}">
+                           class="status-tab ${mine eq '1' ? 'tab-mine' : ''}">
                             <i class="bi bi-person-check me-1"></i>Bài của tôi
                         </a>
                     </div>
@@ -179,20 +139,15 @@
                                                         <i class="bi bi-eye"></i>
                                                     </a>
                                                     <c:if test="${locked != true}">
-    <a href="${pageContext.request.contextPath}/recruiter/blog/form?postId=${post.postId}"
-       class="btn-icon btn-icon-edit" title="Sửa">
-        <i class="bi bi-pencil"></i>
-    </a>
-
-    <button class="btn-icon btn-icon-del" title="Xóa"
-            onclick="confirmDelete('${post.postId}')">
-        <i class="bi bi-trash"></i>
-    </button>
-</c:if>
-                                                    <button class="btn-icon btn-icon-del" title="Xóa"
-                                                            onclick="confirmDelete('${post.postId}')">
-                                                        <i class="bi bi-trash"></i>
-                                                    </button>
+                                                        <a href="${pageContext.request.contextPath}/recruiter/blog/form?postId=${post.postId}"
+                                                           class="btn-icon btn-icon-edit" title="Sửa">
+                                                            <i class="bi bi-pencil"></i>
+                                                        </a>
+                                                        <button class="btn-icon btn-icon-del" title="Xóa"
+                                                                onclick="confirmDelete('${post.postId}')">
+                                                            <i class="bi bi-trash"></i>
+                                                        </button>
+                                                    </c:if>
                                                 </td>
                                             </tr>
                                         </c:forEach>
@@ -324,29 +279,6 @@
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
         <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script>
         <script>
-                                                document.addEventListener('DOMContentLoaded', function () {
-                                                    const btn = document.getElementById('recruiterBlogNotificationBtn');
-                                                    const menu = document.getElementById('recruiterBlogNotificationMenu');
-                                                    if (!btn || !menu)
-                                                        return;
-                                                    btn.addEventListener('click', function (event) {
-                                                        event.preventDefault();
-                                                        event.stopPropagation();
-                                                        if (window.bootstrap && window.bootstrap.Dropdown) {
-                                                            window.bootstrap.Dropdown.getOrCreateInstance(btn).toggle();
-                                                            return;
-                                                        }
-                                                        menu.classList.toggle('show');
-                                                    });
-                                                    document.addEventListener('click', function (event) {
-                                                        if (!menu.classList.contains('show'))
-                                                            return;
-                                                        if (menu.contains(event.target) || btn.contains(event.target))
-                                                            return;
-                                                        menu.classList.remove('show');
-                                                    });
-                                                });
-
                                                 function confirmDelete(postId) {
                                                     Swal.fire({
                                                         icon: 'warning', title: 'Xoá bài đăng?',

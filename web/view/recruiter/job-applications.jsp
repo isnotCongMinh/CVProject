@@ -1,6 +1,7 @@
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
+<c:url var="recruiterPackagesUrl" value="/recruiter/packagesRecruiter" />
 
 <!DOCTYPE html>
 <html lang="vi">
@@ -61,23 +62,31 @@
                                 <strong>AI Matching hoàn tất một phần.</strong>
                                 Đã phân tích <c:out value="${param.systemMatched}" /> CV tạo trên hệ thống.
                                 Đã phân tích <c:out value="${param.attachedMatched}" /> CV đính kèm.
-                                <c:choose>
-                                    <c:when test="${param.unprocessed == 1}">
-                                        Bỏ qua 1 CV vì định dạng file chưa được hỗ trợ. Hệ thống hiện chỉ hỗ trợ PDF và DOCX.
-                                    </c:when>
-                                    <c:otherwise>
-                                        Bỏ qua <c:out value="${param.unprocessed}" /> CV vì định dạng file chưa được hỗ trợ hoặc không thể đọc nội dung.
-                                    </c:otherwise>
-                                </c:choose>
+                                <c:if test="${param.failed > 0}">
+                                    Không thể hoàn tất AI Matching cho
+                                    <c:out value="${param.failed}" /> CV tại thời điểm này. Vui lòng thử lại sau.
+                                </c:if>
+                                <c:if test="${param.skipped > 0}">
+                                    Bỏ qua <c:out value="${param.skipped}" /> CV vì nguồn hoặc định dạng chưa được hỗ trợ.
+                                </c:if>
                             </span>
                         </div>
                     </c:if>
-                    <c:if test="${param.matchingStatus == 'pro-required'}">
+                    <c:if test="${param.matchingStatus == 'upgrade-required'}">
                         <div class="alert alert-warning job-applications-alert" role="alert">
                             <i class="bi bi-lock-fill job-applications-alert-icon"></i>
                             <span>
                                 <strong>Không thể chạy AI Matching.</strong>
-                                Tính năng AI CV Matching chỉ dành cho tài khoản Recruiter Pro còn hiệu lực.
+                                AI CV Matching yêu cầu Recruiter sử dụng một gói nâng cấp còn hiệu lực.
+                            </span>
+                        </div>
+                    </c:if>
+                    <c:if test="${param.matchingStatus == 'configuration-error'}">
+                        <div class="alert alert-warning job-applications-alert" role="alert">
+                            <i class="bi bi-sliders job-applications-alert-icon"></i>
+                            <span>
+                                <strong>Không thể chạy AI Matching.</strong>
+                                Tin tuyển dụng chưa có tiêu chí đánh giá. Vui lòng cập nhật yêu cầu tuyển dụng trước khi thử lại.
                             </span>
                         </div>
                     </c:if>
@@ -86,7 +95,7 @@
                             <i class="bi bi-x-circle-fill job-applications-alert-icon"></i>
                             <span>
                                 <strong>AI Matching thất bại.</strong>
-                                Không thể chạy AI CV Matching lúc này. Vui lòng thử lại sau.
+                                Không thể hoàn tất AI CV Matching tại thời điểm này. Vui lòng thử lại sau.
                             </span>
                         </div>
                     </c:if>
@@ -162,7 +171,7 @@
                                     </label>
                                 </form>
                                 <c:choose>
-                                    <c:when test="${recruiterHasPro}">
+                                    <c:when test="${recruiterHasAiMatchingAccess}">
                                         <form method="post"
                                               class="job-applications-ai-form ai-matching-form"
                                               action="${pageContext.request.contextPath}/recruiter/run-ai-matching">
@@ -177,18 +186,16 @@
                                         </form>
                                     </c:when>
                                     <c:otherwise>
-                                        <span class="job-applications-ai-tooltip"
-                                              title="Nâng cấp tài khoản Pro để sử dụng tính năng AI CV Matching."
-                                              tabindex="0">
-                                            <button type="button"
-                                                    class="job-applications-ai-action"
-                                                    disabled
-                                                    aria-disabled="true"
-                                                    aria-label="Nâng cấp tài khoản Pro để sử dụng tính năng AI CV Matching.">
-                                                <i class="bi bi-lock-fill"></i>
-                                                <span>AI Matching</span>
-                                            </button>
-                                        </span>
+                                        <button type="button"
+                                                class="job-applications-ai-action job-applications-ai-upgrade-trigger"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#aiMatchingUpgradeModal"
+                                                aria-haspopup="dialog"
+                                                aria-controls="aiMatchingUpgradeModal"
+                                                aria-label="Mở thông báo nâng cấp gói để sử dụng AI Matching">
+                                            <i class="bi bi-stars"></i>
+                                            <span>AI Matching</span>
+                                        </button>
                                     </c:otherwise>
                                 </c:choose>
                             </div>
@@ -411,6 +418,40 @@
 
 </div>
         </div>
+
+        <c:if test="${not recruiterHasAiMatchingAccess}">
+            <div class="modal fade pro-upgrade-modal"
+                 id="aiMatchingUpgradeModal"
+                 tabindex="-1"
+                 aria-labelledby="aiMatchingUpgradeModalTitle"
+                 aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered pro-upgrade-dialog">
+                    <div class="modal-content pro-upgrade-content">
+                        <div class="pro-upgrade-inner">
+                            <div class="pro-upgrade-top">
+                                <span class="pro-upgrade-icon" aria-hidden="true">
+                                    <i class="bi bi-gem"></i>
+                                </span>
+                                <button type="button"
+                                        class="btn-close pro-upgrade-close"
+                                        data-bs-dismiss="modal"
+                                        aria-label="Đóng"></button>
+                            </div>
+                            <h2 class="pro-upgrade-title" id="aiMatchingUpgradeModalTitle">
+                                Nâng cấp gói
+                            </h2>
+                            <p class="pro-upgrade-description">
+                                Gói FREE chưa hỗ trợ tính năng AI Matching. Vui lòng nâng cấp gói để tiếp tục.
+                            </p>
+                            <a href="${recruiterPackagesUrl}"
+                               class="pro-upgrade-button">
+                                <span>Nâng cấp gói</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </c:if>
 
         <div class="job-applications-ai-overlay" id="aiMatchingOverlay" aria-hidden="true">
             <div class="job-applications-ai-loading-card" role="status" aria-live="polite">

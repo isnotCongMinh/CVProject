@@ -1,16 +1,24 @@
 package filters;
 
+import dal.NotificationDAO;
 import dal.company.CompanyDAO;
 import enums.CompanyStatus;
+import enums.NotificationType;
 import jakarta.servlet.*;
 import jakarta.servlet.annotation.WebFilter;
 import jakarta.servlet.http.*;
 import java.io.IOException;
+import java.time.LocalDateTime;
 import model.Company;
 import model.User;
+import service.NotificationService;
+import utils.NotificationRoutes;
 
 @WebFilter("/*")
 public class AuthorizationFilter implements Filter {
+
+    private final NotificationDAO notificationDAO = new NotificationDAO();
+    private final NotificationService notificationService = new NotificationService();
 
     @Override
     public void doFilter(ServletRequest request,
@@ -35,6 +43,16 @@ public class AuthorizationFilter implements Filter {
                 || uri.contains("access-denied.jsp")) {
             chain.doFilter(request, response);
             return;
+        }
+
+        if (user != null && user.getUserId() != null) {
+            notifyPackageExpiredIfNeeded(user);
+            request.setAttribute("headerNotifications",
+                    notificationDAO.getLatestByUserId(user.getUserId(), 5));
+            request.setAttribute("headerUnreadNotifications",
+                    notificationDAO.countUnreadByUserId(user.getUserId()));
+            request.setAttribute("sidebarUnreadNotifications",
+                    notificationDAO.countUnreadByUserId(user.getUserId()));
         }
 
         boolean authorized = true;
@@ -114,6 +132,39 @@ public class AuthorizationFilter implements Filter {
         }
         CompanyDAO dao = new CompanyDAO();
         return dao.getCompanyByUserID(user.getUserId());
+    }
+
+    private void notifyPackageExpiredIfNeeded(User user) {
+        if (user.getMembershipExpiredAt() == null
+                || user.getMembershipExpiredAt().isAfter(LocalDateTime.now())
+                || user.getMembershipLevel() == null
+                || user.getMembershipLevel().equalsIgnoreCase("FREE")) {
+            return;
+        }
+
+        boolean existed = notificationDAO.existsByUserIdAndTypeAfter(
+                user.getUserId(),
+                NotificationType.PACKAGE_EXPIRED.name(),
+                user.getMembershipExpiredAt()
+        );
+        if (existed) {
+            return;
+        }
+
+        notificationService.send(
+                user.getUserId(),
+                null,
+                NotificationType.PACKAGE_EXPIRED,
+                "Goi da het han",
+                "Goi " + user.getMembershipLevel() + " cua ban da het han.",
+                getPackageUrl(user)
+        );
+    }
+
+    private String getPackageUrl(User user) {
+        String role = user != null && user.getRole() != null
+                ? user.getRole().name() : null;
+        return NotificationRoutes.packagePage(role);
     }
 
     private boolean isCandidateGuestPage(String path) {

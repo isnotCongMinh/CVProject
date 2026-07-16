@@ -138,6 +138,7 @@ public class JobDAO extends DAO {
                 if (updatedAt != null) {
                     job.setUpdatedAt(updatedAt.toLocalDateTime());
                 }
+                mapImportanceFlags(job, rs);
                 jobs.add(job);
             }
             rs.close();
@@ -175,6 +176,7 @@ public class JobDAO extends DAO {
                 job.setLevel(JobLevel.valueOf(rs.getString("level")));
                 job.setQuantity(rs.getInt("quantity"));
                 job.setCompanyId(rs.getString("company_id"));
+                job.setUserCreated(rs.getString("user_created"));
                 Timestamp expiredAt = rs.getTimestamp("expired_at");
                 job.setRejectReason(rs.getString("reject_reason"));
                 job.setJobCategoryId(rs.getString("job_category_id"));
@@ -202,6 +204,7 @@ public class JobDAO extends DAO {
                 if (updatedAt != null) {
                     job.setUpdatedAt(updatedAt.toLocalDateTime());
                 }
+                mapImportanceFlags(job, rs);
             }
             rs.close();
             ps.close();
@@ -409,6 +412,7 @@ public class JobDAO extends DAO {
                 if (updatedAt != null) {
                     job.setUpdatedAt(updatedAt.toLocalDateTime());
                 }
+                mapImportanceFlags(job, rs);
                 jobs.add(job);
             }
             rs.close();
@@ -491,13 +495,18 @@ public class JobDAO extends DAO {
             description,
             requirements,
             benefits,
+            is_technical_important,
+            is_experience_important,
+            is_project_important,
+            is_education_important,
+            is_language_important,
             status,
             created_at,
             updated_at
         )
         VALUES (
             ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
-            ?, ?, ?, ?, GETDATE(), GETDATE()
+            ?, ?, ?, ?, ?, ?, ?, ?, ?, GETDATE(), GETDATE()
         )
         """;
 
@@ -543,7 +552,13 @@ public class JobDAO extends DAO {
             st.setString(13,
                     job.getBenefits());
 
-            st.setString(14,
+            st.setBoolean(14, job.isTechnicalImportant());
+            st.setBoolean(15, job.isExperienceImportant());
+            st.setBoolean(16, job.isProjectImportant());
+            st.setBoolean(17, job.isEducationImportant());
+            st.setBoolean(18, job.isLanguageImportant());
+
+            st.setString(19,
                     job.getStatus().getValue());
 
             return st.executeUpdate() > 0;
@@ -686,6 +701,8 @@ public class JobDAO extends DAO {
                         )
                 );
 
+                mapImportanceFlags(job, rs);
+
                 return job;
             }
 
@@ -713,6 +730,11 @@ public class JobDAO extends DAO {
             description = ?,
             requirements = ?,
             benefits = ?,
+            is_technical_important = ?,
+            is_experience_important = ?,
+            is_project_important = ?,
+            is_education_important = ?,
+            is_language_important = ?,
             status = ?,
             updated_at = GETDATE()
         WHERE job_id = ?
@@ -757,11 +779,17 @@ public class JobDAO extends DAO {
             st.setString(10,
                     job.getBenefits());
 
+            st.setBoolean(11, job.isTechnicalImportant());
+            st.setBoolean(12, job.isExperienceImportant());
+            st.setBoolean(13, job.isProjectImportant());
+            st.setBoolean(14, job.isEducationImportant());
+            st.setBoolean(15, job.isLanguageImportant());
+
             // STATUS
-            st.setString(11,
+            st.setString(16,
                     job.getStatus().name());
 
-            st.setString(12,
+            st.setString(17,
                     job.getJobId());
 
             return st.executeUpdate() > 0;
@@ -956,6 +984,7 @@ public class JobDAO extends DAO {
                 if (updatedAt != null) {
                     job.setUpdatedAt(updatedAt.toLocalDateTime());
                 }
+                mapImportanceFlags(job, rs);
                 jobs.add(job);
             }
             rs.close();
@@ -967,7 +996,16 @@ public class JobDAO extends DAO {
         }
         return jobs;
     }
-public boolean renewJob(String jobId) {
+    private void mapImportanceFlags(Job job, ResultSet rs)
+            throws SQLException {
+        job.setTechnicalImportant(rs.getBoolean("is_technical_important"));
+        job.setExperienceImportant(rs.getBoolean("is_experience_important"));
+        job.setProjectImportant(rs.getBoolean("is_project_important"));
+        job.setEducationImportant(rs.getBoolean("is_education_important"));
+        job.setLanguageImportant(rs.getBoolean("is_language_important"));
+    }
+
+    public boolean renewJob(String jobId) {
 
     String sql = """
         UPDATE tb_jobs

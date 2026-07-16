@@ -2,6 +2,7 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt" %>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/functions" prefix="fn" %>
+<c:url var="candidatePackagesUrl" value="/packages" />
 
 <!DOCTYPE html>
 <html lang="vi">
@@ -213,18 +214,22 @@
                                         <span>${applied ? 'Đã ứng tuyển' : 'Ứng tuyển ngay'}</span>
                                     </button>
 
+
+
+
+
                                     <!--icon heat-->
                                     <form action="${pageContext.request.contextPath}/saved-jobs" method="post"
                                           onsubmit="this.currentUrl.value = window.location.href">
                                         <input type="hidden" name="currentUrl"/>
                                         <input type="hidden" name="jobId" value="${job.jobId}"/>
                                         <input type="hidden" name="added" value="${added}"/>
-                                        
+
                                         <button id="btnSave" 
                                                 type="submit" 
                                                 class="btn btn-outline-secondary border d-flex
-                                                    justify-content-center align-items-center 
-                                                    ${added == true ? " btn-saved" : "" }" 
+                                                justify-content-center align-items-center
+                                                ${added == true ? " btn-saved" : "" }" 
                                                 style="width: 44px; height: 44px;">
                                             <i class="bi ${added == true ? "bi-heart-fill" : "bi-heart" }  fs-5"></i>
                                         </button>
@@ -235,12 +240,13 @@
                                         <i class="bi bi-share fs-5"></i>
                                     </button>
                                 </div>
-                                <c:if test="${candidateHasPro}">
+                                <c:if test="${candidateLoggedIn}">
                                     <div class="candidate-ai-preview-entry">
                                         <button id="candidateAiPreviewButton"
                                                 type="button"
                                                 class="candidate-ai-preview-button"
-                                                onclick="openCandidateAiPreviewModal()">
+                                                data-can-use-preview="${candidateHasAiPreviewAccess}"
+                                                onclick="handleCandidateAiPreviewClick()">
                                             <i class="bi bi-stars" aria-hidden="true"></i>
                                             <span>AI Matching Preview</span>
                                         </button>
@@ -517,20 +523,13 @@
                                                     <input class="form-check-input mt-1" type="radio" name="selectedCvId" value="${attachedCv.cvAttachmentsId}|upload" ${empty systemCvList && loop.first ? 'checked' : ''}>
                                                     <input type="hidden" class="cv-apply-type" value="attached_cv">
                                                     <span class="flex-grow-1">
+                                                        <c:set var="parts" value="${fn:split(attachedCv.url, '/')}" />
                                                         <span class="d-flex align-items-center gap-2 fw-semibold">
                                                             <i class="bi bi-paperclip text-primary"></i>
-                                                            CV upload
+                                                            ${parts[fn:length(parts)-1]}
                                                         </span>
-                                                        <span class="d-block text-muted small mt-1 text-break">${attachedCv.url}</span>
                                                     </span>
-                                                    <c:choose>
-                                                        <c:when test="${fn:startsWith(attachedCv.url, 'http')}">
-                                                            <a href="${attachedCv.url}" target="_blank" class="btn btn-sm btn-outline-primary rounded-pill" onclick="event.stopPropagation();">Xem</a>
-                                                        </c:when>
-                                                        <c:otherwise>
-                                                            <a href="${pageContext.request.contextPath}${attachedCv.url}" target="_blank" class="btn btn-sm btn-outline-primary rounded-pill" onclick="event.stopPropagation();">Xem</a>
-                                                        </c:otherwise>
-                                                    </c:choose>
+                                                    <a href="${pageContext.request.contextPath}/${attachedCv.url}" target="_blank" class="btn btn-sm btn-outline-primary rounded-pill" onclick="event.stopPropagation();">Xem </a>
                                                 </label>
                                             </c:forEach>
                                         </div>
@@ -569,7 +568,42 @@
             </div>
         </c:if>
 
-        <c:if test="${candidateHasPro and not empty job}">
+        <c:if test="${candidateLoggedIn and not candidateHasAiPreviewAccess and not empty job}">
+            <div class="modal fade candidate-ai-upgrade-modal"
+                 id="candidateAiPreviewUpgradeModal"
+                 tabindex="-1"
+                 aria-labelledby="candidateAiPreviewUpgradeModalLabel"
+                 aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content candidate-ai-upgrade-content">
+                        <div class="candidate-ai-upgrade-inner">
+                            <div class="candidate-ai-upgrade-top">
+                                <span class="candidate-ai-upgrade-icon" aria-hidden="true">
+                                    <i class="bi bi-gem"></i>
+                                </span>
+                                <button type="button"
+                                        class="btn-close candidate-ai-upgrade-close"
+                                        data-bs-dismiss="modal"
+                                        aria-label="Đóng"></button>
+                            </div>
+                            <h2 class="candidate-ai-upgrade-title"
+                                id="candidateAiPreviewUpgradeModalLabel">
+                                Nâng cấp gói
+                            </h2>
+                            <p class="candidate-ai-upgrade-description">
+                                AI Matching Preview yêu cầu Candidate sử dụng một gói nâng cấp còn hiệu lực. Hãy nâng cấp gói để sử dụng tính năng này.
+                            </p>
+                            <a href="${candidatePackagesUrl}"
+                               class="candidate-ai-upgrade-action">
+                                <span>Nâng cấp gói</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </c:if>
+
+        <c:if test="${candidateHasAiPreviewAccess and not empty job}">
             <div class="modal fade candidate-ai-modal"
                  id="candidateAiPreviewModal"
                  tabindex="-1"
@@ -793,15 +827,16 @@
                             </div>
 
                             <div class="candidate-ai-score-grid">
-                                <div><span>Kỹ năng kỹ thuật</span><strong id="candidateAiTechnicalScore">— / 45</strong></div>
-                                <div><span>Kinh nghiệm</span><strong id="candidateAiExperienceScore">— / 15</strong></div>
-                                <div><span>Dự án</span><strong id="candidateAiProjectScore">— / 15</strong></div>
-                                <div><span>Học vấn</span><strong id="candidateAiEducationScore">— / 10</strong></div>
-                                <div><span>Ngôn ngữ</span><strong id="candidateAiLanguageScore">— / 15</strong></div>
+                                <div><span>Kỹ năng kỹ thuật</span><strong id="candidateAiTechnicalScore">—</strong></div>
+                                <div><span>Kinh nghiệm</span><strong id="candidateAiExperienceScore">—</strong></div>
+                                <div><span>Dự án</span><strong id="candidateAiProjectScore">—</strong></div>
+                                <div><span>Học vấn</span><strong id="candidateAiEducationScore">—</strong></div>
+                                <div><span>Ngôn ngữ</span><strong id="candidateAiLanguageScore">—</strong></div>
                             </div>
 
                             <div class="candidate-ai-result-sections">
                                 <section data-candidate-result-row="skills"><h6>Kỹ năng phù hợp</h6><ul id="candidateAiMatchedSkills" class="candidate-ai-result-list"></ul></section>
+                                <section data-candidate-result-row="skills"><h6>Kỹ năng liên quan</h6><ul id="candidateAiRelatedSkills" class="candidate-ai-result-list"></ul></section>
                                 <section data-candidate-result-row="skills"><h6>Kỹ năng còn thiếu</h6><ul id="candidateAiMissingSkills" class="candidate-ai-result-list"></ul></section>
                                 <section data-candidate-result-row="evidence"><h6>Điểm mạnh</h6><ul id="candidateAiStrengths" class="candidate-ai-result-list"></ul></section>
                                 <section data-candidate-result-row="evidence"><h6>Điểm cần cải thiện</h6><ul id="candidateAiWeaknesses" class="candidate-ai-result-list"></ul></section>
@@ -837,6 +872,15 @@
 
         <script>
             function checkLoginAndApply() {
+
+                fetch('${pageContext.request.contextPath}/analytics/job-event', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8'},
+                    body: 'jobId=${job.jobId}&eventType=apply_click',
+                    keepalive: true
+                }).catch(function () {
+                    // Thống kê không được phép làm gián đoạn luồng ứng tuyển.
+                });
 
                 const isLoggedIn = ${sessionScope.user != null};
 
@@ -889,6 +933,25 @@
             function getCandidateBootstrapModal(modalId) {
                 const element = document.getElementById(modalId);
                 return element ? bootstrap.Modal.getOrCreateInstance(element) : null;
+            }
+
+            function handleCandidateAiPreviewClick() {
+                const button = document.getElementById(
+                        'candidateAiPreviewButton');
+                if (!button) {
+                    return;
+                }
+
+                if (button.dataset.canUsePreview === 'true') {
+                    openCandidateAiPreviewModal();
+                    return;
+                }
+
+                const upgradeModal = getCandidateBootstrapModal(
+                        'candidateAiPreviewUpgradeModal');
+                if (upgradeModal) {
+                    upgradeModal.show();
+                }
             }
 
             function openCandidateAiPreviewModal() {
@@ -1001,8 +1064,29 @@
             }
 
             function formatCandidateResultScore(value, maximum) {
+                const formatScoreNumber = number => {
+                    const parsed = Number(number);
+                    return Number.isFinite(parsed)
+                            ? parsed.toFixed(2).replace(/0$/, '') : '—';
+                };
                 return value !== null && value !== undefined
-                        ? value + ' / ' + maximum : '— / ' + maximum;
+                        ? formatScoreNumber(value) + ' / '
+                        + formatScoreNumber(maximum)
+                        : '— / ' + formatScoreNumber(maximum);
+            }
+
+            function setCandidateCriterionScore(elementId, value, weight,
+                    active) {
+                const element = document.getElementById(elementId);
+                if (!element) {
+                    return;
+                }
+                const visible = active !== false && Number(weight) > 0;
+                if (element.parentElement) {
+                    element.parentElement.hidden = !visible;
+                }
+                element.textContent = visible
+                        ? formatCandidateResultScore(value, weight) : '';
             }
 
             function getCandidateMatchScoreClass(value) {
@@ -1167,23 +1251,30 @@
                         data.jobTitle || (form ? form.dataset.jobName : null), '—');
                 setCandidateResultText('candidateAiResultTotalScore',
                         data.totalScore !== null && data.totalScore !== undefined
-                                ? data.totalScore + '%' : null, '—');
+                        ? data.totalScore + '%' : null, '—');
                 applyCandidateMatchScoreClass(data.totalScore);
-                setCandidateResultText('candidateAiTechnicalScore',
-                        formatCandidateResultScore(data.skillScore, 45), '— / 45');
-                setCandidateResultText('candidateAiExperienceScore',
-                        formatCandidateResultScore(data.experienceScore, 15), '— / 15');
-                setCandidateResultText('candidateAiProjectScore',
-                        formatCandidateResultScore(data.projectScore, 15), '— / 15');
-                setCandidateResultText('candidateAiEducationScore',
-                        formatCandidateResultScore(data.educationScore, 10), '— / 10');
-                setCandidateResultText('candidateAiLanguageScore',
-                        formatCandidateResultScore(data.languageScore, 15), '— / 15');
+                setCandidateCriterionScore('candidateAiTechnicalScore',
+                        data.skillScore, data.technicalWeight,
+                        data.technicalActive);
+                setCandidateCriterionScore('candidateAiExperienceScore',
+                        data.experienceScore, data.experienceWeight,
+                        data.experienceActive);
+                setCandidateCriterionScore('candidateAiProjectScore',
+                        data.projectScore, data.projectWeight,
+                        data.projectActive);
+                setCandidateCriterionScore('candidateAiEducationScore',
+                        data.educationScore, data.educationWeight,
+                        data.educationActive);
+                setCandidateCriterionScore('candidateAiLanguageScore',
+                        data.languageScore, data.languageWeight,
+                        data.languageActive);
 
                 renderCandidateSkillGroups('candidateAiMatchedSkills',
                         data.matchedTechnicalSkills, data.matchedLanguageSkills,
                         'Kỹ năng kỹ thuật phù hợp', 'Ngôn ngữ phù hợp',
                         'Chưa phát hiện kỹ năng phù hợp.');
+                renderCandidateResultList('candidateAiRelatedSkills',
+                        data.relatedSkillItems);
                 if (Array.isArray(data.missingSkillItems)) {
                     renderCandidateResultList('candidateAiMissingSkills',
                             data.missingSkillItems);
@@ -1303,8 +1394,8 @@
                 } catch (error) {
                     setCandidatePreviewFeedback(
                             error && error.message
-                                    ? error.message
-                                    : 'Không thể phân tích CV lúc này.',
+                            ? error.message
+                            : 'Không thể phân tích CV lúc này.',
                             'error');
                 } finally {
                     isCandidatePreviewMatching = false;

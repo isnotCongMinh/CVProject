@@ -381,6 +381,7 @@
                                             </c:forEach>
 
                                             <option value="${s.skillId}"
+                                                    data-category-type="${s.categoryType}"
                                                     <c:if test="${checked}">
                                                         selected="selected"
                                                     </c:if>>
@@ -390,6 +391,19 @@
                                         </c:forEach>
 
                                     </select>
+                                    <div class="p-3 mt-3 bg-light rounded-3 border" id="matchingImportancePanel">
+                                        <div class="fw-semibold text-primary mb-1">
+                                            <i class="bi bi-sliders me-1"></i>Tiêu chí AI Matching
+                                        </div>
+                                        <small class="text-muted d-block mb-3">Tiêu chí quan trọng sẽ có trọng số cao hơn và được đánh giá nghiêm ngặt hơn.</small>
+                                        <div class="row g-2">
+                                            <div class="col-md-6"><div class="form-check"><input class="form-check-input matching-importance" type="checkbox" id="technicalImportant" name="technical_important" ${job.technicalImportant ? 'checked' : ''}><label class="form-check-label" for="technicalImportant" title="Chỉ bật khi có kỹ năng kỹ thuật yêu cầu">Kỹ năng kỹ thuật là tiêu chí quan trọng</label></div></div>
+                                            <div class="col-md-6"><div class="form-check"><input class="form-check-input matching-importance" type="checkbox" id="experienceImportant" name="experience_important" ${job.experienceImportant ? 'checked' : ''}><label class="form-check-label" for="experienceImportant">Kinh nghiệm là tiêu chí quan trọng</label></div></div>
+                                            <div class="col-md-6"><div class="form-check"><input class="form-check-input matching-importance" type="checkbox" id="projectImportant" name="project_important" ${job.projectImportant ? 'checked' : ''}><label class="form-check-label" for="projectImportant" title="Dựa trên yêu cầu kỹ thuật hoặc nội dung dự án trong JD">Kinh nghiệm dự án là tiêu chí quan trọng</label></div></div>
+                                            <div class="col-md-6"><div class="form-check"><input class="form-check-input matching-importance" type="checkbox" id="educationImportant" name="education_important" ${job.educationImportant ? 'checked' : ''}><label class="form-check-label" for="educationImportant" title="Chỉ bật khi JD có yêu cầu học vấn hoặc chuyên ngành">Học vấn là tiêu chí quan trọng</label></div></div>
+                                            <div class="col-md-6"><div class="form-check"><input class="form-check-input matching-importance" type="checkbox" id="languageImportant" name="language_important" ${job.languageImportant ? 'checked' : ''}><label class="form-check-label" for="languageImportant" title="Chỉ bật khi có yêu cầu ngoại ngữ">Ngoại ngữ là tiêu chí quan trọng</label></div></div>
+                                        </div>
+                                    </div>
                                     <div class="form-section-title mt-5"><i class="bi bi-wallet2 me-2"></i>Lương & Kinh nghiệm</div>
                                     <div class="row g-4 mb-4">
 
@@ -797,12 +811,56 @@
         </script>
         <script src="https://cdn.jsdelivr.net/npm/tom-select/dist/js/tom-select.complete.min.js"></script>
         <script>
-            new TomSelect("#skills", {
+            const skillsTomSelect = new TomSelect("#skills", {
                 plugins: ['remove_button'],
                 create: false,
                 maxItems: null,
                 placeholder: "Tìm và chọn kỹ năng..."
             });
+
+            function normalizeMatchingRequirement(value) {
+                return (value || '').normalize('NFD')
+                        .replace(/[\u0300-\u036f]/g, '').toLowerCase();
+            }
+
+            function syncMatchingImportanceCheckboxes() {
+                const skillSelect = document.getElementById('skills');
+                const selectedTypes = Array.from(skillSelect.selectedOptions)
+                        .map(option => (option.dataset.categoryType || 'TECHNICAL').toUpperCase());
+                const experience = document.querySelector('input[name="experience"]:checked');
+                const description = document.querySelector('textarea[name="description"]');
+                const requirements = document.querySelector('textarea[name="requirements"]');
+                const requirementText = normalizeMatchingRequirement(
+                        (description ? description.value : '') + ' '
+                        + (requirements ? requirements.value : ''));
+                const hasTechnical = selectedTypes.includes('TECHNICAL');
+                const hasLanguage = selectedTypes.includes('LANGUAGE')
+                        || /(english|japanese|jlpt|toeic|ielts|ngoai ngu|tieng anh|tieng nhat)/.test(requirementText);
+                const hasProject = hasTechnical
+                        || /(project|portfolio|hands-on|hands on|practical experience|du an|san pham thuc te|kinh nghiem thuc hanh|brse|business analyst)/.test(requirementText);
+                const hasEducation = /(education|degree|bachelor|university|college|hoc van|bang cap|tot nghiep|dai hoc|cao dang|chuyen nganh)/.test(requirementText);
+                const hasExperience = experience
+                        && experience.value !== 'NO_EXPERIENCE';
+
+                function setActive(id, active) {
+                    const checkbox = document.getElementById(id);
+                    checkbox.disabled = !active;
+                    if (!active) {
+                        checkbox.checked = false;
+                    }
+                }
+                setActive('technicalImportant', hasTechnical);
+                setActive('experienceImportant', hasExperience);
+                setActive('projectImportant', hasProject);
+                setActive('educationImportant', hasEducation);
+                setActive('languageImportant', hasLanguage);
+            }
+
+            skillsTomSelect.on('change', syncMatchingImportanceCheckboxes);
+            document.querySelectorAll('input[name="experience"], textarea[name="description"], textarea[name="requirements"]')
+                    .forEach(element => element.addEventListener(
+                        'input', syncMatchingImportanceCheckboxes));
+            syncMatchingImportanceCheckboxes();
         </script>
 
     </body>

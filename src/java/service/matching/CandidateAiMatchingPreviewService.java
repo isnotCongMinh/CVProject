@@ -28,6 +28,7 @@ import model.cv.Cv;
 import model.cv.CvAttachment;
 import model.cvapply.CvApply;
 import service.matching.extraction.AiCvExtractionService;
+import service.matching.semantic.SemanticSkillMatchingException;
 import utils.AiMatchingDisplayTextFormatter;
 import utils.CandidateAiMatchingDisplayTextFormatter;
 import utils.CvFileResourceResolver;
@@ -58,6 +59,8 @@ public class CandidateAiMatchingPreviewService {
             = "Dịch vụ AI đang bận. Vui lòng thử lại sau.";
     private static final String AI_TIMEOUT_MESSAGE
             = "Quá trình phân tích mất nhiều thời gian hơn dự kiến. Vui lòng thử lại.";
+    private static final String JOB_CONFIGURATION_MESSAGE
+            = "Tin tuyển dụng chưa có tiêu chí đánh giá cho AI Matching.";
 
     private static final String TECHNICAL_MATCHED_PREFIX
             = "Technical matched skills:";
@@ -103,12 +106,17 @@ public class CandidateAiMatchingPreviewService {
 
         List<Skill> jobSkills = skillDAO.getJobSkills(jobId);
         List<Skill> cvSkills = skillDAO.getListSkillByCvId(cvId);
-        CvMatchResult matchResult = CvMatchingService.matchSystemCv(
-                context.job, cv, jobSkills, cvSkills,
-                workExperienceDAO.getListWorkExperienceByCvId(cvId),
-                projectDAO.getListProjectByCvId(cvId),
-                educationDAO.getListEducationByCvId(cvId),
-                certificateDAO.getListCertificateByCvId(cvId));
+        final CvMatchResult matchResult;
+        try {
+            matchResult = CvMatchingService.matchSystemCv(
+                    context.job, cv, jobSkills, cvSkills,
+                    workExperienceDAO.getListWorkExperienceByCvId(cvId),
+                    projectDAO.getListProjectByCvId(cvId),
+                    educationDAO.getListEducationByCvId(cvId),
+                    certificateDAO.getListCertificateByCvId(cvId));
+        } catch (SemanticSkillMatchingException e) {
+            throw mapAiFailure(e);
+        }
 
         return new PreviewResult(SOURCE_SYSTEM_CV, cv.getCvId(),
                 cv.getFullName(), context.job, matchResult);
@@ -184,6 +192,8 @@ public class CandidateAiMatchingPreviewService {
                     context.job, transientCv, jobSkills, extractedData);
             return new PreviewResult(sourceType, responseCvId,
                     fileName, context.job, result);
+        } catch (SemanticSkillMatchingException e) {
+            throw mapAiFailure(e);
         } catch (IllegalArgumentException e) {
             throw fileError("unreadable_file", UNREADABLE_FILE_MESSAGE, e);
         }
@@ -218,6 +228,13 @@ public class CandidateAiMatchingPreviewService {
     private PreviewOperationException mapAiFailure(Exception exception) {
         String details = collectExceptionText(exception)
                 .toLowerCase(Locale.ROOT);
+        if (exception instanceof SemanticSkillMatchingException
+                || details.contains("semantic skill")) {
+            return new PreviewOperationException(503,
+                    "semantic_skill_unavailable",
+                    SemanticSkillMatchingException.PUBLIC_MESSAGE,
+                    exception);
+        }
         if (details.contains("timeout")
                 || details.contains("timed out")) {
             return new PreviewOperationException(504, "ai_timeout",
@@ -264,6 +281,14 @@ public class CandidateAiMatchingPreviewService {
         if (job == null) {
             throw new PreviewNotFoundException(
                     "Không tìm thấy tin tuyển dụng.");
+        }
+        try {
+            JobMatchingCriteria.requireAnyActive(job,
+                    skillDAO.getJobSkills(jobId));
+        } catch (IllegalArgumentException e) {
+            throw new PreviewOperationException(400,
+                    "job_matching_not_configured",
+                    JOB_CONFIGURATION_MESSAGE, e);
         }
         return new PreviewContext(candidate, job);
     }
@@ -318,11 +343,22 @@ public class CandidateAiMatchingPreviewService {
         private final Double projectScore;
         private final Double educationScore;
         private final Double languageScore;
+        private final double technicalWeight;
+        private final double experienceWeight;
+        private final double projectWeight;
+        private final double educationWeight;
+        private final double languageWeight;
+        private final boolean technicalActive;
+        private final boolean experienceActive;
+        private final boolean projectActive;
+        private final boolean educationActive;
+        private final boolean languageActive;
         private final List<String> matchedTechnicalSkills;
         private final List<String> matchedLanguageSkills;
         private final List<String> missingTechnicalSkills;
         private final List<String> missingLanguageSkills;
         private final List<String> missingSkillItems;
+        private final List<String> relatedSkillItems;
         private final List<String> strengths;
         private final List<String> weaknesses;
         private final String comment;
@@ -341,6 +377,16 @@ public class CandidateAiMatchingPreviewService {
             projectScore = result.getProjectScore();
             educationScore = result.getEducationScore();
             languageScore = result.getLanguageScore();
+            technicalWeight = result.getTechnicalWeight();
+            experienceWeight = result.getExperienceWeight();
+            projectWeight = result.getProjectWeight();
+            educationWeight = result.getEducationWeight();
+            languageWeight = result.getLanguageWeight();
+            technicalActive = result.isTechnicalActive();
+            experienceActive = result.isExperienceActive();
+            projectActive = result.isProjectActive();
+            educationActive = result.isEducationActive();
+            languageActive = result.isLanguageActive();
             matchedTechnicalSkills = extractSkillGroup(
                     result.getMatchedSkills(), TECHNICAL_MATCHED_PREFIX);
             matchedLanguageSkills = extractSkillGroup(
@@ -352,6 +398,8 @@ public class CandidateAiMatchingPreviewService {
             missingSkillItems = CandidateAiMatchingDisplayTextFormatter
                     .formatMissingSkillItems(missingTechnicalSkills,
                             missingLanguageSkills);
+            relatedSkillItems = CandidateAiMatchingDisplayTextFormatter
+                    .formatRelatedSkillItems(result);
             strengths = CandidateAiMatchingDisplayTextFormatter
                     .formatStrengthItems(result, matchedTechnicalSkills,
                             matchedLanguageSkills);
