@@ -1,7 +1,7 @@
 package model;
 
 import enums.CompanyStatus;
-
+import java.time.format.DateTimeFormatter;
 import java.time.LocalDateTime;
 
 public class Company {
@@ -67,7 +67,16 @@ public class Company {
         this.registrationCertificate = registrationCertificateUrl;
     }
 
-    
+    public String getFormattedCreatedAt() {
+    if (createdAt == null) {
+        return "";
+    }
+
+    DateTimeFormatter formatter
+            = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+
+    return createdAt.format(formatter);
+}
     
     public String getRejectReason() {
         return rejectReason;
