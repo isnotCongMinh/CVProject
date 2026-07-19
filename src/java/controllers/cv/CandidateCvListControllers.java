@@ -9,6 +9,7 @@ import dal.cv.EducationDAO;
 import dal.cv.ProjectDAO;
 import dal.cv.ReferenceDAO;
 import dal.cv.WorkExperienceDAO;
+import dal.matching.CandidateAiUsageDAO;
 import dal.skill.SkillDAO;
 import enums.CvStatus;
 import java.io.IOException;
@@ -44,6 +45,7 @@ public class CandidateCvListControllers extends HttpServlet {
             ReferenceDAO referenceDAO = new ReferenceDAO();
             WorkExperienceDAO workExperienceDAO = new WorkExperienceDAO();
             SkillDAO skillDAO = new SkillDAO();
+            CandidateAiUsageDAO aiUsage = new CandidateAiUsageDAO();
 
             User user = (User) request.getSession().getAttribute("user");
             if (user == null || !user.getRole().getValue().equalsIgnoreCase("candidate")) {
@@ -64,6 +66,7 @@ public class CandidateCvListControllers extends HttpServlet {
                     referenceDAO.deleteByCvId(id);
                     workExperienceDAO.deleteByCvId(id);
                     skillDAO.deleteCvSkillByCvId(id);
+                    aiUsage.deleteCandidateAIUsageByCvId(id);
                     cvDAO.deleteByCvId(id);
 
                     request.setAttribute("type", "success");

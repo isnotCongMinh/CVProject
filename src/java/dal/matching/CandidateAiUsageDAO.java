@@ -83,5 +83,21 @@ public class CandidateAiUsageDAO extends DBContext{
         }
     }
     
-    
+    public void deleteCandidateAIUsageByCvId(String id) {
+        try {
+            String sql = """
+                    delete from tb_candidate_ai_usage where cv_id = ?
+                    """;
+            int index = 1;
+            PreparedStatement ps = this.connection.prepareStatement(sql);
+            ps.setString(index++, id);
+            ps.execute();
+            ps.close();
+
+        } catch (Exception e) {
+            System.err.println("Error at: " + e.getMessage());
+            e.printStackTrace();
+            throw new IllegalArgumentException("Hệ thống lỗi vui lòng thực hiện sau.");
+        }
+    }
 }
