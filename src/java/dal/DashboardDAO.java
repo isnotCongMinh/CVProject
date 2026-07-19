@@ -17,8 +17,7 @@ public class DashboardDAO extends DBContext {
             FROM tb_users
         """;
 
-        try (PreparedStatement ps = connection.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
+        try (PreparedStatement ps = connection.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
 
             if (rs.next()) {
                 return rs.getInt(1);
@@ -37,8 +36,7 @@ public class DashboardDAO extends DBContext {
             FROM tb_companies
         """;
 
-        try (PreparedStatement ps = connection.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
+        try (PreparedStatement ps = connection.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
 
             if (rs.next()) {
                 return rs.getInt(1);
@@ -81,8 +79,7 @@ public class DashboardDAO extends DBContext {
             FROM tb_jobs
         """;
 
-        try (PreparedStatement ps = connection.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
+        try (PreparedStatement ps = connection.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
 
             if (rs.next()) {
                 return rs.getInt(1);
@@ -125,8 +122,7 @@ public class DashboardDAO extends DBContext {
             FROM tb_posts
         """;
 
-        try (PreparedStatement ps = connection.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
+        try (PreparedStatement ps = connection.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
 
             if (rs.next()) {
                 return rs.getInt(1);
@@ -274,72 +270,70 @@ public class DashboardDAO extends DBContext {
 
         return list;
     }
+
     public int countAllPackages() {
-    String sql = """
+        String sql = """
         SELECT COUNT(*)
         FROM tb_ai_packages
     """;
 
-    try (PreparedStatement ps = connection.prepareStatement(sql);
-         ResultSet rs = ps.executeQuery()) {
+        try (PreparedStatement ps = connection.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
 
-        if (rs.next()) {
-            return rs.getInt(1);
+            if (rs.next()) {
+                return rs.getInt(1);
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
         }
 
-    } catch (Exception e) {
-        e.printStackTrace();
+        return 0;
     }
 
-    return 0;
-}
-
-public int countSuccessfulPayments() {
-    String sql = """
+    public int countSuccessfulPayments() {
+        String sql = """
         SELECT COUNT(*)
         FROM tb_payments
         WHERE UPPER(status) = 'SUCCESS'
     """;
 
-    try (PreparedStatement ps = connection.prepareStatement(sql);
-         ResultSet rs = ps.executeQuery()) {
+        try (PreparedStatement ps = connection.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
 
-        if (rs.next()) {
-            return rs.getInt(1);
+            if (rs.next()) {
+                return rs.getInt(1);
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
         }
 
-    } catch (Exception e) {
-        e.printStackTrace();
+        return 0;
     }
 
-    return 0;
-}
-
-public double getTotalPaymentRevenue() {
-    String sql = """
+    public double getTotalPaymentRevenue() {
+        String sql = """
         SELECT COALESCE(SUM(amount), 0)
         FROM tb_payments
         WHERE UPPER(status) = 'SUCCESS'
     """;
 
-    try (PreparedStatement ps = connection.prepareStatement(sql);
-         ResultSet rs = ps.executeQuery()) {
+        try (PreparedStatement ps = connection.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
 
-        if (rs.next()) {
-            return rs.getDouble(1);
+            if (rs.next()) {
+                return rs.getDouble(1);
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
         }
 
-    } catch (Exception e) {
-        e.printStackTrace();
+        return 0;
     }
 
-    return 0;
-}
+    public List<Map<String, Object>> getRevenueByPackageGroup() {
+        List<Map<String, Object>> list = new ArrayList<>();
 
-public List<Map<String, Object>> getRevenueByPackageGroup() {
-    List<Map<String, Object>> list = new ArrayList<>();
-
-    String sql = """
+        String sql = """
         SELECT
             COALESCE(ap.package_group, ap.features, 'UNKNOWN') AS group_name,
             COUNT(p.payment_id) AS purchase_count,
@@ -352,30 +346,29 @@ public List<Map<String, Object>> getRevenueByPackageGroup() {
         ORDER BY revenue DESC
     """;
 
-    try (PreparedStatement ps = connection.prepareStatement(sql);
-         ResultSet rs = ps.executeQuery()) {
+        try (PreparedStatement ps = connection.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
 
-        while (rs.next()) {
-            Map<String, Object> item = new HashMap<>();
+            while (rs.next()) {
+                Map<String, Object> item = new HashMap<>();
 
-            item.put("groupName", rs.getString("group_name"));
-            item.put("purchaseCount", rs.getInt("purchase_count"));
-            item.put("revenue", rs.getDouble("revenue"));
+                item.put("groupName", rs.getString("group_name"));
+                item.put("purchaseCount", rs.getInt("purchase_count"));
+                item.put("revenue", rs.getDouble("revenue"));
 
-            list.add(item);
+                list.add(item);
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
         }
 
-    } catch (Exception e) {
-        e.printStackTrace();
+        return list;
     }
 
-    return list;
-}
+    public List<Map<String, Object>> getTopPackagePurchases(int limit) {
+        List<Map<String, Object>> list = new ArrayList<>();
 
-public List<Map<String, Object>> getTopPackagePurchases(int limit) {
-    List<Map<String, Object>> list = new ArrayList<>();
-
-    String sql = """
+        String sql = """
         SELECT TOP (?)
             ap.package_id,
             ap.name AS package_name,
@@ -395,29 +388,29 @@ public List<Map<String, Object>> getTopPackagePurchases(int limit) {
         ORDER BY purchase_count DESC, revenue DESC
     """;
 
-    try (PreparedStatement ps = connection.prepareStatement(sql)) {
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
 
-        ps.setInt(1, limit);
+            ps.setInt(1, limit);
 
-        try (ResultSet rs = ps.executeQuery()) {
-            while (rs.next()) {
-                Map<String, Object> item = new HashMap<>();
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    Map<String, Object> item = new HashMap<>();
 
-                item.put("packageId", rs.getString("package_id"));
-                item.put("packageName", rs.getString("package_name"));
-                item.put("features", rs.getString("features"));
-                item.put("packageGroup", rs.getString("package_group"));
-                item.put("purchaseCount", rs.getInt("purchase_count"));
-                item.put("revenue", rs.getDouble("revenue"));
+                    item.put("packageId", rs.getString("package_id"));
+                    item.put("packageName", rs.getString("package_name"));
+                    item.put("features", rs.getString("features"));
+                    item.put("packageGroup", rs.getString("package_group"));
+                    item.put("purchaseCount", rs.getInt("purchase_count"));
+                    item.put("revenue", rs.getDouble("revenue"));
 
-                list.add(item);
+                    list.add(item);
+                }
             }
+
+        } catch (Exception e) {
+            e.printStackTrace();
         }
 
-    } catch (Exception e) {
-        e.printStackTrace();
+        return list;
     }
-
-    return list;
-}
 }
