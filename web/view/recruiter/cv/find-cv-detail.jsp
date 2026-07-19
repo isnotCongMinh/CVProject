@@ -141,9 +141,12 @@
                                 <a href="${pageContext.request.contextPath}/recruiter/find-cv" class="btn btn-outline-secondary rounded-pill">
                                     <i class="bi bi-arrow-left me-1"></i> Quay lại
                                 </a>
+                                <button id="downloadBtn" type="button" class="btn btn-primary" onclick="downloadPDF()">
+                                    Download CV
+                                </button>
                             </div>
 
-                            <div class="row g-4">
+                            <div class="row g-4" id="pdf-content">
                                 <div class="col-lg-4">
                                     <div class="card cv-card shadow-sm mb-4">
                                         <div class="card-body text-center p-4">
@@ -318,5 +321,46 @@
 
         <%@ include file="./../../public/notify.jsp" %>
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+        <script>
+                                    function downloadPDF() {
+                                        const element = document.getElementById('pdf-content');
+                                        const button = document.getElementById('downloadBtn');
+
+                                        if (!element) {
+                                            alert('Không tìm thấy nội dung để tải PDF.');
+                                            return;
+                                        }
+
+                                        if (typeof html2pdf === 'undefined') {
+                                            alert('Thư viện tạo PDF chưa tải xong. Vui lòng thử lại.');
+                                            return;
+                                        }
+
+                                        button.disabled = true;
+                                        button.textContent = 'Đang tạo PDF...';
+
+                                        const opt = {
+                                            margin: 0.35,
+                                            filename: '${cv.fullName}-${cv.expectedJobTitle}.pdf',
+                                            image: {type: 'jpeg', quality: 0.98},
+                                            html2canvas: {
+                                                scale: 2,
+                                                useCORS: true,
+                                                backgroundColor: '#ffffff'
+                                            },
+                                            jsPDF: {
+                                                unit: 'in',
+                                                format: 'a4',
+                                                orientation: 'portrait'
+                                            }
+                                        };
+
+                                        html2pdf().set(opt).from(element).save().finally(() => {
+                                            button.disabled = false;
+                                            button.textContent = 'Download CV';
+                                        });
+                                    }
+        </script>
     </body>
 </html>
