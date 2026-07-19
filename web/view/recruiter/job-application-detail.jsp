@@ -315,26 +315,26 @@
                                         </c:when>
                                         <c:otherwise>
                                             <div class="job-application-ai-breakdown">
-                                                <div>
+                                                <c:if test="${matchResult.technicalActive}"><div>
                                                     <span>Kỹ năng kỹ thuật</span>
-                                                    <strong><fmt:formatNumber value="${matchResult.skillScore}" maxFractionDigits="1" /> / 45</strong>
-                                                </div>
-                                                <div>
+                                                    <strong><fmt:formatNumber value="${matchResult.skillScore}" minFractionDigits="1" maxFractionDigits="2" /> / <fmt:formatNumber value="${matchResult.technicalWeight}" minFractionDigits="1" maxFractionDigits="2" /></strong>
+                                                </div></c:if>
+                                                <c:if test="${matchResult.experienceActive}"><div>
                                                     <span>Kinh nghiệm</span>
-                                                    <strong><fmt:formatNumber value="${matchResult.experienceScore}" maxFractionDigits="1" /> / 15</strong>
-                                                </div>
-                                                <div>
+                                                    <strong><fmt:formatNumber value="${matchResult.experienceScore}" minFractionDigits="1" maxFractionDigits="2" /> / <fmt:formatNumber value="${matchResult.experienceWeight}" minFractionDigits="1" maxFractionDigits="2" /></strong>
+                                                </div></c:if>
+                                                <c:if test="${matchResult.projectActive}"><div>
                                                     <span>Dự án</span>
-                                                    <strong><fmt:formatNumber value="${matchResult.projectScore}" maxFractionDigits="1" /> / 15</strong>
-                                                </div>
-                                                <div>
+                                                    <strong><fmt:formatNumber value="${matchResult.projectScore}" minFractionDigits="1" maxFractionDigits="2" /> / <fmt:formatNumber value="${matchResult.projectWeight}" minFractionDigits="1" maxFractionDigits="2" /></strong>
+                                                </div></c:if>
+                                                <c:if test="${matchResult.educationActive}"><div>
                                                     <span>Học vấn</span>
-                                                    <strong><fmt:formatNumber value="${matchResult.educationScore}" maxFractionDigits="1" /> / 10</strong>
-                                                </div>
-                                                <div>
+                                                    <strong><fmt:formatNumber value="${matchResult.educationScore}" minFractionDigits="1" maxFractionDigits="2" /> / <fmt:formatNumber value="${matchResult.educationWeight}" minFractionDigits="1" maxFractionDigits="2" /></strong>
+                                                </div></c:if>
+                                                <c:if test="${matchResult.languageActive}"><div>
                                                     <span>Ngôn ngữ</span>
-                                                    <strong><fmt:formatNumber value="${matchResult.languageScore}" maxFractionDigits="1" /> / 15</strong>
-                                                </div>
+                                                    <strong><fmt:formatNumber value="${matchResult.languageScore}" minFractionDigits="1" maxFractionDigits="2" /> / <fmt:formatNumber value="${matchResult.languageWeight}" minFractionDigits="1" maxFractionDigits="2" /></strong>
+                                                </div></c:if>
                                             </div>
 
                                             <div class="job-application-ai-details">
@@ -349,6 +349,16 @@
                                                         </c:forEach>
                                                     </ul>
                                                 </div>
+                                                <c:if test="${not empty displayRelatedSkillItems}">
+                                                    <div>
+                                                        <h3>Kỹ năng liên quan</h3>
+                                                        <ul class="job-application-ai-list">
+                                                            <c:forEach items="${displayRelatedSkillItems}" var="relatedSkillItem">
+                                                                <li><c:out value="${relatedSkillItem}" /></li>
+                                                            </c:forEach>
+                                                        </ul>
+                                                    </div>
+                                                </c:if>
                                                 <div>
                                                     <h3>Kỹ năng còn thiếu</h3>
                                                     <ul class="job-application-ai-list">
@@ -429,26 +439,26 @@
                                     </c:when>
                                     <c:otherwise>
                                         <div class="job-application-ai-breakdown">
-                                            <div>
+                                            <c:if test="${matchResult.technicalActive}"><div>
                                                 <span>Kỹ năng kỹ thuật</span>
-                                                <strong><fmt:formatNumber value="${matchResult.skillScore}" maxFractionDigits="1" /> / 45</strong>
-                                            </div>
-                                            <div>
+                                                <strong><fmt:formatNumber value="${matchResult.skillScore}" minFractionDigits="1" maxFractionDigits="2" /> / <fmt:formatNumber value="${matchResult.technicalWeight}" minFractionDigits="1" maxFractionDigits="2" /></strong>
+                                            </div></c:if>
+                                            <c:if test="${matchResult.experienceActive}"><div>
                                                 <span>Kinh nghiệm</span>
-                                                <strong><fmt:formatNumber value="${matchResult.experienceScore}" maxFractionDigits="1" /> / 15</strong>
-                                            </div>
-                                            <div>
+                                                <strong><fmt:formatNumber value="${matchResult.experienceScore}" minFractionDigits="1" maxFractionDigits="2" /> / <fmt:formatNumber value="${matchResult.experienceWeight}" minFractionDigits="1" maxFractionDigits="2" /></strong>
+                                            </div></c:if>
+                                            <c:if test="${matchResult.projectActive}"><div>
                                                 <span>Dự án</span>
-                                                <strong><fmt:formatNumber value="${matchResult.projectScore}" maxFractionDigits="1" /> / 15</strong>
-                                            </div>
-                                            <div>
+                                                <strong><fmt:formatNumber value="${matchResult.projectScore}" minFractionDigits="1" maxFractionDigits="2" /> / <fmt:formatNumber value="${matchResult.projectWeight}" minFractionDigits="1" maxFractionDigits="2" /></strong>
+                                            </div></c:if>
+                                            <c:if test="${matchResult.educationActive}"><div>
                                                 <span>Học vấn</span>
-                                                <strong><fmt:formatNumber value="${matchResult.educationScore}" maxFractionDigits="1" /> / 10</strong>
-                                            </div>
-                                            <div>
+                                                <strong><fmt:formatNumber value="${matchResult.educationScore}" minFractionDigits="1" maxFractionDigits="2" /> / <fmt:formatNumber value="${matchResult.educationWeight}" minFractionDigits="1" maxFractionDigits="2" /></strong>
+                                            </div></c:if>
+                                            <c:if test="${matchResult.languageActive}"><div>
                                                 <span>Ngôn ngữ</span>
-                                                <strong><fmt:formatNumber value="${matchResult.languageScore}" maxFractionDigits="1" /> / 15</strong>
-                                            </div>
+                                                <strong><fmt:formatNumber value="${matchResult.languageScore}" minFractionDigits="1" maxFractionDigits="2" /> / <fmt:formatNumber value="${matchResult.languageWeight}" minFractionDigits="1" maxFractionDigits="2" /></strong>
+                                            </div></c:if>
                                         </div>
 
                                         <div class="job-application-ai-details">
@@ -463,6 +473,16 @@
                                                     </c:forEach>
                                                 </ul>
                                             </div>
+                                            <c:if test="${not empty displayRelatedSkillItems}">
+                                                <div>
+                                                    <h3>Kỹ năng liên quan</h3>
+                                                    <ul class="job-application-ai-list">
+                                                        <c:forEach items="${displayRelatedSkillItems}" var="relatedSkillItem">
+                                                            <li><c:out value="${relatedSkillItem}" /></li>
+                                                        </c:forEach>
+                                                    </ul>
+                                                </div>
+                                            </c:if>
                                             <div>
                                                 <h3>Kỹ năng còn thiếu</h3>
                                                 <ul class="job-application-ai-list">

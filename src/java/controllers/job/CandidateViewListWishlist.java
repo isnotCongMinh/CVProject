@@ -2,6 +2,7 @@ package controllers.job;
 
 import dal.NotificationDAO;
 import dal.job.JobDAO;
+import dal.job.JobAnalyticsDAO;
 import dal.wishlist.WishListDAO;
 import java.io.IOException;
 
@@ -11,14 +12,19 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.util.List;
+import enums.NotificationType;
 import model.Job;
 import model.User;
+import service.NotificationService;
+import utils.NotificationRoutes;
+import utils.JobAnalyticsUtils;
 
 @WebServlet(urlPatterns = {"/saved-jobs"})
 public class CandidateViewListWishlist extends HttpServlet {
     
     private final String URL_FE = "/view/candidate/view-list-wishlist.jsp";
     private final NotificationDAO notificationDAO = new NotificationDAO();
+    private final NotificationService notificationService = new NotificationService();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
@@ -49,6 +55,7 @@ public class CandidateViewListWishlist extends HttpServlet {
             int totalJobs = jobDao.countJobsWishlist(user.getUserId());
             int totalPages = (int) Math.ceil((double) totalJobs / pageSize);
             List<Job> jobs = jobDao.getAllJobsWishlist(user.getUserId(),"created_at", page, pageSize);
+            trackImpressions(request, jobs);
             notifyUnavailableSavedJobs(user);
             
             request.setAttribute("user", user);
@@ -108,19 +115,28 @@ public class CandidateViewListWishlist extends HttpServlet {
         }
     }
 
+    private void trackImpressions(HttpServletRequest request, List<Job> jobs) {
+        try {
+            new JobAnalyticsDAO().recordImpressions(
+                    jobs, JobAnalyticsUtils.getVisitorKey(request));
+        } catch (IllegalArgumentException e) {
+            System.err.println("Job analytics error: " + e.getMessage());
+        }
+    }
+
     private void notifyUnavailableSavedJobs(User user) {
         WishListDAO wishListDAO = new WishListDAO();
         List<Job> unavailableJobs = wishListDAO.getUnavailableSavedJobs(user.getUserId());
         for (Job job : unavailableJobs) {
-            String actionUrl = "/saved-jobs?jobId=" + job.getJobId();
+            String actionUrl = NotificationRoutes.savedJobs(job.getJobId());
             if (notificationDAO.existsByUserIdAndTypeAndActionUrl(
-                    user.getUserId(), "JOB_SAVED_EXPIRED", actionUrl)) {
+                    user.getUserId(), NotificationType.JOB_SAVED_EXPIRED.name(), actionUrl)) {
                 continue;
             }
-            notificationDAO.createNotification(
+            notificationService.send(
                     user.getUserId(),
                     null,
-                    "JOB_SAVED_EXPIRED",
+                    NotificationType.JOB_SAVED_EXPIRED,
                     "Tin da luu khong con kha dung",
                     "Tin \"" + job.getTitle() + "\" trong wishlist da het han hoac bi xoa.",
                     actionUrl

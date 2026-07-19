@@ -2,6 +2,7 @@ package controllers.homepage;
 
 import dal.company.CompanyDAO;
 import dal.job.JobDAO;
+import dal.job.JobAnalyticsDAO;
 import dal.jobcategory.JobCategoryDAO;
 import enums.JobStatus;
 import java.io.IOException;
@@ -14,6 +15,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.util.List;
 import model.Job;
 import model.JobCategory;
+import utils.JobAnalyticsUtils;
 
 @WebServlet(urlPatterns = {"/home"})
 public class HomeController extends HttpServlet {
@@ -31,6 +33,7 @@ public class HomeController extends HttpServlet {
             CompanyDAO companyDAO = new CompanyDAO();
             
             List<Job> jobs = jobDao.getAllJobs("", JobStatus.APPROVE.getValue(), "created_at", 1, 9, "");
+            trackImpressions(request, jobs);
             request.setAttribute("jobs", jobs);
             request.setAttribute("companyDAO", companyDAO);
         } catch (Exception e) {
@@ -53,6 +56,15 @@ public class HomeController extends HttpServlet {
             request.setAttribute("mess", "Hệ thống lỗi, vui lòng thử lại sau.");
         } finally {
             request.getRequestDispatcher(URL_FE).forward(request, response);
+        }
+    }
+
+    private void trackImpressions(HttpServletRequest request, List<Job> jobs) {
+        try {
+            new JobAnalyticsDAO().recordImpressions(
+                    jobs, JobAnalyticsUtils.getVisitorKey(request));
+        } catch (IllegalArgumentException e) {
+            System.err.println("Job analytics error: " + e.getMessage());
         }
     }
 }

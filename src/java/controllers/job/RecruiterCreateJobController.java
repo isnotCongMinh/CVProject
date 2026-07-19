@@ -13,6 +13,7 @@ import enums.JobExperience;
 import enums.JobLevel;
 import enums.JobSalary;
 import enums.JobStatus;
+import enums.NotificationType;
 import java.io.IOException;
 import java.io.PrintWriter;
 import jakarta.servlet.ServletException;
@@ -22,10 +23,16 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.UUID;
 import model.Company;
 import model.Job;
+import model.Skill;
 import model.User;
+import service.NotificationService;
+import utils.NotificationRoutes;
+import service.matching.JobMatchingCriteria;
+
 
 /**
  *
@@ -34,6 +41,7 @@ import model.User;
 @WebServlet(name = "RecruiterCreateJobController", urlPatterns = {"/recruiter/createjob"})
 public class RecruiterCreateJobController extends HttpServlet {
     private final NotificationDAO notificationDAO = new NotificationDAO();
+    private final NotificationService notificationService = new NotificationService();
 
     /**
      * Processes requests for both HTTP <code>GET</code> and <code>POST</code>
@@ -139,6 +147,7 @@ public class RecruiterCreateJobController extends HttpServlet {
 
             job.setBenefits(request.getParameter("benefits"));
             String[] skillIds = request.getParameterValues("skills");
+            applyRequestedImportance(request, job);
             String expiredDateStr = request.getParameter("expired_at");
             try {
                 if (expiredDateStr != null && !expiredDateStr.isBlank()) {
@@ -216,6 +225,22 @@ public class RecruiterCreateJobController extends HttpServlet {
 
             job.setStatus(JobStatus.PENDING);
 
+            SkillDAO skillDAO = new SkillDAO();
+            List<Skill> selectedSkills = skillDAO.getSkillsByIds(skillIds);
+            JobMatchingCriteria.normalizeImportance(job, selectedSkills);
+            try {
+                JobMatchingCriteria.requireAnyActive(job, selectedSkills);
+            } catch (IllegalArgumentException e) {
+                loadFormData(request);
+                request.setAttribute("job", job);
+                request.setAttribute("selectedSkills", skillIds);
+                request.setAttribute("error", e.getMessage());
+                request.getRequestDispatcher(
+                        "/view/recruiter/createjob.jsp")
+                        .forward(request, response);
+                return;
+            }
+
             JobDAO dao = new JobDAO();
 
             boolean success = dao.insertJob(job);
@@ -271,15 +296,29 @@ public class RecruiterCreateJobController extends HttpServlet {
         }
     }
 
+    private void applyRequestedImportance(HttpServletRequest request,
+            Job job) {
+        job.setTechnicalImportant(
+                request.getParameter("technical_important") != null);
+        job.setExperienceImportant(
+                request.getParameter("experience_important") != null);
+        job.setProjectImportant(
+                request.getParameter("project_important") != null);
+        job.setEducationImportant(
+                request.getParameter("education_important") != null);
+        job.setLanguageImportant(
+                request.getParameter("language_important") != null);
+    }
+
     private void notifyAdminsNewJobPending(User user, Job job) {
         for (String adminId : notificationDAO.getSystemAdminUserIds()) {
-            notificationDAO.createNotification(
+            notificationService.send(
                     adminId,
                     user.getUserId(),
-                    "NEW_JOB_PENDING",
+                    NotificationType.NEW_JOB_PENDING,
                     "Tin tuyen dung cho duyet",
                     user.getFullName() + " da tao tin tuyen dung moi: " + job.getTitle(),
-                    "/admin/list-job?statusFilter=PENDING"
+                    NotificationRoutes.adminPendingJobs()
             );
         }
     }

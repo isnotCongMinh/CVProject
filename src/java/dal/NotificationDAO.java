@@ -55,15 +55,22 @@ public class NotificationDAO extends DAO {
     }
 
     public List<Notification> getByUserId(String userId) {
+        return getByUserId(userId, 1, Integer.MAX_VALUE);
+    }
+
+    public List<Notification> getByUserId(String userId, int page, int pageSize) {
         List<Notification> list = new ArrayList<>();
         String sql = """
             SELECT id, user_id, sender_id, type, title, message, action_url, is_read, created_at
             FROM tb_notifications
             WHERE user_id = ?
             ORDER BY created_at DESC
+            OFFSET ? ROWS FETCH NEXT ? ROWS ONLY
             """;
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setString(1, userId);
+            ps.setInt(2, Math.max(0, (page - 1) * pageSize));
+            ps.setInt(3, pageSize);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     list.add(mapRow(rs));
@@ -73,6 +80,31 @@ public class NotificationDAO extends DAO {
             e.printStackTrace();
         }
         return list;
+    }
+
+    public int countByUserId(String userId) {
+        String sql = "SELECT COUNT(*) FROM tb_notifications WHERE user_id = ?";
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, userId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getInt(1) : 0;
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return 0;
+        }
+    }
+
+    public boolean markAllAsRead(String userId) {
+        String sql = "UPDATE tb_notifications SET is_read = 1 WHERE user_id = ? AND is_read = 0";
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, userId);
+            ps.executeUpdate();
+            return true;
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return false;
+        }
     }
 
     public List<Notification> getLatestByUserIdAndTypePrefix(String userId, String typePrefix, int limit) {

@@ -5,7 +5,7 @@
 package controllers.cv;
 
 import dal.CandidateDAO;
-import dal.NotificationDAO;
+import enums.NotificationType;
 import dal.cvapply.CvApplyDAO;
 import enums.ApplyStatus;
 import java.io.IOException;
@@ -18,6 +18,8 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import model.Candidate;
 import model.User;
+import service.NotificationService;
+import utils.NotificationRoutes;
 import model.cvapply.CvApply;
 import utils.EmailTemplateUtil;
 import utils.MailUtil;
@@ -29,7 +31,7 @@ import utils.MailUtil;
 @WebServlet(name = "RecruiterApproveCVController", urlPatterns = {"/recruiter/approve-application"})
 public class RecruiterApproveCVController extends HttpServlet {
 
-    private final NotificationDAO notificationDAO = new NotificationDAO();
+    private final NotificationService notificationService = new NotificationService();
 
     /**
      * Processes requests for both HTTP <code>GET</code> and <code>POST</code>
@@ -102,7 +104,7 @@ public class RecruiterApproveCVController extends HttpServlet {
         MailUtil.sendEmail(apply.getEmail(),"Hồ sơ ứng tuyển đã được phê duyệt",
   EmailTemplateUtil.candidateApproved( apply.getFullName(), apply.getExpectedJobTitle()));
     }
-    notifyCandidateOfStatus(request, apply, "CV_APPROVED", "CV da duoc duyet",
+    notifyCandidateOfStatus(request, apply, NotificationType.CV_APPROVED, "CV da duoc duyet",
             "Ho so ung tuyen cua ban da duoc nha tuyen dung duyet.");
 
     response.sendRedirect(request.getContextPath() + "/recruiter/job-applications?jobId="+ jobId);
@@ -119,7 +121,7 @@ public class RecruiterApproveCVController extends HttpServlet {
     }// </editor-fold>
 
     private void notifyCandidateOfStatus(HttpServletRequest request, CvApply apply,
-            String type, String title, String message) {
+            NotificationType type, String title, String message) {
         if (apply == null || apply.getCandidateId() == null
                 || apply.getCandidateId().isBlank()) {
             return;
@@ -137,13 +139,13 @@ public class RecruiterApproveCVController extends HttpServlet {
             senderId = ((User) session.getAttribute("user")).getUserId();
         }
 
-        notificationDAO.createNotification(
+        notificationService.send(
                 candidate.getUserId(),
                 senderId,
                 type,
                 title,
                 message,
-                "/job-detail?id=" + apply.getJobId());
+                NotificationRoutes.candidateJobDetail(apply.getJobId()));
     }
 
 }

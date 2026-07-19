@@ -5,7 +5,7 @@
 
 package controllers.job;
 
-import dal.NotificationDAO;
+import enums.NotificationType;
 import dal.job.JobDAO;
 import dal.user.UserDAO;
 import java.io.IOException;
@@ -19,6 +19,8 @@ import model.Job;
 import model.User;
 import utils.EmailTemplateUtil;
 import utils.MailUtil;
+import service.NotificationService;
+import utils.NotificationRoutes;
 
 /**
  *
@@ -26,7 +28,7 @@ import utils.MailUtil;
  */
 @WebServlet(name="RejectJobController", urlPatterns={"/admin/reject-job"})
 public class RejectJobController extends HttpServlet {
-    private final NotificationDAO notificationDAO = new NotificationDAO();
+    private final NotificationService notificationService = new NotificationService();
    
     /** 
      * Processes requests for both HTTP <code>GET</code> and <code>POST</code> methods.
@@ -106,13 +108,13 @@ public class RejectJobController extends HttpServlet {
                 )
         );
         User admin = (User) request.getSession().getAttribute("user");
-        notificationDAO.createNotification(
+        notificationService.send(
                 recruiter.getUserId(),
                 admin == null ? null : admin.getUserId(),
-                "JOB_REJECTED",
+                NotificationType.JOB_REJECTED,
                 "Tin tuyen dung bi tu choi",
                 "Tin \"" + job.getTitle() + "\" bi tu choi. Ly do: " + reason,
-                "/recruiter/detail-job?id=" + jobId
+                NotificationRoutes.recruiterJobDetail(jobId)
         );
 
         response.sendRedirect(

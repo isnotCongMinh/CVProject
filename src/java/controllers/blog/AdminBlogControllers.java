@@ -4,6 +4,7 @@ import dal.blog.CommentDAO;
 import dal.blog.PostAttachmentDAO;
 import dal.blog.PostDAO;
 import dal.NotificationDAO;
+import enums.NotificationType;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.MultipartConfig;
 import jakarta.servlet.annotation.WebServlet;
@@ -18,6 +19,8 @@ import model.Comment;
 import model.Post;
 import model.PostAttachment;
 import model.User;
+import service.NotificationService;
+import utils.NotificationRoutes;
 
 @MultipartConfig(
     maxFileSize = 5 * 1024 * 1024,
@@ -36,6 +39,7 @@ public class AdminBlogControllers extends HttpServlet {
     private final CommentDAO commentDAO = new CommentDAO();
     private final PostAttachmentDAO attachmentDAO = new PostAttachmentDAO();
     private final NotificationDAO notificationDAO = new NotificationDAO();
+    private final NotificationService notificationService = new NotificationService();
     private static final String UPLOAD_DIR = "uploads/posts";
 
     @Override
@@ -103,18 +107,21 @@ public class AdminBlogControllers extends HttpServlet {
         Post post = postDAO.getPostById(postId);
         if (uri.endsWith("/blog/approve")) {
             if (postDAO.approvePost(postId)) {
-                notifyPostOwner(post, admin, "BLOG_APPROVED", "Bai viet da duoc duyet",
-                        "Admin da duyet bai viet cua ban.", "/blog/detail?postId=" + postId);
+                notifyPostOwner(post, admin, NotificationType.BLOG_APPROVED, "Bai viet da duoc duyet",
+                        "Admin da duyet bai viet cua ban.",
+                        getBlogDetailUrlForOwner(post, postId));
             }
         } else if (uri.endsWith("/blog/reject")) {
             if (postDAO.rejectPost(postId)) {
-                notifyPostOwner(post, admin, "BLOG_REJECTED", "Bai viet bi tu choi",
-                        "Admin da tu choi bai viet cua ban.", "/blog?mine=1");
+                notifyPostOwner(post, admin, NotificationType.BLOG_REJECTED, "Bai viet bi tu choi",
+                        "Admin da tu choi bai viet cua ban.",
+                        getBlogListUrlForOwner(post));
             }
         } else if (uri.endsWith("/admin/blog")) {
             if (postDAO.deletePost(postId)) {
-                notifyPostOwner(post, admin, "BLOG_DELETED", "Bai viet da bi xoa",
-                        "Admin da xoa bai viet cua ban.", "/blog?mine=1");
+                notifyPostOwner(post, admin, NotificationType.BLOG_DELETED, "Bai viet da bi xoa",
+                        "Admin da xoa bai viet cua ban.",
+                        getBlogListUrlForOwner(post));
             }
         }
         resp.sendRedirect(req.getContextPath() + redirectUrl);
@@ -163,8 +170,9 @@ public class AdminBlogControllers extends HttpServlet {
             saveUrlAttachments(req, savedPostId);
             postDAO.approvePost(savedPostId);
             if (originalPost != null) {
-                notifyPostOwner(originalPost, admin, "BLOG_UPDATED", "Bai viet da duoc cap nhat",
-                        "Admin da cap nhat bai viet cua ban.", "/blog/detail?postId=" + savedPostId);
+                notifyPostOwner(originalPost, admin, NotificationType.BLOG_UPDATED, "Bai viet da duoc cap nhat",
+                        "Admin da cap nhat bai viet cua ban.",
+                        getBlogDetailUrlForOwner(originalPost, savedPostId));
             }
             resp.sendRedirect(req.getContextPath() + "/admin/blog/detail?postId=" + savedPostId);
         } else {
@@ -189,7 +197,7 @@ public class AdminBlogControllers extends HttpServlet {
                 && user.getRole().name().equals("SYSTEM_ADMIN");
     }
 
-    private void notifyPostOwner(Post post, User admin, String type, String title,
+    private void notifyPostOwner(Post post, User admin, NotificationType type, String title,
             String message, String actionUrl) {
         if (post == null || post.getUserCreated() == null
                 || post.getUserCreated().getUserId() == null || admin == null) {
@@ -198,7 +206,7 @@ public class AdminBlogControllers extends HttpServlet {
         if (post.getUserCreated().getUserId().equals(admin.getUserId())) {
             return;
         }
-        notificationDAO.createNotification(
+        notificationService.send(
                 post.getUserCreated().getUserId(),
                 admin.getUserId(),
                 type,
@@ -206,6 +214,24 @@ public class AdminBlogControllers extends HttpServlet {
                 message,
                 actionUrl
         );
+    }
+
+    private String getBlogDetailUrlForOwner(Post post, String postId) {
+        return getBlogUrlForOwner(post, "/blog/detail?postId=" + postId);
+    }
+
+    private String getBlogListUrlForOwner(Post post) {
+        return getBlogUrlForOwner(post, "/blog?mine=1");
+    }
+
+    private String getBlogUrlForOwner(Post post, String publicUrl) {
+        if (post == null || post.getUserCreated() == null) return publicUrl;
+        String role = notificationDAO.getUserRoleName(post.getUserCreated().getUserId());
+        if (publicUrl.startsWith("/blog/detail?postId=")) {
+            return NotificationRoutes.blogDetail(role,
+                    publicUrl.substring(publicUrl.indexOf('=') + 1));
+        }
+        return NotificationRoutes.blogList(role);
     }
 
     private void setNotificationAttributes(HttpServletRequest req, User user) {

@@ -3,6 +3,7 @@ package controllers.recruiter;
 import dal.cvapply.CvApplyDAO;
 import dal.job.JobDAO;
 import dal.matching.CvMatchResultDAO;
+import dal.skill.SkillDAO;
 import enums.ApplyType;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -18,9 +19,11 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 import model.CvExtractedData;
 import model.CvMatchResult;
+import model.Job;
 import model.User;
 import model.cvapply.CvApply;
 import service.matching.CvMatchingService;
+import service.matching.JobMatchingCriteria;
 import service.matching.extraction.AiCvExtractionService;
 import utils.CvFileTextExtractor;
 import utils.CvFileResourceResolver;
@@ -62,9 +65,19 @@ public class RunAiMatchingController extends HttpServlet {
             return;
         }
 
-        if (!RecruiterJobAccessUtils.hasActiveProMembership(recruiter)) {
+        if (!RecruiterJobAccessUtils.hasAiMatchingAccess(recruiter)) {
             redirectToApplications(request, response, jobId,
-                    "pro-required", 0, 0, 0, 0);
+                    "upgrade-required", 0, 0, 0, 0);
+            return;
+        }
+
+        Job configuredJob = jobDAO.getJobById(jobId);
+        try {
+            JobMatchingCriteria.requireAnyActive(configuredJob,
+                    new SkillDAO().getJobSkills(jobId));
+        } catch (IllegalArgumentException e) {
+            redirectToApplications(request, response, jobId,
+                    "configuration-error", 0, 0, 0, 0);
             return;
         }
 
@@ -77,16 +90,33 @@ public class RunAiMatchingController extends HttpServlet {
         CvMatchResultDAO matchResultDAO = new CvMatchResultDAO();
         CvMatchingService matchingService = new CvMatchingService();
         AiCvExtractionService extractionService = new AiCvExtractionService();
+        long batchStartedAt = System.nanoTime();
 
         try {
+            LOGGER.log(Level.INFO,
+                    "AI Matching UI batch started. jobId={0}",
+                    safeLogValue(jobId));
+            long applicationLoadStartedAt = System.nanoTime();
             List<CvApply> applications
                     = cvApplyDAO.getCvApplicationsByJobId(jobId);
+            LOGGER.log(Level.INFO,
+                    "AI Matching applications loaded. jobId={0}, count={1}, durationMs={2}",
+                    new Object[]{safeLogValue(jobId), applications.size(),
+                        elapsedMillis(applicationLoadStartedAt)});
             for (CvApply application : applications) {
+                String cvApplyId = safeLogValue(application.getCvId());
+                String applyType = String.valueOf(application.getApplyType());
+                long applicationStartedAt = System.nanoTime();
+                String finalStatus = "FAILED";
+                LOGGER.log(Level.INFO,
+                        "AI Matching application processing started. cvApplyId={0}, applyType={1}",
+                        new Object[]{cvApplyId, applyType});
                 try {
                     if (application.getApplyType() == ApplyType.SYSTEM_CV) {
                         if (handleSystemCvMatching(cvApplyDAO, matchResultDAO,
                                 matchingService, jobId, application)) {
                             systemMatchedCount++;
+                            finalStatus = "SUCCESS";
                         } else {
                             failedCount++;
                         }
@@ -96,31 +126,56 @@ public class RunAiMatchingController extends HttpServlet {
                                 matchResultDAO, matchingService,
                                 extractionService, jobId, application)) {
                             attachedMatchedCount++;
+                            finalStatus = "SUCCESS";
                         } else {
                             failedCount++;
                         }
                     } else {
                         skippedCount++;
+                        finalStatus = "SKIPPED";
                     }
                 } catch (Exception e) {
                     failedCount++;
                     LOGGER.log(Level.WARNING,
-                            "AI Matching failed for cvApplyId={0}. Error: {1}",
+                            "AI Matching application failed. cvApplyId={0}, applyType={1}, exceptionClass={2}, message={3}",
                             new Object[]{
-                                safeLogValue(application.getCvId()),
+                                cvApplyId,
+                                applyType,
+                                e.getClass().getName(),
                                 safeLogValue(e.getMessage())
                             });
+                    LOGGER.log(Level.WARNING,
+                            "AI Matching root-cause stack trace for cvApplyId="
+                            + cvApplyId, e);
                 }
+                LOGGER.log(Level.INFO,
+                        "AI Matching application final status. cvApplyId={0}, applyType={1}, status={2}, totalDurationMs={3}",
+                        new Object[]{cvApplyId, applyType, finalStatus,
+                            elapsedMillis(applicationStartedAt)});
             }
 
             int totalMatched = systemMatchedCount + attachedMatchedCount;
             String status = failedCount == 0 && skippedCount == 0
                     ? "success"
                     : totalMatched > 0 ? "partial" : "error";
+            LOGGER.log(Level.INFO,
+                    "AI Matching UI batch completed. jobId={0}, status={1}, systemMatched={2}, attachedMatched={3}, skipped={4}, failed={5}, totalDurationMs={6}",
+                    new Object[]{safeLogValue(jobId), status,
+                        systemMatchedCount, attachedMatchedCount,
+                        skippedCount, failedCount,
+                        elapsedMillis(batchStartedAt)});
             redirectToApplications(request, response, jobId, status,
                     systemMatchedCount, attachedMatchedCount,
                     skippedCount, failedCount);
         } catch (RuntimeException e) {
+            LOGGER.log(Level.WARNING,
+                    "AI Matching UI batch failed before redirect. jobId={0}, durationMs={1}, exceptionClass={2}, message={3}",
+                    new Object[]{safeLogValue(jobId),
+                        elapsedMillis(batchStartedAt),
+                        e.getClass().getName(), safeLogValue(e.getMessage())});
+            LOGGER.log(Level.WARNING,
+                    "AI Matching UI batch root-cause stack trace for jobId="
+                    + safeLogValue(jobId), e);
             redirectToApplications(request, response, jobId, "error",
                     systemMatchedCount, attachedMatchedCount,
                     skippedCount, failedCount);
@@ -134,7 +189,27 @@ public class RunAiMatchingController extends HttpServlet {
             CvMatchResultDAO matchResultDAO,
             CvMatchingService matchingService,
             String jobId, CvApply application) {
-        CvMatchResult result = matchingService.match(jobId, application);
+        long scoringStartedAt = System.nanoTime();
+        String cvApplyId = safeLogValue(application.getCvId());
+        LOGGER.log(Level.INFO,
+                "Semantic/scoring stage started. cvApplyId={0}", cvApplyId);
+        CvMatchResult result;
+        try {
+            result = matchingService.match(jobId, application);
+            LOGGER.log(Level.INFO,
+                    "Semantic/scoring stage succeeded. cvApplyId={0}, durationMs={1}",
+                    new Object[]{cvApplyId,
+                        elapsedMillis(scoringStartedAt)});
+        } catch (RuntimeException ex) {
+            LOGGER.log(Level.WARNING,
+                    "Semantic/scoring stage failed. cvApplyId={0}, durationMs={1}, exceptionClass={2}, message={3}",
+                    new Object[]{cvApplyId,
+                        elapsedMillis(scoringStartedAt),
+                        ex.getClass().getName(), safeLogValue(ex.getMessage())});
+            throw ex;
+        }
+        logScoreCalculated(application, result,
+                elapsedMillis(scoringStartedAt));
         return saveSuccessfulResult(cvApplyDAO, matchResultDAO,
                 application, result);
     }
@@ -149,12 +224,54 @@ public class RunAiMatchingController extends HttpServlet {
             CvMatchingService matchingService,
             AiCvExtractionService extractionService,
             String jobId, CvApply application) throws Exception {
+        String cvApplyId = safeLogValue(application.getCvId());
+        long cvReadStartedAt = System.nanoTime();
         String rawText = extractAttachedCvText(request, application);
+        LOGGER.log(Level.INFO,
+                "Attached CV read completed. cvApplyId={0}, durationMs={1}",
+                new Object[]{cvApplyId, elapsedMillis(cvReadStartedAt)});
 
-        CvExtractedData extractedData = extractionService.extractCvData(
-                rawText, "jobId=" + jobId, application.getCvId());
-        CvMatchResult result = matchingService.matchExtractedCv(
-                jobId, application, extractedData);
+        long extractionStartedAt = System.nanoTime();
+        LOGGER.log(Level.INFO,
+                "Gemini extraction started. cvApplyId={0}", cvApplyId);
+        final CvExtractedData extractedData;
+        try {
+            extractedData = extractionService.extractCvData(
+                    rawText, "jobId=" + jobId, application.getCvId());
+            LOGGER.log(Level.INFO,
+                    "Gemini extraction succeeded. cvApplyId={0}, durationMs={1}",
+                    new Object[]{cvApplyId,
+                        elapsedMillis(extractionStartedAt)});
+        } catch (Exception ex) {
+            LOGGER.log(Level.WARNING,
+                    "Gemini extraction failed. cvApplyId={0}, durationMs={1}, exceptionClass={2}, message={3}",
+                    new Object[]{cvApplyId,
+                        elapsedMillis(extractionStartedAt),
+                        ex.getClass().getName(), safeLogValue(ex.getMessage())});
+            throw ex;
+        }
+
+        long scoringStartedAt = System.nanoTime();
+        LOGGER.log(Level.INFO,
+                "Semantic/scoring stage started. cvApplyId={0}", cvApplyId);
+        final CvMatchResult result;
+        try {
+            result = matchingService.matchExtractedCv(
+                    jobId, application, extractedData);
+            LOGGER.log(Level.INFO,
+                    "Semantic/scoring stage succeeded. cvApplyId={0}, durationMs={1}",
+                    new Object[]{cvApplyId,
+                        elapsedMillis(scoringStartedAt)});
+        } catch (RuntimeException ex) {
+            LOGGER.log(Level.WARNING,
+                    "Semantic/scoring stage failed. cvApplyId={0}, durationMs={1}, exceptionClass={2}, message={3}",
+                    new Object[]{cvApplyId,
+                        elapsedMillis(scoringStartedAt),
+                        ex.getClass().getName(), safeLogValue(ex.getMessage())});
+            throw ex;
+        }
+        logScoreCalculated(application, result,
+                elapsedMillis(scoringStartedAt));
         return saveSuccessfulResult(cvApplyDAO, matchResultDAO,
                 application, result);
     }
@@ -209,12 +326,33 @@ public class RunAiMatchingController extends HttpServlet {
     private boolean saveSuccessfulResult(CvApplyDAO cvApplyDAO,
             CvMatchResultDAO matchResultDAO, CvApply application,
             CvMatchResult result) {
+        String cvApplyId = safeLogValue(application.getCvId());
+        long saveStartedAt = System.nanoTime();
         boolean resultSaved = matchResultDAO.saveOrUpdate(result);
+        LOGGER.log(Level.INFO,
+                "AI Matching saveOrUpdate result. cvApplyId={0}, success={1}, durationMs={2}",
+                new Object[]{cvApplyId, resultSaved,
+                    elapsedMillis(saveStartedAt)});
+        long scoreUpdateStartedAt = System.nanoTime();
         boolean scoreUpdated = resultSaved
                 && cvApplyDAO.updateScore(
                         application.getCvId(),
                         result.getTotalScore());
+        LOGGER.log(Level.INFO,
+                "AI Matching score update result. cvApplyId={0}, attempted={1}, success={2}, durationMs={3}",
+                new Object[]{cvApplyId, resultSaved, scoreUpdated,
+                    elapsedMillis(scoreUpdateStartedAt)});
         return resultSaved && scoreUpdated;
+    }
+
+    private void logScoreCalculated(CvApply application,
+            CvMatchResult result, long durationMs) {
+        LOGGER.log(Level.INFO,
+                "AI Matching score calculated. cvApplyId={0}, totalScore={1}, skillScore={2}, durationMs={3}",
+                new Object[]{safeLogValue(application.getCvId()),
+                    result == null ? null : result.getTotalScore(),
+                    result == null ? null : result.getSkillScore(),
+                    durationMs});
     }
 
     private void redirectToApplications(HttpServletRequest request,
@@ -234,6 +372,10 @@ public class RunAiMatchingController extends HttpServlet {
                 + "&skipped=" + skipped
                 + "&failed=" + failed
                 + "&unprocessed=" + unprocessed;
+        LOGGER.log(Level.INFO,
+                "AI Matching redirect. status={0}, matched={1}, systemMatched={2}, attachedMatched={3}, skipped={4}, failed={5}, url={6}",
+                new Object[]{status, totalMatched, systemMatched,
+                    attachedMatched, skipped, failed, url});
         response.sendRedirect(url);
     }
 
@@ -291,5 +433,9 @@ public class RunAiMatchingController extends HttpServlet {
             return "UNKNOWN";
         }
         return value.replaceAll("\\s+", " ").trim();
+    }
+
+    private static long elapsedMillis(long startedAt) {
+        return (System.nanoTime() - startedAt) / 1_000_000L;
     }
 }

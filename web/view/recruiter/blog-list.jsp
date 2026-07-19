@@ -22,15 +22,16 @@
                 <div class="page-content">
 
                     <%-- Header --%>
-                    <div class="page-header d-flex align-items-center justify-content-between">
+                    <div class="page-header recruiter-blog-header d-flex align-items-center justify-content-between">
                         <div>
                             <h5><i class="bi bi-journals text-primary me-2"></i>Bài đăng</h5>
                             <p>Xem và quản lý bài đăng cộng đồng</p>
                         </div>
                         <c:if test="${locked != true}">
                             <a href="${pageContext.request.contextPath}/recruiter/blog/form" 
-                               class="btn-create">
-                                <i class="bi bi-lock-fill me-1"></i> Tạo bài mới
+                               class="btn-create-post">
+                                <i class="bi bi-plus-lg"></i>
+                                <span>Tạo bài mới</span>
                             </a>
                         </c:if>
                     </div>
@@ -42,7 +43,7 @@
                             <i class="bi bi-grid me-1"></i>Tất cả
                         </a>
                         <a href="${pageContext.request.contextPath}/recruiter/blog?mine=1&keyword=${fn:escapeXml(param.keyword)}&sort=${param.sort}"
-                           class="status-tab ${mine eq '1' ? 'tab-approve' : ''}">
+                           class="status-tab ${mine eq '1' ? 'tab-mine' : ''}">
                             <i class="bi bi-person-check me-1"></i>Bài của tôi
                         </a>
                     </div>
@@ -138,20 +139,15 @@
                                                         <i class="bi bi-eye"></i>
                                                     </a>
                                                     <c:if test="${locked != true}">
-    <a href="${pageContext.request.contextPath}/recruiter/blog/form?postId=${post.postId}"
-       class="btn-icon btn-icon-edit" title="Sửa">
-        <i class="bi bi-pencil"></i>
-    </a>
-
-    <button class="btn-icon btn-icon-del" title="Xóa"
-            onclick="confirmDelete('${post.postId}')">
-        <i class="bi bi-trash"></i>
-    </button>
-</c:if>
-                                                    <button class="btn-icon btn-icon-del" title="Xóa"
-                                                            onclick="confirmDelete('${post.postId}')">
-                                                        <i class="bi bi-trash"></i>
-                                                    </button>
+                                                        <a href="${pageContext.request.contextPath}/recruiter/blog/form?postId=${post.postId}"
+                                                           class="btn-icon btn-icon-edit" title="Sửa">
+                                                            <i class="bi bi-pencil"></i>
+                                                        </a>
+                                                        <button class="btn-icon btn-icon-del" title="Xóa"
+                                                                onclick="confirmDelete('${post.postId}')">
+                                                            <i class="bi bi-trash"></i>
+                                                        </button>
+                                                    </c:if>
                                                 </td>
                                             </tr>
                                         </c:forEach>

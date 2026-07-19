@@ -192,6 +192,8 @@
 
                                         <th>Số điện thoại</th>
 
+                                        <th>Ngày tạo</th>
+
                                         <th>Trạng thái</th>
 
                                         <th>Hành động</th>
@@ -208,7 +210,7 @@
 
                                             <tr>
 
-                                                <td colspan="5"
+                                                <td colspan="6"
                                                     class="text-center py-5 text-muted">
 
                                                     Không tìm thấy công ty
@@ -223,7 +225,7 @@
 
                                             <c:forEach items="${companies}" var="c">
 
-                                                <tr>
+                                                <tr id="company-row-${c.companyId}">
 
                                                     <td class="fw-semibold user-content"><c:out value="${c.companyName}"/></td>
 
@@ -233,6 +235,10 @@
 
                                                     <td>
                                                         ${c.phoneNumber}
+                                                    </td>
+
+                                                    <td>
+                                                        <c:out value="${c.formattedCreatedAt}"/>
                                                     </td>
 
                                                     <td>
@@ -289,16 +295,20 @@
                                                             <c:if test="${c.status == 'PENDING'}">
 
                                                                 <form action="${pageContext.request.contextPath}/admin/company-management"
-                                                                      method="post"  class="d-inline">
+                                                                      method="post"
+                                                                      class="d-inline"
+                                                                      onsubmit="disableActionButtons('${c.companyId}')">
 
                                                                     <input type="hidden"
                                                                            name="companyId"
                                                                            value="${c.companyId}">
 
+                                                                    <input type="hidden"
+                                                                           name="action"
+                                                                           value="approve">
+
                                                                     <button type="submit"
-                                                                            name="action"
-                                                                            value="approve"
-                                                                            class="btn btn-success btn-sm">
+                                                                            class="btn btn-success btn-sm action-${c.companyId}">
 
                                                                         Chấp nhận
 
@@ -307,7 +317,7 @@
                                                                 </form>
 
                                                                 <button type="button"
-                                                                        class="btn btn-danger btn-sm"
+                                                                        class="btn btn-danger btn-sm action-${c.companyId}"
                                                                         onclick="rejectCompany('${c.companyId}')">
 
                                                                     Từ chối
@@ -468,6 +478,8 @@
 
                                                                                     if (result.isConfirmed) {
 
+                                                                                        disableActionButtons(companyId);
+
                                                                                         document.getElementById(
                                                                                                 'rejectCompanyId'
                                                                                                 ).value = companyId;
@@ -484,6 +496,17 @@
                                                                                 });
 
                                                                             }
+
+                                                                            function disableActionButtons(companyId) {
+                                                                                const buttons = document.querySelectorAll(
+                                                                                        ".action-" + companyId
+                                                                                        );
+
+                                                                                buttons.forEach(function (button) {
+                                                                                    button.disabled = true;
+                                                                                });
+                                                                            }
+
                                                                             function banCompany(companyId) {
 
                                                                                 Swal.fire({

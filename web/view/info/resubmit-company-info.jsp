@@ -62,7 +62,7 @@
 
                     <div class="form-field">
 
-                        <label>Tên công ty</label>
+                        <label>Tên công ty*</label>
 
                         <input type="text"
                                name="companyName"
@@ -73,7 +73,7 @@
 
                     <div class="form-field">
 
-                        <label>Mã số thuế</label>
+                        <label>Mã số thuế*</label>
 
                         <input type="text"
                                name="taxCode"
@@ -84,7 +84,7 @@
 
                     <div class="form-field">
 
-                        <label>Email công ty</label>
+                        <label>Email công ty*</label>
 
                         <input type="email"
                                name="companyEmail"
@@ -125,7 +125,7 @@
 
                     <div class="form-field full-width">
 
-                        <label>Địa chỉ công ty</label>
+                        <label>Địa chỉ công ty*</label>
 
                         <input type="text"
                                name="address"
@@ -146,7 +146,7 @@
                     <!-- REGISTRATION CERTIFICATE -->
                     <div class="form-field full-width">
 
-                        <label>Giấy chứng nhận đăng ký doanh nghiệp</label>
+                        <label>Giấy chứng nhận đăng ký doanh nghiệp*</label>
 
                         <div class="certificate-upload">
 
@@ -202,9 +202,20 @@
                     Gửi lại để xét duyệt
 
                 </button>
+                
 
+                <a href="${pageContext.request.contextPath}/logout"
+                   class="logout-btn">
+
+                    <i class="fa-solid fa-right-from-bracket"></i>
+
+                    Đăng xuất
+
+                </a>
+
+            </div>
             </form>
-
+            
         </div>
 
         <script>

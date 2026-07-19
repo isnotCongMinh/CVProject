@@ -1,6 +1,7 @@
 package controllers.recruiter;
 
 import dal.recruiter.RecruiterDashboardDAO;
+import dal.job.JobAnalyticsDAO;
 import enums.ApplyStatus;
 import enums.JobStatus;
 import jakarta.servlet.ServletException;
@@ -55,6 +56,8 @@ public class RecruiterDashboardController extends HttpServlet {
             List<Map<String, Object>> topJobs = dashboardDAO.getTopJobsByApplications(recruiterId, 5);
             List<Map<String, Object>> applicationTrend = dashboardDAO.getApplicationsByRecentDays(recruiterId, 7);
             List<Map<String, Object>> recentApplications = dashboardDAO.getRecentApplications(recruiterId, 5);
+            List<Map<String, Object>> jobPerformance = new JobAnalyticsDAO()
+                    .getJobPerformance(recruiterId);
 
             int maxTrendCount = 0;
             for (Map<String, Object> row : applicationTrend) {
@@ -82,6 +85,7 @@ public class RecruiterDashboardController extends HttpServlet {
             request.setAttribute("applicationTrend", applicationTrend);
             request.setAttribute("maxTrendCount", Math.max(1, maxTrendCount));
             request.setAttribute("recentApplications", recentApplications);
+            request.setAttribute("jobPerformance", jobPerformance);
         } catch (Exception e) {
             request.setAttribute("dashboardError", "Khong the tai thong ke dashboard.");
             e.printStackTrace();

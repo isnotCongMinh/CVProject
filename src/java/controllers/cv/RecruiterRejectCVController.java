@@ -6,7 +6,7 @@
 package controllers.cv;
 
 import dal.CandidateDAO;
-import dal.NotificationDAO;
+import enums.NotificationType;
 import dal.cvapply.CvApplyDAO;
 import enums.ApplyStatus;
 import java.io.IOException;
@@ -19,6 +19,8 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import model.Candidate;
 import model.User;
+import service.NotificationService;
+import utils.NotificationRoutes;
 import model.cvapply.CvApply;
 import utils.EmailTemplateUtil;
 import utils.MailUtil;
@@ -30,7 +32,7 @@ import utils.MailUtil;
 @WebServlet(name="RecruiterRejectCVController", urlPatterns={"/recruiter/reject-application"})
 public class RecruiterRejectCVController extends HttpServlet {
 
-    private final NotificationDAO notificationDAO = new NotificationDAO();
+    private final NotificationService notificationService = new NotificationService();
    
     /** 
      * Processes requests for both HTTP <code>GET</code> and <code>POST</code> methods.
@@ -99,7 +101,7 @@ protected void doPost(HttpServletRequest request, HttpServletResponse response)
             );
         }
 
-    notifyCandidateOfStatus(request, apply, "CV_REJECTED", "CV bi tu choi",
+    notifyCandidateOfStatus(request, apply, NotificationType.CV_REJECTED, "CV bi tu choi",
             reason == null || reason.isBlank()
                     ? "Ho so ung tuyen cua ban chua phu hop."
                     : "Ho so ung tuyen cua ban chua phu hop. Ly do: " + reason);
@@ -117,7 +119,7 @@ protected void doPost(HttpServletRequest request, HttpServletResponse response)
     }// </editor-fold>
 
     private void notifyCandidateOfStatus(HttpServletRequest request, CvApply apply,
-            String type, String title, String message) {
+            NotificationType type, String title, String message) {
         if (apply == null || apply.getCandidateId() == null
                 || apply.getCandidateId().isBlank()) {
             return;
@@ -135,13 +137,13 @@ protected void doPost(HttpServletRequest request, HttpServletResponse response)
             senderId = ((User) session.getAttribute("user")).getUserId();
         }
 
-        notificationDAO.createNotification(
+        notificationService.send(
                 candidate.getUserId(),
                 senderId,
                 type,
                 title,
                 message,
-                "/job-detail?id=" + apply.getJobId());
+                NotificationRoutes.candidateJobDetail(apply.getJobId()));
     }
 
 }

@@ -11,6 +11,17 @@ public final class TimeAgoUtil {
     private TimeAgoUtil() {
     }
 
+    public static String formatRelative(LocalDateTime dateTime) {
+        if (dateTime == null) return "--";
+
+        Duration duration = Duration.between(dateTime, LocalDateTime.now());
+        if (duration.isNegative() || duration.toMinutes() < 1) return "Vừa xong";
+        if (duration.toMinutes() < 60) return duration.toMinutes() + " phút trước";
+        if (duration.toHours() < 24) return duration.toHours() + " giờ trước";
+        if (duration.toDays() < 7) return duration.toDays() + " ngày trước";
+        return dateTime.format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm"));
+    }
+
     public static String formatLastActive(LocalDateTime lastLoginAt, boolean isOwnProfile) {
 
         if (isOwnProfile) {

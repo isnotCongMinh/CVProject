@@ -70,8 +70,8 @@ public class RecruiterJobApplicationsController extends HttpServlet {
             request.setAttribute("viewStatus", viewStatus);
             request.setAttribute("hasApplicationFilters",
                     keyword != null || !"all".equals(viewStatus));
-            request.setAttribute("recruiterHasPro",
-                    RecruiterJobAccessUtils.hasActiveProMembership(recruiter));
+            request.setAttribute("recruiterHasAiMatchingAccess",
+                    RecruiterJobAccessUtils.hasAiMatchingAccess(recruiter));
             request.getRequestDispatcher(VIEW).forward(request, response);
         } catch (RuntimeException e) {
             redirectToJobList(request, response);
