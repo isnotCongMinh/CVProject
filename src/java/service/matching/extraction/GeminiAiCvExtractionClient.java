@@ -25,6 +25,7 @@ import java.util.logging.Logger;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import model.CvExtractedData;
+import service.matching.SemanticMatchingDiagnostics;
 
 public class GeminiAiCvExtractionClient implements AiCvExtractionClient {
 
@@ -108,7 +109,8 @@ public class GeminiAiCvExtractionClient implements AiCvExtractionClient {
         String apiKey = getApiKey();
         String normalizedOperation = operation == null
                 ? "GENERIC" : operation.trim();
-        String responseJson = callGemini(apiKey, buildRequestJson(prompt),
+        String responseJson = callGemini(apiKey,
+                buildRequestJson(prompt, normalizedOperation),
                 normalizedOperation);
         final String rawOutput;
         try {
@@ -127,11 +129,10 @@ public class GeminiAiCvExtractionClient implements AiCvExtractionClient {
             throw ex;
         }
         if (SEMANTIC_OPERATION.equals(normalizedOperation)) {
-            LOGGER.log(Level.INFO,
-                    "Gemini semantic raw extracted text: {0}",
-                    preview(rawOutput));
-            LOGGER.log(Level.INFO,
-                    "Gemini semantic cleaned JSON text: {0}",
+            SemanticMatchingDiagnostics.log(LOGGER,
+                    "rawGeminiExtractedText={0}", preview(rawOutput));
+            SemanticMatchingDiagnostics.log(LOGGER,
+                    "cleanedGeminiSemanticJson={0}",
                     preview(cleanedOutput));
         }
         return cleanedOutput;
@@ -141,10 +142,15 @@ public class GeminiAiCvExtractionClient implements AiCvExtractionClient {
         return requireApiKey();
     }
 
-    private String buildRequestJson(String prompt) {
+    private String buildRequestJson(String prompt, String operation) {
         JsonObject root = new JsonObject();
         root.addProperty("model", GeminiConfig.MODEL);
         root.addProperty("input", prompt);
+        if (SEMANTIC_OPERATION.equals(operation)) {
+            JsonObject generationConfig = new JsonObject();
+            generationConfig.addProperty("temperature", 0.1);
+            root.add("generation_config", generationConfig);
+        }
         return gson.toJson(root);
     }
 
@@ -249,8 +255,8 @@ public class GeminiAiCvExtractionClient implements AiCvExtractionClient {
                                           : connection.getErrorStream());
 
             if (SEMANTIC_OPERATION.equals(operation)) {
-                LOGGER.log(Level.INFO,
-                        "Gemini semantic interaction response body preview: {0}",
+                SemanticMatchingDiagnostics.log(LOGGER,
+                        "geminiSemanticInteractionResponseBody={0}",
                         preview(responseBody));
             }
 

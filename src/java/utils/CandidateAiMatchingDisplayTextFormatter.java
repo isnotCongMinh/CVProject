@@ -32,7 +32,7 @@ public final class CandidateAiMatchingDisplayTextFormatter {
         }
         for (RelatedSkillMatch relation : result.getRelatedSkills()) {
             if (relation == null || clean(relation.getRequiredSkill()) == null
-                    || clean(relation.getCandidateSkill()) == null) {
+                    || relation.getRelationLevel() == null) {
                 continue;
             }
             items.add(buildCandidateRelatedSkillText(relation));
@@ -303,34 +303,34 @@ public final class CandidateAiMatchingDisplayTextFormatter {
 
     private static String buildCandidateRelatedSkillText(
             RelatedSkillMatch relation) {
-        String candidateSkill = relation.getCandidateSkill().trim();
         String requiredSkill = relation.getRequiredSkill().trim();
-        if (isJavaToJavaScript(candidateSkill, requiredSkill)) {
-            return "Java cung cấp nền tảng về tư duy lập trình và các khái niệm phát triển phần mềm có thể hỗ trợ bạn tiếp cận JavaScript. "
-                    + "Tuy nhiên, Java và JavaScript là hai ngôn ngữ khác nhau và không thể thay thế trực tiếp; CV hiện chưa thể hiện kinh nghiệm JavaScript. "
-                    + "Bạn nên bổ sung dự án hoặc mô tả công việc có sử dụng JavaScript nếu có.";
+        List<String> directSkills = relation.getDirectRelatedSkills();
+        if (directSkills.isEmpty()
+                && clean(relation.getCandidateSkill()) != null) {
+            directSkills = List.of(relation.getCandidateSkill().trim());
         }
-
-        String foundation = relation.getRelationLevel() == null
-                ? "có một số kiến thức nền tảng có thể hỗ trợ bạn tiếp cận "
-                : switch (relation.getRelationLevel()) {
-                    case STRONG -> "có nền tảng gần với yêu cầu và có thể hỗ trợ tốt khi bạn tiếp cận ";
-                    case MODERATE -> "cung cấp một phần kiến thức nền tảng có thể hỗ trợ bạn tiếp cận ";
-                    case WEAK -> "cung cấp một số khái niệm nền tảng có thể hỗ trợ bạn bước đầu tiếp cận ";
-                    case EXACT -> "có nền tảng tương đương với ";
-                    case NONE -> "không cung cấp đủ nền tảng để xác định mức liên quan với ";
-                };
-        return candidateSkill + " " + foundation + requiredSkill + ". "
-                + "Tuy nhiên, " + candidateSkill + " và " + requiredSkill
-                + " là hai kỹ năng hoặc công nghệ khác nhau và không thể thay thế trực tiếp; CV hiện chưa thể hiện kinh nghiệm "
-                + requiredSkill + ". Bạn nên bổ sung dự án hoặc mô tả công việc có sử dụng "
-                + requiredSkill + " nếu có.";
-    }
-
-    private static boolean isJavaToJavaScript(String candidateSkill,
-            String requiredSkill) {
-        return "java".equalsIgnoreCase(candidateSkill)
-                && "javascript".equalsIgnoreCase(requiredSkill);
+        StringBuilder text = new StringBuilder(requiredSkill)
+                .append(" chưa được khai báo trực tiếp trong CV của bạn. Mức liên quan: ")
+                .append(relation.getRelationLevel().name())
+                .append(" (")
+                .append(Math.round(relation.getScoreRatio() * 100.0))
+                .append("%). ");
+        String reason = clean(relation.getReason());
+        if (reason != null) {
+            text.append(reason).append(' ');
+        }
+        if (!directSkills.isEmpty()) {
+            text.append("Kỹ năng liên quan trực tiếp: ")
+                    .append(String.join(", ", directSkills)).append(". ");
+        }
+        if (!relation.getContextEvidence().isEmpty()) {
+            text.append("Bằng chứng trong CV: ")
+                    .append(String.join("; ", relation.getContextEvidence()))
+                    .append(". ");
+        }
+        text.append("Bạn vẫn nên bổ sung bằng chứng sử dụng trực tiếp ")
+                .append(requiredSkill).append(" nếu có.");
+        return text.toString().replaceAll("\\s{2,}", " ").trim();
     }
 
     private static boolean isQualifiedProjectStrength(String evidence,
