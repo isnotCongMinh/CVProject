@@ -89,12 +89,14 @@
                                         </c:when>
                                     </c:choose>
 
-                                    <c:if test="${sessionScope.user.userId eq post.userCreated.userId
-                                                  or sessionScope.user.role eq 'SYSTEM_ADMIN'}">
+                                    <c:if test="${sessionScope.user.userId eq post.userCreated.userId}">
                                           <a href="${pageContext.request.contextPath}/blog/edit?postId=${post.postId}"
                                              class="btn-icon btn-icon-edit" title="Sửa bài">
-                                              <i class="bi bi-pencil"></i>
+                                               <i class="bi bi-pencil"></i>
                                           </a>
+                                    </c:if>
+                                    <c:if test="${sessionScope.user.userId eq post.userCreated.userId
+                                                   or sessionScope.user.role eq 'SYSTEM_ADMIN'}">
                                           <button class="btn-icon btn-icon-del"
                                                   title="Xoá bài"
                                                   onclick="confirmDelete('${post.postId}')">

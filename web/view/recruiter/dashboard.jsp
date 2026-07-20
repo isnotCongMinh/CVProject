@@ -317,11 +317,6 @@
                                 <p class="dashboard-subtitle">Tổng quan hiệu quả tin tuyển dụng và CV ứng tuyển.</p>
                             </div>
 
-                            <a href="${pageContext.request.contextPath}/recruiter/createjob"
-                               class="btn btn-primary d-inline-flex align-items-center gap-2">
-                                <i class="bi bi-plus-lg"></i>
-                                Tạo tin mới
-                            </a>
                         </div>
 
                         <c:if test="${not empty dashboardError}">
@@ -347,24 +342,6 @@
                                 </div>
                                 <div class="metric-value">${totalApplications}</div>
                                 <p class="metric-note">${unreadApplications} CV mới/chưa đọc</p>
-                            </article>
-
-                            <article class="metric-card">
-                                <div class="metric-head">
-                                    <p class="metric-label">Đã xử lý</p>
-                                    <span class="metric-icon"><i class="bi bi-check2-circle"></i></span>
-                                </div>
-                                <div class="metric-value">${handleRate}%</div>
-                                <p class="metric-note">${approvedApplications} duyệt, ${rejectedApplications} từ chối</p>
-                            </article>
-
-                            <article class="metric-card">
-                                <div class="metric-head">
-                                    <p class="metric-label">Điểm match TB</p>
-                                    <span class="metric-icon"><i class="bi bi-stars"></i></span>
-                                </div>
-                                <div class="metric-value">${averageScore}%</div>
-                                <p class="metric-note">${pendingApplications} CV đang chờ quyết định</p>
                             </article>
                         </section>
 
@@ -423,7 +400,7 @@
                         </section>
 
                         <div class="row g-4 mb-4">
-                            <div class="col-xl-8">
+                            <div class="col-12">
                                 <section class="dashboard-panel h-100">
                                     <div class="d-flex justify-content-between gap-3 mb-3">
                                         <div>
@@ -432,53 +409,15 @@
                                         </div>
                                     </div>
 
-                                    <c:choose>
-                                        <c:when test="${empty applicationTrend}">
-                                            <div class="empty-state">Chưa có CV ứng tuyển trong 7 ngày gần đây.</div>
-                                        </c:when>
-                                        <c:otherwise>
-                                            <div class="trend-bars">
-                                                <c:forEach items="${applicationTrend}" var="item">
-                                                    <div class="trend-item">
-                                                        <span class="trend-value">${item.total}</span>
-                                                        <div class="trend-bar"
-                                                             style="height: ${20 + (item.total * 180 / maxTrendCount)}px;"></div>
-                                                        <span class="trend-label">${item.date}</span>
-                                                    </div>
-                                                </c:forEach>
+                                    <div class="trend-bars">
+                                        <c:forEach items="${applicationTrend}" var="item">
+                                            <div class="trend-item">
+                                                <span class="trend-value">${item.total}</span>
+                                                <div class="trend-bar"
+                                                     style="height: ${20 + (item.total * 180 / maxTrendCount)}px;"></div>
+                                                <span class="trend-label">${item.date}</span>
                                             </div>
-                                        </c:otherwise>
-                                    </c:choose>
-                                </section>
-                            </div>
-
-                            <div class="col-xl-4">
-                                <section class="dashboard-panel h-100">
-                                    <h2 class="panel-title">Tỷ lệ duyệt CV</h2>
-                                    <p class="panel-note mb-4">Tính trên toàn bộ CV đã nhận.</p>
-
-                                    <div class="d-flex align-items-end justify-content-between mb-2">
-                                        <span class="display-6 fw-bold text-dark">${approveRate}%</span>
-                                        <span class="text-muted small">${approvedApplications}/${totalApplications} CV</span>
-                                    </div>
-
-                                    <div class="progress-track mb-4">
-                                        <div class="progress-fill" style="width: ${approveRate}%;"></div>
-                                    </div>
-
-                                    <div class="d-grid gap-2">
-                                        <div class="d-flex justify-content-between text-muted small">
-                                            <span>Chờ xử lý</span>
-                                            <strong class="text-dark">${pendingApplications}</strong>
-                                        </div>
-                                        <div class="d-flex justify-content-between text-muted small">
-                                            <span>Tin bị từ chối</span>
-                                            <strong class="text-dark">${rejectedJobs}</strong>
-                                        </div>
-                                        <div class="d-flex justify-content-between text-muted small">
-                                            <span>Tin hết hạn</span>
-                                            <strong class="text-dark">${expiredJobs}</strong>
-                                        </div>
+                                        </c:forEach>
                                     </div>
                                 </section>
                             </div>

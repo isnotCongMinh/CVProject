@@ -157,26 +157,17 @@
                                         </a>
 
                                         <div class="d-flex align-items-center gap-2">
-                                            <c:choose>
-                                                <c:when test="${post.status.name() eq 'APPROVE'}">
-                                                    <span class="badge-approve">&#272;&#227; duy&#7879;t</span>
-                                                </c:when>
-                                                <c:when test="${post.status.name() eq 'PENDING'}">
-                                                    <span class="badge-pending">Ch&#7901; duy&#7879;t</span>
-                                                </c:when>
-                                                <c:when test="${post.status.name() eq 'REJECT'}">
-                                                    <span class="badge-reject">T&#7915; ch&#7889;i</span>
-                                                </c:when>
-                                            </c:choose>
 
-                                            <c:if test="${sessionScope.user.userId eq post.userCreated.userId
-                                                          or sessionScope.user.role eq 'SYSTEM_ADMIN'}">
+                                            <c:if test="${sessionScope.user.userId eq post.userCreated.userId}">
                                                 <a href="${pageContext.request.contextPath}/blog/edit?postId=${post.postId}"
                                                    class="btn-icon btn-icon-edit"
                                                    title="S&#7917;a b&#224;i"
                                                    onclick="event.stopPropagation()">
                                                     <i class="bi bi-pencil"></i>
                                                 </a>
+                                            </c:if>
+                                            <c:if test="${sessionScope.user.userId eq post.userCreated.userId
+                                                          or sessionScope.user.role eq 'SYSTEM_ADMIN'}">
                                                 <button class="btn-icon btn-icon-del"
                                                         title="X&#243;a b&#224;i"
                                                         onclick="event.stopPropagation(); confirmDelete('${post.postId}')">

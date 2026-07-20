@@ -5,6 +5,7 @@ import dal.blog.PostAttachmentDAO;
 import dal.blog.PostDAO;
 import dal.NotificationDAO;
 import enums.NotificationType;
+import enums.PostStatus;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.MultipartConfig;
 import jakarta.servlet.annotation.WebServlet;
@@ -79,6 +80,11 @@ public class AdminBlogControllers extends HttpServlet {
             if (postId != null && !postId.isBlank()) {
                 Post post = postDAO.getPostById(postId);
                 if (post == null) { resp.sendRedirect(req.getContextPath() + "/admin/blog"); return; }
+                if (!isPostOwner(post, getSessionUser(req))) {
+                    resp.sendRedirect(req.getContextPath() + "/admin/blog/detail?postId=" + postId
+                            + "&error=unauthorized");
+                    return;
+                }
                 List<PostAttachment> attachments = attachmentDAO.getByPostId(postId);
                 req.setAttribute("post", post);
                 req.setAttribute("existingAttachments", attachments);
@@ -106,13 +112,15 @@ public class AdminBlogControllers extends HttpServlet {
 
         Post post = postDAO.getPostById(postId);
         if (uri.endsWith("/blog/approve")) {
-            if (postDAO.approvePost(postId)) {
+            if (post != null && post.getStatus() == PostStatus.PENDING
+                    && postDAO.approvePost(postId)) {
                 notifyPostOwner(post, admin, NotificationType.BLOG_APPROVED, "Bai viet da duoc duyet",
                         "Admin da duyet bai viet cua ban.",
                         getBlogDetailUrlForOwner(post, postId));
             }
         } else if (uri.endsWith("/blog/reject")) {
-            if (postDAO.rejectPost(postId)) {
+            if (post != null && post.getStatus() == PostStatus.PENDING
+                    && postDAO.rejectPost(postId)) {
                 notifyPostOwner(post, admin, NotificationType.BLOG_REJECTED, "Bai viet bi tu choi",
                         "Admin da tu choi bai viet cua ban.",
                         getBlogListUrlForOwner(post));
@@ -132,6 +140,16 @@ public class AdminBlogControllers extends HttpServlet {
         String postId = getPartAsString(req, "postId");
         String title = getPartAsString(req, "title");
         String content = getPartAsString(req, "content");
+        Post originalPost = null;
+
+        if (postId != null && !postId.isBlank()) {
+            originalPost = postDAO.getPostById(postId);
+            if (!isPostOwner(originalPost, admin)) {
+                resp.sendRedirect(req.getContextPath() + "/admin/blog/detail?postId=" + postId
+                        + "&error=unauthorized");
+                return;
+            }
+        }
 
         if (title == null || title.trim().isEmpty()
                 || content == null || content.trim().isEmpty()) {
@@ -142,11 +160,9 @@ public class AdminBlogControllers extends HttpServlet {
 
         boolean ok;
         String savedPostId;
-        Post originalPost = null;
         if (postId != null && !postId.isBlank()) {
             savedPostId = postId;
-            originalPost = postDAO.getPostById(savedPostId);
-            ok = postDAO.updatePostAdmin(savedPostId, title.trim(), content.trim());
+            ok = postDAO.updatePostAdmin(savedPostId, title.trim(), content.trim(), admin.getUserId());
             if (ok) {
                 List<String> keepIds = new ArrayList<>();
                 for (Part part : req.getParts()) {
@@ -195,6 +211,14 @@ public class AdminBlogControllers extends HttpServlet {
         return user != null
                 && user.getRole() != null
                 && user.getRole().name().equals("SYSTEM_ADMIN");
+    }
+
+    private boolean isPostOwner(Post post, User user) {
+        return post != null
+                && post.getUserCreated() != null
+                && user != null
+                && user.getUserId() != null
+                && user.getUserId().equals(post.getUserCreated().getUserId());
     }
 
     private void notifyPostOwner(Post post, User admin, NotificationType type, String title,
