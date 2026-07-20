@@ -134,7 +134,7 @@
                                 Đăng nhập
                                 <i class="bi bi-arrow-right"></i>
                             </button>
-                            <div class="divider">
+<!--                            <div class="divider">
                                 <span>Hoặc</span>
                             </div>
 
@@ -145,7 +145,7 @@
                                      alt="Google">
 
                                 <span>Đăng nhập với Google</span>
-                            </a>
+                            </a>-->
                         </form>
 
                         <div class="register-row">

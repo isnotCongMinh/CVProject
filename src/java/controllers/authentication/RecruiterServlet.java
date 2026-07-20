@@ -100,21 +100,6 @@ public class RecruiterServlet extends HttpServlet {
             return;
         }
 
-        String newFileName = UUID.randomUUID().toString() + extension;
-
-        String uploadFolder = getServletContext().getRealPath("/uploads/certificates");
-
-        File folder = new File(uploadFolder);
-        if (!folder.exists()) {
-            folder.mkdirs();
-        }
-
-        File savedFile = new File(folder, newFileName);
-
-        certificatePart.write(savedFile.getAbsolutePath());
-
-        registrationCertificatePath = "/uploads/certificates/" + newFileName;
-
         UserDAO userDAO = new UserDAO();
         CompanyDAO companyDAO = new CompanyDAO();
 
@@ -171,8 +156,6 @@ public class RecruiterServlet extends HttpServlet {
             request.setAttribute(
                     "error",
                     "Mã số thuế đã tồn tại");
-            
-            
 
             request.getRequestDispatcher(
                     "/view/authentication/recruiter-register.jsp")
@@ -283,6 +266,21 @@ public class RecruiterServlet extends HttpServlet {
             return;
         }
 
+        String newFileName = UUID.randomUUID().toString() + extension;
+
+        String uploadFolder = getServletContext().getRealPath("/uploads/certificates");
+
+        File folder = new File(uploadFolder);
+        if (!folder.exists()) {
+            folder.mkdirs();
+        }
+
+        File savedFile = new File(folder, newFileName);
+
+        certificatePart.write(savedFile.getAbsolutePath());
+
+        registrationCertificatePath = "/uploads/certificates/" + newFileName;
+
         String userId = userDAO.registerRecruiter(
                 username,
                 fullName,
@@ -291,6 +289,10 @@ public class RecruiterServlet extends HttpServlet {
         );
 
         if (userId == null) {
+
+            if (savedFile.exists()) {
+                savedFile.delete();
+            }
 
             request.setAttribute(
                     "error",
@@ -318,6 +320,10 @@ public class RecruiterServlet extends HttpServlet {
         );
 
         if (!success) {
+
+            if (savedFile.exists()) {
+                savedFile.delete();
+            }
 
             request.setAttribute(
                     "error",
@@ -356,18 +362,19 @@ public class RecruiterServlet extends HttpServlet {
             String websiteUrl,
             String description,
             String registrationCertificatePath) {
-        
-        
 
+        request.setAttribute("fullName", fullName);
+        request.setAttribute("username", username);
+        request.setAttribute("email", email);
         request.setAttribute("companyName", companyName);
         request.setAttribute("taxCode", taxCode);
         request.setAttribute("companySize", companySize);
         request.setAttribute("address", address);
-        request.setAttribute("email", email);
+        request.setAttribute("companyEmail", companyEmail);
         request.setAttribute("phoneNumber", phoneNumber);
         request.setAttribute("websiteUrl", websiteUrl);
         request.setAttribute("description", description);
-        request.setAttribute("savedCertificatePath",registrationCertificatePath);
+        request.setAttribute("savedCertificatePath", registrationCertificatePath);
     }
 
     @Override

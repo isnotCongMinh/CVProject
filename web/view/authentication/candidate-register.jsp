@@ -226,7 +226,7 @@
 
                         </form>
 
-                        <div class="divider">
+<!--                        <div class="divider">
                             <span>Hoặc</span>
                         </div>
 
@@ -238,7 +238,7 @@
 
                             <span>Đăng nhập với Google</span>
 
-                        </button>
+                        </button>-->
 
                         <div class="bottom">
 
