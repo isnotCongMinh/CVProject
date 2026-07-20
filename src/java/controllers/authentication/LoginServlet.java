@@ -1,8 +1,6 @@
 package controllers.authentication;
 
-
 import dal.company.CompanyDAO;
-
 
 import dal.LoginHistoryDAO;
 
@@ -108,14 +106,14 @@ public class LoginServlet extends HttpServlet {
             Role role = user.getRole();
             LoginHistoryDAO loginHistoryDAO = new LoginHistoryDAO();
 
-                loginHistoryDAO.insertLoginHistory(
-                        user.getUserId(),
-                        user.getEmail(),
-                        user.getRole().toString(),
-                        request.getRemoteAddr(),
-                        request.getHeader("User-Agent"),
-                        "SUCCESS"
-                );
+            loginHistoryDAO.insertLoginHistory(
+                    user.getUserId(),
+                    user.getEmail(),
+                    user.getRole().toString(),
+                    request.getRemoteAddr(),
+                    request.getHeader("User-Agent"),
+                    "SUCCESS"
+            );
             // Admin không bị kiểm tra trạng thái BANNED
             if (role != Role.SYSTEM_ADMIN
                     && user.getStatus() == UserStatus.BANNED) {
@@ -132,8 +130,15 @@ public class LoginServlet extends HttpServlet {
                 return;
             }
 
-            HttpSession session = request.getSession();
+            HttpSession oldSession
+                    = request.getSession(false);
 
+            if (oldSession != null) {
+                oldSession.invalidate();
+            }
+
+            HttpSession session
+                    = request.getSession(true);
             userDAO.updateLastLogin(user.getUserId());
             user = userDAO.getUserById(user.getUserId());
 
@@ -191,7 +196,12 @@ public class LoginServlet extends HttpServlet {
                 // Công ty đang chờ duyệt
                 if (company.getStatus() == CompanyStatus.PENDING) {
 
-                    request.getSession().setAttribute(
+                    session.invalidate();
+
+                    HttpSession newSession
+                            = request.getSession(true);
+
+                    newSession.setAttribute(
                             "error",
                             "Công ty của bạn đang chờ quản trị viên phê duyệt."
                     );
@@ -251,16 +261,16 @@ public class LoginServlet extends HttpServlet {
 
         } // LOGIN FAILED
         else {
- LoginHistoryDAO loginHistoryDAO = new LoginHistoryDAO();
+            LoginHistoryDAO loginHistoryDAO = new LoginHistoryDAO();
 
-    loginHistoryDAO.insertLoginHistory(
-            null,
-            email,
-            null,
-            request.getRemoteAddr(),
-            request.getHeader("User-Agent"),
-            "FAILED"
-    );
+            loginHistoryDAO.insertLoginHistory(
+                    null,
+                    email,
+                    null,
+                    request.getRemoteAddr(),
+                    request.getHeader("User-Agent"),
+                    "FAILED"
+            );
             request.setAttribute(
                     "error",
                     "Sai tài khoản hoặc mật khẩu!"

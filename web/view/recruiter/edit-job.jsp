@@ -476,7 +476,7 @@
 
                                     <hr class="mb-4">
                                     <div class="d-flex flex-wrap gap-3 justify-content-end">
-                                        <a href="${pageContext.request.contextPath}/recruiter/detail-job?id=${job.jobId}" class="btn btn-light border px-4 py-2 fw-medium">
+                                        <a href="${pageContext.request.contextPath}/recruiter/job-list" class="btn btn-light border px-4 py-2 fw-medium">
                                             Hủy bỏ
                                         </a>
 

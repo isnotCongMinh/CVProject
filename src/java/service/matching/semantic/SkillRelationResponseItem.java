@@ -1,11 +1,15 @@
 package service.matching.semantic;
 
+import java.util.List;
+
 /** Raw AI item. relationLevel deliberately remains a String until validated. */
 public class SkillRelationResponseItem {
 
     private String requiredSkill;
-    private String bestCandidateSkill;
     private String relationLevel;
+    private Double confidence;
+    private List<String> directRelatedSkills;
+    private List<String> contextEvidence;
     private String reason;
 
     public String getRequiredSkill() {
@@ -16,12 +20,12 @@ public class SkillRelationResponseItem {
         this.requiredSkill = requiredSkill;
     }
 
-    public String getBestCandidateSkill() {
-        return bestCandidateSkill;
+    public Double getConfidence() {
+        return confidence;
     }
 
-    public void setBestCandidateSkill(String bestCandidateSkill) {
-        this.bestCandidateSkill = bestCandidateSkill;
+    public void setConfidence(Double confidence) {
+        this.confidence = confidence;
     }
 
     public String getRelationLevel() {
@@ -30,6 +34,22 @@ public class SkillRelationResponseItem {
 
     public void setRelationLevel(String relationLevel) {
         this.relationLevel = relationLevel;
+    }
+
+    public List<String> getDirectRelatedSkills() {
+        return directRelatedSkills;
+    }
+
+    public void setDirectRelatedSkills(List<String> directRelatedSkills) {
+        this.directRelatedSkills = directRelatedSkills;
+    }
+
+    public List<String> getContextEvidence() {
+        return contextEvidence;
+    }
+
+    public void setContextEvidence(List<String> contextEvidence) {
+        this.contextEvidence = contextEvidence;
     }
 
     public String getReason() {

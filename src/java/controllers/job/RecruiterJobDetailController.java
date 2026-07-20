@@ -4,6 +4,7 @@ import dal.company.CompanyDAO;
 import dal.cvapply.CvApplyDAO;
 import dal.job.JobDAO;
 import dal.skill.SkillDAO;
+import filters.AccessDeniedUtils;
 import java.io.IOException;
 
 import jakarta.servlet.ServletException;
@@ -45,14 +46,8 @@ public class RecruiterJobDetailController extends HttpServlet {
             JobDAO jobDao = new JobDAO();
 
             jobDao.updateExpiredJobs();
-            if (!RecruiterJobAccessUtils.canManageJob(
-                    request, jobDao, id, recruiter)) {
-                response.sendRedirect(
-                        request.getContextPath() + "/recruiter/job-list");
-                return;
-            }
 
-            Job job = jobDao.getJobDetail(id);
+            Job job = jobDao.getJobDetail(id);                            
             if (job == null) {
                 response.sendRedirect(
                         request.getContextPath() + "/recruiter/job-list");

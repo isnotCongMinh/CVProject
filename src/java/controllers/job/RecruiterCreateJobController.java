@@ -33,13 +33,13 @@ import service.NotificationService;
 import utils.NotificationRoutes;
 import service.matching.JobMatchingCriteria;
 
-
 /**
  *
  * @author THIS PC
  */
 @WebServlet(name = "RecruiterCreateJobController", urlPatterns = {"/recruiter/createjob"})
 public class RecruiterCreateJobController extends HttpServlet {
+
     private final NotificationDAO notificationDAO = new NotificationDAO();
     private final NotificationService notificationService = new NotificationService();
 
@@ -127,7 +127,11 @@ public class RecruiterCreateJobController extends HttpServlet {
 
             job.setUserCreated(user.getUserId());
 
-            job.setTitle(request.getParameter("job_title"));
+            String title = request.getParameter("job_title")
+                    .trim()
+                    .replaceAll("\\s+", " ");
+
+            job.setTitle(title);
 
             job.setSalary(JobSalary.valueOf(
                     request.getParameter("salary")));
@@ -222,7 +226,26 @@ public class RecruiterCreateJobController extends HttpServlet {
 
                 return;
             }
+            JobDAO dao = new JobDAO();
 
+if (dao.isDuplicateJobTitle(company.getCompanyId(), job.getTitle())) {
+
+    loadFormData(request);
+
+    request.setAttribute("job", job);
+
+    request.setAttribute("selectedSkills", skillIds);
+
+    request.setAttribute(
+            "error",
+            "Bạn đã có một tin tuyển dụng với tiêu đề này."
+    );
+
+    request.getRequestDispatcher("/view/recruiter/createjob.jsp")
+            .forward(request, response);
+
+    return;
+}
             job.setStatus(JobStatus.PENDING);
 
             SkillDAO skillDAO = new SkillDAO();
@@ -241,7 +264,7 @@ public class RecruiterCreateJobController extends HttpServlet {
                 return;
             }
 
-            JobDAO dao = new JobDAO();
+            
 
             boolean success = dao.insertJob(job);
 

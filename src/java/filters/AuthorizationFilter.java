@@ -13,6 +13,7 @@ import model.Company;
 import model.User;
 import service.NotificationService;
 import utils.NotificationRoutes;
+import dal.job.JobDAO;
 
 @WebFilter("/*")
 public class AuthorizationFilter implements Filter {
@@ -58,7 +59,7 @@ public class AuthorizationFilter implements Filter {
         boolean authorized = true;
         if (isCandidateGuestPage(path)) {
 
-            if (isAdmin(user)|| isRecruiter(user)) {
+            if (isAdmin(user) || isRecruiter(user)) {
 
                 authorized = false;
             }
@@ -85,10 +86,24 @@ public class AuthorizationFilter implements Filter {
                 == CompanyStatus.REJECTED) {
 
             boolean allowed
-                    = uri.contains("/resubmit-company");
+                    = uri.contains("/resubmit-company")
+                    || path.equals("/logout");
 
             if (!allowed) {
                 authorized = false;
+            }
+        }
+        if (authorized
+                && isRecruiter(user)
+                && company != null) {
+
+            if (path.equals("/recruiter/edit-job")
+                    || path.equals("/recruiter/detail-job")
+                    || path.equals("/recruiter/delete-job")) {
+
+                authorized = canManageRecruiterJob(req,
+                        user,
+                        company);
             }
         }
         // Nếu không có quyền
@@ -97,7 +112,26 @@ public class AuthorizationFilter implements Filter {
             request.getRequestDispatcher("/view/public/access-denied.jsp").forward(request, response);
             return;
         }
-        session.setAttribute("lastValidPage", req.getRequestURI());
+
+        /*
+ * Chỉ lưu trang hợp lệ để quay lại
+         */
+        if ("GET".equalsIgnoreCase(req.getMethod())) {
+
+            String currentUrl = req.getRequestURI();
+
+            if (req.getQueryString() != null) {
+                currentUrl += "?" + req.getQueryString();
+            }
+
+            
+    if (!path.equals("/recruiter/edit-job")
+            && !path.equals("/recruiter/delete-job")) {
+
+        session.setAttribute("lastValidPage", currentUrl);
+    }
+        }
+
         chain.doFilter(request, response);
 
     }
@@ -176,4 +210,27 @@ public class AuthorizationFilter implements Filter {
                 || path.equals("/packages")
                 || path.equals("/cv");
     }
+    
+    private boolean canManageRecruiterJob(HttpServletRequest req,
+        User user,
+        Company company) {
+
+    String jobId = req.getParameter("id");
+
+    if (jobId == null || jobId.isBlank()) {
+        jobId = req.getParameter("jobId");
+    }
+
+    if (jobId == null || jobId.isBlank()) {
+        return false;
+    }
+
+    JobDAO dao = new JobDAO();
+
+    return dao.canRecruiterManageJob(
+            jobId,
+            user.getUserId(),
+            company.getCompanyId());
 }
+}
+

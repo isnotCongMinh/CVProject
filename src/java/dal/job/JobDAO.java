@@ -1040,4 +1040,61 @@ public class JobDAO extends DAO {
 
     return false;
 }
+    public boolean isDuplicateJobTitle(String companyId, String title) {
+
+    String sql = """
+        SELECT 1
+        FROM tb_jobs
+        WHERE company_id = ?
+          AND LOWER(LTRIM(RTRIM(title))) = LOWER(LTRIM(RTRIM(?)))
+          AND status <> 'DELETED'
+        """;
+
+    try {
+
+        PreparedStatement st = connection.prepareStatement(sql);
+
+        st.setString(1, companyId);
+        st.setString(2, title);
+
+        ResultSet rs = st.executeQuery();
+
+        return rs.next();
+
+    } catch (Exception e) {
+        e.printStackTrace();
+    }
+
+    return false;
+}
+    public boolean isDuplicateJobTitleExceptCurrent(String companyId,
+                                                String title,
+                                                String jobId) {
+
+    String sql = """
+        SELECT 1
+        FROM tb_jobs
+        WHERE company_id = ?
+          AND LOWER(LTRIM(RTRIM(title))) = LOWER(LTRIM(RTRIM(?)))
+          AND job_id <> ?
+          AND status <> 'DELETED'
+        """;
+
+    try {
+        PreparedStatement st = connection.prepareStatement(sql);
+
+        st.setString(1, companyId);
+        st.setString(2, title);
+        st.setString(3, jobId);
+
+        ResultSet rs = st.executeQuery();
+
+        return rs.next();
+
+    } catch (Exception e) {
+        e.printStackTrace();
+    }
+
+    return false;
+}
 }

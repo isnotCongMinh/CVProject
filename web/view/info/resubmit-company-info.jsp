@@ -202,9 +202,20 @@
                     Gửi lại để xét duyệt
 
                 </button>
+                
 
+                <a href="${pageContext.request.contextPath}/logout"
+                   class="logout-btn">
+
+                    <i class="fa-solid fa-right-from-bracket"></i>
+
+                    Đăng xuất
+
+                </a>
+
+            </div>
             </form>
-
+            
         </div>
 
         <script>

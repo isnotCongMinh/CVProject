@@ -94,7 +94,7 @@ public class ApproveJobController extends HttpServlet {
             MailUtil.sendEmail(
                     recruiter.getEmail(),
                     "Tin tuyển dụng đã được phê duyệt",
-                    EmailTemplateUtil.jobApproved(
+                    EmailTemplateUtil.jobApproved(job.getJobId(),
                             job.getTitle()
                     )
             );

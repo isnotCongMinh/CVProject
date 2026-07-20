@@ -6,6 +6,7 @@ import dal.blog.PostDAO;
 import dal.NotificationDAO;
 import dal.company.CompanyDAO;
 import enums.PostStatus;
+import filters.AccessDeniedUtils;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.MultipartConfig;
 import jakarta.servlet.annotation.WebServlet;
@@ -124,7 +125,7 @@ public class RecruiterBlogControllers extends HttpServlet {
 
         Post post = postDAO.getPostById(postId);
         if (!canViewPost(post, sessionUser)) {
-            resp.sendRedirect(req.getContextPath() + "/recruiter/blog");
+            AccessDeniedUtils.accessDenied(req, resp);
             return;
         }
 
@@ -152,7 +153,7 @@ public class RecruiterBlogControllers extends HttpServlet {
         if (postId != null) {
             Post post = postDAO.getPostById(postId);
             if (!isOwner(post, sessionUser)) {
-                resp.sendRedirect(req.getContextPath() + "/recruiter/blog");
+                AccessDeniedUtils.accessDenied(req, resp);
                 return;
             }
             List<PostAttachment> attachments = attachmentDAO.getByPostId(postId);
@@ -165,12 +166,12 @@ public class RecruiterBlogControllers extends HttpServlet {
     private void handleSave(HttpServletRequest req, HttpServletResponse resp, User sessionUser)
             throws ServletException, IOException {
         if (isCompanyLocked(sessionUser)) {
-        req.setAttribute("type", "error");
-        req.setAttribute("mess", "Công ty của bạn đã bị khóa, không thể đăng bài.");
-        req.setAttribute("href", req.getContextPath() + "/recruiter/blog");
-        req.getRequestDispatcher("/view/common/notify.jsp").forward(req, resp);
-        return;
-    }
+            req.setAttribute("type", "error");
+            req.setAttribute("mess", "Công ty của bạn đã bị khóa, không thể đăng bài.");
+            req.setAttribute("href", req.getContextPath() + "/recruiter/blog");
+            req.getRequestDispatcher("/view/common/notify.jsp").forward(req, resp);
+            return;
+        }
         String postId = getPartAsString(req, "postId");
         String title = getPartAsString(req, "title");
         String content = getPartAsString(req, "content");
@@ -185,7 +186,7 @@ public class RecruiterBlogControllers extends HttpServlet {
         if (!isBlank(postId)) {
             Post existing = postDAO.getPostById(postId);
             if (!isOwner(existing, sessionUser)) {
-                resp.sendRedirect(req.getContextPath() + "/recruiter/blog?error=unauthorized");
+                AccessDeniedUtils.accessDenied(req, resp);
                 return;
             }
 
@@ -228,16 +229,20 @@ public class RecruiterBlogControllers extends HttpServlet {
     private void handleDelete(HttpServletRequest req, HttpServletResponse resp, User sessionUser)
             throws IOException, ServletException {
         if (isCompanyLocked(sessionUser)) {
-        req.setAttribute("type", "error");
-        req.setAttribute("mess", "Công ty của bạn đã bị khóa, bạn không thể chỉnh sửa hoặc xóa bài đăng.");
-        req.setAttribute("href", req.getContextPath() + "/recruiter/blog?mine=1");
-        req.getRequestDispatcher("/view/public/notify.jsp").forward(req, resp);
-        return;
-    }
+            req.setAttribute("type", "error");
+            req.setAttribute("mess", "Công ty của bạn đã bị khóa, bạn không thể chỉnh sửa hoặc xóa bài đăng.");
+            req.setAttribute("href", req.getContextPath() + "/recruiter/blog?mine=1");
+            req.getRequestDispatcher("/view/public/notify.jsp").forward(req, resp);
+            return;
+        }
         String postId = req.getParameter("postId");
         Post post = postDAO.getPostById(postId);
-        boolean ok = isOwner(post, sessionUser) && postDAO.deletePost(postId);
-        resp.sendRedirect(req.getContextPath() + "/recruiter/blog?mine=1" + (ok ? "" : "&error=unauthorized"));
+        if (!isOwner(post, sessionUser)) {
+            AccessDeniedUtils.accessDenied(req, resp);
+            return;
+        }
+        postDAO.deletePost(postId);
+        resp.sendRedirect(req.getContextPath() + "/recruiter/blog?mine=1");
     }
 
     private User getSessionUser(HttpServletRequest req) {

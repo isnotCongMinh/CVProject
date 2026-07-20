@@ -14,6 +14,7 @@ import enums.JobLevel;
 import enums.JobSalary;
 import enums.JobStatus;
 import enums.NotificationType;
+import filters.AccessDeniedUtils;
 import java.io.IOException;
 import java.io.PrintWriter;
 import jakarta.servlet.ServletException;
@@ -36,13 +37,13 @@ import service.NotificationService;
 import utils.NotificationRoutes;
 import service.matching.JobMatchingCriteria;
 
-
 /**
  *
  * @author THIS PC
  */
 @WebServlet(name = "EditJobController", urlPatterns = {"/recruiter/edit-job"})
 public class EditJobController extends HttpServlet {
+
     private final NotificationDAO notificationDAO = new NotificationDAO();
     private final NotificationService notificationService = new NotificationService();
 
@@ -85,11 +86,33 @@ public class EditJobController extends HttpServlet {
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         //processRequest(request, response);
+        System.out.println(">>> DO GET EDIT JOB <<<");
         String jobId = request.getParameter("id");
 
         JobDAO dao = new JobDAO();
 
         Job job = dao.getJobById(jobId);
+        User recruiter
+                = (User) request.getSession().getAttribute("user");
+
+        if (job == null) {
+
+            AccessDeniedUtils.accessDenied(
+                    request,
+                    response);
+
+            return;
+        }
+
+        if (!job.getUserCreated()
+                .equals(recruiter.getUserId())) {
+
+            AccessDeniedUtils.accessDenied(
+                    request,
+                    response);
+
+            return;
+        }
         if (job != null) {
             JobMatchingCriteria.normalizeImportance(job,
                     new SkillDAO().getJobSkills(jobId));
@@ -125,20 +148,31 @@ public class EditJobController extends HttpServlet {
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         //processRequest(request, response);
+        System.out.println(">>> DO POST EDIT JOB <<<");
         try {
             JobDAO dao = new JobDAO();
             String jobId = request.getParameter("jobId");
             Job oldJob = dao.getJobById(jobId);
+            User recruiter = (User) request.getSession().getAttribute("user");
+
             if (oldJob == null) {
-                response.sendRedirect(request.getContextPath() + "/recruiter/job-list");
+                AccessDeniedUtils.accessDenied(request, response);
                 return;
             }
 
+            if (!oldJob.getUserCreated().equals(recruiter.getUserId())) {
+                AccessDeniedUtils.accessDenied(request, response);
+                return;
+            }
             Job job = new Job();
 
             job.setJobId(jobId);
 
-            job.setTitle(request.getParameter("job_title"));
+            String title = request.getParameter("job_title")
+                    .trim()
+                    .replaceAll("\\s+", " ");
+
+            job.setTitle(title);
 
             job.setSalary(JobSalary.valueOf(request.getParameter("salary")));
 
@@ -211,7 +245,25 @@ public class EditJobController extends HttpServlet {
                 request.getRequestDispatcher("/view/recruiter/edit-job.jsp").forward(request, response);
                 return;
             }
+            Company company = (Company) request.getSession().getAttribute("company");
 
+            if (dao.isDuplicateJobTitleExceptCurrent(
+                    company.getCompanyId(),
+                    job.getTitle(),
+                    jobId)) {
+
+                loadFormData(request, jobId);
+
+                request.setAttribute("selectedSkills", skillIds);
+                request.setAttribute("job", job);
+
+                request.setAttribute("error",
+                        "Bạn đã có một tin tuyển dụng với tiêu đề này.");
+
+                request.getRequestDispatcher("/view/recruiter/edit-job.jsp")
+                        .forward(request, response);
+                return;
+            }
             // =========================
             // STATUS BUSINESS LOGIC
             // =========================

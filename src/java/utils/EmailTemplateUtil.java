@@ -277,7 +277,10 @@ public class EmailTemplateUtil {
         return wrapper("Company Unbanned", content);
     }
 
-    public static String jobApproved(String jobTitle) {
+    public static String jobApproved(String jobId, String jobTitle) {
+
+    String detailUrl =
+            "http://localhost:8080/CVProject/recruiter/detail-job?id=" + jobId;
 
     String content = """
         <h2 style="color:#16a34a;">
@@ -301,11 +304,16 @@ public class EmailTemplateUtil {
         </div>
 
         <p>
-            Tin tuyển dụng hiện đã được hiển thị trên hệ thống và ứng viên có thể bắt đầu ứng tuyển.
+            Tin tuyển dụng hiện đã được hiển thị trên hệ thống
+            và ứng viên có thể bắt đầu ứng tuyển.
         </p>
 
         <div style="margin-top:30px;text-align:center;">
-            <a href="http://localhost:8080/CVProject/recruiter/jobs"
+            <a href="
+    """
+            + detailUrl
+            + """
+            "
                style="
                    background:#16a34a;
                    color:white;
@@ -320,7 +328,13 @@ public class EmailTemplateUtil {
 
     return wrapper("Job Approved", content);
 }
-    public static String jobRejected(String jobTitle, String reason) {
+    public static String jobRejected(
+        String jobId,
+        String jobTitle,
+        String reason) {
+
+    String editUrl =
+            "http://localhost:8080/CVProject/recruiter/edit-job?id=" + jobId;
 
     String content = """
         <h2 style="color:#dc2626;">
@@ -360,7 +374,11 @@ public class EmailTemplateUtil {
         </p>
 
         <div style="margin-top:30px;text-align:center;">
-            <a href="http://localhost:8080/CVProject/recruiter/jobs"
+            <a href="
+    """
+            + editUrl
+            + """
+            "
                style="
                    background:#dc2626;
                    color:white;
