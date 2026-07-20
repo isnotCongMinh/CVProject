@@ -64,8 +64,9 @@ public final class AiMatchingDisplayTextFormatter {
             return items;
         }
         for (RelatedSkillMatch relation : result.getRelatedSkills()) {
-            if (relation == null || trimToNull(relation.getRequiredSkill()) == null
-                    || trimToNull(relation.getCandidateSkill()) == null) {
+            if (relation == null
+                    || trimToNull(relation.getRequiredSkill()) == null
+                    || relation.getRelationLevel() == null) {
                 continue;
             }
             items.add(buildRecruiterRelatedSkillText(relation));
@@ -178,32 +179,39 @@ public final class AiMatchingDisplayTextFormatter {
 
     private static String buildRecruiterRelatedSkillText(
             RelatedSkillMatch relation) {
-        String candidateSkill = relation.getCandidateSkill().trim();
         String requiredSkill = relation.getRequiredSkill().trim();
-        if (isJavaToJavaScript(candidateSkill, requiredSkill)) {
-            return "Java cung cấp nền tảng về tư duy lập trình và các khái niệm phát triển phần mềm có thể hỗ trợ ứng viên tiếp cận JavaScript. "
-                    + "Tuy nhiên, Java và JavaScript là hai ngôn ngữ khác nhau, vì vậy yêu cầu JavaScript vẫn chưa được đáp ứng trực tiếp.";
+        List<String> directSkills = relation.getDirectRelatedSkills();
+        if (directSkills.isEmpty()
+                && trimToNull(relation.getCandidateSkill()) != null) {
+            directSkills = List.of(relation.getCandidateSkill().trim());
         }
-
-        String foundation = relation.getRelationLevel() == null
-                ? "có một số kiến thức nền tảng có thể hỗ trợ ứng viên tiếp cận "
-                : switch (relation.getRelationLevel()) {
-                    case STRONG -> "có nền tảng gần với yêu cầu và có thể hỗ trợ tốt ứng viên khi tiếp cận ";
-                    case MODERATE -> "cung cấp một phần kiến thức nền tảng có thể hỗ trợ ứng viên tiếp cận ";
-                    case WEAK -> "cung cấp một số khái niệm nền tảng có thể hỗ trợ ứng viên bước đầu tiếp cận ";
-                    case EXACT -> "có nền tảng tương đương với ";
-                    case NONE -> "không cung cấp đủ nền tảng để xác định mức liên quan với ";
-                };
-        return candidateSkill + " " + foundation + requiredSkill + ". "
-                + "Tuy nhiên, " + candidateSkill + " và " + requiredSkill
-                + " là hai kỹ năng hoặc công nghệ khác nhau, vì vậy yêu cầu "
-                + requiredSkill + " vẫn chưa được đáp ứng trực tiếp.";
-    }
-
-    private static boolean isJavaToJavaScript(String candidateSkill,
-            String requiredSkill) {
-        return "java".equalsIgnoreCase(candidateSkill)
-                && "javascript".equalsIgnoreCase(requiredSkill);
+        StringBuilder text = new StringBuilder(requiredSkill)
+                .append(" không xuất hiện trực tiếp trong CV. Mức liên quan: ")
+                .append(relation.getRelationLevel().name())
+                .append(" (")
+                .append(Math.round(relation.getScoreRatio() * 100.0))
+                .append("%). ");
+        String reason = trimToNull(relation.getReason());
+        if (reason != null) {
+            text.append(reason).append(' ');
+        }
+        if (!directSkills.isEmpty()) {
+            text.append("Kỹ năng liên quan trực tiếp: ")
+                    .append(String.join(", ", directSkills)).append(". ");
+        }
+        if (!relation.getContextEvidence().isEmpty()) {
+            text.append("Bằng chứng ngữ cảnh: ")
+                    .append(String.join("; ", relation.getContextEvidence()))
+                    .append(". ");
+        }
+        if (relation.getConfidence() != null) {
+            text.append("Độ tin cậy: ")
+                    .append(Math.round(relation.getConfidence() * 100.0))
+                    .append("%. ");
+        }
+        text.append("Yêu cầu ").append(requiredSkill)
+                .append(" vẫn nằm trong danh sách kỹ năng còn thiếu trực tiếp.");
+        return text.toString().replaceAll("\\s{2,}", " ").trim();
     }
 
     private static String keepQualifiedProjectStrengths(String value,

@@ -24,6 +24,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.logging.Logger;
 import java.util.regex.Pattern;
 import model.CvExtractedData;
 import model.CvMatchResult;
@@ -42,8 +43,12 @@ import model.cvapply.ProjectApply;
 import model.cvapply.WorkExperienceApply;
 import service.matching.semantic.GeminiSkillRelationClient;
 import service.matching.semantic.SemanticSkillRelationClient;
+import service.matching.semantic.SkillProjectEvidence;
 
 public class CvMatchingService {
+
+    private static final Logger LOGGER = Logger.getLogger(
+            CvMatchingService.class.getName());
 
     private static final String CATEGORY_TYPE_TECHNICAL = "TECHNICAL";
     private static final String CATEGORY_TYPE_LANGUAGE = "LANGUAGE";
@@ -385,8 +390,12 @@ public class CvMatchingService {
         SkillMatch skillMatch = Boolean.TRUE.equals(
                 activeCriteria.get(MatchingCriterion.TECHNICAL))
                 ? calculateTechnicalSkillScore(
+                        cvApply == null ? null : cvApply.getCvId(),
+                        Boolean.TRUE.equals(importantCriteria.get(
+                                MatchingCriterion.TECHNICAL)),
                         requiredSkillGroups.technicalSkills,
                         candidateSkillGroups.technicalSkills,
+                        safeProjects, safeExperiences,
                         semanticSkillRelationClient)
                 : new SkillMatch(0.0, new ArrayList<>(),
                         new ArrayList<>(), new ArrayList<>());
@@ -484,6 +493,17 @@ public class CvMatchingService {
                 MatchingCriterion.EDUCATION));
         result.setLanguageScore(componentScore(criterionScores,
                 MatchingCriterion.LANGUAGE));
+        CriterionScore technicalDiagnostic = criterionScores.get(
+                MatchingCriterion.TECHNICAL);
+        SemanticMatchingDiagnostics.log(LOGGER,
+                "cvApplyId={0}, technicalRawRatio={1}, "
+                + "technicalEffectiveWeight={2}, technicalFinalScore={3}",
+                cvApply == null ? "UNKNOWN" : cvApply.getCvId(),
+                technicalDiagnostic == null ? 0.0
+                        : technicalDiagnostic.getRawMatchRatio(),
+                technicalDiagnostic == null ? 0.0
+                        : technicalDiagnostic.getEffectiveWeight(),
+                result.getSkillScore());
         result.setMatchedSkills(buildMatchedSkillText(
                 skillMatch, language.skillMatch));
         result.setMissingSkills(buildMissingSkillText(
@@ -779,18 +799,63 @@ public class CvMatchingService {
     // not applicable and receives full technical-skill points to avoid
     // divide-by-zero.
     private static SkillMatch calculateTechnicalSkillScore(
+            String cvApplyId, boolean requiredSkillsImportant,
             List<Skill> technicalRequiredSkills,
             List<Skill> technicalCandidateSkills,
+            List<ProjectApply> projects,
+            List<WorkExperienceApply> experiences,
             SemanticSkillRelationClient semanticSkillRelationClient) {
         TechnicalSkillMatchingEngine.Evaluation evaluation
                 = TechnicalSkillMatchingEngine.evaluate(
+                        cvApplyId, requiredSkillsImportant,
                         skillNames(technicalRequiredSkills),
                         skillNames(technicalCandidateSkills),
+                        buildSemanticProjectEvidence(projects),
+                        buildSemanticResponsibilityEvidence(experiences),
                         TECHNICAL_RAW_SCORE_SCALE,
                         semanticSkillRelationClient);
         return new SkillMatch(evaluation.getScore(),
                 evaluation.getMatchedSkills(), new ArrayList<>(),
                 evaluation.getMissingSkills(), evaluation.getRelatedSkills());
+    }
+
+    private static List<SkillProjectEvidence> buildSemanticProjectEvidence(
+            List<ProjectApply> projects) {
+        List<SkillProjectEvidence> evidence = new ArrayList<>();
+        for (ProjectApply project : safeList(projects)) {
+            if (project == null) {
+                continue;
+            }
+            List<String> descriptions = new ArrayList<>();
+            String description = trimToNull(project.getDescription());
+            if (description != null) {
+                descriptions.add(description);
+            }
+            String role = trimToNull(project.getPosition());
+            if (role != null) {
+                descriptions.add("Role: " + role);
+            }
+            if (!descriptions.isEmpty()) {
+                evidence.add(new SkillProjectEvidence(
+                        trimToNull(project.getProjectName()), descriptions));
+            }
+        }
+        return evidence;
+    }
+
+    private static List<String> buildSemanticResponsibilityEvidence(
+            List<WorkExperienceApply> experiences) {
+        List<String> evidence = new ArrayList<>();
+        for (WorkExperienceApply experience : safeList(experiences)) {
+            if (experience == null) {
+                continue;
+            }
+            String description = trimToNull(experience.getDescription());
+            if (description != null) {
+                evidence.add(description);
+            }
+        }
+        return evidence;
     }
 
     // Languages are scored only from category_type=LANGUAGE.
