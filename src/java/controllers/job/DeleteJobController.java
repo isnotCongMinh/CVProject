@@ -7,6 +7,7 @@ package controllers.job;
 
 import dal.job.JobDAO;
 import enums.CompanyStatus;
+import filters.AccessDeniedUtils;
 import java.io.IOException;
 import java.io.PrintWriter;
 import jakarta.servlet.ServletException;
@@ -15,6 +16,8 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import model.Company;
+import model.User;
+import utils.RecruiterJobAccessUtils;
 
 /**
  *
@@ -64,6 +67,17 @@ public class DeleteJobController extends HttpServlet {
 
         JobDAO dao =
                 new JobDAO();
+        User recruiter = RecruiterJobAccessUtils
+        .getAuthenticatedRecruiter(request);
+
+JobDAO jobDao = new JobDAO();
+
+if (!RecruiterJobAccessUtils.canManageJob(
+        request, jobDao, jobId, recruiter)) {
+
+    AccessDeniedUtils.accessDenied(request, response);
+    return;
+}
 Company company =
         (Company) request.getSession()
                 .getAttribute("company");

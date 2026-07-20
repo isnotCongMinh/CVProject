@@ -103,6 +103,7 @@ public class RejectJobController extends HttpServlet {
                 recruiter.getEmail(),
                 "Tin tuyển dụng bị từ chối",
                 EmailTemplateUtil.jobRejected(
+                        job.getJobId(),
                         job.getTitle(),
                         reason
                 )
