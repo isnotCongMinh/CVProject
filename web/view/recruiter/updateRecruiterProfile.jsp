@@ -165,6 +165,8 @@
                                        class="form-control update-input ${not empty fieldErrors.dateOfBirth ? 'is-invalid' : ''}"
                                        value="<c:out value='${formValues.dateOfBirth}'/>"
                                        placeholder="dd/mm/yyyy"
+                                       min="<c:out value='${dateOfBirthMin}'/>"
+                                       max="<c:out value='${dateOfBirthMax}'/>"
                                        inputmode="numeric"
                                        autocomplete="off"
                                        data-track="true">
@@ -276,6 +278,16 @@
                     return parsedDate;
                 };
 
+                const parseIsoDate = (value) => {
+                    const match = value.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+
+                    if (!match) {
+                        return null;
+                    }
+
+                    return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+                };
+
                 const validateField = (field) => {
                     const value = field.type === 'file' ? '' : field.value.trim();
 
@@ -293,8 +305,8 @@
                     }
 
                     if (field.name === 'dateOfBirth') {
-                        const today = new Date();
-                        today.setHours(0, 0, 0, 0);
+                        const minimumDate = parseIsoDate(field.getAttribute('min'));
+                        const maximumDate = parseIsoDate(field.getAttribute('max'));
 
                         if (value) {
                             if (!/^\d{2}\/\d{2}\/\d{4}$/.test(value)) {
@@ -307,8 +319,12 @@
                                 return setFieldError(field, 'Ngày sinh không hợp lệ.');
                             }
 
-                            if (selectedDate > today) {
+                            if (maximumDate && selectedDate > maximumDate) {
                                 return setFieldError(field, 'Ngày sinh không được lớn hơn ngày hiện tại.');
+                            }
+
+                            if (minimumDate && selectedDate < minimumDate) {
+                                return setFieldError(field, 'Tuổi không được lớn hơn 140 tuổi');
                             }
                         }
 
