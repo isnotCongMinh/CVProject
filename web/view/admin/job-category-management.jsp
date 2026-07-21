@@ -642,7 +642,6 @@
                             <button type="button" class="job-category-secondary-btn"
                                     data-bs-dismiss="modal">Hủy</button>
                             <button type="submit" class="job-category-primary-btn">
-                                <i class="bi bi-check2-circle"></i>
                                 <span>Lưu thay đổi</span>
                             </button>
                         </div>
