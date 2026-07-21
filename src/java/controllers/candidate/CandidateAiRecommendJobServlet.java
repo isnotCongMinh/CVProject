@@ -19,6 +19,7 @@ import java.util.List;
 import model.AiRecommendConfig;
 import model.Candidate;
 import utils.JobAnalyticsUtils;
+import service.matching.CandidateJobRecommendationService;
 
 @WebServlet(name = "CandidateAiRecommendJobServlet", urlPatterns = {"/candidate/ai-recommend-jobs"})
 public class CandidateAiRecommendJobServlet extends HttpServlet {
@@ -26,6 +27,7 @@ public class CandidateAiRecommendJobServlet extends HttpServlet {
     private final CandidateAiUsageDAO usageDAO = new CandidateAiUsageDAO();
     private final CandidateJobRecommendDAO recommendDAO = new CandidateJobRecommendDAO();
     private final CandidateAiPackageDAO packageDAO = new CandidateAiPackageDAO();
+    private final CandidateJobRecommendationService recommendationService = new CandidateJobRecommendationService();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
@@ -53,11 +55,6 @@ public class CandidateAiRecommendJobServlet extends HttpServlet {
 
         String candidateId = candidate.getCandidateId();
 
-        if (!recommendDAO.isCvOwnedByCandidate(cvId, candidateId)) {
-            response.sendError(HttpServletResponse.SC_FORBIDDEN, "Bạn không có quyền dùng CV này.");
-            return;
-        }
-
         if (cvId == null || cvId.trim().isEmpty()) {
             request.setAttribute("error", "Không tìm thấy CV để gợi ý việc làm.");
             request.getRequestDispatcher("/view/candidate/ai-recommend-jobs.jsp")
@@ -69,6 +66,11 @@ public class CandidateAiRecommendJobServlet extends HttpServlet {
             request.setAttribute("error", "Không tìm thấy thông tin candidate.");
             request.getRequestDispatcher("/view/candidate/ai-recommend-jobs.jsp")
                     .forward(request, response);
+            return;
+        }
+
+        if (!recommendDAO.isCvOwnedByCandidate(cvId, candidateId)) {
+            response.sendError(HttpServletResponse.SC_FORBIDDEN, "Bạn không có quyền dùng CV này.");
             return;
         }
 
@@ -125,7 +127,55 @@ public class CandidateAiRecommendJobServlet extends HttpServlet {
             return;
         }
 
-        List<JobMatchResult> results = recommendDAO.getRecommendedJobsByCv(cvId, recommendLimit);
+        boolean hasAiSummary = config.isHasAiSummary();
+        List<JobMatchResult> results;
+
+        try {
+            results = recommendationService.recommendJobs(
+                    cvId,
+                    recommendLimit
+            );
+        } catch (Exception e) {
+            e.printStackTrace();
+
+            String message = e.getMessage();
+
+            if (message != null
+                    && (message.contains("HTTP 429")
+                    || message.contains("too_many_requests")
+                    || message.contains("quota"))) {
+
+                request.setAttribute(
+                        "error",
+                        "Hệ thống AI đang vượt giới hạn lượt gọi Gemini. "
+                        + "Vui lòng chờ một lúc rồi thử lại."
+                );
+
+            } else {
+                request.setAttribute(
+                        "error",
+                        "Không thể phân tích CV vào lúc này. "
+                        + "Vui lòng thử lại sau."
+                );
+            }
+
+            request.setAttribute("cvId", cvId);
+            request.setAttribute("candidateId", candidateId);
+            request.setAttribute(
+                    "recommendLimit",
+                    recommendLimit
+            );
+            request.setAttribute(
+                    "packageName",
+                    config.getPackageName()
+            );
+
+            request.getRequestDispatcher(
+                    "/view/candidate/ai-recommend-jobs.jsp"
+            ).forward(request, response);
+
+            return;
+        }
         trackImpressions(request, results);
 
         usageDAO.insertUsage(candidateId, cvId, packageId);

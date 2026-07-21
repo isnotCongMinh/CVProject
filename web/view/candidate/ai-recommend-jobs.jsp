@@ -619,13 +619,218 @@
                                 Xem chi tiết công việc
                             </a>
 
-<!--                            <a href="${pageContext.request.contextPath}/candidate/apply?jobId=${item.jobId}&cvId=${cvId}"
-                               class="btn btn-primary btn-view-job">
-                                <i class="bi bi-send"></i>
-                                Ứng tuyển ngay
-                            </a>-->
+                            <button type="button"
+            class="btn btn-primary btn-view-job"
+            data-bs-toggle="modal"
+            data-bs-target="#aiAnalysisModal-${item.jobId}">
+        <i class="bi bi-stars"></i>
+        Xem phân tích AI
+    </button>
                         </div>
 
+                    </div>
+                                </div>
+
+                <div class="modal fade"
+                     id="aiAnalysisModal-${item.jobId}"
+                     tabindex="-1"
+                     aria-labelledby="aiAnalysisModalLabel-${item.jobId}"
+                     aria-hidden="true">
+
+                    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+                        <div class="modal-content">
+
+                            <div class="modal-header">
+                                <div>
+                                    <h4 class="modal-title fw-bold"
+                                        id="aiAnalysisModalLabel-${item.jobId}">
+                                        Phân tích mức độ phù hợp
+                                    </h4>
+
+                                    <div class="text-muted">
+                                        ${item.level} - ${item.companyName}
+                                    </div>
+                                </div>
+
+                                <button type="button"
+                                        class="btn-close"
+                                        data-bs-dismiss="modal"
+                                        aria-label="Đóng">
+                                </button>
+                            </div>
+
+                            <div class="modal-body">
+
+                                <div class="row g-3 mb-4">
+                                    <div class="col-md">
+                                        <div class="border rounded-3 p-3 h-100">
+                                            <div class="text-muted mb-1">Kỹ năng</div>
+                                            <strong>
+                                                ${item.aiAnalysis.skillScore} / 100
+                                            </strong>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md">
+                                        <div class="border rounded-3 p-3 h-100">
+                                            <div class="text-muted mb-1">Kinh nghiệm</div>
+                                            <strong>
+                                                ${item.aiAnalysis.experienceScore} / 100
+                                            </strong>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md">
+                                        <div class="border rounded-3 p-3 h-100">
+                                            <div class="text-muted mb-1">Dự án</div>
+                                            <strong>
+                                                ${item.aiAnalysis.projectScore} / 100
+                                            </strong>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md">
+                                        <div class="border rounded-3 p-3 h-100">
+                                            <div class="text-muted mb-1">Học vấn</div>
+                                            <strong>
+                                                ${item.aiAnalysis.educationScore} / 100
+                                            </strong>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md">
+                                        <div class="border rounded-3 p-3 h-100">
+                                            <div class="text-muted mb-1">Chứng chỉ</div>
+                                            <strong>
+                                                ${item.aiAnalysis.certificateScore} / 100
+                                            </strong>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="border rounded-3 p-3 mb-3">
+                                    <h5 class="fw-bold">Kỹ năng liên quan</h5>
+
+                                    <ul class="mb-0">
+                                        <c:forEach var="content"
+                                                   items="${item.aiAnalysis.relatedSkills}">
+                                            <li class="mb-2">${content}</li>
+                                        </c:forEach>
+                                    </ul>
+
+                                    <c:if test="${empty item.aiAnalysis.relatedSkills}">
+                                        <div class="text-muted">
+                                            Chưa tìm thấy kỹ năng liên quan.
+                                        </div>
+                                    </c:if>
+                                </div>
+
+                                <div class="row g-3 mb-3">
+                                    <div class="col-md-6">
+                                        <div class="border rounded-3 p-3 h-100">
+                                            <h5 class="fw-bold">Kinh nghiệm phù hợp</h5>
+
+                                            <ul class="mb-0">
+                                                <c:forEach var="content"
+                                                           items="${item.aiAnalysis.relevantExperiences}">
+                                                    <li class="mb-2">${content}</li>
+                                                </c:forEach>
+                                            </ul>
+
+                                            <c:if test="${empty item.aiAnalysis.relevantExperiences}">
+                                                <div class="text-muted">
+                                                    Chưa có kinh nghiệm phù hợp nổi bật.
+                                                </div>
+                                            </c:if>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <div class="border rounded-3 p-3 h-100">
+                                            <h5 class="fw-bold">Dự án phù hợp</h5>
+
+                                            <ul class="mb-0">
+                                                <c:forEach var="content"
+                                                           items="${item.aiAnalysis.relevantProjects}">
+                                                    <li class="mb-2">${content}</li>
+                                                </c:forEach>
+                                            </ul>
+
+                                            <c:if test="${empty item.aiAnalysis.relevantProjects}">
+                                                <div class="text-muted">
+                                                    Chưa có dự án phù hợp nổi bật.
+                                                </div>
+                                            </c:if>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="row g-3 mb-3">
+                                    <div class="col-md-6">
+                                        <div class="border rounded-3 p-3 h-100">
+                                            <h5 class="fw-bold">Điểm mạnh</h5>
+
+                                            <ul class="mb-0">
+                                                <c:forEach var="content"
+                                                           items="${item.aiAnalysis.strengths}">
+                                                    <li class="mb-2">${content}</li>
+                                                </c:forEach>
+                                            </ul>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <div class="border rounded-3 p-3 h-100">
+                                            <h5 class="fw-bold">Điểm cần cải thiện</h5>
+
+                                            <ul class="mb-0">
+                                                <c:forEach var="content"
+                                                           items="${item.aiAnalysis.improvements}">
+                                                    <li class="mb-2">${content}</li>
+                                                </c:forEach>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="border rounded-3 p-3 mb-3">
+                                    <h5 class="fw-bold">Gợi ý học thêm</h5>
+
+                                    <div class="d-flex flex-wrap gap-2">
+                                        <c:forEach var="content"
+                                                   items="${item.aiAnalysis.learningSuggestions}">
+                                            <span class="badge rounded-pill text-bg-primary px-3 py-2">
+                                                ${content}
+                                            </span>
+                                        </c:forEach>
+                                    </div>
+                                </div>
+
+                                <div class="border rounded-3 p-3">
+                                    <h5 class="fw-bold">Nhận xét</h5>
+
+                                    <p class="mb-0">
+                                        ${item.aiAnalysis.summary}
+                                    </p>
+                                </div>
+
+                            </div>
+
+                            <div class="modal-footer">
+                                <a href="${pageContext.request.contextPath}/job-detail?id=${item.jobId}"
+                                   class="btn btn-outline-primary">
+                                    <i class="bi bi-eye"></i>
+                                    Xem chi tiết công việc
+                                </a>
+
+                                <button type="button"
+                                        class="btn btn-secondary"
+                                        data-bs-dismiss="modal">
+                                    Đóng
+                                </button>
+                            </div>
+
+                        </div>
                     </div>
                 </div>
 
@@ -635,7 +840,7 @@
 
         <jsp:include page="/view/public/notify.jsp"/>
 
-
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
     </body>
 </html>
