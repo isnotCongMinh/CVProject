@@ -29,6 +29,10 @@
                         <h1 class="page-title">Chỉnh sửa hồ sơ</h1>
                         <p class="page-subtitle">Cập nhật thông tin cá nhân của nhà tuyển dụng.</p>
                     </div>
+                    <a href="${pageContext.request.contextPath}/recruiter/profile" class="cancel-top-btn">
+                        <i class="bi bi-arrow-left"></i>
+                        Quay lại
+                    </a>
                 </div>
 
                 <c:if test="${not empty errorMessage}">
@@ -130,9 +134,11 @@
                                        name="fullName"
                                        class="form-control update-input ${not empty fieldErrors.fullName ? 'is-invalid' : ''}"
                                        value="<c:out value='${formValues.fullName}'/>"
-                                       data-track="true">
+                                       data-track="true"
+                                       data-validate="fullName">
+                                <div id="fullNameClientError" class="invalid-feedback"></div>
                                 <c:if test="${not empty fieldErrors.fullName}">
-                                    <div class="invalid-feedback d-block"><c:out value="${fieldErrors.fullName}"/></div>
+                                    <div id="fullNameServerError" class="invalid-feedback d-block"><c:out value="${fieldErrors.fullName}"/></div>
                                 </c:if>
                             </div>
 
@@ -202,6 +208,7 @@
         </div>
 
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"></script>
+        <script src="${pageContext.request.contextPath}/js/updateProfileFullNameValidation.js"></script>
         <script>
             (() => {
                 const form = document.getElementById('updateRecruiterProfileForm');
@@ -226,6 +233,11 @@
 
                 const setFieldError = (field, message) => {
                     const clientError = document.getElementById(field.id + 'ClientError');
+                    const serverError = document.getElementById(field.id + 'ServerError');
+
+                    if (serverError) {
+                        serverError.style.display = 'none';
+                    }
 
                     if (message) {
                         field.classList.add('is-invalid');
@@ -266,6 +278,13 @@
 
                 const validateField = (field) => {
                     const value = field.type === 'file' ? '' : field.value.trim();
+
+                    if (field.dataset.validate === 'fullName') {
+                        return setFieldError(
+                            field,
+                            window.CVProjectUpdateProfileFullNameValidator.validate(value)
+                        );
+                    }
 
                     if (field.name === 'phoneNumber') {
                         return setFieldError(field, value && !/^0\d{9}$/.test(value)
@@ -357,7 +376,13 @@
                 };
 
                 trackedFields.forEach((field) => {
-                    field.addEventListener('input', refreshSaveButton);
+                    field.addEventListener('input', () => {
+                        if (field.dataset.validate === 'fullName') {
+                            validateField(field);
+                        }
+
+                        refreshSaveButton();
+                    });
                     field.addEventListener('change', refreshSaveButton);
                 });
 

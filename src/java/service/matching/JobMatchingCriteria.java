@@ -22,11 +22,36 @@ public final class JobMatchingCriteria {
         "computer science", "information technology", "hoc van",
         "bang cap", "tot nghiep", "dai hoc", "cao dang", "chuyen nganh"
     };
-    private static final String[] PROJECT_REQUIREMENT_KEYWORDS = {
-        "project", "portfolio", "hands on", "hands-on",
-        "practical experience", "du an", "san pham thuc te",
-        "kinh nghiem thuc hanh", "project manager", "project leader",
-        "brse", "business analysis", "business analyst"
+    private static final Pattern[] PROJECT_EXPERIENCE_PATTERNS = {
+        Pattern.compile("\\bco kinh nghiem (?:ve )?du an\\b"),
+        Pattern.compile("\\bco kinh nghiem (?:da )?(?:tung )?"
+                + "(?:tham gia|lam viec (?:trong|voi)|lam|thuc hien|"
+                + "phat trien|trien khai|hoan thanh|xay dung)\\b"
+                + ".{0,80}\\bdu an\\b"),
+        Pattern.compile("\\bda (?:tung )?(?:tham gia|thuc hien|phat trien|"
+                + "trien khai|hoan thanh|xay dung)\\b.{0,80}\\bdu an\\b"),
+        Pattern.compile("\\bda (?:tung )?lam (?:it nhat )?"
+                + "(?:(?:mot|hai|ba|bon|nam|sau|bay|tam|chin|muoi|\\d+) )?"
+                + "(?:cac )?du an\\b"),
+        Pattern.compile("\\bco (?:it nhat )?"
+                + "(?:(?:mot|hai|ba|bon|nam|sau|bay|tam|chin|muoi|\\d+) )?"
+                + "(?:cac )?du an (?:thuc te|ca nhan)\\b"),
+        Pattern.compile("\\b(?:must )?(?:have|has) (?:proven )?"
+                + "project experience\\b"),
+        Pattern.compile("\\bexperience (?:in |of )?"
+                + "(?:working|participating|developing|building|implementing|"
+                + "delivering|deploying|completing)\\b.{0,80}\\bprojects?\\b"),
+        Pattern.compile("\\b(?:participated|developed|built|implemented|"
+                + "delivered|completed|deployed)\\b.{0,80}\\bprojects?\\b"),
+        Pattern.compile("\\bworked (?:on|in)\\b.{0,80}\\bprojects?\\b")
+    };
+    private static final Pattern[] PROJECT_EXPERIENCE_NEGATIVE_PATTERNS = {
+        Pattern.compile("\\bkhong (?:yeu cau|can|bat buoc)\\b.{0,80}"
+                + "\\b(?:kinh nghiem.{0,30})?du an\\b"),
+        Pattern.compile("\\b(?:no|not|without)\\b.{0,50}"
+                + "\\bproject experience\\b"),
+        Pattern.compile("\\bproject experience\\b.{0,40}"
+                + "\\b(?:not required|optional)\\b")
     };
     private static final String[] LANGUAGE_REQUIREMENT_KEYWORDS = {
         "english", "japanese", "jlpt", "toeic", "ielts", "foreign language",
@@ -51,8 +76,8 @@ public final class JobMatchingCriteria {
                 job != null && job.getExperience() != null
                 && job.getExperience() != JobExperience.NO_EXPERIENCE);
         active.put(MatchingCriterion.PROJECT,
-                technical || containsAny(requirementText,
-                        PROJECT_REQUIREMENT_KEYWORDS));
+                hasProjectExperienceRequirement(job == null
+                        ? null : job.getRequirements()));
         active.put(MatchingCriterion.EDUCATION,
                 containsAny(requirementText,
                         EDUCATION_REQUIREMENT_KEYWORDS));
@@ -137,6 +162,33 @@ public final class JobMatchingCriteria {
                 value == null ? "" : value, Normalizer.Form.NFD);
         return DIACRITICS.matcher(normalized).replaceAll("")
                 .toLowerCase(Locale.ROOT).replaceAll("\\s+", " ").trim();
+    }
+
+    static boolean hasProjectExperienceRequirement(String requirements) {
+        if (requirements == null || requirements.isBlank()) {
+            return false;
+        }
+        for (String segment : requirements.split("[\\r\\n.!?;•]+")) {
+            String normalized = normalize(segment).replace('đ', 'd');
+            if (normalized.isEmpty()
+                    || matchesAny(normalized,
+                            PROJECT_EXPERIENCE_NEGATIVE_PATTERNS)) {
+                continue;
+            }
+            if (matchesAny(normalized, PROJECT_EXPERIENCE_PATTERNS)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean matchesAny(String value, Pattern... patterns) {
+        for (Pattern pattern : patterns) {
+            if (pattern.matcher(value).find()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static boolean containsAny(String value, String... keywords) {

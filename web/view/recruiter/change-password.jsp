@@ -34,6 +34,41 @@
                 max-width: 780px;
             }
 
+            .password-topbar {
+                display: flex;
+                justify-content: flex-start;
+                margin-bottom: 16px;
+            }
+
+            .back-profile-btn {
+                background: #ffffff;
+                border: 1px solid #dbe3ee;
+                border-radius: 12px;
+                color: #334155;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                gap: 9px;
+                font-weight: 700;
+                min-height: 48px;
+                padding: 12px 17px;
+                text-decoration: none;
+                box-shadow: 0 8px 18px rgba(15, 23, 42, 0.05);
+                transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+            }
+
+            .back-profile-btn:hover {
+                background: #f8fafc;
+                border-color: #93c5fd;
+                color: var(--recruiter-primary);
+                transform: translateY(-1px);
+                box-shadow: 0 12px 24px rgba(37, 99, 235, 0.12);
+            }
+
+            .back-profile-btn i {
+                font-size: 17px;
+            }
+
             .change-password-card {
                 width: 100%;
                 background: rgba(255, 255, 255, 0.96);
@@ -184,6 +219,10 @@
                 .password-actions-row {
                     justify-content: stretch;
                 }
+
+                .password-topbar .back-profile-btn {
+                    width: 100%;
+                }
             }
         </style>
     </head>
@@ -195,6 +234,13 @@
                 <div class="page-content recruiter-page">
                     <div class="recruiter-shell recruiter-password-content">
                         <div class="change-password-shell">
+                            <div class="password-topbar">
+                                <a href="${pageContext.request.contextPath}/recruiter/profile" class="back-profile-btn">
+                                    <i class="bi bi-arrow-left"></i>
+                                    Quay lại
+                                </a>
+                            </div>
+
                             <div class="page-head password-page-head">
                                 <h1 class="page-title">Thay đổi mật khẩu</h1>
                                 <p class="page-subtitle">Cập nhật mật khẩu đăng nhập để bảo vệ tài khoản của bạn.</p>

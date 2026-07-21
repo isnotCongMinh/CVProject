@@ -231,12 +231,32 @@ public class RecruiterUpdateProfileServlet extends HttpServlet {
     private void validateFormValues(Map<String, String> formValues, Part avatarPart,
             Map<String, String> fieldErrors) {
 
+        validateFullName(formValues.get("fullName"), fieldErrors);
         validatePhone("phoneNumber", formValues.get("phoneNumber"),
                 "^0\\d{9}$", "Số điện thoại cá nhân phải gồm 10 chữ số và bắt đầu bằng 0.", fieldErrors);
         validateDateOfBirth(formValues.get("dateOfBirth"), fieldErrors);
         validateGender(formValues.get("gender"), fieldErrors);
         validateImage("avatarFile", avatarPart, "Ảnh đại diện chỉ hỗ trợ JPG, JPEG, PNG hoặc WEBP.",
                 "Ảnh đại diện tối đa 10MB.", fieldErrors);
+    }
+
+    private void validateFullName(String fullName, Map<String, String> fieldErrors) {
+
+        String normalizedFullName = valueOrEmpty(fullName).trim();
+
+        if (normalizedFullName.isEmpty()) {
+            fieldErrors.put("fullName", "Họ và tên không được để trống.");
+            return;
+        }
+
+        if (normalizedFullName.length() < 3 || normalizedFullName.length() > 100) {
+            fieldErrors.put("fullName", "Họ và tên phải có từ 3 đến 100 ký tự.");
+            return;
+        }
+
+        if (!normalizedFullName.matches("^[a-zA-ZÀ-ỹ\\s]+$")) {
+            fieldErrors.put("fullName", "Họ và tên không được chứa số và kí tự đặc biệt.");
+        }
     }
 
     private void validatePhone(String fieldName, String phoneNumber, String regex, String message,
