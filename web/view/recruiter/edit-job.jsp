@@ -716,8 +716,7 @@
                         (description ? description.value : '') + ' '
                         + (requirements ? requirements.value : ''));
                 const hasTechnical = selectedTypes.includes('TECHNICAL');
-                const hasLanguage = selectedTypes.includes('LANGUAGE')
-                        || /(english|japanese|jlpt|toeic|ielts|ngoai ngu|tieng anh|tieng nhat)/.test(requirementText);
+                const hasLanguage = selectedTypes.includes('LANGUAGE');
                 const hasProject = hasProjectExperienceRequirement(
                         requirements ? requirements.value : '');
                 const hasEducation = /(education|degree|bachelor|university|college|hoc van|bang cap|tot nghiep|dai hoc|cao dang|chuyen nganh)/.test(requirementText);

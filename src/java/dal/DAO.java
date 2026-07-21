@@ -12,5 +12,9 @@ public class DAO {
             status = "Error connect at: " + e.getMessage();
         }
     }
+
+    protected DAO(java.sql.Connection connection) {
+        this.connection = connection;
+    }
     
 }

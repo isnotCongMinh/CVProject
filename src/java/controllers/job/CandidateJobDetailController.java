@@ -360,6 +360,8 @@ public class CandidateJobDetailController extends HttpServlet {
                     apply.setCvApplyId(cvApply.getCvId());
                     apply.setCvApplySkillId(UUID.randomUUID().toString());
                     apply.setSkillId(a.getSkillId());
+                    apply.setSkillNameSnapshot(a.getName());
+                    apply.setCategoryTypeSnapshot(a.getCategoryType());
                     cvApplySkills.add(apply);
                 }
 

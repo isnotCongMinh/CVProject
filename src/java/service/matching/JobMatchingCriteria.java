@@ -53,11 +53,6 @@ public final class JobMatchingCriteria {
         Pattern.compile("\\bproject experience\\b.{0,40}"
                 + "\\b(?:not required|optional)\\b")
     };
-    private static final String[] LANGUAGE_REQUIREMENT_KEYWORDS = {
-        "english", "japanese", "jlpt", "toeic", "ielts", "foreign language",
-        "ngoai ngu", "tieng anh", "tieng nhat"
-    };
-
     private JobMatchingCriteria() {
     }
 
@@ -81,9 +76,7 @@ public final class JobMatchingCriteria {
         active.put(MatchingCriterion.EDUCATION,
                 containsAny(requirementText,
                         EDUCATION_REQUIREMENT_KEYWORDS));
-        active.put(MatchingCriterion.LANGUAGE,
-                languageSkills || containsAny(requirementText,
-                        LANGUAGE_REQUIREMENT_KEYWORDS));
+        active.put(MatchingCriterion.LANGUAGE, languageSkills);
         return active;
     }
 
