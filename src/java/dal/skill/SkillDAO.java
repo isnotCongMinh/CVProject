@@ -13,6 +13,14 @@ import model.cvapply.CvApplySkill;
 
 public class SkillDAO extends DAO {
 
+    public SkillDAO() {
+        super();
+    }
+
+    public SkillDAO(Connection connection) {
+        super(connection);
+    }
+
     public List<Skill> getListSkillByJobCategoryId(String jobCategoryId) {
         return getListSkillByJobCategoryId(
                 jobCategoryId, null, "all", "newest");
@@ -504,22 +512,29 @@ public class SkillDAO extends DAO {
     public List<Skill> getSkillsByCvApplyId(String cvApplyId) {
         List<Skill> skills = new ArrayList<>();
         String sql = """
-                SELECT s.skill_id,
+                SELECT cas.skill_id AS skill_id,
                        s.job_category_id,
                        jc.name AS category_name,
-                       COALESCE(NULLIF(LTRIM(RTRIM(jc.category_type)), ''), 'TECHNICAL') AS category_type,
-                       s.name,
+                       COALESCE(
+                           NULLIF(LTRIM(RTRIM(cas.category_type_snapshot)), ''),
+                           NULLIF(LTRIM(RTRIM(jc.category_type)), ''),
+                           'TECHNICAL'
+                       ) AS category_type,
+                       COALESCE(
+                           NULLIF(LTRIM(RTRIM(cas.skill_name_snapshot)), ''),
+                           s.name
+                       ) AS name,
                        s.status,
                        s.icon_url,
                        s.created_at,
                        s.updated_at
                 FROM dbo.tb_cv_apply_skill cas
-                INNER JOIN dbo.tb_skills s
+                LEFT JOIN dbo.tb_skills s
                     ON s.skill_id = cas.skill_id
                 LEFT JOIN dbo.tb_job_categories jc
                     ON jc.job_category_id = s.job_category_id
                 WHERE cas.cv_apply_id = ?
-                ORDER BY s.name ASC, s.skill_id ASC
+                ORDER BY name ASC, cas.skill_id ASC
                 """;
 
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
@@ -781,9 +796,11 @@ public class SkillDAO extends DAO {
                     INSERT INTO [dbo].[tb_cv_apply_skill]
                                     ([cv_apply_skill_id]
                                     ,[skill_id]
-                                    ,[cv_apply_id])
+                                    ,[cv_apply_id]
+                                    ,[skill_name_snapshot]
+                                    ,[category_type_snapshot])
                               VALUES
-                               ( ?, ?, ? )
+                               ( ?, ?, ?, ?, ? )
                     """;
             int index = 1;
             PreparedStatement ps = this.connection.prepareStatement(sql);
@@ -792,6 +809,8 @@ public class SkillDAO extends DAO {
                 ps.setString(index++, cs.getCvApplySkillId());
                 ps.setString(index++, cs.getSkillId());
                 ps.setString(index++, cs.getCvApplyId());
+                ps.setString(index++, cs.getSkillNameSnapshot());
+                ps.setString(index++, cs.getCategoryTypeSnapshot());
                 ps.addBatch();
             }
             ps.executeBatch();

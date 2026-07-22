@@ -146,19 +146,35 @@ public class RecruiterDashboardDAO extends DAO {
     public List<Map<String, Object>> getApplicationsByRecentDays(String recruiterId, int days) {
         List<Map<String, Object>> rows = new ArrayList<>();
         String sql = """
-            SELECT CONVERT(VARCHAR(10), ca.apply_at, 23) AS apply_date,
-                   COUNT(*) AS total
-            FROM tb_cv_apply ca
-            INNER JOIN tb_jobs j ON j.job_id = ca.job_id
-            WHERE j.user_created = ?
-              AND ca.apply_at >= DATEADD(DAY, -?, CAST(GETDATE() AS DATE))
-            GROUP BY CONVERT(VARCHAR(10), ca.apply_at, 23)
-            ORDER BY apply_date ASC
+            WITH date_range AS (
+                SELECT CAST(DATEADD(DAY, -?, CAST(GETDATE() AS DATE)) AS DATE) AS apply_date
+                UNION ALL
+                SELECT DATEADD(DAY, 1, apply_date)
+                FROM date_range
+                WHERE apply_date < CAST(GETDATE() AS DATE)
+            ),
+            application_counts AS (
+                SELECT CAST(ca.apply_at AS DATE) AS apply_date,
+                       COUNT(*) AS total
+                FROM tb_cv_apply ca
+                INNER JOIN tb_jobs j ON j.job_id = ca.job_id
+                WHERE j.user_created = ?
+                  AND ca.apply_at >= DATEADD(DAY, -?, CAST(GETDATE() AS DATE))
+                GROUP BY CAST(ca.apply_at AS DATE)
+            )
+            SELECT CONVERT(VARCHAR(10), dr.apply_date, 23) AS apply_date,
+                   COALESCE(ac.total, 0) AS total
+            FROM date_range dr
+            LEFT JOIN application_counts ac ON ac.apply_date = dr.apply_date
+            ORDER BY dr.apply_date ASC
+            OPTION (MAXRECURSION 100)
             """;
 
+        int dayOffset = Math.max(1, days) - 1;
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
-            ps.setString(1, recruiterId);
-            ps.setInt(2, Math.max(1, days - 1));
+            ps.setInt(1, dayOffset);
+            ps.setString(2, recruiterId);
+            ps.setInt(3, dayOffset);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     Map<String, Object> row = new HashMap<>();

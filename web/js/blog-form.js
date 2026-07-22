@@ -44,6 +44,8 @@ function switchTab(tab) {
 
 // ── Upload file ──
 const MAX_FILES = 5;
+const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+const ALLOWED_IMAGE_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp'];
 let selectedFiles = [];
 
 const dropZone = document.getElementById('dropZone');
@@ -57,8 +59,15 @@ dropZone.addEventListener('drop', e => {
 
 function handleFiles(files) {
     for (const file of files) {
-        if (!file.type.startsWith('image/')) continue;
-        if (selectedFiles.length >= MAX_FILES) break;
+        const extension = file.name.includes('.') ? file.name.split('.').pop().toLowerCase() : '';
+        if (!ALLOWED_IMAGE_TYPES.includes(file.type) || !ALLOWED_IMAGE_EXTENSIONS.includes(extension)) {
+            alert(file.name + ' không phải ảnh JPG, PNG hoặc WEBP hợp lệ.');
+            continue;
+        }
+        if (getTotalAttachmentCount() >= MAX_FILES) {
+            alert('Tối đa 5 ảnh đính kèm, bao gồm cả ảnh cũ, file và URL.');
+            break;
+        }
         if (file.size > 5 * 1024 * 1024) {
             alert(file.name + ' vượt quá 5MB, bỏ qua.');
             continue;
@@ -108,12 +117,16 @@ function addUrl() {
     const input = document.getElementById('urlInput');
     const val = input.value.trim();
     if (!val) return;
-    if (!/^https?:\/\/.+/.test(val)) {
+    if (!isValidRemoteUrl(val)) {
         alert('URL không hợp lệ, phải bắt đầu bằng http:// hoặc https://');
         return;
     }
-    if (urlList.length >= MAX_FILES) {
-        alert('Tối đa 5 ảnh đính kèm.');
+    if (val.length > 500) {
+        alert('URL ảnh không được vượt quá 500 ký tự.');
+        return;
+    }
+    if (getTotalAttachmentCount() >= MAX_FILES) {
+        alert('Tối đa 5 ảnh đính kèm, bao gồm cả ảnh cũ, file và URL.');
         return;
     }
     urlList.push(val);
@@ -134,12 +147,20 @@ function renderUrls() {
     urlList.forEach((url, idx) => {
         const item = document.createElement('div');
         item.className = 'url-preview-item';
-        item.innerHTML = `
-            <img src="${url}" alt="" onerror="this.style.display='none'">
-            <span class="url-text" title="${url}">${url}</span>
-            <button type="button" class="remove-url" onclick="removeUrl(${idx})">
-                <i class="bi bi-x-circle"></i>
-            </button>`;
+        const image = document.createElement('img');
+        image.src = url;
+        image.alt = '';
+        image.onerror = () => { image.style.display = 'none'; };
+        const text = document.createElement('span');
+        text.className = 'url-text';
+        text.title = url;
+        text.textContent = url;
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'remove-url';
+        button.onclick = () => removeUrl(idx);
+        button.innerHTML = '<i class="bi bi-x-circle"></i>';
+        item.append(image, text, button);
         list.appendChild(item);
 
         const hidden = document.createElement('input');
@@ -163,5 +184,22 @@ function removeExisting(attachmentId) {
     } else {
         wrapper.classList.add('marked-delete');
         if (hidden) hidden.disabled = true;
+    }
+}
+
+function getTotalAttachmentCount() {
+    const existing = document.querySelectorAll('input[name="keepAttachmentIds"]:not(:disabled)').length;
+    return existing + selectedFiles.length + urlList.length;
+}
+
+function isValidRemoteUrl(value) {
+    try {
+        const parsed = new URL(value);
+        return (parsed.protocol === 'http:' || parsed.protocol === 'https:')
+                && Boolean(parsed.hostname)
+                && !parsed.username
+                && !parsed.password;
+    } catch (error) {
+        return false;
     }
 }

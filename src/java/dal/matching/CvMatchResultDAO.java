@@ -4,8 +4,10 @@ import com.google.gson.Gson;
 import com.google.gson.JsonSyntaxException;
 import com.google.gson.reflect.TypeToken;
 import dal.DAO;
+import dal.cvapply.CvApplyDAO;
 import enums.MatchingCriterion;
 import java.lang.reflect.Type;
+import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -22,6 +24,14 @@ public class CvMatchResultDAO extends DAO {
     private static final Gson GSON = new Gson();
     private static final Type RELATED_SKILL_LIST_TYPE
             = new TypeToken<List<RelatedSkillMatch>>() { }.getType();
+
+    public CvMatchResultDAO() {
+        super();
+    }
+
+    public CvMatchResultDAO(Connection connection) {
+        super(connection);
+    }
 
     public CvMatchResult getByCvApplyId(String cvApplyId) {
         String sql = """
@@ -73,6 +83,11 @@ public class CvMatchResultDAO extends DAO {
 
     public CvMatchResult getByCvApplyIdAndJobId(String cvApplyId,
             String jobId) {
+        return getByCvApplyIdAndJobId(connection, cvApplyId, jobId);
+    }
+
+    private CvMatchResult getByCvApplyIdAndJobId(Connection targetConnection,
+            String cvApplyId, String jobId) {
         String sql = """
                 SELECT match_result_id,
                        cv_apply_id,
@@ -109,7 +124,7 @@ public class CvMatchResultDAO extends DAO {
                   AND job_id = ?
                 """;
 
-        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+        try (PreparedStatement ps = targetConnection.prepareStatement(sql)) {
             ps.setString(1, cvApplyId);
             ps.setString(2, jobId);
             try (ResultSet rs = ps.executeQuery()) {
@@ -123,6 +138,10 @@ public class CvMatchResultDAO extends DAO {
     }
 
     public boolean insert(CvMatchResult result) {
+        return insert(connection, result);
+    }
+
+    private boolean insert(Connection targetConnection, CvMatchResult result) {
         String sql = """
                 INSERT INTO tb_cv_match_results
                     (match_result_id, cv_apply_id, job_id, total_score,
@@ -139,7 +158,7 @@ public class CvMatchResultDAO extends DAO {
                         GETDATE(), GETDATE())
                 """;
 
-        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+        try (PreparedStatement ps = targetConnection.prepareStatement(sql)) {
             setParameters(ps, result, true);
             return ps.executeUpdate() == 1;
         } catch (SQLException e) {
@@ -150,6 +169,10 @@ public class CvMatchResultDAO extends DAO {
     }
 
     public boolean update(CvMatchResult result) {
+        return update(connection, result);
+    }
+
+    private boolean update(Connection targetConnection, CvMatchResult result) {
         String sql = """
                 UPDATE tb_cv_match_results
                 SET job_id = ?,
@@ -183,7 +206,7 @@ public class CvMatchResultDAO extends DAO {
                   AND job_id = ?
                 """;
 
-        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+        try (PreparedStatement ps = targetConnection.prepareStatement(sql)) {
             setParameters(ps, result, false);
             return ps.executeUpdate() == 1;
         } catch (SQLException e) {
@@ -194,13 +217,82 @@ public class CvMatchResultDAO extends DAO {
     }
 
     public boolean saveOrUpdate(CvMatchResult result) {
-        CvMatchResult existing = getByCvApplyIdAndJobId(
+        return saveOrUpdate(connection, result);
+    }
+
+    private boolean saveOrUpdate(Connection targetConnection,
+            CvMatchResult result) {
+        CvMatchResult existing = getByCvApplyIdAndJobId(targetConnection,
                 result.getCvApplyId(), result.getJobId());
         if (existing == null) {
-            return insert(result);
+            return insert(targetConnection, result);
         }
         result.setMatchResultId(existing.getMatchResultId());
-        return update(result);
+        return update(targetConnection, result);
+    }
+
+    public boolean saveOrUpdateAndUpdateApplicationScore(
+            CvApplyDAO cvApplyDAO, CvMatchResult result) {
+        if (connection == null) {
+            throw new IllegalStateException(
+                    "Không có kết nối để lưu kết quả AI CV Matching.");
+        }
+        if (cvApplyDAO == null || result == null
+                || result.getCvApplyId() == null
+                || result.getCvApplyId().isBlank()
+                || result.getTotalScore() == null) {
+            throw new IllegalArgumentException(
+                    "Kết quả AI CV Matching không hợp lệ.");
+        }
+
+        final boolean originalAutoCommit;
+        try {
+            originalAutoCommit = connection.getAutoCommit();
+        } catch (SQLException e) {
+            status = e.getMessage();
+            throw new IllegalArgumentException(
+                    "Không thể bắt đầu transaction lưu kết quả AI CV Matching.", e);
+        }
+
+        RuntimeException failure = null;
+        try {
+            connection.setAutoCommit(false);
+            if (!saveOrUpdate(connection, result)) {
+                throw new IllegalStateException(
+                        "Không thể lưu kết quả AI CV Matching.");
+            }
+            if (!cvApplyDAO.updateScore(connection, result.getCvApplyId(),
+                    result.getTotalScore())) {
+                throw new IllegalStateException(
+                        "Không thể cập nhật điểm phù hợp của CV ứng tuyển.");
+            }
+            connection.commit();
+            return true;
+        } catch (SQLException | RuntimeException e) {
+            try {
+                connection.rollback();
+            } catch (SQLException rollbackException) {
+                e.addSuppressed(rollbackException);
+            }
+            status = e.getMessage();
+            failure = e instanceof RuntimeException
+                    ? (RuntimeException) e
+                    : new IllegalArgumentException(
+                            "Không thể lưu đồng bộ kết quả AI CV Matching.", e);
+            throw failure;
+        } finally {
+            try {
+                connection.setAutoCommit(originalAutoCommit);
+            } catch (SQLException restoreException) {
+                if (failure != null) {
+                    failure.addSuppressed(restoreException);
+                } else {
+                    throw new IllegalStateException(
+                            "Không thể khôi phục trạng thái kết nối AI CV Matching.",
+                            restoreException);
+                }
+            }
+        }
     }
 
     private void setParameters(PreparedStatement ps, CvMatchResult result,

@@ -5,6 +5,7 @@ import enums.ApplyStatus;
 import enums.ApplyType;
 import enums.CvStatus;
 import java.text.Normalizer;
+import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -19,6 +20,14 @@ import model.cvapply.CvApplySummary;
 public class CvApplyDAO extends DAO {
 
     private static volatile boolean cvStatusSnapshotColumnChecked;
+
+    public CvApplyDAO() {
+        super();
+    }
+
+    public CvApplyDAO(Connection connection) {
+        super(connection);
+    }
 
     public boolean hasApplied(String jobId, String candidateId) {
         try {
@@ -183,6 +192,7 @@ public class CvApplyDAO extends DAO {
                        candidate_id,
                        full_name,
                        expected_job_title,
+                       career_objective,
                        avatar_url,
                        score,
                        is_reading,
@@ -352,13 +362,18 @@ public class CvApplyDAO extends DAO {
     }
 
     public boolean updateScore(String cvApplyId, double score) {
+        return updateScore(connection, cvApplyId, score);
+    }
+
+    public boolean updateScore(Connection targetConnection,
+            String cvApplyId, double score) {
         String sql = """
                 UPDATE tb_cv_apply
                 SET score = ?
                 WHERE cv_id = ?
                 """;
 
-        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+        try (PreparedStatement ps = targetConnection.prepareStatement(sql)) {
             ps.setDouble(1, score);
             ps.setString(2, cvApplyId);
             return ps.executeUpdate() == 1;
@@ -376,6 +391,7 @@ public class CvApplyDAO extends DAO {
         application.setCandidateId(rs.getString("candidate_id"));
         application.setFullName(rs.getString("full_name"));
         application.setExpectedJobTitle(rs.getString("expected_job_title"));
+        application.setCareerObjective(rs.getString("career_objective"));
         application.setAvatarUrl(rs.getString("avatar_url"));
 
         float score = rs.getFloat("score");

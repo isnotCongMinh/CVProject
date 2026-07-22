@@ -265,7 +265,7 @@
                                     data-bs-auto-close="outside">
 
                                 <i class="bi bi-person-circle"></i>
-                                ${sessionScope.user.username}
+                                <c:out value="${sessionScope.user.username}"/>
 
                             </button>
 

@@ -5,6 +5,7 @@ import dal.blog.PostAttachmentDAO;
 import dal.blog.PostDAO;
 import dal.NotificationDAO;
 import enums.NotificationType;
+import enums.PostStatus;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.MultipartConfig;
 import jakarta.servlet.annotation.WebServlet;
@@ -21,10 +22,11 @@ import model.PostAttachment;
 import model.User;
 import service.NotificationService;
 import utils.NotificationRoutes;
+import utils.PostAttachmentValidation;
 
 @MultipartConfig(
     maxFileSize = 5 * 1024 * 1024,
-    maxRequestSize = 25 * 1024 * 1024
+    maxRequestSize = 30 * 1024 * 1024
 )
 @WebServlet(urlPatterns = {
     "/admin/blog",
@@ -79,6 +81,11 @@ public class AdminBlogControllers extends HttpServlet {
             if (postId != null && !postId.isBlank()) {
                 Post post = postDAO.getPostById(postId);
                 if (post == null) { resp.sendRedirect(req.getContextPath() + "/admin/blog"); return; }
+                if (!isPostOwner(post, getSessionUser(req))) {
+                    resp.sendRedirect(req.getContextPath() + "/admin/blog/detail?postId=" + postId
+                            + "&error=unauthorized");
+                    return;
+                }
                 List<PostAttachment> attachments = attachmentDAO.getByPostId(postId);
                 req.setAttribute("post", post);
                 req.setAttribute("existingAttachments", attachments);
@@ -106,13 +113,15 @@ public class AdminBlogControllers extends HttpServlet {
 
         Post post = postDAO.getPostById(postId);
         if (uri.endsWith("/blog/approve")) {
-            if (postDAO.approvePost(postId)) {
+            if (post != null && post.getStatus() == PostStatus.PENDING
+                    && postDAO.approvePost(postId)) {
                 notifyPostOwner(post, admin, NotificationType.BLOG_APPROVED, "Bai viet da duoc duyet",
                         "Admin da duyet bai viet cua ban.",
                         getBlogDetailUrlForOwner(post, postId));
             }
         } else if (uri.endsWith("/blog/reject")) {
-            if (postDAO.rejectPost(postId)) {
+            if (post != null && post.getStatus() == PostStatus.PENDING
+                    && postDAO.rejectPost(postId)) {
                 notifyPostOwner(post, admin, NotificationType.BLOG_REJECTED, "Bai viet bi tu choi",
                         "Admin da tu choi bai viet cua ban.",
                         getBlogListUrlForOwner(post));
@@ -132,6 +141,16 @@ public class AdminBlogControllers extends HttpServlet {
         String postId = getPartAsString(req, "postId");
         String title = getPartAsString(req, "title");
         String content = getPartAsString(req, "content");
+        Post originalPost = null;
+
+        if (postId != null && !postId.isBlank()) {
+            originalPost = postDAO.getPostById(postId);
+            if (!isPostOwner(originalPost, admin)) {
+                resp.sendRedirect(req.getContextPath() + "/admin/blog/detail?postId=" + postId
+                        + "&error=unauthorized");
+                return;
+            }
+        }
 
         if (title == null || title.trim().isEmpty()
                 || content == null || content.trim().isEmpty()) {
@@ -142,11 +161,9 @@ public class AdminBlogControllers extends HttpServlet {
 
         boolean ok;
         String savedPostId;
-        Post originalPost = null;
         if (postId != null && !postId.isBlank()) {
             savedPostId = postId;
-            originalPost = postDAO.getPostById(savedPostId);
-            ok = postDAO.updatePostAdmin(savedPostId, title.trim(), content.trim());
+            ok = postDAO.updatePostAdmin(savedPostId, title.trim(), content.trim(), admin.getUserId());
             if (ok) {
                 List<String> keepIds = new ArrayList<>();
                 for (Part part : req.getParts()) {
@@ -166,8 +183,7 @@ public class AdminBlogControllers extends HttpServlet {
         }
 
         if (ok) {
-            saveFileAttachments(req, savedPostId);
-            saveUrlAttachments(req, savedPostId);
+            saveAttachments(req, savedPostId);
             postDAO.approvePost(savedPostId);
             if (originalPost != null) {
                 notifyPostOwner(originalPost, admin, NotificationType.BLOG_UPDATED, "Bai viet da duoc cap nhat",
@@ -195,6 +211,14 @@ public class AdminBlogControllers extends HttpServlet {
         return user != null
                 && user.getRole() != null
                 && user.getRole().name().equals("SYSTEM_ADMIN");
+    }
+
+    private boolean isPostOwner(Post post, User user) {
+        return post != null
+                && post.getUserCreated() != null
+                && user != null
+                && user.getUserId() != null
+                && user.getUserId().equals(post.getUserCreated().getUserId());
     }
 
     private void notifyPostOwner(Post post, User admin, NotificationType type, String title,
@@ -251,35 +275,31 @@ public class AdminBlogControllers extends HttpServlet {
         }
     }
 
-    private void saveFileAttachments(HttpServletRequest req, String postId)
+    private void saveAttachments(HttpServletRequest req, String postId)
             throws IOException, ServletException {
+        int remaining = PostAttachmentValidation.MAX_ATTACHMENTS
+                - attachmentDAO.countByPostId(postId);
+        if (remaining <= 0) return;
+
         String uploadPath = getServletContext().getRealPath(UPLOAD_DIR);
         File uploadDir = new File(uploadPath);
         if (!uploadDir.exists()) uploadDir.mkdirs();
-        int count = 0;
         for (Part part : req.getParts()) {
-            if (!part.getName().equals("attachments") || part.getSize() == 0 || count >= 5) continue;
-            String fileName = part.getSubmittedFileName();
-            if (fileName == null || fileName.isEmpty()) continue;
-            String ext = fileName.contains(".") ? fileName.substring(fileName.lastIndexOf('.')) : "";
+            if (!part.getName().equals("attachments") || remaining <= 0
+                    || !PostAttachmentValidation.isValidImage(part)) continue;
+            String ext = PostAttachmentValidation.getAllowedExtension(part.getSubmittedFileName());
             String uniqueName = UUID.randomUUID().toString() + ext;
             part.write(uploadPath + File.separator + uniqueName);
-            attachmentDAO.save(postId, "/" + UPLOAD_DIR + "/" + uniqueName);
-            count++;
+            if (attachmentDAO.save(postId, "/" + UPLOAD_DIR + "/" + uniqueName)) remaining--;
         }
-    }
 
-    private void saveUrlAttachments(HttpServletRequest req, String postId)
-            throws IOException, ServletException {
-        int count = 0;
         for (Part part : req.getParts()) {
-            if (!part.getName().equals("attachmentUrls")) continue;
+            if (!part.getName().equals("attachmentUrls") || remaining <= 0) continue;
             try (var is = part.getInputStream()) {
-                String url = new String(is.readAllBytes(),
-                        java.nio.charset.StandardCharsets.UTF_8).trim();
-                if (url.isEmpty() || count >= 5) continue;
-                attachmentDAO.save(postId, url);
-                count++;
+                String rawUrl = new String(is.readAllBytes(),
+                        java.nio.charset.StandardCharsets.UTF_8);
+                String url = PostAttachmentValidation.normalizeRemoteImageUrl(rawUrl);
+                if (url != null && attachmentDAO.save(postId, url)) remaining--;
             }
         }
     }

@@ -25,10 +25,11 @@ import model.Company;
 import model.Post;
 import model.PostAttachment;
 import model.User;
+import utils.PostAttachmentValidation;
 
 @MultipartConfig(
         maxFileSize = 5 * 1024 * 1024,
-        maxRequestSize = 25 * 1024 * 1024
+        maxRequestSize = 30 * 1024 * 1024
 )
 @WebServlet(urlPatterns = {
     "/recruiter/blog",
@@ -206,16 +207,14 @@ public class RecruiterBlogControllers extends HttpServlet {
                     }
                 }
                 attachmentDAO.deleteExcept(postId, keepIds);
-                saveFileAttachments(req, postId);
-                saveUrlAttachments(req, postId);
+                saveAttachments(req, postId);
             }
         } else {
             redirectPostId = UUID.randomUUID().toString();
             ok = postDAO.createPost(redirectPostId, sessionUser.getUserId(),
                     title.trim(), content.trim());
             if (ok) {
-                saveFileAttachments(req, redirectPostId);
-                saveUrlAttachments(req, redirectPostId);
+                saveAttachments(req, redirectPostId);
             }
         }
 
@@ -293,45 +292,37 @@ public class RecruiterBlogControllers extends HttpServlet {
         }
     }
 
-    private void saveFileAttachments(HttpServletRequest req, String postId)
+    private void saveAttachments(HttpServletRequest req, String postId)
             throws IOException, ServletException {
+        int remaining = PostAttachmentValidation.MAX_ATTACHMENTS
+                - attachmentDAO.countByPostId(postId);
+        if (remaining <= 0) return;
+
         String uploadPath = getServletContext().getRealPath(UPLOAD_DIR);
         File uploadDir = new File(uploadPath);
         if (!uploadDir.exists()) {
             uploadDir.mkdirs();
         }
-        int count = 0;
         for (Part part : req.getParts()) {
-            if (!part.getName().equals("attachments") || part.getSize() == 0 || count >= 5) {
+            if (!part.getName().equals("attachments") || remaining <= 0
+                    || !PostAttachmentValidation.isValidImage(part)) {
                 continue;
             }
-            String fileName = part.getSubmittedFileName();
-            if (fileName == null || fileName.isEmpty()) {
-                continue;
-            }
-            String ext = fileName.contains(".") ? fileName.substring(fileName.lastIndexOf('.')) : "";
+            String ext = PostAttachmentValidation.getAllowedExtension(part.getSubmittedFileName());
             String uniqueName = UUID.randomUUID().toString() + ext;
             part.write(uploadPath + File.separator + uniqueName);
-            attachmentDAO.save(postId, "/" + UPLOAD_DIR + "/" + uniqueName);
-            count++;
+            if (attachmentDAO.save(postId, "/" + UPLOAD_DIR + "/" + uniqueName)) remaining--;
         }
-    }
 
-    private void saveUrlAttachments(HttpServletRequest req, String postId)
-            throws IOException, ServletException {
-        int count = 0;
         for (Part part : req.getParts()) {
-            if (!part.getName().equals("attachmentUrls")) {
+            if (!part.getName().equals("attachmentUrls") || remaining <= 0) {
                 continue;
             }
             try (var is = part.getInputStream()) {
-                String url = new String(is.readAllBytes(),
-                        java.nio.charset.StandardCharsets.UTF_8).trim();
-                if (url.isEmpty() || count >= 5) {
-                    continue;
-                }
-                attachmentDAO.save(postId, url);
-                count++;
+                String rawUrl = new String(is.readAllBytes(),
+                        java.nio.charset.StandardCharsets.UTF_8);
+                String url = PostAttachmentValidation.normalizeRemoteImageUrl(rawUrl);
+                if (url != null && attachmentDAO.save(postId, url)) remaining--;
             }
         }
     }

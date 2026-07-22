@@ -102,8 +102,8 @@ public final class AiMatchingDisplayTextFormatter {
                 "Chưa ghi nhận điểm yếu đáng kể theo các tiêu chí rule-based.",
                 "Không có điểm yếu đáng chú ý.");
         text = appendUnqualifiedProjectAssessments(text, result);
-        text = appendCriterionPriorityAssessments(text, result);
-        return blankToDefault(normalizeCommon(text), "Không có điểm yếu đáng chú ý.");
+        return WeaknessConsistencyPolicy.enforce(
+                result, normalizeCommon(text));
     }
 
     public static List<String> formatStrengthItems(CvMatchResult result) {
@@ -295,53 +295,6 @@ public final class AiMatchingDisplayTextFormatter {
         return !(isHardwareProject(evidence)
                 && hasFrontendRequirement(
                         extractTechnicalMissingSkills(result)));
-    }
-
-    private static String appendCriterionPriorityAssessments(String value,
-            CvMatchResult result) {
-        if (result == null) {
-            return value;
-        }
-        List<String> items = splitDisplayItems(value);
-        if (items.size() == 1
-                && "Không có điểm yếu đáng chú ý.".equals(items.get(0))) {
-            items.clear();
-        }
-        appendZeroRatioAssessment(items, "Kinh nghiệm",
-                result.isExperienceActive(), result.isExperienceImportant(),
-                result.getExperienceRawMatchRatio(),
-                "CV chưa thể hiện kinh nghiệm làm việc");
-        appendZeroRatioAssessment(items, "Kinh nghiệm dự án",
-                result.isProjectActive(), result.isProjectImportant(),
-                result.getProjectRawMatchRatio(),
-                "CV chưa cung cấp bằng chứng dự án đáp ứng yêu cầu");
-        appendZeroRatioAssessment(items, "Học vấn",
-                result.isEducationActive(), result.isEducationImportant(),
-                result.getEducationRawMatchRatio(),
-                "CV chưa cung cấp bằng chứng học vấn đáp ứng yêu cầu");
-        appendZeroRatioAssessment(items, "Ngoại ngữ",
-                result.isLanguageActive(), result.isLanguageImportant(),
-                result.getLanguageRawMatchRatio(),
-                "CV chưa cung cấp bằng chứng ngoại ngữ đáp ứng yêu cầu");
-        return String.join("\n", items);
-    }
-
-    private static void appendZeroRatioAssessment(List<String> items,
-            String criterionLabel, boolean active, boolean important,
-            double rawRatio, String evidenceText) {
-        if (!active || rawRatio > 0.0) {
-            return;
-        }
-        String assessment = important
-                ? criterionLabel + " là tiêu chí quan trọng. " + evidenceText
-                        + ", vì vậy tiêu chí này không nhận điểm."
-                : criterionLabel
-                        + " không được đánh dấu là tiêu chí quan trọng. "
-                        + evidenceText
-                        + ", vì vậy hệ thống áp dụng mức điểm nền thay vì loại bỏ toàn bộ điểm của tiêu chí này.";
-        if (!items.contains(assessment)) {
-            items.add(assessment);
-        }
     }
 
     private static boolean hasDirectProjectEvidence(String evidence) {

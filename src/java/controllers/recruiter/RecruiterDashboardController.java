@@ -1,8 +1,10 @@
 package controllers.recruiter;
 
+import dal.company.CompanyDAO;
 import dal.recruiter.RecruiterDashboardDAO;
 import dal.job.JobAnalyticsDAO;
 import enums.ApplyStatus;
+import enums.CompanyStatus;
 import enums.JobStatus;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -12,6 +14,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.List;
 import java.util.Map;
+import model.Company;
 import model.User;
 
 @WebServlet(urlPatterns = {"/recruiter/dashboard"})
@@ -30,6 +33,14 @@ public class RecruiterDashboardController extends HttpServlet {
         }
 
         try {
+            CompanyDAO companyDAO = new CompanyDAO();
+            Company company = companyDAO.getCompanyByUserID(user.getUserId());
+
+            boolean companyLocked = company != null
+                    && company.getStatus() == CompanyStatus.LOCKED;
+
+            request.setAttribute("companyLocked", companyLocked);
+            request.setAttribute("company", company);
             RecruiterDashboardDAO dashboardDAO = new RecruiterDashboardDAO();
             String recruiterId = user.getUserId();
 

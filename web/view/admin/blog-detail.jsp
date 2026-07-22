@@ -83,8 +83,8 @@
                                             <c:when test="${post.status.name() eq 'REJECT'}"><span class="badge-reject">Từ chối</span></c:when>
                                         </c:choose>
 
-                                        <%-- Approve --%>
-                                        <c:if test="${post.status.name() ne 'APPROVE'}">
+                                        <%-- A pending post can receive exactly one final decision. --%>
+                                        <c:if test="${post.status.name() eq 'PENDING'}">
                                             <form action="${pageContext.request.contextPath}/blog/approve"
                                                   method="post" style="display:inline">
                                                 <input type="hidden" name="postId" value="${post.postId}">
@@ -93,10 +93,6 @@
                                                     <i class="bi bi-check-lg"></i>
                                                 </button>
                                             </form>
-                                        </c:if>
-
-                                        <%-- Reject --%>
-                                        <c:if test="${post.status.name() ne 'REJECT'}">
                                             <form action="${pageContext.request.contextPath}/blog/reject"
                                                   method="post" style="display:inline">
                                                 <input type="hidden" name="postId" value="${post.postId}">
@@ -107,10 +103,13 @@
                                             </form>
                                         </c:if>
 
-                                        <a href="${pageContext.request.contextPath}/admin/blog/form?postId=${post.postId}"
-                                           class="btn-icon btn-icon-edit" title="Chỉnh sửa">
-                                            <i class="bi bi-pencil"></i>
-                                        </a>
+                                        <c:if test="${not empty post.userCreated
+                                                      and sessionScope.user.userId eq post.userCreated.userId}">
+                                            <a href="${pageContext.request.contextPath}/admin/blog/form?postId=${post.postId}"
+                                               class="btn-icon btn-icon-edit" title="Chỉnh sửa">
+                                                <i class="bi bi-pencil"></i>
+                                            </a>
+                                        </c:if>
 
                                         <%-- Delete --%>
                                         <button class="btn-icon btn-icon-del" title="Xóa"

@@ -52,19 +52,19 @@ public final class CandidateAiMatchingDisplayTextFormatter {
 
         if (isActive(result, "technical") && technicalRatio >= HIGH_RATIO) {
             strengths.add(buildTechnicalStrength(matchedTechnicalSkills,
-                    "CV của bạn đã thể hiện phần lớn kỹ năng kỹ thuật quan trọng của vị trí"));
+                    "Bạn đang có nền tảng kỹ thuật tốt và đã thể hiện phần lớn kỹ năng quan trọng của vị trí"));
         } else if (isActive(result, "technical")
                 && technicalRatio >= PARTIAL_RATIO) {
             strengths.add(buildTechnicalStrength(matchedTechnicalSkills,
-                    "CV của bạn đã thể hiện một phần nền tảng kỹ thuật phù hợp với vị trí"));
+                    "Bạn đã có một phần nền tảng kỹ thuật phù hợp để phát triển cho vị trí này"));
         }
 
         if (isActive(result, "experience")
                 && experienceRatio >= HIGH_RATIO) {
-            strengths.add("Kinh nghiệm được trình bày trong CV đáp ứng tốt yêu cầu kinh nghiệm của vị trí.");
+            strengths.add("Kinh nghiệm là một điểm mạnh trong CV của bạn và đang đáp ứng tốt yêu cầu của vị trí.");
         } else if (isActive(result, "experience")
                 && experienceRatio >= PARTIAL_RATIO) {
-            strengths.add("Kinh nghiệm trong CV có liên quan đến vị trí, dù mức độ đáp ứng chưa đầy đủ.");
+            strengths.add("Bạn đã có kinh nghiệm liên quan đến vị trí. Hãy làm nổi bật thêm nhiệm vụ và kết quả cụ thể để tăng sức thuyết phục.");
         }
 
         String projectEvidence = findEvidenceLine(
@@ -73,7 +73,7 @@ public final class CandidateAiMatchingDisplayTextFormatter {
                 && isQualifiedProjectStrength(projectEvidence, projectRatio,
                 extractTechnicalMissingSkills(result))) {
             strengths.add(projectSubject(result)
-                    + " cung cấp bằng chứng thực hành liên quan trực tiếp đến yêu cầu kỹ thuật của vị trí.");
+                    + " cho thấy bạn đã có trải nghiệm thực hành liên quan trực tiếp đến yêu cầu kỹ thuật của vị trí.");
         }
 
         if (isActive(result, "education")
@@ -81,24 +81,24 @@ public final class CandidateAiMatchingDisplayTextFormatter {
             String educationEvidence = findEvidenceLine(
                     result == null ? null : result.getStrengths(), "Học vấn ");
             strengths.add(educationEvidence == null
-                    ? "Học vấn trong CV đáp ứng tốt yêu cầu nền tảng chuyên môn của vị trí."
+                    ? "Nền tảng học vấn của bạn phù hợp tốt với yêu cầu chuyên môn của vị trí."
                     : educationEvidence);
         } else if (isActive(result, "education")
                 && educationRatio >= PARTIAL_RATIO) {
-            strengths.add("Học vấn trong CV cung cấp một phần nền tảng chuyên môn liên quan đến vị trí.");
+            strengths.add("Nền tảng học vấn của bạn có liên quan đến vị trí và là điểm tựa tốt để phát triển thêm.");
         }
 
         if (isActive(result, "language") && languageRatio >= HIGH_RATIO
                 && hasItems(matchedLanguageSkills)) {
-            strengths.add("Khả năng ngôn ngữ trong CV đáp ứng đầy đủ các yêu cầu ngôn ngữ của tin tuyển dụng.");
+            strengths.add("Khả năng ngoại ngữ là một lợi thế trong CV của bạn và đang đáp ứng tốt yêu cầu của vị trí.");
         } else if (isActive(result, "language")
                 && languageRatio >= PARTIAL_RATIO
                 && hasItems(matchedLanguageSkills)) {
-            strengths.add("Khả năng ngôn ngữ trong CV đáp ứng một phần yêu cầu của tin tuyển dụng.");
+            strengths.add("Bạn đã có nền tảng ngoại ngữ phù hợp. Hãy bổ sung chứng chỉ hoặc tình huống sử dụng thực tế để làm điểm mạnh này rõ hơn.");
         }
 
         if (strengths.isEmpty()) {
-            strengths.add("CV của bạn đã cung cấp một số thông tin nền tảng, nhưng chưa có tiêu chí nào đạt mức bằng chứng nổi bật so với yêu cầu của vị trí.");
+            strengths.add("CV của bạn đã có nền tảng ban đầu. Để tạo ấn tượng tốt hơn, hãy ưu tiên bổ sung những thành tích, dự án và kết quả có thể đo lường được.");
         }
         return strengths;
     }
@@ -106,7 +106,8 @@ public final class CandidateAiMatchingDisplayTextFormatter {
     public static List<String> formatImprovementItems(CvMatchResult result,
             List<String> missingTechnicalSkills,
             List<String> missingLanguageSkills) {
-        List<String> improvements = new ArrayList<>();
+        List<String> improvements = new ArrayList<>(
+                WeaknessConsistencyPolicy.requiredAssessmentItems(result));
         double technicalRatio = rawRatio(result, "technical");
         double experienceRatio = rawRatio(result, "experience");
         double projectRatio = rawRatio(result, "project");
@@ -118,24 +119,24 @@ public final class CandidateAiMatchingDisplayTextFormatter {
                 && missingTechnicalSkills.size() == 1) {
             String missingSkill = clean(missingTechnicalSkills.get(0));
             if (missingSkill != null) {
-                improvements.add("Khoảng trống kỹ thuật chính hiện tại là "
-                        + missingSkill + ". CV chưa thể hiện bằng chứng sử dụng yêu cầu này; nếu bạn đã sử dụng, hãy bổ sung project, chức năng hoặc vai trò cụ thể vào CV.");
+                improvements.add("Kỹ năng bạn nên ưu tiên làm rõ là "
+                        + missingSkill + ". Nếu đã từng sử dụng, hãy bổ sung tên dự án, chức năng bạn thực hiện và kết quả đạt được; nếu chưa có, bạn có thể xây dựng một dự án nhỏ để tạo bằng chứng thực tế.");
             }
         } else if (isActive(result, "technical")
                 && hasItems(missingTechnicalSkills)) {
             improvements.add(buildGroupedTechnicalGap(missingTechnicalSkills));
         } else if (isActive(result, "technical")
                 && technicalRatio < PARTIAL_RATIO) {
-            improvements.add("Bằng chứng kỹ thuật trong CV còn hạn chế dù không có kỹ năng nào bị xác định là thiếu hoàn toàn. Bạn nên mô tả rõ hơn cách áp dụng công nghệ trong từng project hoặc kinh nghiệm thực tế.");
+            improvements.add("Nền tảng kỹ thuật của bạn đã có, nhưng cách trình bày chưa cho thấy rõ mức độ sử dụng thực tế. Với mỗi công nghệ, hãy gắn nó với một dự án, nhiệm vụ và kết quả cụ thể.");
         }
 
         boolean experienceZeroExplained = isActive(result, "experience")
                 && experienceRatio == 0.0;
         if (experienceZeroExplained) {
             if (result.isExperienceImportant()) {
-                improvements.add("Kinh nghiệm là tiêu chí quan trọng của tin tuyển dụng. CV chưa thể hiện kinh nghiệm làm việc, vì vậy tiêu chí này không nhận điểm.");
+                improvements.add("Kinh nghiệm là tiêu chí quan trọng của vị trí này. Hãy bổ sung công việc, kỳ thực tập, dự án thực tế hoặc hoạt động chuyên môn có liên quan, kèm vai trò và kết quả cụ thể.");
             } else {
-                improvements.add("Tin tuyển dụng không đánh dấu kinh nghiệm là tiêu chí quan trọng. CV chưa thể hiện kinh nghiệm làm việc, nhưng tiêu chí này chỉ ảnh hưởng ở mức ưu tiên.");
+                improvements.add("Kinh nghiệm chưa phải yêu cầu bắt buộc, nhưng thêm kỳ thực tập, dự án thực tế hoặc hoạt động chuyên môn sẽ giúp CV của bạn cạnh tranh hơn.");
             }
         }
 
@@ -145,8 +146,8 @@ public final class CandidateAiMatchingDisplayTextFormatter {
                 && projectRatio == 0.0;
         if (projectZeroExplained) {
             improvements.add(result.isProjectImportant()
-                    ? "Kinh nghiệm dự án là tiêu chí quan trọng của tin tuyển dụng. CV chưa cung cấp bằng chứng dự án đáp ứng yêu cầu, vì vậy tiêu chí này không nhận điểm."
-                    : "Tin tuyển dụng không đánh dấu kinh nghiệm dự án là tiêu chí quan trọng. CV chưa cung cấp bằng chứng dự án đáp ứng yêu cầu, nhưng tiêu chí này chỉ ảnh hưởng ở mức ưu tiên.");
+                    ? "Dự án là tiêu chí quan trọng của vị trí này. Hãy bổ sung ít nhất một dự án phù hợp và nêu rõ mục tiêu, vai trò cá nhân, công nghệ sử dụng cùng kết quả đạt được."
+                    : "Dự án chưa phải tiêu chí bắt buộc, nhưng một dự án phù hợp được mô tả rõ vai trò, công nghệ và kết quả sẽ giúp CV nổi bật hơn.");
         } else if (isActive(result, "project") && projectEvidence != null
                 && !isQualifiedProjectStrength(
                 projectEvidence, projectRatio, missingTechnicalSkills)) {
@@ -154,72 +155,72 @@ public final class CandidateAiMatchingDisplayTextFormatter {
                     projectEvidence, missingTechnicalSkills));
         } else if (isActive(result, "project")
                 && projectRatio < LOW_PROJECT_RATIO) {
-            improvements.add("Các project trong CV chưa thể hiện rõ mức độ liên quan trực tiếp với yêu cầu kỹ thuật của vị trí. Bạn nên bổ sung project phù hợp hoặc làm rõ vai trò, công nghệ và kết quả trong project hiện có.");
+            improvements.add("Các dự án hiện tại chưa cho thấy rõ sự liên quan với yêu cầu kỹ thuật của vị trí. Hãy chọn dự án phù hợp nhất và mô tả theo cấu trúc: mục tiêu, vai trò của bạn, công nghệ đã dùng và kết quả đạt được.");
         } else if (isActive(result, "project")
                 && projectRatio < PARTIAL_RATIO) {
-            improvements.add("Các project trong CV có liên quan một phần đến định hướng kỹ thuật của vị trí, nhưng phần mô tả chưa làm rõ đầy đủ công nghệ hoặc framework, vai trò cá nhân và kết quả đạt được.");
+            improvements.add("Các dự án của bạn đã có hướng liên quan. Để thuyết phục hơn, hãy làm rõ framework hoặc công nghệ, phần việc bạn trực tiếp phụ trách và kết quả cụ thể.");
         } else if (isActive(result, "project") && projectRatio < 0.80) {
             String missingSkill = missingTechnicalSkills != null
                     && missingTechnicalSkills.size() == 1
                     ? clean(missingTechnicalSkills.get(0)) : null;
             if (missingSkill != null) {
                 improvements.add(projectSubject(result)
-                        + " có liên quan rõ đến định hướng kỹ thuật của vị trí, nhưng chưa thể hiện kinh nghiệm với "
+                        + " là một điểm cộng và có liên quan đến vị trí. Bạn nên bổ sung cách đã sử dụng "
                         + missingSkill
-                        + " và chưa làm rõ đầy đủ vai trò cá nhân, framework sử dụng và kết quả đạt được.");
+                        + ", đồng thời làm rõ vai trò cá nhân, framework và kết quả đạt được.");
             } else {
                 improvements.add(projectSubject(result)
-                        + " có liên quan rõ đến định hướng kỹ thuật của vị trí, nhưng chưa thể hiện đầy đủ một số framework/công nghệ yêu cầu hoặc chưa làm rõ vai trò cá nhân và kết quả đạt được.");
+                        + " là một điểm cộng và có liên quan đến vị trí. Hãy bổ sung framework hoặc công nghệ chính, vai trò cá nhân và kết quả đạt được để dự án thuyết phục hơn.");
             }
         }
 
         if (!experienceZeroExplained && isActive(result, "experience")
                 && experienceRatio < PARTIAL_RATIO) {
-            improvements.add("Kinh nghiệm trong CV chưa cung cấp đủ bằng chứng đáp ứng trực tiếp yêu cầu của vị trí. Bạn nên làm rõ trách nhiệm, thời gian và kết quả đạt được ở từng vai trò.");
+            improvements.add("Phần kinh nghiệm cần thêm bằng chứng liên quan trực tiếp đến vị trí. Với mỗi vai trò, hãy nêu rõ thời gian, trách nhiệm chính và kết quả có thể đo lường được.");
         } else if (!experienceZeroExplained
                 && isActive(result, "experience")
                 && experienceRatio < HIGH_RATIO) {
-            improvements.add("Kinh nghiệm trong CV có liên quan nhưng chưa đáp ứng đầy đủ yêu cầu. Bạn nên bổ sung ví dụ cụ thể về công việc đã thực hiện và kết quả đạt được.");
+            improvements.add("Kinh nghiệm của bạn đã có sự liên quan. Hãy bổ sung ví dụ cụ thể về công việc đã thực hiện, công cụ sử dụng và kết quả đạt được để làm rõ mức độ phù hợp.");
         }
 
         boolean educationZeroExplained = isActive(result, "education")
                 && educationRatio == 0.0;
         if (educationZeroExplained) {
             improvements.add(result.isEducationImportant()
-                    ? "Học vấn là tiêu chí quan trọng của tin tuyển dụng. CV chưa cung cấp bằng chứng học vấn đáp ứng yêu cầu, vì vậy tiêu chí này không nhận điểm."
-                    : "Tin tuyển dụng không đánh dấu học vấn là tiêu chí quan trọng. CV chưa cung cấp bằng chứng học vấn đáp ứng yêu cầu, nhưng tiêu chí này chỉ ảnh hưởng ở mức ưu tiên.");
+                    ? "Học vấn là tiêu chí quan trọng của vị trí này. Hãy bổ sung chuyên ngành, trường, thời gian học và các môn học hoặc đồ án liên quan nếu có."
+                    : "Học vấn chưa phải yêu cầu bắt buộc, nhưng trình bày rõ chuyên ngành, đồ án và nội dung học tập liên quan sẽ giúp hồ sơ đầy đủ hơn.");
         } else if (isActive(result, "education")
                 && educationRatio < PARTIAL_RATIO) {
-            improvements.add("Thông tin học vấn chưa thể hiện rõ nền tảng chuyên môn liên quan. Bạn nên bổ sung chuyên ngành, môn học, đồ án hoặc thành tích phù hợp nếu có.");
+            improvements.add("Phần học vấn chưa làm rõ nền tảng chuyên môn liên quan. Bạn nên bổ sung chuyên ngành, môn học, đồ án hoặc thành tích phù hợp nếu có.");
         } else if (isActive(result, "education")
                 && educationRatio < HIGH_RATIO) {
-            improvements.add("Học vấn có liên quan một phần nhưng chưa được trình bày đầy đủ. Bạn có thể làm rõ chuyên ngành, đồ án hoặc nội dung học tập sát với vị trí.");
+            improvements.add("Học vấn của bạn đã có sự liên quan. Hãy làm rõ thêm chuyên ngành, đồ án hoặc nội dung học tập sát với vị trí để tăng sức thuyết phục.");
         }
 
         boolean languageZeroExplained = isActive(result, "language")
                 && languageRatio == 0.0;
         if (languageZeroExplained) {
             improvements.add(result.isLanguageImportant()
-                    ? "Ngoại ngữ là tiêu chí quan trọng của tin tuyển dụng. CV chưa cung cấp bằng chứng ngoại ngữ đáp ứng yêu cầu, vì vậy tiêu chí này không nhận điểm."
-                    : "Tin tuyển dụng không đánh dấu ngoại ngữ là tiêu chí quan trọng. CV chưa cung cấp bằng chứng ngoại ngữ đáp ứng yêu cầu, nhưng tiêu chí này chỉ ảnh hưởng ở mức ưu tiên.");
+                    ? "Ngoại ngữ là tiêu chí quan trọng của vị trí này. Hãy bổ sung trình độ, chứng chỉ và ví dụ về môi trường bạn đã sử dụng ngoại ngữ trong học tập hoặc công việc."
+                    : "Ngoại ngữ chưa phải yêu cầu bắt buộc, nhưng bổ sung trình độ, chứng chỉ hoặc tình huống sử dụng thực tế sẽ giúp CV cạnh tranh hơn.");
         } else if (isActive(result, "language")
                 && hasItems(missingLanguageSkills)) {
             if (missingLanguageSkills.size() == 1) {
-                improvements.add("CV chưa thể hiện rõ bằng chứng đáp ứng yêu cầu "
+                improvements.add("Bạn nên làm rõ khả năng "
                         + missingLanguageSkills.get(0)
-                        + ". Bạn nên bổ sung trình độ, chứng chỉ hoặc môi trường sử dụng thực tế nếu có.");
+                        + " bằng cách bổ sung trình độ, chứng chỉ hoặc môi trường sử dụng thực tế nếu có.");
             } else {
-                improvements.add("CV chưa cung cấp đủ bằng chứng cho một số yêu cầu ngôn ngữ của vị trí. Bạn nên bổ sung trình độ, chứng chỉ hoặc tình huống sử dụng thực tế nếu có.");
+                improvements.add("Phần ngoại ngữ cần được trình bày rõ hơn. Hãy bổ sung trình độ, chứng chỉ và tình huống sử dụng thực tế cho từng ngôn ngữ nếu có.");
             }
         } else if (isActive(result, "language")
                 && languageRatio < HIGH_RATIO) {
-            improvements.add("Bằng chứng về khả năng ngôn ngữ chưa đáp ứng đầy đủ yêu cầu của vị trí. Bạn nên làm rõ trình độ hoặc kinh nghiệm sử dụng thực tế nếu có.");
+            improvements.add("Khả năng ngoại ngữ của bạn đã có nền tảng, nhưng cần thêm bằng chứng. Hãy làm rõ trình độ, chứng chỉ hoặc kinh nghiệm sử dụng thực tế nếu có.");
         }
 
         if (improvements.isEmpty()) {
-            improvements.add("CV của bạn không có khoảng trống lớn theo dữ liệu hiện tại. Bạn vẫn nên bổ sung số liệu, phạm vi trách nhiệm và kết quả cụ thể để tăng sức thuyết phục.");
+            improvements.add("CV của bạn đang khá phù hợp và chưa có khoảng trống lớn. Bước tiếp theo là bổ sung số liệu, phạm vi trách nhiệm và kết quả cụ thể để hồ sơ nổi bật hơn.");
         }
-        return limit(improvements, 5);
+        return limit(new ArrayList<>(new LinkedHashSet<>(improvements)), 5);
     }
 
     public static List<String> formatMissingSkillItems(
@@ -233,7 +234,7 @@ public final class CandidateAiMatchingDisplayTextFormatter {
         List<String> items = new ArrayList<>();
 
         if (technicalSkills.size() == 1) {
-            items.add("Kỹ năng kỹ thuật còn thiếu: "
+            items.add("Nên bổ sung bằng chứng về kỹ năng: "
                     + technicalSkills.get(0));
         } else if (technicalSkills.size() > 1) {
             Map<SkillDomain, List<String>> groupedSkills
@@ -241,14 +242,15 @@ public final class CandidateAiMatchingDisplayTextFormatter {
             for (SkillDomain domain : SkillDomain.values()) {
                 List<String> skills = groupedSkills.get(domain);
                 if (skills != null && !skills.isEmpty()) {
-                    items.add(domain.displayLabel + " còn thiếu: "
+                    items.add("Nên bổ sung bằng chứng cho nhóm "
+                            + domain.displayLabel + ": "
                             + String.join(", ", skills));
                 }
             }
         }
 
         if (!languageSkills.isEmpty()) {
-            items.add("Ngôn ngữ còn thiếu: "
+            items.add("Nên làm rõ khả năng ngôn ngữ: "
                     + String.join(", ", languageSkills));
         }
         return items;
@@ -258,7 +260,7 @@ public final class CandidateAiMatchingDisplayTextFormatter {
             List<String> missingTechnicalSkills,
             List<String> missingLanguageSkills) {
         if (result == null || result.getTotalScore() == null) {
-            return "Chưa có đủ dữ liệu để đưa ra lời khuyên. Bạn nên kiểm tra và bổ sung thông tin CV trước khi thử lại.";
+            return "Mình chưa có đủ dữ liệu để tư vấn chính xác. Bạn hãy kiểm tra lại CV và bổ sung thông tin về kỹ năng, kinh nghiệm, dự án hoặc học vấn trước khi thử lại.";
         }
 
         double totalScore = score(result.getTotalScore());
@@ -270,15 +272,17 @@ public final class CandidateAiMatchingDisplayTextFormatter {
         String jobTitle = job == null ? null : clean(job.getTitle());
         String position = jobTitle == null ? "vị trí này" : "vị trí " + jobTitle;
 
-        StringBuilder comment = new StringBuilder("CV của bạn có mức độ phù hợp ");
+        StringBuilder comment = new StringBuilder(
+                "Dựa trên thông tin hiện có, CV của bạn có mức độ phù hợp ");
         if (totalScore >= 80.0) {
-            comment.append("cao với ").append(position).append(". ");
+            comment.append("cao với ").append(position)
+                    .append(". Đây là nền tảng tốt để bạn tự tin ứng tuyển. ");
         } else if (totalScore >= 50.0) {
             comment.append("trung bình với ").append(position)
-                    .append("; CV đã có nền tảng liên quan nhưng còn thiếu một số bằng chứng quan trọng. ");
+                    .append(". Bạn đã có nền tảng liên quan; chỉ cần làm rõ thêm một số bằng chứng quan trọng để CV thuyết phục hơn. ");
         } else {
             comment.append("thấp với ").append(position)
-                    .append("; nền tảng hiện có có thể hữu ích nhưng chưa đủ bằng chứng trực tiếp để đáp ứng phần lớn yêu cầu. ");
+                    .append(". Đừng vội nản: nền tảng hiện có vẫn hữu ích, nhưng CV cần thêm bằng chứng trực tiếp để thể hiện rõ khả năng đáp ứng công việc. ");
         }
 
         String projectEvidence = findEvidenceLine(result.getStrengths(),
@@ -296,7 +300,7 @@ public final class CandidateAiMatchingDisplayTextFormatter {
                 missingTechnicalSkills, projectRatio, technicalRatio,
                 experienceRatio, result));
         if (!formatRelatedSkillItems(result).isEmpty()) {
-            comment.append(" Một số kỹ năng hiện có tạo nền tảng liên quan, nhưng CV vẫn chưa chứng minh kinh nghiệm trực tiếp với kỹ năng được yêu cầu.");
+            comment.append(" Một số kỹ năng hiện có là nền tảng tốt để chuyển đổi sang kỹ năng được yêu cầu; hãy bổ sung dự án hoặc trải nghiệm sử dụng trực tiếp nếu có.");
         }
         return comment.toString().replaceAll("\\s{2,}", " ").trim();
     }
@@ -310,25 +314,23 @@ public final class CandidateAiMatchingDisplayTextFormatter {
             directSkills = List.of(relation.getCandidateSkill().trim());
         }
         StringBuilder text = new StringBuilder(requiredSkill)
-                .append(" chưa được khai báo trực tiếp trong CV của bạn. Mức liên quan: ")
-                .append(relation.getRelationLevel().name())
-                .append(" (")
+                .append(" chưa được nêu trực tiếp trong CV. Tuy vậy, nền tảng hiện có của bạn cho thấy mức liên quan khoảng ")
                 .append(Math.round(relation.getScoreRatio() * 100.0))
-                .append("%). ");
+                .append("%. ");
         String reason = clean(relation.getReason());
         if (reason != null) {
             text.append(reason).append(' ');
         }
         if (!directSkills.isEmpty()) {
-            text.append("Kỹ năng liên quan trực tiếp: ")
+            text.append("Nền tảng có thể tận dụng: ")
                     .append(String.join(", ", directSkills)).append(". ");
         }
         if (!relation.getContextEvidence().isEmpty()) {
-            text.append("Bằng chứng trong CV: ")
+            text.append("Bằng chứng đáng chú ý trong CV: ")
                     .append(String.join("; ", relation.getContextEvidence()))
                     .append(". ");
         }
-        text.append("Bạn vẫn nên bổ sung bằng chứng sử dụng trực tiếp ")
+        text.append("Để tăng độ phù hợp, hãy bổ sung một dự án, nhiệm vụ hoặc kết quả cho thấy bạn đã trực tiếp sử dụng ")
                 .append(requiredSkill).append(" nếu có.");
         return text.toString().replaceAll("\\s{2,}", " ").trim();
     }
@@ -391,18 +393,18 @@ public final class CandidateAiMatchingDisplayTextFormatter {
         String guidance = buildProjectGuidance(missingTechnicalSkills);
         if (isHardwareProject(evidence)) {
             return subject
-                    + " thể hiện kinh nghiệm triển khai một sản phẩm kỹ thuật và tích hợp phần cứng, nhưng chưa thể hiện rõ "
+                    + " cho thấy bạn có kinh nghiệm triển khai sản phẩm kỹ thuật và tích hợp phần cứng. Để dự án phù hợp hơn với vị trí, hãy bổ sung "
                     + missingEvidence
-                    + " theo yêu cầu của tin tuyển dụng. " + guidance;
+                    + ". " + guidance;
         }
         if (hasItems(missingTechnicalSkills)) {
             return subject
-                    + " thể hiện kinh nghiệm triển khai một sản phẩm kỹ thuật, nhưng chưa thể hiện rõ "
+                    + " cho thấy bạn đã có kinh nghiệm triển khai sản phẩm kỹ thuật. Bước tiếp theo là làm rõ "
                     + missingEvidence
-                    + " theo yêu cầu của tin tuyển dụng. " + guidance;
+                    + ". " + guidance;
         }
         return subject
-                + " thể hiện kinh nghiệm triển khai một sản phẩm kỹ thuật, nhưng chưa có đủ bằng chứng cho thấy dự án liên quan trực tiếp đến vị trí. "
+                + " cho thấy bạn đã có kinh nghiệm triển khai sản phẩm kỹ thuật. Hãy làm rõ hơn mối liên hệ giữa dự án và vị trí đang ứng tuyển. "
                 + guidance;
     }
 
@@ -488,8 +490,9 @@ public final class CandidateAiMatchingDisplayTextFormatter {
             gapDescription = "các nhóm công nghệ "
                     + joinVietnamese(groupLabels);
         }
-        return "CV còn thiếu bằng chứng thực hành với " + gapDescription
-                + " được yêu cầu trong JD. Bạn nên bổ sung project liên quan hoặc mô tả rõ phần việc đã trực tiếp thực hiện nếu có.";
+        return "Bạn nên ưu tiên bổ sung bằng chứng thực hành với "
+                + gapDescription
+                + ". Hãy thêm dự án liên quan hoặc mô tả rõ phần việc bạn đã trực tiếp thực hiện nếu có.";
     }
 
     private static Map<SkillDomain, List<String>> groupTechnicalSkills(
@@ -547,7 +550,7 @@ public final class CandidateAiMatchingDisplayTextFormatter {
             strongCriteria.add("kinh nghiệm");
         }
         if (projectRatio >= HIGH_RATIO && qualifiedProject) {
-            strongCriteria.add("project");
+            strongCriteria.add("dự án");
         }
         if (educationRatio >= HIGH_RATIO) {
             strongCriteria.add("học vấn");
@@ -560,14 +563,14 @@ public final class CandidateAiMatchingDisplayTextFormatter {
         StringBuilder summary = new StringBuilder();
         if (!strongCriteria.isEmpty()) {
             summary.append(capitalize(joinVietnamese(strongCriteria)))
-                    .append(" đáp ứng tốt yêu cầu của tin tuyển dụng");
+                    .append(" đang là những điểm mạnh phù hợp với vị trí");
         } else {
-            summary.append("Chưa có nhóm tiêu chí nào đạt mức đáp ứng tốt hoàn toàn");
+            summary.append("CV đã có nền tảng ban đầu, nhưng chưa có nhóm tiêu chí nào thực sự nổi bật");
         }
         if (technicalRatio >= HIGH_RATIO) {
-            summary.append("; phần lớn kỹ năng kỹ thuật quan trọng cũng đã được thể hiện");
+            summary.append("; phần lớn kỹ năng kỹ thuật quan trọng cũng đã được trình bày rõ");
         } else if (technicalRatio >= PARTIAL_RATIO) {
-            summary.append("; nền tảng kỹ thuật có liên quan nhưng chưa đầy đủ");
+            summary.append("; nền tảng kỹ thuật có liên quan và sẽ thuyết phục hơn khi được bổ sung bằng chứng thực tế");
         }
         return summary.append('.').toString();
     }
@@ -583,41 +586,41 @@ public final class CandidateAiMatchingDisplayTextFormatter {
         if (isActive(result, "technical")
                 && missingTechnicalSkills != null
                 && missingTechnicalSkills.size() == 1) {
-            gaps.add("khoảng trống kỹ thuật chính hiện tại là "
+            gaps.add("kỹ năng nên ưu tiên làm rõ là "
                     + missingTechnicalSkills.get(0));
         } else if (isActive(result, "technical")
                 && hasItems(missingTechnicalSkills)) {
-            gaps.add("CV còn thiếu bằng chứng cho một số nhóm kỹ thuật quan trọng");
+            gaps.add("một số nhóm kỹ thuật quan trọng cần thêm bằng chứng thực hành");
         } else if (isActive(result, "technical")
                 && technicalRatio < PARTIAL_RATIO) {
-            gaps.add("bằng chứng áp dụng kỹ thuật thực tế còn hạn chế");
+            gaps.add("cách áp dụng kỹ thuật vào thực tế cần được mô tả rõ hơn");
         }
 
         if (isActive(result, "project")
                 && projectRatio < LOW_PROJECT_RATIO) {
-            gaps.add("project chưa thể hiện rõ mức độ liên quan trực tiếp");
+            gaps.add("dự án cần được kết nối rõ hơn với yêu cầu của vị trí");
         } else if (isActive(result, "project")
                 && projectRatio < PARTIAL_RATIO) {
-            gaps.add("project có liên quan một phần nhưng chưa làm rõ đầy đủ công nghệ, vai trò và kết quả");
+            gaps.add("dự án có liên quan nhưng cần làm rõ công nghệ, vai trò và kết quả");
         } else if (isActive(result, "project") && !qualifiedProject) {
-            gaps.add("project có điểm thành phần nhưng chưa có đủ bằng chứng liên quan trực tiếp đến yêu cầu kỹ thuật của vị trí");
+            gaps.add("dự án cần thêm bằng chứng cho thấy sự liên quan trực tiếp đến yêu cầu kỹ thuật");
         }
         if (isActive(result, "experience")
                 && experienceRatio < PARTIAL_RATIO) {
-            gaps.add("kinh nghiệm chưa đủ bằng chứng trực tiếp");
+            gaps.add("kinh nghiệm cần thêm ví dụ và kết quả cụ thể");
         }
         if (isActive(result, "education")
                 && educationRatio < PARTIAL_RATIO) {
-            gaps.add("nền tảng học vấn chưa được làm rõ");
+            gaps.add("nền tảng học vấn cần được trình bày rõ hơn");
         }
         if (isActive(result, "language")
                 && (hasItems(missingLanguageSkills)
                 || languageRatio < PARTIAL_RATIO)) {
-            gaps.add("bằng chứng ngôn ngữ chưa đáp ứng yêu cầu");
+            gaps.add("khả năng ngoại ngữ cần thêm chứng chỉ hoặc bằng chứng sử dụng thực tế");
         }
 
         if (gaps.isEmpty()) {
-            return "Không có khoảng trống lớn được ghi nhận từ breakdown hiện tại.";
+            return "Hiện chưa có khoảng trống lớn; bạn có thể tập trung tinh chỉnh cách trình bày để CV nổi bật hơn.";
         }
         return capitalize(joinVietnamese(limit(gaps, 2))) + ".";
     }
@@ -629,26 +632,26 @@ public final class CandidateAiMatchingDisplayTextFormatter {
         if (isActive(result, "technical")
                 && missingTechnicalSkills != null
                 && missingTechnicalSkills.size() == 1) {
-            return "Trước khi ứng tuyển, bạn nên bổ sung hoặc nhấn mạnh project có sử dụng "
+            return "Trước khi ứng tuyển, hãy ưu tiên bổ sung hoặc nhấn mạnh dự án có sử dụng "
                     + missingTechnicalSkills.get(0)
-                    + " nếu có, đồng thời mô tả rõ vai trò, chức năng đã phát triển và kết quả đạt được.";
+                    + " nếu có. Mô tả theo ba ý: vai trò của bạn, chức năng đã phát triển và kết quả đạt được.";
         }
         if (isActive(result, "technical")
                 && hasItems(missingTechnicalSkills)) {
-            return "Trước khi ứng tuyển, bạn nên ưu tiên bổ sung bằng chứng cho các nhóm kỹ thuật còn thiếu thông qua project hoặc kinh nghiệm thực tế, thay vì chỉ liệt kê tên công nghệ.";
+            return "Trước khi ứng tuyển, hãy bổ sung bằng chứng cho các nhóm kỹ thuật cần cải thiện thông qua dự án hoặc kinh nghiệm thực tế, thay vì chỉ liệt kê tên công nghệ.";
         }
         if (isActive(result, "project") && projectRatio < 0.80) {
-            return "Bạn nên làm rõ project gần nhất với JD, bao gồm vai trò cá nhân, công nghệ sử dụng và kết quả đạt được.";
+            return "Hãy chọn dự án gần nhất với yêu cầu công việc và làm rõ vai trò cá nhân, công nghệ sử dụng cùng kết quả đạt được.";
         }
         if (isActive(result, "technical")
                 && technicalRatio < HIGH_RATIO) {
-            return "Bạn nên mô tả rõ hơn cách đã áp dụng công nghệ trong công việc hoặc project thực tế.";
+            return "Hãy gắn mỗi công nghệ quan trọng với một ví dụ bạn đã áp dụng trong công việc hoặc dự án thực tế.";
         }
         if (isActive(result, "experience")
                 && experienceRatio < HIGH_RATIO) {
-            return "Bạn nên bổ sung ví dụ cụ thể về trách nhiệm và kết quả trong các kinh nghiệm liên quan.";
+            return "Hãy bổ sung ví dụ cụ thể về trách nhiệm, cách bạn thực hiện và kết quả trong các kinh nghiệm liên quan.";
         }
-        return "Bạn nên tiếp tục tăng sức thuyết phục bằng số liệu, phạm vi trách nhiệm và kết quả cụ thể trong CV.";
+        return "Để hoàn thiện CV, hãy ưu tiên bổ sung số liệu, phạm vi trách nhiệm và kết quả cụ thể cho những trải nghiệm nổi bật nhất.";
     }
 
     private static String findEvidenceLine(String text, String prefix) {

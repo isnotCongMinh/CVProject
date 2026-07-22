@@ -54,15 +54,7 @@
                                         </c:when>
                                         <c:otherwise>
                                             <div class="avatar-fallback">
-                                                <c:choose>
-                                                    <c:when test="${not empty profileUser.fullName}">
-                                                        <c:out value="${fn:toUpperCase(fn:substring(profileUser.fullName, 0, 1))}"/>
-                                                    </c:when>
-                                                    <c:when test="${not empty profileUser.username}">
-                                                        <c:out value="${fn:toUpperCase(fn:substring(profileUser.username, 0, 1))}"/>
-                                                    </c:when>
-                                                    <c:otherwise>U</c:otherwise>
-                                                </c:choose>
+                                                <c:out value="${fn:toUpperCase(fn:substring(profileUser.fullName, 0, 1))}"/>
                                             </div>
                                         </c:otherwise>
                                     </c:choose>
@@ -73,16 +65,16 @@
                                         <div>
                                             <h2 class="candidate-name">
                                                 <c:choose>
-                                                    <c:when test="${not empty profileUser.fullName}">
-                                                        <c:out value="${profileUser.fullName}"/>
+                                                    <c:when test="${not empty profileUser.fullName and not empty fn:trim(profileUser.fullName)}">
+                                                        <c:out value="${fn:trim(profileUser.fullName)}"/>
                                                     </c:when>
                                                     <c:otherwise>
-                                                        <c:out value="${profileUser.username}"/>
+                                                        <span class="missing-full-name">Chưa cập nhật</span>
                                                     </c:otherwise>
                                                 </c:choose>
                                             </h2>
 
-                                            <p class="candidate-title">
+                                            <p class="candidate-title ${empty candidate.jobTitle ? 'is-missing' : ''}">
                                                 <c:choose>
                                                     <c:when test="${not empty candidate.jobTitle}">
                                                         <c:out value="${candidate.jobTitle}"/>
@@ -96,14 +88,6 @@
                                             </span>
                                         </div>
 
-                                        <div class="metric-group">
-                                            <div class="metric-box">
-                                                <div class="metric-value metric-time">
-                                                    <c:out value="${lastActiveText}"/>
-                                                </div>
-                                                <div class="metric-label">hoạt động gần nhất</div>
-                                            </div>
-                                        </div>
                                     </div>
 
                                     <div class="summary-meta-grid">

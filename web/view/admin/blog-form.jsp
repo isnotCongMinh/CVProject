@@ -40,7 +40,7 @@
                         <div class="header-icon">
                             <i class="bi bi-${empty post ? 'plus-square' : 'pencil-square'}"></i>
                         </div>
-                        <h4>${empty post ? 'Tao bai dang moi' : 'Chinh sua bai dang'}</h4>
+                        <h1>${empty post ? 'Tao bai dang moi' : 'Chinh sua bai dang'}</h1>
                         <p>Bai dang cua admin se duoc hien thi cong khai sau khi luu.</p>
                     </div>
 

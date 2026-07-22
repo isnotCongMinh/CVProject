@@ -37,7 +37,7 @@
                         <div class="header-icon">
                             <i class="bi bi-${empty post ? 'plus-square' : 'pencil-square'}"></i>
                         </div>
-                        <h4>${empty post ? 'Tạo bài đăng mới' : 'Chỉnh sửa bài đăng'}</h4>
+                        <h1>${empty post ? 'Tạo bài đăng mới' : 'Chỉnh sửa bài đăng'}</h1>
                         <p>${empty post ? 'Chia sẻ kiến thức, kinh nghiệm của bạn với cộng đồng' : 'Cập nhật nội dung bài đăng của bạn'}</p>
                     </div>
 

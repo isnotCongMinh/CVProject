@@ -152,11 +152,13 @@ public class JobAnalyticsDAO extends DAO {
                 BEGIN
                     CREATE TABLE dbo.tb_job_analytics (
                         analytics_id BIGINT IDENTITY(1,1) NOT NULL PRIMARY KEY,
-                        job_id VARCHAR(255) NOT NULL,
+                        job_id NVARCHAR(50) NOT NULL,
                         event_type VARCHAR(20) NOT NULL,
                         visitor_key VARCHAR(255) NULL,
                         occurred_at DATETIME2(0) NOT NULL CONSTRAINT DF_tb_job_analytics_occurred_at DEFAULT SYSUTCDATETIME(),
-                        CONSTRAINT CK_tb_job_analytics_event_type CHECK (event_type IN ('impression', 'view', 'apply_click'))
+                        CONSTRAINT CK_tb_job_analytics_event_type CHECK (event_type IN ('impression', 'view', 'apply_click')),
+                        CONSTRAINT FK_tb_job_analytics_job FOREIGN KEY (job_id)
+                            REFERENCES dbo.tb_jobs(job_id)
                     );
                     CREATE INDEX IX_tb_job_analytics_job_event
                         ON dbo.tb_job_analytics(job_id, event_type)
