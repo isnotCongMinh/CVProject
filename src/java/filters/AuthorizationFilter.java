@@ -45,7 +45,13 @@ public class AuthorizationFilter implements Filter {
             chain.doFilter(request, response);
             return;
         }
+        boolean companyLocked
+                = isRecruiter(user)
+                && company != null
+                && company.getStatus() == CompanyStatus.LOCKED;
 
+// Truyền sang JSP để ẩn nút tạo tin và các khu vực CV
+        request.setAttribute("companyLocked", companyLocked);
         if (user != null && user.getUserId() != null) {
             notifyPackageExpiredIfNeeded(user);
             request.setAttribute("headerNotifications",
@@ -79,6 +85,16 @@ public class AuthorizationFilter implements Filter {
         } else if (uri.contains("/resubmit-company")) {
 
             authorized = isRecruiter(user);
+        }
+        /*
+ * Công ty bị khóa chỉ được xem,
+ * không được thực hiện thao tác job và không được truy cập CV.
+         */
+        if (authorized
+                && companyLocked
+                && isLockedCompanyRestrictedPath(path)) {
+
+            authorized = false;
         }
         if (isRecruiter(user)
                 && company != null
@@ -124,12 +140,11 @@ public class AuthorizationFilter implements Filter {
                 currentUrl += "?" + req.getQueryString();
             }
 
-            
-    if (!path.equals("/recruiter/edit-job")
-            && !path.equals("/recruiter/delete-job")) {
+            if (!path.equals("/recruiter/edit-job")
+                    && !path.equals("/recruiter/delete-job")) {
 
-        session.setAttribute("lastValidPage", currentUrl);
-    }
+                session.setAttribute("lastValidPage", currentUrl);
+            }
         }
 
         chain.doFilter(request, response);
@@ -210,27 +225,49 @@ public class AuthorizationFilter implements Filter {
                 || path.equals("/packages")
                 || path.equals("/cv");
     }
-    
+
     private boolean canManageRecruiterJob(HttpServletRequest req,
-        User user,
-        Company company) {
+            User user,
+            Company company) {
 
-    String jobId = req.getParameter("id");
+        String jobId = req.getParameter("id");
 
-    if (jobId == null || jobId.isBlank()) {
-        jobId = req.getParameter("jobId");
+        if (jobId == null || jobId.isBlank()) {
+            jobId = req.getParameter("jobId");
+        }
+
+        if (jobId == null || jobId.isBlank()) {
+            return false;
+        }
+
+        JobDAO dao = new JobDAO();
+
+        return dao.canRecruiterManageJob(
+                jobId,
+                user.getUserId(),
+                company.getCompanyId());
     }
+    private boolean isLockedCompanyRestrictedPath(String path) {
 
-    if (jobId == null || jobId.isBlank()) {
-        return false;
-    }
+    return isRecruiterJobActionPath(path)
+            || isRecruiterCvPath(path);
+}
 
-    JobDAO dao = new JobDAO();
+private boolean isRecruiterJobActionPath(String path) {
 
-    return dao.canRecruiterManageJob(
-            jobId,
-            user.getUserId(),
-            company.getCompanyId());
+    return path.equals("/recruiter/createjob")
+            || path.equals("/recruiter/edit-job")
+            || path.equals("/recruiter/delete-job");
+}
+
+private boolean isRecruiterCvPath(String path) {
+
+    return path.equals("/recruiter/job-applications")
+            || path.equals("/recruiter/job-application-detail")
+            || path.equals("/recruiter/approve-cv")
+            || path.equals("/recruiter/reject-cv")
+            || path.equals("/recruiter/find-cv")
+            || path.equals("/recruiter/cv")
+            || path.startsWith("/recruiter/cv/");
 }
 }
-

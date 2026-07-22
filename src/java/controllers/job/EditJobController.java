@@ -86,7 +86,7 @@ public class EditJobController extends HttpServlet {
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         //processRequest(request, response);
-        System.out.println(">>> DO GET EDIT JOB <<<");
+        
         String jobId = request.getParameter("id");
 
         JobDAO dao = new JobDAO();
@@ -148,7 +148,7 @@ public class EditJobController extends HttpServlet {
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         //processRequest(request, response);
-        System.out.println(">>> DO POST EDIT JOB <<<");
+        
         try {
             JobDAO dao = new JobDAO();
             String jobId = request.getParameter("jobId");

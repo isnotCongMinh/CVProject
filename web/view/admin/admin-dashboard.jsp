@@ -28,23 +28,50 @@
                         <!-- DEFAULT VALUE -->
                         <c:set var="todayValue" value="${empty today ? '28/06/2026' : today}" />
 
+                        <!-- Tổng quan -->
                         <c:set var="totalUsersValue" value="${empty totalUsers ? 0 : totalUsers}" />
                         <c:set var="totalCompaniesValue" value="${empty totalCompanies ? 0 : totalCompanies}" />
                         <c:set var="totalJobsValue" value="${empty totalJobs ? 0 : totalJobs}" />
                         <c:set var="totalPostsValue" value="${empty totalPosts ? 0 : totalPosts}" />
 
-                        <c:set var="pendingCompaniesValue" value="${empty pendingCompanies ? 0 : pendingCompanies}" />
-                        <c:set var="pendingJobsValue" value="${empty pendingJobs ? 0 : pendingJobs}" />
-                        <c:set var="pendingPostsValue" value="${empty pendingPosts ? 0 : pendingPosts}" />
+                        <c:set var="totalCandidatesValue" value="${empty totalCandidates ? 0 : totalCandidates}" />
+                        <c:set var="totalRecruitersValue" value="${empty totalRecruiters ? 0 : totalRecruiters}" />
+                        <c:set var="totalAdminsValue" value="${empty totalAdmins ? 0 : totalAdmins}" />
 
+                        <!-- Company -->
+                        <c:set var="pendingCompaniesValue" value="${empty pendingCompanies ? 0 : pendingCompanies}" />
+                        <c:set var="approvedCompaniesValue" value="${empty approvedCompanies ? 0 : approvedCompanies}" />
+                        <c:set var="rejectedCompaniesValue" value="${empty rejectedCompanies ? 0 : rejectedCompanies}" />
+                        <c:set var="lockedCompaniesValue" value="${empty lockedCompanies ? 0 : lockedCompanies}" />
+
+                        <!-- Job -->
+                        <c:set var="pendingJobsValue" value="${empty pendingJobs ? 0 : pendingJobs}" />
                         <c:set var="approvedJobsValue" value="${empty approvedJobs ? 0 : approvedJobs}" />
                         <c:set var="rejectedJobsValue" value="${empty rejectedJobs ? 0 : rejectedJobs}" />
                         <c:set var="expiredJobsValue" value="${empty expiredJobs ? 0 : expiredJobs}" />
                         <c:set var="deletedJobsValue" value="${empty deletedJobs ? 0 : deletedJobs}" />
 
+                        <!-- Post -->
+                        <c:set var="pendingPostsValue" value="${empty pendingPosts ? 0 : pendingPosts}" />
+                        <c:set var="approvedPostsValue" value="${empty approvedPosts ? 0 : approvedPosts}" />
+                        <c:set var="rejectedPostsValue" value="${empty rejectedPosts ? 0 : rejectedPosts}" />
+
+                        <!-- Package -->
                         <c:set var="totalPackagesValue" value="${empty totalPackages ? 0 : totalPackages}" />
                         <c:set var="totalPurchasesValue" value="${empty totalPurchases ? 0 : totalPurchases}" />
                         <c:set var="totalRevenueValue" value="${empty totalRevenue ? 0 : totalRevenue}" />
+
+                        <c:set var="monthlyRevenueValue" value="${empty monthlyRevenue ? 0 : monthlyRevenue}" />
+                        <c:set var="monthlyPurchasesValue" value="${empty monthlyPurchases ? 0 : monthlyPurchases}" />
+                        <c:set var="totalPaymentsValue" value="${empty totalPayments ? 0 : totalPayments}" />
+                        <c:set var="failedPaymentsValue" value="${empty failedPayments ? 0 : failedPayments}" />
+                        <c:set var="pendingPaymentsValue" value="${empty pendingPayments ? 0 : pendingPayments}" />
+                        <c:set var="paymentSuccessRateValue" value="${empty paymentSuccessRate ? 0 : paymentSuccessRate}" />
+
+                        <!-- Pending oldest text -->
+                        <c:set var="oldestPendingCompanyTextValue" value="${empty oldestPendingCompanyText ? 'Cũ nhất: hôm nay' : oldestPendingCompanyText}" />
+                        <c:set var="oldestPendingJobTextValue" value="${empty oldestPendingJobText ? 'Cũ nhất: hôm nay' : oldestPendingJobText}" />
+                        <c:set var="oldestPendingPostTextValue" value="${empty oldestPendingPostText ? 'Cũ nhất: hôm nay' : oldestPendingPostText}" />
 
                         <!-- HEADER -->
                         <div class="dashboard-header">
@@ -65,12 +92,13 @@
                                 <div class="notification-wrapper">
 
                                     <button type="button"
-                                            class="bell-wrap"
+                                            class="login-history-btn"
                                             onclick="toggleLoginHistoryPanel(event)">
-                                        <i class="bi bi-bell"></i>
+                                        <i class="bi bi-clock-history"></i>
+                                        <span>Lịch sử đăng nhập</span>
 
                                         <c:if test="${not empty latestLoginHistories}">
-                                            <span class="bell-dot"></span>
+                                            <span class="login-history-dot"></span>
                                         </c:if>
                                     </button>
 
@@ -157,6 +185,10 @@
 
                                     <div class="stat-value">${totalUsersValue}</div>
                                     <div class="stat-label">Tổng tài khoản</div>
+
+                                    <div class="stat-detail">
+                                        Candidate: ${totalCandidatesValue} · Recruiter: ${totalRecruitersValue} · Admin: ${totalAdminsValue}
+                                    </div>
                                 </div>
 
                                 <div class="stat-card">
@@ -166,6 +198,14 @@
 
                                     <div class="stat-value">${totalCompaniesValue}</div>
                                     <div class="stat-label">Tổng công ty</div>
+
+                                    <div class="stat-detail">
+                                        Đã duyệt: ${approvedCompaniesValue} · Chờ duyệt: ${pendingCompaniesValue}
+                                    </div>
+
+                                    <div class="stat-detail muted-small">
+                                        Từ chối: ${rejectedCompaniesValue} · Bị khóa: ${lockedCompaniesValue}
+                                    </div>
                                 </div>
 
                                 <div class="stat-card">
@@ -175,6 +215,14 @@
 
                                     <div class="stat-value">${totalJobsValue}</div>
                                     <div class="stat-label">Tổng tin tuyển dụng</div>
+
+                                    <div class="stat-detail">
+                                        Hoạt động: ${approvedJobsValue} · Chờ duyệt: ${pendingJobsValue}
+                                    </div>
+
+                                    <div class="stat-detail muted-small">
+                                        Hết hạn: ${expiredJobsValue} · Từ chối: ${rejectedJobsValue} · Đã xóa: ${deletedJobsValue}
+                                    </div>
                                 </div>
 
                                 <div class="stat-card">
@@ -184,6 +232,14 @@
 
                                     <div class="stat-value">${totalPostsValue}</div>
                                     <div class="stat-label">Tổng số bài đăng</div>
+
+                                    <div class="stat-detail">
+                                        Đã duyệt: ${approvedPostsValue} · Chờ duyệt: ${pendingPostsValue}
+                                    </div>
+
+                                    <div class="stat-detail muted-small">
+                                        Từ chối: ${rejectedPostsValue}
+                                    </div>
                                 </div>
 
                             </div>
@@ -193,7 +249,10 @@
 
                                 <!-- JOB STATUS -->
                                 <div class="panel-card">
-                                    <div class="panel-title">Trạng thái tin tuyển dụng</div>
+                                    <div>
+                                        <div class="panel-title mb-1">Phân bố trạng thái tin tuyển dụng</div>
+                                        <div class="panel-subtitle">Thống kê theo toàn bộ tin tuyển dụng trong hệ thống</div>
+                                    </div>
 
                                     <c:set var="approvedEndValue" value="${empty approvedEnd ? 0 : approvedEnd}" />
                                     <c:set var="pendingEndValue" value="${empty pendingEnd ? 0 : pendingEnd}" />
@@ -201,7 +260,7 @@
                                     <c:set var="rejectedEndValue" value="${empty rejectedEnd ? 0 : rejectedEnd}" />
                                     <c:set var="totalJobsRawValue" value="${empty totalJobsRaw ? 0 : totalJobsRaw}" />
 
-                                    <div class="donut-wrap">
+                                    <div class="donut-wrap mt-4">
                                         <div id="jobStatusDonut" class="donut"></div>
 
                                         <div class="status-list">
@@ -267,9 +326,12 @@
 
                                 <!-- TODO LIST -->
                                 <div class="panel-card">
-                                    <div class="panel-title">Việc cần xử lý</div>
+                                    <div>
+                                        <div class="panel-title mb-1">Việc cần xử lý</div>
+                                        <div class="panel-subtitle">Các mục đang chờ admin kiểm duyệt</div>
+                                    </div>
 
-                                    <div class="todo-list">
+                                    <div class="todo-list mt-4">
 
                                         <a href="${pageContext.request.contextPath}/admin/company-management?status=PENDING"
                                            class="todo-item text-decoration-none text-dark">
@@ -279,7 +341,10 @@
                                                     <i class="bi bi-building"></i>
                                                 </div>
 
-                                                <div class="todo-title">Công ty chờ duyệt</div>
+                                                <div>
+                                                    <div class="todo-title">Công ty chờ duyệt</div>
+                                                    <div class="todo-meta">${oldestPendingCompanyTextValue}</div>
+                                                </div>
                                             </div>
 
                                             <div>
@@ -296,7 +361,10 @@
                                                     <i class="bi bi-briefcase"></i>
                                                 </div>
 
-                                                <div class="todo-title">Tin tuyển dụng chờ duyệt</div>
+                                                <div>
+                                                    <div class="todo-title">Tin tuyển dụng chờ duyệt</div>
+                                                    <div class="todo-meta">${oldestPendingJobTextValue}</div>
+                                                </div>
                                             </div>
 
                                             <div>
@@ -313,7 +381,10 @@
                                                     <i class="bi bi-file-earmark-text"></i>
                                                 </div>
 
-                                                <div class="todo-title">Bài đăng chờ duyệt</div>
+                                                <div>
+                                                    <div class="todo-title">Bài đăng chờ duyệt</div>
+                                                    <div class="todo-meta">${oldestPendingPostTextValue}</div>
+                                                </div>
                                             </div>
 
                                             <div>
@@ -327,148 +398,165 @@
 
                             </div>
 
-                            <!-- PACKAGE PLACEHOLDER -->
                             <!-- PACKAGE ANALYTICS -->
-<div class="panel-card package-panel">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <div>
-            <div class="panel-title mb-0">Gói đăng ký & lượt mua</div>
-            <div class="package-subtitle">
-                Thống kê doanh thu và lượt mua gói AI
-            </div>
-        </div>
+                            <div class="panel-card package-panel">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <div>
+                                        <div class="panel-title mb-0">Gói đăng ký & lượt mua</div>
+                                        <div class="package-subtitle">
+                                            Thống kê doanh thu, lượt mua và tình trạng thanh toán gói AI
+                                        </div>
+                                    </div>
 
-        <a href="${pageContext.request.contextPath}/admin/package-history"
-           class="panel-link">
-            Xem thêm <i class="bi bi-chevron-right"></i>
-        </a>
-    </div>
+                                    <a href="${pageContext.request.contextPath}/admin/package-history"
+                                       class="panel-link">
+                                        Xem thêm <i class="bi bi-chevron-right"></i>
+                                    </a>
+                                </div>
 
-    <div class="package-summary-grid">
-        <div class="package-summary-card">
-            <div class="package-summary-icon package-blue">
-                <i class="bi bi-box-seam"></i>
-            </div>
+                                <div class="package-summary-grid package-summary-grid-4">
 
-            <div>
-                <div class="package-summary-value">${totalPackagesValue}</div>
-                <div class="package-summary-label">Tổng gói</div>
-            </div>
-        </div>
+                                    <div class="package-summary-card">
+                                        <div class="package-summary-icon package-blue">
+                                            <i class="bi bi-box-seam"></i>
+                                        </div>
 
-        <div class="package-summary-card">
-            <div class="package-summary-icon package-purple">
-                <i class="bi bi-cart-check"></i>
-            </div>
+                                        <div>
+                                            <div class="package-summary-value">${totalPackagesValue}</div>
+                                            <div class="package-summary-label">Tổng gói</div>
+                                        </div>
+                                    </div>
 
-            <div>
-                <div class="package-summary-value">${totalPurchasesValue}</div>
-                <div class="package-summary-label">Lượt mua thành công</div>
-            </div>
-        </div>
+                                    <div class="package-summary-card">
+                                        <div class="package-summary-icon package-purple">
+                                            <i class="bi bi-cart-check"></i>
+                                        </div>
 
-        <div class="package-summary-card">
-            <div class="package-summary-icon package-green">
-                <i class="bi bi-cash-stack"></i>
-            </div>
+                                        <div>
+                                            <div class="package-summary-value">${totalPurchasesValue}</div>
+                                            <div class="package-summary-label">Lượt mua thành công</div>
+                                            <div class="package-summary-sub">${monthlyPurchasesValue} lượt trong tháng này</div>
+                                        </div>
+                                    </div>
 
-            <div>
-                <div class="package-summary-value">${totalRevenueValue}</div>
-                <div class="package-summary-label">Tổng doanh thu</div>
-            </div>
-        </div>
-    </div>
+                                    <div class="package-summary-card">
+                                        <div class="package-summary-icon package-green">
+                                            <i class="bi bi-cash-stack"></i>
+                                        </div>
 
-    <div class="package-chart-layout">
+                                        <div>
+                                            <div class="package-summary-value">${totalRevenueValue}</div>
+                                            <div class="package-summary-label">Tổng doanh thu</div>
+                                            <div class="package-summary-sub">Tháng này: ${monthlyRevenueValue}</div>
+                                        </div>
+                                    </div>
 
-        <div class="package-chart-card">
-            <div class="package-chart-title">
-                Doanh thu theo nhóm gói
-            </div>
+                                    <div class="package-summary-card">
+                                        <div class="package-summary-icon package-orange">
+                                            <i class="bi bi-credit-card-2-front"></i>
+                                        </div>
 
-            <c:choose>
-                <c:when test="${not empty packageGroupStats}">
-                    <div class="package-bars">
-                        <c:forEach var="g" items="${packageGroupStats}">
-                            <div class="package-bar-row">
-                                <div class="package-bar-info">
-                                    <div class="package-bar-name">
+                                        <div>
+                                            <div class="package-summary-value">${paymentSuccessRateValue}%</div>
+                                            <div class="package-summary-label">Tỷ lệ thanh toán thành công</div>
+                                            <div class="package-summary-sub">
+                                                Tổng GD: ${totalPaymentsValue} · Failed: ${failedPaymentsValue} · Pending: ${pendingPaymentsValue}
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                </div>
+
+                                <div class="package-chart-layout">
+
+                                    <div class="package-chart-card">
+                                        <div class="package-chart-title">
+                                            Doanh thu theo nhóm dịch vụ AI
+                                        </div>
+
                                         <c:choose>
-                                            <c:when test="${g.groupName == 'JD_MATCHING'}">
-                                                AI Matching JD
-                                            </c:when>
+                                            <c:when test="${not empty packageGroupStats}">
+                                                <div class="package-bars">
+                                                    <c:forEach var="g" items="${packageGroupStats}">
+                                                        <div class="package-bar-row">
+                                                            <div class="package-bar-info">
+                                                                <div class="package-bar-name">
+                                                                    <c:choose>
+                                                                        <c:when test="${g.groupName == 'JD_MATCHING'}">
+                                                                            AI Matching JD - Candidate
+                                                                        </c:when>
 
-                                            <c:when test="${g.groupName == 'CV_SCREENING'}">
-                                                AI Screening CV
+                                                                        <c:when test="${g.groupName == 'CV_SCREENING'}">
+                                                                            AI Screening CV - Recruiter
+                                                                        </c:when>
+
+                                                                        <c:otherwise>
+                                                                            ${g.groupName}
+                                                                        </c:otherwise>
+                                                                    </c:choose>
+                                                                </div>
+
+                                                                <div class="package-bar-meta">
+                                                                    ${g.purchaseCount} lượt mua · ${g.revenueFormatted}
+                                                                </div>
+                                                            </div>
+
+                                                            <div class="package-bar-track">
+                                                                <div class="package-bar-fill"
+                                                                     style="width: ${g.barPercent}%;"></div>
+                                                            </div>
+                                                        </div>
+                                                    </c:forEach>
+                                                </div>
                                             </c:when>
 
                                             <c:otherwise>
-                                                ${g.groupName}
+                                                <div class="package-empty">
+                                                    Chưa có dữ liệu doanh thu theo nhóm gói
+                                                </div>
                                             </c:otherwise>
                                         </c:choose>
                                     </div>
 
-                                    <div class="package-bar-meta">
-                                        ${g.purchaseCount} lượt mua · ${g.revenueFormatted}
-                                    </div>
-                                </div>
+                                    <div class="package-chart-card">
+                                        <div class="package-chart-title">
+                                            Top gói được mua nhiều
+                                        </div>
 
-                                <div class="package-bar-track">
-                                    <div class="package-bar-fill"
-                                         style="width: ${g.barPercent}%;"></div>
+                                        <c:choose>
+                                            <c:when test="${not empty topPackageStats}">
+                                                <div class="package-bars">
+                                                    <c:forEach var="p" items="${topPackageStats}">
+                                                        <div class="package-bar-row">
+                                                            <div class="package-bar-info">
+                                                                <div class="package-bar-name">
+                                                                    ${p.packageName}
+                                                                </div>
+
+                                                                <div class="package-bar-meta">
+                                                                    Giá: ${p.packagePriceFormatted} · ${p.purchaseCount} lượt mua · ${p.revenueFormatted}
+                                                                </div>
+                                                            </div>
+
+                                                            <div class="package-bar-track">
+                                                                <div class="package-bar-fill package-bar-fill-alt"
+                                                                     style="width: ${p.barPercent}%;"></div>
+                                                            </div>
+                                                        </div>
+                                                    </c:forEach>
+                                                </div>
+                                            </c:when>
+
+                                            <c:otherwise>
+                                                <div class="package-empty">
+                                                    Chưa có dữ liệu lượt mua gói
+                                                </div>
+                                            </c:otherwise>
+                                        </c:choose>
+                                    </div>
+
                                 </div>
                             </div>
-                        </c:forEach>
-                    </div>
-                </c:when>
-
-                <c:otherwise>
-                    <div class="package-empty">
-                        Chưa có dữ liệu doanh thu theo nhóm gói
-                    </div>
-                </c:otherwise>
-            </c:choose>
-        </div>
-
-        <div class="package-chart-card">
-            <div class="package-chart-title">
-                Top gói được mua nhiều
-            </div>
-
-            <c:choose>
-                <c:when test="${not empty topPackageStats}">
-                    <div class="package-bars">
-                        <c:forEach var="p" items="${topPackageStats}">
-                            <div class="package-bar-row">
-                                <div class="package-bar-info">
-                                    <div class="package-bar-name">
-                                        ${p.packageName}
-                                    </div>
-
-                                    <div class="package-bar-meta">
-                                        ${p.purchaseCount} lượt mua · ${p.revenueFormatted}
-                                    </div>
-                                </div>
-
-                                <div class="package-bar-track">
-                                    <div class="package-bar-fill package-bar-fill-alt"
-                                         style="width: ${p.barPercent}%;"></div>
-                                </div>
-                            </div>
-                        </c:forEach>
-                    </div>
-                </c:when>
-
-                <c:otherwise>
-                    <div class="package-empty">
-                        Chưa có dữ liệu lượt mua gói
-                    </div>
-                </c:otherwise>
-            </c:choose>
-        </div>
-
-    </div>
-</div>
 
                             <!-- COMPANY + POST -->
                             <div class="two-tables">
@@ -476,7 +564,10 @@
                                 <!-- LATEST COMPANY -->
                                 <div class="table-card mt-0">
                                     <div class="table-header">
-                                        <div class="panel-title mb-0">Công ty mới đăng ký</div>
+                                        <div>
+                                            <div class="panel-title mb-0">Công ty mới đăng ký</div>
+                                            <div class="panel-subtitle">3 công ty được tạo gần nhất trong hệ thống</div>
+                                        </div>
 
                                         <a href="${pageContext.request.contextPath}/admin/company-management"
                                            class="panel-link">
@@ -484,13 +575,21 @@
                                         </a>
                                     </div>
 
-                                    <table class="dashboard-table">
+                                    <table class="dashboard-table company-dashboard-table">
+                                        <colgroup>
+                                            <col class="company-col-name">
+                                            <col class="company-col-email">
+                                            <col class="company-col-date">
+                                            <col class="company-col-status">
+                                            <col class="company-col-action">
+                                        </colgroup>
                                         <thead>
                                             <tr>
                                                 <th>Tên công ty</th>
                                                 <th>Email</th>
-                                                <th>Trạng thái</th>
-                                                <th>Hành động</th>
+                                                <th>Ngày đăng ký</th>
+                                                <th class="text-center">Trạng thái</th>
+                                                <th class="text-center">Hành động</th>
                                             </tr>
                                         </thead>
 
@@ -501,8 +600,9 @@
                                                         <tr>
                                                             <td class="job-title">${company.companyName}</td>
                                                             <td class="muted">${company.email}</td>
+                                                            <td class="muted">${company.createdAtFormatted}</td>
 
-                                                            <td>
+                                                            <td class="text-center">
                                                                 <c:choose>
                                                                     <c:when test="${company.status == 'APPROVE' || company.status == 'APPROVED'}">
                                                                         <span class="badge-soft badge-active">Đã duyệt</span>
@@ -526,11 +626,11 @@
                                                                 </c:choose>
                                                             </td>
 
-                                                            <td>
-                                                                <div class="action-icons">
-
+                                                            <td class="text-center">
+                                                                <div class="action-icons action-icons-center">
                                                                     <a href="${pageContext.request.contextPath}/admin/company?id=${company.companyId}"
-                                                                       class="text-decoration-none text-secondary">
+                                                                       class="text-decoration-none text-secondary"
+                                                                       title="Xem chi tiết">
                                                                         <i class="bi bi-eye"></i>
                                                                     </a>
 
@@ -573,7 +673,7 @@
 
                                                 <c:otherwise>
                                                     <tr>
-                                                        <td colspan="4" class="text-center text-muted py-4">
+                                                        <td colspan="5" class="text-center text-muted py-4">
                                                             Chưa có công ty mới đăng ký
                                                         </td>
                                                     </tr>
@@ -586,7 +686,10 @@
                                 <!-- LATEST POST -->
                                 <div class="table-card mt-0">
                                     <div class="table-header">
-                                        <div class="panel-title mb-0">Bài đăng cộng đồng mới</div>
+                                        <div>
+                                            <div class="panel-title mb-0">Bài đăng cộng đồng mới</div>
+                                            <div class="panel-subtitle">3 bài đăng mới nhất từ cộng đồng</div>
+                                        </div>
 
                                         <a href="${pageContext.request.contextPath}/admin/blog"
                                            class="panel-link">
@@ -599,7 +702,9 @@
                                             <tr>
                                                 <th>Tiêu đề</th>
                                                 <th>Tác giả</th>
+                                                <th>Ngày tạo</th>
                                                 <th>Trạng thái</th>
+                                                <th>Hành động</th>
                                             </tr>
                                         </thead>
 
@@ -616,6 +721,7 @@
                                                             </td>
 
                                                             <td class="muted">${post.authorName}</td>
+                                                            <td class="muted">${post.createdAtFormatted}</td>
 
                                                             <td>
                                                                 <c:choose>
@@ -636,13 +742,23 @@
                                                                     </c:otherwise>
                                                                 </c:choose>
                                                             </td>
+
+                                                            <td>
+                                                                <div class="action-icons">
+                                                                    <a href="${pageContext.request.contextPath}/admin/blog-detail?id=${post.postId}"
+                                                                       class="text-decoration-none text-secondary"
+                                                                       title="Xem chi tiết">
+                                                                        <i class="bi bi-eye"></i>
+                                                                    </a>
+                                                                </div>
+                                                            </td>
                                                         </tr>
                                                     </c:forEach>
                                                 </c:when>
 
                                                 <c:otherwise>
                                                     <tr>
-                                                        <td colspan="3" class="text-center text-muted py-4">
+                                                        <td colspan="5" class="text-center text-muted py-4">
                                                             Chưa có bài đăng cộng đồng mới
                                                         </td>
                                                     </tr>
