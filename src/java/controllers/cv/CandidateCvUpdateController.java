@@ -9,6 +9,7 @@ import dal.cv.EducationDAO;
 import dal.cv.ProjectDAO;
 import dal.cv.ReferenceDAO;
 import dal.cv.WorkExperienceDAO;
+import dal.matching.CandidateAiUsageDAO;
 import dal.skill.SkillDAO;
 import enums.CvStatus;
 import java.io.IOException;
@@ -219,6 +220,7 @@ public class CandidateCvUpdateController extends HttpServlet {
         ProjectDAO projectDAO = new ProjectDAO();
         ReferenceDAO referenceDAO = new ReferenceDAO();
         WorkExperienceDAO workExperienceDAO = new WorkExperienceDAO();
+        CandidateAiUsageDAO aiUsage = new CandidateAiUsageDAO();
         SkillDAO skillDAO = new SkillDAO();
 
         if (cvId != null) {
@@ -230,6 +232,7 @@ public class CandidateCvUpdateController extends HttpServlet {
             referenceDAO.deleteByCvId(cvId);
             workExperienceDAO.deleteByCvId(cvId);
             skillDAO.deleteCvSkillByCvId(cvId);
+            aiUsage.deleteCandidateAIUsageByCvId(cvId);
             cvDAO.deleteByCvId(cvId);
 
         }

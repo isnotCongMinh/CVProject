@@ -44,7 +44,7 @@ public class CandidateJobListController extends HttpServlet {
                 page = 1;
             }
             
-            // lấy filter
+            // filter
             String keyword = request.getParameter("keyword");
             String location = request.getParameter("location");
             String experience = request.getParameter("experience");

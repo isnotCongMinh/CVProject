@@ -40,7 +40,7 @@
                     <input type="text"
                            class="form-control border-0"
                            name="keyword"
-                           placeholder="Tên công việc, kỹ năng...">
+                           placeholder="Tên công việc...">
                 </div>
             </div>
 

@@ -73,7 +73,7 @@ public class JobDAO extends DAO {
                 sql += " and j.user_created = ? ";
             }
             if (keyword != null && !keyword.isBlank()) {
-                sql += " and (j.title like ? or j.job_id = ?)";
+                sql += " and j.title like ?";
             }
             if (statusFilter != null && !statusFilter.isBlank()) {
                 sql += " and j.status = ? ";
@@ -316,7 +316,7 @@ public class JobDAO extends DAO {
                 sql += " and j.user_created = ? ";
             }
             if (keyword != null && !keyword.isBlank()) {
-                sql += " and (j.title like ? or j.job_id = ?)";
+                sql += " and j.title like ?";
             }
             if (categoryId != null && !categoryId.isBlank()) {
                 sql += " and tjc.job_category_id = ?";
@@ -979,7 +979,7 @@ public class JobDAO extends DAO {
             if (userId != null && !userId.isBlank()) {
                 ps.setString(index++, userId);
             }
-           
+
             ps.setInt(index++, offset);
             ps.setInt(index++, pageSize);
 
@@ -1036,6 +1036,7 @@ public class JobDAO extends DAO {
         }
         return jobs;
     }
+
     private void mapImportanceFlags(Job job, ResultSet rs)
             throws SQLException {
         job.setTechnicalImportant(rs.getBoolean("is_technical_important"));
@@ -1047,7 +1048,7 @@ public class JobDAO extends DAO {
 
     public boolean renewJob(String jobId) {
 
-    String sql = """
+        String sql = """
         UPDATE tb_jobs
         SET
             status = ?,
@@ -1056,33 +1057,34 @@ public class JobDAO extends DAO {
         WHERE job_id = ?
         """;
 
-    try {
+        try {
 
-        PreparedStatement st =
-                connection.prepareStatement(sql);
+            PreparedStatement st
+                    = connection.prepareStatement(sql);
 
-        st.setString(
-                1,
-                JobStatus.PENDING.name()
-        );
+            st.setString(
+                    1,
+                    JobStatus.PENDING.name()
+            );
 
-        st.setString(
-                2,
-                jobId
-        );
+            st.setString(
+                    2,
+                    jobId
+            );
 
-        return st.executeUpdate() > 0;
+            return st.executeUpdate() > 0;
 
-    } catch (Exception e) {
+        } catch (Exception e) {
 
-        e.printStackTrace();
+            e.printStackTrace();
+        }
+
+        return false;
     }
 
-    return false;
-}
     public boolean isDuplicateJobTitle(String companyId, String title) {
 
-    String sql = """
+        String sql = """
         SELECT 1
         FROM tb_jobs
         WHERE company_id = ?
@@ -1090,28 +1092,29 @@ public class JobDAO extends DAO {
           AND status <> 'DELETED'
         """;
 
-    try {
+        try {
 
-        PreparedStatement st = connection.prepareStatement(sql);
+            PreparedStatement st = connection.prepareStatement(sql);
 
-        st.setString(1, companyId);
-        st.setString(2, title);
+            st.setString(1, companyId);
+            st.setString(2, title);
 
-        ResultSet rs = st.executeQuery();
+            ResultSet rs = st.executeQuery();
 
-        return rs.next();
+            return rs.next();
 
-    } catch (Exception e) {
-        e.printStackTrace();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return false;
     }
 
-    return false;
-}
     public boolean isDuplicateJobTitleExceptCurrent(String companyId,
-                                                String title,
-                                                String jobId) {
+            String title,
+            String jobId) {
 
-    String sql = """
+        String sql = """
         SELECT 1
         FROM tb_jobs
         WHERE company_id = ?
@@ -1120,21 +1123,21 @@ public class JobDAO extends DAO {
           AND status <> 'DELETED'
         """;
 
-    try {
-        PreparedStatement st = connection.prepareStatement(sql);
+        try {
+            PreparedStatement st = connection.prepareStatement(sql);
 
-        st.setString(1, companyId);
-        st.setString(2, title);
-        st.setString(3, jobId);
+            st.setString(1, companyId);
+            st.setString(2, title);
+            st.setString(3, jobId);
 
-        ResultSet rs = st.executeQuery();
+            ResultSet rs = st.executeQuery();
 
-        return rs.next();
+            return rs.next();
 
-    } catch (Exception e) {
-        e.printStackTrace();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return false;
     }
-
-    return false;
-}
 }

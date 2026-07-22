@@ -223,7 +223,10 @@ public class PostDAO extends DAO {
     }
 
     public boolean approvePost(String postId) {
-        String sql = "UPDATE tb_posts SET status = 'approve', approve_at = GETDATE() WHERE post_id = ?";
+        String sql = """
+            UPDATE tb_posts SET status = 'approve', approve_at = GETDATE()
+            WHERE post_id = ? AND status = 'pending'
+            """;
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setString(1, postId); return ps.executeUpdate() > 0;
         } catch (SQLException e) { e.printStackTrace(); }
@@ -231,7 +234,10 @@ public class PostDAO extends DAO {
     }
 
     public boolean rejectPost(String postId) {
-        String sql = "UPDATE tb_posts SET status = 'reject' WHERE post_id = ?";
+        String sql = """
+            UPDATE tb_posts SET status = 'reject'
+            WHERE post_id = ? AND status = 'pending'
+            """;
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setString(1, postId); return ps.executeUpdate() > 0;
         } catch (SQLException e) { e.printStackTrace(); }
@@ -266,15 +272,16 @@ public class PostDAO extends DAO {
         }
         return p;
     }
-    public boolean updatePostAdmin(String postId, String title, String content) {
+    public boolean updatePostAdmin(String postId, String title, String content, String adminId) {
     String sql = """
         UPDATE tb_posts SET title = ?, content = ?, status = 'pending',
-        updated_at = GETDATE() WHERE post_id = ?
+        updated_at = GETDATE() WHERE post_id = ? AND user_created = ?
         """;
     try (PreparedStatement ps = connection.prepareStatement(sql)) {
         ps.setString(1, title);
         ps.setString(2, content);
         ps.setString(3, postId);
+        ps.setString(4, adminId);
         return ps.executeUpdate() > 0;
     } catch (SQLException e) { e.printStackTrace(); }
     return false;

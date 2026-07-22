@@ -215,7 +215,7 @@
                                                         </c:choose>
                                                     </div>
                                                     <div>
-                                                        <div class="author-name"><c:out value="${post.userCreated.fullName}" default="Unknown"/></div>
+                                                        <div class="author-name"><c:out value="${post.userCreated.fullName}"/></div>
                                                         <div class="author-time">
                                                             <i class="bi bi-clock me-1"></i>
                                                             <c:if test="${post.createdAt != null}">${fn:substring(post.createdAt.toString(),0,10)}</c:if>
@@ -230,11 +230,6 @@
                                                    class="cmt-link">
                                                     <i class="bi bi-chat-dots"></i> Bình luận
                                                 </a>
-                                                <c:choose>
-                                                    <c:when test="${post.status.name() eq 'APPROVE'}"><span class="badge-approve">Đã duyệt</span></c:when>
-                                                    <c:when test="${post.status.name() eq 'PENDING'}"><span class="badge-pending">Chờ duyệt</span></c:when>
-                                                    <c:when test="${post.status.name() eq 'REJECT'}"><span class="badge-reject">Từ chối</span></c:when>
-                                                </c:choose>
                                             </div>
                                         </div>
                                     </div>

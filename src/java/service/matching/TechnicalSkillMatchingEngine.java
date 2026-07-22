@@ -348,6 +348,64 @@ public final class TechnicalSkillMatchingEngine {
         return alias == null ? normalized : alias;
     }
 
+    /**
+     * Applies the same exact/alias normalization policy used by Technical
+     * matching to text evidence from another criterion. No semantic decision
+     * is made here.
+     */
+    public static DirectMatch findDirectMatchInEvidence(String requiredSkill,
+            List<String> evidenceValues) {
+        String normalizedRequired = normalizeEvidencePhrase(requiredSkill);
+        if (normalizedRequired.isEmpty()) {
+            return DirectMatch.none();
+        }
+
+        for (String evidence : safeList(evidenceValues)) {
+            if (containsEvidencePhrase(evidence, normalizedRequired)) {
+                return new DirectMatch(DirectMatchType.EXACT,
+                        trimToNull(evidence));
+            }
+        }
+
+        String canonicalRequired = canonicalSkillName(requiredSkill);
+        Set<String> aliasVariants = new LinkedHashSet<>();
+        if (!canonicalRequired.isEmpty()
+                && !canonicalRequired.equals(normalizedRequired)) {
+            aliasVariants.add(canonicalRequired);
+        }
+        for (Map.Entry<String, String> alias : SKILL_ALIASES.entrySet()) {
+            if (canonicalRequired.equals(alias.getValue())
+                    && !alias.getKey().equals(normalizedRequired)) {
+                aliasVariants.add(alias.getKey());
+            }
+        }
+        for (String evidence : safeList(evidenceValues)) {
+            for (String alias : aliasVariants) {
+                if (containsEvidencePhrase(evidence, alias)) {
+                    return new DirectMatch(DirectMatchType.ALIAS,
+                            trimToNull(evidence));
+                }
+            }
+        }
+        return DirectMatch.none();
+    }
+
+    private static boolean containsEvidencePhrase(String evidence,
+            String normalizedPhrase) {
+        String normalizedEvidence = normalizeEvidencePhrase(evidence);
+        if (normalizedEvidence.isEmpty() || normalizedPhrase.isEmpty()) {
+            return false;
+        }
+        return (" " + normalizedEvidence + " ").contains(
+                " " + normalizedPhrase + " ");
+    }
+
+    private static String normalizeEvidencePhrase(String value) {
+        return normalizeSkillName(value)
+                .replaceAll("[^\\p{L}\\p{N}+#]+", " ")
+                .replaceAll("\\s+", " ").trim();
+    }
+
     private static Map<String, String> uniqueCanonicalSkillMap(
             List<String> skills) {
         Map<String, String> values = new LinkedHashMap<>();
@@ -463,6 +521,39 @@ public final class TechnicalSkillMatchingEngine {
 
         public List<RelatedSkillMatch> getRelatedSkills() {
             return new ArrayList<>(relatedSkills);
+        }
+    }
+
+    public enum DirectMatchType {
+        EXACT,
+        ALIAS,
+        NONE
+    }
+
+    public static final class DirectMatch {
+
+        private final DirectMatchType type;
+        private final String evidence;
+
+        private DirectMatch(DirectMatchType type, String evidence) {
+            this.type = type == null ? DirectMatchType.NONE : type;
+            this.evidence = evidence;
+        }
+
+        private static DirectMatch none() {
+            return new DirectMatch(DirectMatchType.NONE, null);
+        }
+
+        public DirectMatchType getType() {
+            return type;
+        }
+
+        public String getEvidence() {
+            return evidence;
+        }
+
+        public boolean isMatched() {
+            return type != DirectMatchType.NONE;
         }
     }
 }

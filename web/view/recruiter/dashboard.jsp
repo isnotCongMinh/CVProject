@@ -35,6 +35,8 @@
             }
 
             .dashboard-shell {
+                display: flex;
+                flex-direction: column;
                 max-width: 1440px;
             }
 
@@ -55,7 +57,12 @@
             .metric-grid {
                 display: grid;
                 gap: 16px;
-                grid-template-columns: repeat(4, minmax(0, 1fr));
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .performance-panel {
+                margin-top: 1.5rem;
+                order: 1;
             }
 
             .metric-card,
@@ -317,13 +324,6 @@
                                 <p class="dashboard-subtitle">Tổng quan hiệu quả tin tuyển dụng và CV ứng tuyển.</p>
                             </div>
 
-                            <c:if test="${not companyLocked}">
-                                <a href="${pageContext.request.contextPath}/recruiter/createjob"
-                                   class="btn btn-primary d-inline-flex align-items-center gap-2">
-                                    <i class="bi bi-plus-lg"></i>
-                                    Tạo tin mới
-                                </a>
-                            </c:if>
                         </div>
 
                         <c:if test="${not empty dashboardError}">
@@ -342,7 +342,6 @@
                                 <p class="metric-note">${activeJobs} đang hoạt động, ${pendingJobs} chờ duyệt</p>
                             </article>
 
-                            
                                 <article class="metric-card">
                                     <div class="metric-head">
                                         <p class="metric-label">Tổng CV</p>
@@ -358,7 +357,7 @@
                                         ${unreadApplications} CV mới/chưa đọc
                                     </p>
                                 </article>
-                            
+
 
                             <article class="metric-card">
                                 <div class="metric-head">
@@ -379,7 +378,7 @@
                             </article>
                         </section>
 
-                        <section class="dashboard-panel mb-4">
+                        <section class="dashboard-panel performance-panel mb-4">
                             <div class="d-flex flex-wrap align-items-start justify-content-between gap-3 mb-3">
                                 <div>
                                     <h2 class="panel-title">Hiệu quả theo vị trí tuyển dụng</h2>
@@ -432,7 +431,6 @@
                                 </c:otherwise>
                             </c:choose>
                         </section>
-                        
                             <div class="row g-4 mb-4">
                                 <div class="col-xl-8">
                                     <section class="dashboard-panel h-100">
@@ -494,8 +492,7 @@
                                     </section>
                                 </div>
                             </div>
-                        
-                        
+
                             <div class="row g-4">
                                 <div class="col-xl-6">
                                     <section class="dashboard-panel h-100">
@@ -574,7 +571,7 @@
                                     </section>
                                 </div>
                             </div>
-                        
+
                     </div>
                 </main>
             </div>
