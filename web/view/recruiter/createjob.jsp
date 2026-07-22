@@ -393,7 +393,7 @@
                                     </select>
                                     <div class="p-3 mt-3 bg-light rounded-3 border" id="matchingImportancePanel">
                                         <div class="fw-semibold text-primary mb-1">
-                                            <i class="bi bi-sliders me-1"></i>Tiêu chí AI Matching
+                                            <i class="bi bi-sliders me-1"></i>Tiêu chí Quan Trọng
                                         </div>
                                         <small class="text-muted d-block mb-3">Tiêu chí quan trọng sẽ có trọng số cao hơn và được đánh giá nghiêm ngặt hơn.</small>
                                         <div class="row g-2">
