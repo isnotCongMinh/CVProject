@@ -106,7 +106,8 @@ public final class CandidateAiMatchingDisplayTextFormatter {
     public static List<String> formatImprovementItems(CvMatchResult result,
             List<String> missingTechnicalSkills,
             List<String> missingLanguageSkills) {
-        List<String> improvements = new ArrayList<>();
+        List<String> improvements = new ArrayList<>(
+                WeaknessConsistencyPolicy.requiredAssessmentItems(result));
         double technicalRatio = rawRatio(result, "technical");
         double experienceRatio = rawRatio(result, "experience");
         double projectRatio = rawRatio(result, "project");
@@ -219,7 +220,7 @@ public final class CandidateAiMatchingDisplayTextFormatter {
         if (improvements.isEmpty()) {
             improvements.add("CV của bạn đang khá phù hợp và chưa có khoảng trống lớn. Bước tiếp theo là bổ sung số liệu, phạm vi trách nhiệm và kết quả cụ thể để hồ sơ nổi bật hơn.");
         }
-        return limit(improvements, 5);
+        return limit(new ArrayList<>(new LinkedHashSet<>(improvements)), 5);
     }
 
     public static List<String> formatMissingSkillItems(

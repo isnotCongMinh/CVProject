@@ -44,6 +44,7 @@ import model.cvapply.WorkExperienceApply;
 import service.matching.semantic.GeminiSkillRelationClient;
 import service.matching.semantic.SemanticSkillRelationClient;
 import service.matching.semantic.SkillProjectEvidence;
+import utils.WeaknessConsistencyPolicy;
 
 public class CvMatchingService {
 
@@ -517,13 +518,15 @@ public class CvMatchingService {
                 experienceRelevance, safeExperiences, safeProjects,
                 projectRelevance, safeEducations, educationBaseScore,
                 activeCriteria));
-        result.setWeaknesses(buildWeaknesses(job,
+        String generatedWeaknesses = buildWeaknesses(job,
                 requiredSkillGroups.technicalSkills,
                 requiredSkillGroups.languageSkills,
                 skillMatch, requiredYears, cvYears, experienceRelevance,
                 safeExperiences, safeProjects, projectRelevance,
                 safeEducations, educationBaseScore, language, jobText,
-                activeCriteria));
+                activeCriteria);
+        result.setWeaknesses(WeaknessConsistencyPolicy.enforce(
+                result, generatedWeaknesses));
         result.setAiSummary(buildSummary(totalScore, job,
                 requiredSkillGroups.technicalSkills,
                 candidateSkillGroups.technicalSkills,
