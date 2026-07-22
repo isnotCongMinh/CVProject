@@ -4,7 +4,8 @@ import java.util.List;
 
 public class CvExtractedData {
 
-    private List<String> technicalSkills;
+    /** Skills explicitly declared outside project-specific evidence. */
+    private List<String> generalSkills;
     private Double yearsOfExperience;
     private String educationLevel;
     private String educationMajor;
@@ -19,12 +20,12 @@ public class CvExtractedData {
     public CvExtractedData() {
     }
 
-    public List<String> getTechnicalSkills() {
-        return technicalSkills;
+    public List<String> getGeneralSkills() {
+        return generalSkills;
     }
 
-    public void setTechnicalSkills(List<String> technicalSkills) {
-        this.technicalSkills = technicalSkills;
+    public void setGeneralSkills(List<String> generalSkills) {
+        this.generalSkills = generalSkills;
     }
 
     public Double getYearsOfExperience() {

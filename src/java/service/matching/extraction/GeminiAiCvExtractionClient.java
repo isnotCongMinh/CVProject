@@ -161,9 +161,12 @@ public class GeminiAiCvExtractionClient implements AiCvExtractionClient {
         prompt.append("Do NOT judge whether the candidate should pass or fail.\n");
         prompt.append("Extract only evidence explicitly present in the CV text; do not invent missing skills, projects, years, companies, or education.\n");
         prompt.append("For each project, keep a short evidence-based description and technologies actually mentioned in that project.\n");
+        prompt.append("generalSkills must contain only skills explicitly declared in a general Skills or Technical Skills section outside Project and Work Experience sections.\n");
+        prompt.append("Never copy a technology found only in a project name, project description, project role, project responsibility, or projects[].technologies into generalSkills.\n");
+        prompt.append("If the same skill is explicitly declared in the general Skills section and also appears in a project, keep it in both generalSkills and that project's technologies.\n");
         prompt.append("For languages, put the exact short CV evidence into the evidence field when available.\n");
         prompt.append("The summary must be an evidence digest only, not a suitability recommendation.\n");
-        prompt.append("Technical skills must include only IT technical/job skills.\n");
+        prompt.append("General skills must include only explicitly declared IT technical/job skills.\n");
         prompt.append("Language ability must go only into languages.\n");
         prompt.append("Soft skills go only into softSkills.\n");
         prompt.append("Certificates go only into certificates.\n");
@@ -176,7 +179,7 @@ public class GeminiAiCvExtractionClient implements AiCvExtractionClient {
         prompt.append("Return JSON only, no markdown, no explanation outside JSON.\n\n");
         prompt.append("Expected JSON format:\n");
         prompt.append("{\n");
-        prompt.append("  \"technicalSkills\": [\"Java\", \"SQL\"],\n");
+        prompt.append("  \"generalSkills\": [\"Java\", \"SQL\"],\n");
         prompt.append("  \"yearsOfExperience\": 0.0,\n");
         prompt.append("  \"educationLevel\": \"Bachelor\",\n");
         prompt.append("  \"educationMajor\": \"Software Engineering\",\n");
@@ -486,7 +489,7 @@ public class GeminiAiCvExtractionClient implements AiCvExtractionClient {
 
     private CvExtractedData createEmptyData() {
         CvExtractedData data = new CvExtractedData();
-        data.setTechnicalSkills(new ArrayList<>());
+        data.setGeneralSkills(new ArrayList<>());
         data.setProjects(new ArrayList<>());
         data.setLanguages(new ArrayList<>());
         data.setSoftSkills(new ArrayList<>());
@@ -495,7 +498,7 @@ public class GeminiAiCvExtractionClient implements AiCvExtractionClient {
     }
 
     private void normalizeData(CvExtractedData data) {
-        data.setTechnicalSkills(normalizeStringList(data.getTechnicalSkills()));
+        data.setGeneralSkills(normalizeStringList(data.getGeneralSkills()));
         data.setProjects(data.getProjects() == null
                        ? new ArrayList<>() : data.getProjects());
         data.setLanguages(data.getLanguages() == null

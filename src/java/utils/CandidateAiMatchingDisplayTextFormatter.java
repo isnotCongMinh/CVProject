@@ -72,7 +72,8 @@ public final class CandidateAiMatchingDisplayTextFormatter {
         if (isActive(result, "project")
                 && isQualifiedProjectStrength(projectEvidence, projectRatio,
                 extractTechnicalMissingSkills(result))) {
-            strengths.add(projectSubject(result)
+            strengths.add(isSkillBasedProjectEvidence(projectEvidence)
+                    ? projectEvidence : projectSubject(result)
                     + " cho thấy bạn đã có trải nghiệm thực hành liên quan trực tiếp đến yêu cầu kỹ thuật của vị trí.");
         }
 
@@ -142,36 +143,26 @@ public final class CandidateAiMatchingDisplayTextFormatter {
 
         String projectEvidence = findEvidenceLine(
                 result == null ? null : result.getStrengths(), "Project ");
+        String projectWeakness = findProjectAssessment(
+                result == null ? null : result.getWeaknesses());
         boolean projectZeroExplained = isActive(result, "project")
                 && projectRatio == 0.0;
-        if (projectZeroExplained) {
+        if (isActive(result, "project") && projectWeakness != null) {
+            improvements.add(projectWeakness);
+        } else if (projectZeroExplained) {
             improvements.add(result.isProjectImportant()
-                    ? "Dự án là tiêu chí quan trọng của vị trí này. Hãy bổ sung ít nhất một dự án phù hợp và nêu rõ mục tiêu, vai trò cá nhân, công nghệ sử dụng cùng kết quả đạt được."
-                    : "Dự án chưa phải tiêu chí bắt buộc, nhưng một dự án phù hợp được mô tả rõ vai trò, công nghệ và kết quả sẽ giúp CV nổi bật hơn.");
+                    ? "Dự án là tiêu chí quan trọng của vị trí này. Hãy bổ sung bằng chứng trong project cho các kỹ năng JD đã chọn."
+                    : "Hãy bổ sung bằng chứng trong project cho các kỹ năng JD đã chọn để CV thuyết phục hơn.");
         } else if (isActive(result, "project") && projectEvidence != null
                 && !isQualifiedProjectStrength(
                 projectEvidence, projectRatio, missingTechnicalSkills)) {
-            improvements.add(buildCandidateProjectAssessment(
-                    projectEvidence, missingTechnicalSkills));
+            improvements.add("Bằng chứng kỹ năng trong project hiện mới đáp ứng một phần các kỹ năng JD đã chọn; hãy nêu rõ công nghệ hoặc kỹ năng đã thực sự sử dụng trong từng dự án.");
         } else if (isActive(result, "project")
                 && projectRatio < LOW_PROJECT_RATIO) {
-            improvements.add("Các dự án hiện tại chưa cho thấy rõ sự liên quan với yêu cầu kỹ thuật của vị trí. Hãy chọn dự án phù hợp nhất và mô tả theo cấu trúc: mục tiêu, vai trò của bạn, công nghệ đã dùng và kết quả đạt được.");
+            improvements.add("Các project hiện chưa chứng minh đủ các kỹ năng JD đã chọn. Hãy mô tả rõ kỹ năng và công nghệ thực sự được sử dụng trong từng project.");
         } else if (isActive(result, "project")
                 && projectRatio < PARTIAL_RATIO) {
-            improvements.add("Các dự án của bạn đã có hướng liên quan. Để thuyết phục hơn, hãy làm rõ framework hoặc công nghệ, phần việc bạn trực tiếp phụ trách và kết quả cụ thể.");
-        } else if (isActive(result, "project") && projectRatio < 0.80) {
-            String missingSkill = missingTechnicalSkills != null
-                    && missingTechnicalSkills.size() == 1
-                    ? clean(missingTechnicalSkills.get(0)) : null;
-            if (missingSkill != null) {
-                improvements.add(projectSubject(result)
-                        + " là một điểm cộng và có liên quan đến vị trí. Bạn nên bổ sung cách đã sử dụng "
-                        + missingSkill
-                        + ", đồng thời làm rõ vai trò cá nhân, framework và kết quả đạt được.");
-            } else {
-                improvements.add(projectSubject(result)
-                        + " là một điểm cộng và có liên quan đến vị trí. Hãy bổ sung framework hoặc công nghệ chính, vai trò cá nhân và kết quả đạt được để dự án thuyết phục hơn.");
-            }
+            improvements.add("Bằng chứng kỹ năng trong project đang ở mức một phần. Hãy bổ sung kỹ năng JD còn thiếu vào mô tả project nếu bạn thực sự đã sử dụng.");
         }
 
         if (!experienceZeroExplained && isActive(result, "experience")
@@ -338,12 +329,45 @@ public final class CandidateAiMatchingDisplayTextFormatter {
     private static boolean isQualifiedProjectStrength(String evidence,
             double projectRatio, List<String> missingTechnicalSkills) {
         if (evidence == null
-                || projectRatio < DIRECT_PROJECT_STRENGTH_RATIO
-                || !hasDirectProjectEvidence(evidence)) {
+                || projectRatio < DIRECT_PROJECT_STRENGTH_RATIO) {
+            return false;
+        }
+        if (isSkillBasedProjectEvidence(evidence)) {
+            return true;
+        }
+        if (!hasDirectProjectEvidence(evidence)) {
             return false;
         }
         return !(isHardwareProject(evidence)
                 && hasFrontendRequirement(missingTechnicalSkills));
+    }
+
+    private static boolean isSkillBasedProjectEvidence(String evidence) {
+        String normalized = clean(evidence);
+        if (normalized == null) {
+            return false;
+        }
+        normalized = normalized.toLowerCase(Locale.ROOT);
+        return normalized.contains("chứng minh trực tiếp các kỹ năng")
+                || normalized.contains(
+                        "cung cấp bằng chứng liên quan một phần");
+    }
+
+    private static String findProjectAssessment(String value) {
+        String normalized = clean(value);
+        if (normalized == null) {
+            return null;
+        }
+        for (String line : normalized.split("\\R")) {
+            String item = clean(line);
+            if (item != null) {
+                String lower = item.toLowerCase(Locale.ROOT);
+                if (lower.contains("project") || lower.contains("dự án")) {
+                    return item;
+                }
+            }
+        }
+        return null;
     }
 
     private static boolean hasDirectProjectEvidence(String evidence) {

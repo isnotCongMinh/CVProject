@@ -261,10 +261,11 @@ public class CvMatchResultDAO extends DAO {
                 throw new IllegalStateException(
                         "Không thể lưu kết quả AI CV Matching.");
             }
-            if (!cvApplyDAO.updateScore(connection, result.getCvApplyId(),
+            if (!cvApplyDAO.updateScoreIfPending(connection,
+                    result.getCvApplyId(),
                     result.getTotalScore())) {
-                throw new IllegalStateException(
-                        "Không thể cập nhật điểm phù hợp của CV ứng tuyển.");
+                connection.rollback();
+                return false;
             }
             connection.commit();
             return true;
