@@ -408,7 +408,7 @@
                                         </div>
                                     </div>
 
-                                    <a href="${pageContext.request.contextPath}/admin/package-history"
+                                    <a href="${pageContext.request.contextPath}/admin/packages"
                                        class="panel-link">
                                         Xem thêm <i class="bi bi-chevron-right"></i>
                                     </a>

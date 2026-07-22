@@ -5,9 +5,11 @@ import enums.JobLevel;
 import enums.JobSalary;
 import enums.JobStatus;
 import java.time.LocalDateTime;
+import enums.JobEducation;
 
 public class Job {
 
+    private JobEducation education;
     private String jobId;
     private String companyId;
     private String title;
@@ -35,7 +37,6 @@ public class Job {
     private boolean projectImportant;
     private boolean educationImportant;
     private boolean languageImportant;
-    
 
     public Job(String jobId, String companyId, String title, String userCreated, JobSalary salary, String location, JobExperience experience, JobLevel level, int quantity, LocalDateTime expiredAt, String description, String requirements, String benefits, JobStatus status, LocalDateTime approveAt, LocalDateTime createdAt, LocalDateTime updatedAt, String companyName, String companyLogo, String companyPhone, String jobCategoryId, String rejectReason) {
         this.jobId = jobId;
@@ -281,5 +282,12 @@ public class Job {
         this.languageImportant = languageImportant;
     }
 
-   
+    public JobEducation getEducation() {
+        return education;
+    }
+
+    public void setEducation(JobEducation education) {
+        this.education = education;
+    }
+
 }
