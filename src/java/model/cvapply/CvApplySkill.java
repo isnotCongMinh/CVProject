@@ -4,6 +4,8 @@ public class CvApplySkill {
     private String cvApplySkillId;
     private String skillId;
     private String cvApplyId;
+    private String skillNameSnapshot;
+    private String categoryTypeSnapshot;
 
     public CvApplySkill(String cvApplySkillId, String skillId, String cvApplyId) {
         this.cvApplySkillId = cvApplySkillId;
@@ -36,6 +38,22 @@ public class CvApplySkill {
 
     public void setCvApplyId(String cvApplyId) {
         this.cvApplyId = cvApplyId;
+    }
+
+    public String getSkillNameSnapshot() {
+        return skillNameSnapshot;
+    }
+
+    public void setSkillNameSnapshot(String skillNameSnapshot) {
+        this.skillNameSnapshot = skillNameSnapshot;
+    }
+
+    public String getCategoryTypeSnapshot() {
+        return categoryTypeSnapshot;
+    }
+
+    public void setCategoryTypeSnapshot(String categoryTypeSnapshot) {
+        this.categoryTypeSnapshot = categoryTypeSnapshot;
     }
     
     

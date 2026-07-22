@@ -44,6 +44,7 @@ public class CandidateUpdateProfileServlet extends HttpServlet {
     private static final String UPDATE_PROFILE_URL = "/view/candidate/updateCandidateProfile.jsp";
     private static final String AVATAR_UPLOAD_PATH = "/uploads/avatars";
     private static final long MAX_AVATAR_SIZE = 10L * 1024L * 1024L;
+    private static final int MAX_AGE = 140;
     private static final int MAX_JOB_TITLE_LENGTH = 255;
     private static final String JOB_TITLE_OTHER = "Other";
     private static final DateTimeFormatter DATE_OF_BIRTH_FORMATTER =
@@ -285,6 +286,7 @@ public class CandidateUpdateProfileServlet extends HttpServlet {
     private void validateFormValues(Map<String, String> formValues, Part avatarPart,
             Map<String, String> fieldErrors) {
 
+        validateFullName(formValues.get("fullName"), fieldErrors);
         validatePhone(formValues.get("phoneNumber"), fieldErrors);
         validateDateOfBirth(formValues.get("dateOfBirth"), fieldErrors);
         validateGender(formValues.get("gender"), fieldErrors);
@@ -293,6 +295,25 @@ public class CandidateUpdateProfileServlet extends HttpServlet {
         validateUrl("githubUrl", formValues.get("githubUrl"), "GitHub URL không hợp lệ.", fieldErrors);
         validateUrl("portfolioUrl", formValues.get("portfolioUrl"), "Portfolio URL không hợp lệ.", fieldErrors);
         validateAvatar(avatarPart, fieldErrors);
+    }
+
+    private void validateFullName(String fullName, Map<String, String> fieldErrors) {
+
+        String normalizedFullName = valueOrEmpty(fullName).trim();
+
+        if (normalizedFullName.isEmpty()) {
+            fieldErrors.put("fullName", "Họ và tên không được để trống.");
+            return;
+        }
+
+        if (normalizedFullName.length() < 3 || normalizedFullName.length() > 100) {
+            fieldErrors.put("fullName", "Họ và tên phải có từ 3 đến 100 ký tự.");
+            return;
+        }
+
+        if (!normalizedFullName.matches("^[a-zA-ZÀ-ỹ\\s]+$")) {
+            fieldErrors.put("fullName", "Họ và tên không được chứa số và kí tự đặc biệt.");
+        }
     }
 
     private void validatePhone(String phoneNumber, Map<String, String> fieldErrors) {
@@ -319,9 +340,15 @@ public class CandidateUpdateProfileServlet extends HttpServlet {
 
         try {
             LocalDate parsedDate = parseDateOfBirth(dateOfBirth);
+            LocalDate currentDate = LocalDate.now();
 
-            if (parsedDate.isAfter(LocalDate.now())) {
+            if (parsedDate.isAfter(currentDate)) {
                 fieldErrors.put("dateOfBirth", "Ngày sinh không được lớn hơn ngày hiện tại.");
+                return;
+            }
+
+            if (parsedDate.isBefore(currentDate.minusYears(MAX_AGE))) {
+                fieldErrors.put("dateOfBirth", "Tuổi không được lớn hơn 140 tuổi");
             }
         } catch (DateTimeParseException e) {
             fieldErrors.put("dateOfBirth", "Ngày sinh không hợp lệ.");
@@ -524,6 +551,10 @@ public class CandidateUpdateProfileServlet extends HttpServlet {
         request.setAttribute("candidate", candidate);
         request.setAttribute("formValues", formValues);
         request.setAttribute("fieldErrors", fieldErrors);
+
+        LocalDate currentDate = LocalDate.now();
+        request.setAttribute("dateOfBirthMin", currentDate.minusYears(MAX_AGE).toString());
+        request.setAttribute("dateOfBirthMax", currentDate.toString());
 
         if (errorMessage != null) {
             request.setAttribute("errorMessage", errorMessage);

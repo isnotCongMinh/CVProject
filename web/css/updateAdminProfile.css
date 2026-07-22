@@ -13,7 +13,35 @@
     }
 
     .admin-update-head {
+        align-items: flex-end;
+        display: flex;
+        gap: 18px;
+        justify-content: space-between;
         margin-bottom: 24px;
+    }
+
+    .cancel-top-btn {
+        align-items: center;
+        background: #ffffff;
+        border: 1px solid #d1d5db;
+        border-radius: 12px;
+        color: #111827;
+        display: inline-flex;
+        font-weight: 700;
+        gap: 9px;
+        justify-content: center;
+        min-height: 48px;
+        padding: 12px 17px;
+        text-decoration: none;
+        transition: background .18s ease, border-color .18s ease, color .18s ease, transform .18s ease, box-shadow .18s ease;
+    }
+
+    .cancel-top-btn:hover {
+        background: #f8fafc;
+        border-color: #cbd5e1;
+        box-shadow: 0 10px 20px rgba(15, 23, 42, .08);
+        color: #111827;
+        transform: translateY(-1px);
     }
 
     .admin-update-title {
@@ -233,6 +261,16 @@
         .admin-form-grid,
         .admin-avatar-editor {
             grid-template-columns: 1fr;
+        }
+
+        .admin-update-head {
+            align-items: flex-start;
+            display: grid;
+            grid-template-columns: 1fr;
+        }
+
+        .cancel-top-btn {
+            width: 100%;
         }
 
         .admin-update-card {

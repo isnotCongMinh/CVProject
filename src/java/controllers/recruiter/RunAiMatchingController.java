@@ -328,21 +328,14 @@ public class RunAiMatchingController extends HttpServlet {
             CvMatchResult result) {
         String cvApplyId = safeLogValue(application.getCvId());
         long saveStartedAt = System.nanoTime();
-        boolean resultSaved = matchResultDAO.saveOrUpdate(result);
+        boolean committed
+                = matchResultDAO.saveOrUpdateAndUpdateApplicationScore(
+                        cvApplyDAO, result);
         LOGGER.log(Level.INFO,
-                "AI Matching saveOrUpdate result. cvApplyId={0}, success={1}, durationMs={2}",
-                new Object[]{cvApplyId, resultSaved,
+                "AI Matching persistence transaction committed. cvApplyId={0}, success={1}, durationMs={2}",
+                new Object[]{cvApplyId, committed,
                     elapsedMillis(saveStartedAt)});
-        long scoreUpdateStartedAt = System.nanoTime();
-        boolean scoreUpdated = resultSaved
-                && cvApplyDAO.updateScore(
-                        application.getCvId(),
-                        result.getTotalScore());
-        LOGGER.log(Level.INFO,
-                "AI Matching score update result. cvApplyId={0}, attempted={1}, success={2}, durationMs={3}",
-                new Object[]{cvApplyId, resultSaved, scoreUpdated,
-                    elapsedMillis(scoreUpdateStartedAt)});
-        return resultSaved && scoreUpdated;
+        return committed;
     }
 
     private void logScoreCalculated(CvApply application,

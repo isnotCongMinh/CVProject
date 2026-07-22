@@ -399,7 +399,7 @@
                                         <div class="row g-2">
                                             <div class="col-md-6"><div class="form-check"><input class="form-check-input matching-importance" type="checkbox" id="technicalImportant" name="technical_important" ${job.technicalImportant ? 'checked' : ''}><label class="form-check-label" for="technicalImportant" title="Chỉ bật khi có kỹ năng kỹ thuật yêu cầu">Kỹ năng kỹ thuật là tiêu chí quan trọng</label></div></div>
                                             <div class="col-md-6"><div class="form-check"><input class="form-check-input matching-importance" type="checkbox" id="experienceImportant" name="experience_important" ${job.experienceImportant ? 'checked' : ''}><label class="form-check-label" for="experienceImportant">Kinh nghiệm là tiêu chí quan trọng</label></div></div>
-                                            <div class="col-md-6"><div class="form-check"><input class="form-check-input matching-importance" type="checkbox" id="projectImportant" name="project_important" ${job.projectImportant ? 'checked' : ''}><label class="form-check-label" for="projectImportant" title="Dựa trên yêu cầu kỹ thuật hoặc nội dung dự án trong JD">Kinh nghiệm dự án là tiêu chí quan trọng</label></div></div>
+                                            <div class="col-md-6"><div class="form-check"><input class="form-check-input matching-importance" type="checkbox" id="projectImportant" name="project_important" ${job.projectImportant ? 'checked' : ''}><label class="form-check-label" for="projectImportant" title="Chỉ bật khi Yêu cầu ứng viên có yêu cầu kinh nghiệm dự án">Kinh nghiệm dự án là tiêu chí quan trọng</label></div></div>
                                             <div class="col-md-6"><div class="form-check"><input class="form-check-input matching-importance" type="checkbox" id="educationImportant" name="education_important" ${job.educationImportant ? 'checked' : ''}><label class="form-check-label" for="educationImportant" title="Chỉ bật khi JD có yêu cầu học vấn hoặc chuyên ngành">Học vấn là tiêu chí quan trọng</label></div></div>
                                             <div class="col-md-6"><div class="form-check"><input class="form-check-input matching-importance" type="checkbox" id="languageImportant" name="language_important" ${job.languageImportant ? 'checked' : ''}><label class="form-check-label" for="languageImportant" title="Chỉ bật khi có yêu cầu ngoại ngữ">Ngoại ngữ là tiêu chí quan trọng</label></div></div>
                                         </div>
@@ -823,6 +823,32 @@
                         .replace(/[\u0300-\u036f]/g, '').toLowerCase();
             }
 
+            function hasProjectExperienceRequirement(value) {
+                const positivePatterns = [
+                    /\bco kinh nghiem (?:ve )?du an\b/,
+                    /\bco kinh nghiem (?:da )?(?:tung )?(?:tham gia|lam viec (?:trong|voi)|lam|thuc hien|phat trien|trien khai|hoan thanh|xay dung)\b.{0,80}\bdu an\b/,
+                    /\bda (?:tung )?(?:tham gia|thuc hien|phat trien|trien khai|hoan thanh|xay dung)\b.{0,80}\bdu an\b/,
+                    /\bda (?:tung )?lam (?:it nhat )?(?:(?:mot|hai|ba|bon|nam|sau|bay|tam|chin|muoi|\d+) )?(?:cac )?du an\b/,
+                    /\bco (?:it nhat )?(?:(?:mot|hai|ba|bon|nam|sau|bay|tam|chin|muoi|\d+) )?(?:cac )?du an (?:thuc te|ca nhan)\b/,
+                    /\b(?:must )?(?:have|has) (?:proven )?project experience\b/,
+                    /\bexperience (?:in |of )?(?:working|participating|developing|building|implementing|delivering|deploying|completing)\b.{0,80}\bprojects?\b/,
+                    /\b(?:participated|developed|built|implemented|delivered|completed|deployed)\b.{0,80}\bprojects?\b/,
+                    /\bworked (?:on|in)\b.{0,80}\bprojects?\b/
+                ];
+                const negativePatterns = [
+                    /\bkhong (?:yeu cau|can|bat buoc)\b.{0,80}\b(?:kinh nghiem.{0,30})?du an\b/,
+                    /\b(?:no|not|without)\b.{0,50}\bproject experience\b/,
+                    /\bproject experience\b.{0,40}\b(?:not required|optional)\b/
+                ];
+                return (value || '').split(/[\r\n.!?;•]+/).some(segment => {
+                    const normalized = normalizeMatchingRequirement(segment)
+                            .replace(/đ/g, 'd').replace(/\s+/g, ' ').trim();
+                    return normalized !== ''
+                            && !negativePatterns.some(pattern => pattern.test(normalized))
+                            && positivePatterns.some(pattern => pattern.test(normalized));
+                });
+            }
+
             function syncMatchingImportanceCheckboxes() {
                 const skillSelect = document.getElementById('skills');
                 const selectedTypes = Array.from(skillSelect.selectedOptions)
@@ -834,10 +860,9 @@
                         (description ? description.value : '') + ' '
                         + (requirements ? requirements.value : ''));
                 const hasTechnical = selectedTypes.includes('TECHNICAL');
-                const hasLanguage = selectedTypes.includes('LANGUAGE')
-                        || /(english|japanese|jlpt|toeic|ielts|ngoai ngu|tieng anh|tieng nhat)/.test(requirementText);
-                const hasProject = hasTechnical
-                        || /(project|portfolio|hands-on|hands on|practical experience|du an|san pham thuc te|kinh nghiem thuc hanh|brse|business analyst)/.test(requirementText);
+                const hasLanguage = selectedTypes.includes('LANGUAGE');
+                const hasProject = hasProjectExperienceRequirement(
+                        requirements ? requirements.value : '');
                 const hasEducation = /(education|degree|bachelor|university|college|hoc van|bang cap|tot nghiep|dai hoc|cao dang|chuyen nganh)/.test(requirementText);
                 const hasExperience = experience
                         && experience.value !== 'NO_EXPERIENCE';
@@ -858,8 +883,12 @@
 
             skillsTomSelect.on('change', syncMatchingImportanceCheckboxes);
             document.querySelectorAll('input[name="experience"], textarea[name="description"], textarea[name="requirements"]')
-                    .forEach(element => element.addEventListener(
-                        'input', syncMatchingImportanceCheckboxes));
+                    .forEach(element => {
+                        element.addEventListener(
+                                'input', syncMatchingImportanceCheckboxes);
+                        element.addEventListener(
+                                'change', syncMatchingImportanceCheckboxes);
+                    });
             syncMatchingImportanceCheckboxes();
         </script>
 
