@@ -35,6 +35,8 @@
             }
 
             .dashboard-shell {
+                display: flex;
+                flex-direction: column;
                 max-width: 1440px;
             }
 
@@ -55,7 +57,12 @@
             .metric-grid {
                 display: grid;
                 gap: 16px;
-                grid-template-columns: repeat(4, minmax(0, 1fr));
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .performance-panel {
+                margin-top: 1.5rem;
+                order: 1;
             }
 
             .metric-card,
@@ -345,7 +352,7 @@
                             </article>
                         </section>
 
-                        <section class="dashboard-panel mb-4">
+                        <section class="dashboard-panel performance-panel mb-4">
                             <div class="d-flex flex-wrap align-items-start justify-content-between gap-3 mb-3">
                                 <div>
                                     <h2 class="panel-title">Hiệu quả theo vị trí tuyển dụng</h2>
