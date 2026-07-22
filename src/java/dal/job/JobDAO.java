@@ -480,7 +480,7 @@ public class JobDAO extends DAO {
 
     public boolean insertJob(Job job) {
 
-        String sql = """
+    String sql = """
         INSERT INTO tb_jobs (
             job_id,
             company_id,
@@ -490,6 +490,7 @@ public class JobDAO extends DAO {
             location,
             experience,
             level,
+            education,
             quantity,
             expired_at,
             description,
@@ -506,71 +507,110 @@ public class JobDAO extends DAO {
         )
         VALUES (
             ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
-            ?, ?, ?, ?, ?, ?, ?, ?, ?, GETDATE(), GETDATE()
+            ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
+            GETDATE(), GETDATE()
         )
         """;
 
-        try {
+    try (PreparedStatement st = connection.prepareStatement(sql)) {
 
-            PreparedStatement st
-                    = connection.prepareStatement(sql);
+        int index = 1;
 
-            st.setString(1, job.getJobId());
-            st.setString(2, job.getCompanyId());
-            st.setString(3, job.getUserCreated());
+        st.setString(index++, job.getJobId());
+        st.setString(index++, job.getCompanyId());
+        st.setString(index++, job.getUserCreated());
 
-            st.setString(4, job.getTitle());
+        st.setString(index++, job.getTitle());
 
-            st.setString(5,
-                    job.getSalary().name());
+        st.setString(
+                index++,
+                job.getSalary().name()
+        );
 
-            st.setString(6,
-                    job.getLocation());
+        st.setString(
+                index++,
+                job.getLocation()
+        );
 
-            st.setString(7,
-                    job.getExperience().name());
+        st.setString(
+                index++,
+                job.getExperience().name()
+        );
 
-            st.setString(8,
-                    job.getLevel().name());
+        st.setString(
+                index++,
+                job.getLevel().name()
+        );
 
-            st.setInt(9,
-                    job.getQuantity());
+        st.setString(
+                index++,
+                job.getEducation().name()
+        );
 
-            st.setTimestamp(
-                    10,
-                    java.sql.Timestamp.valueOf(
-                            job.getExpiredAt()
-                    )
-            );
+        st.setInt(
+                index++,
+                job.getQuantity()
+        );
 
-            st.setString(11,
-                    job.getDescription());
+        st.setTimestamp(
+                index++,
+                java.sql.Timestamp.valueOf(
+                        job.getExpiredAt()
+                )
+        );
 
-            st.setString(12,
-                    job.getRequirements());
+        st.setString(
+                index++,
+                job.getDescription()
+        );
 
-            st.setString(13,
-                    job.getBenefits());
+        st.setString(
+                index++,
+                job.getRequirements()
+        );
 
-            st.setBoolean(14, job.isTechnicalImportant());
-            st.setBoolean(15, job.isExperienceImportant());
-            st.setBoolean(16, job.isProjectImportant());
-            st.setBoolean(17, job.isEducationImportant());
-            st.setBoolean(18, job.isLanguageImportant());
+        st.setString(
+                index++,
+                job.getBenefits()
+        );
 
-            st.setString(19,
-                    job.getStatus().getValue());
+        st.setBoolean(
+                index++,
+                job.isTechnicalImportant()
+        );
 
-            return st.executeUpdate() > 0;
+        st.setBoolean(
+                index++,
+                job.isExperienceImportant()
+        );
 
-        } catch (Exception e) {
+        st.setBoolean(
+                index++,
+                job.isProjectImportant()
+        );
 
-            e.printStackTrace();
+        st.setBoolean(
+                index++,
+                job.isEducationImportant()
+        );
 
-        }
+        st.setBoolean(
+                index++,
+                job.isLanguageImportant()
+        );
 
+        st.setString(
+                index++,
+                job.getStatus().getValue()
+        );
+
+        return st.executeUpdate() > 0;
+
+    } catch (Exception e) {
+        e.printStackTrace();
         return false;
     }
+}
 
     public boolean deleteJob(String jobId) {
 
