@@ -111,8 +111,9 @@
                         </select>
                         <button type="submit" class="btn-filter">Lọc</button>
                         <a href="${pageContext.request.contextPath}/admin/blog/form"
-                           class="btn-create d-inline-flex align-items-center gap-1">
-                            <i class="bi bi-plus-lg"></i> Đăng bài
+                           class="btn-create-post">
+                            <i class="bi bi-plus-lg"></i>
+                            <span>Đăng bài</span>
                         </a>
                         <%--
                             <c:when test="${param.mine eq '1'}">
@@ -214,13 +215,11 @@
    class="btn-icon btn-icon-view" title="Xem">
                                                         <i class="bi bi-eye"></i>
                                                     </a>
-                                                    <c:if test="${post.status.name() ne 'APPROVE'}">
+                                                    <c:if test="${post.status.name() eq 'PENDING'}">
                                                         <button class="btn-icon btn-icon-approve" title="Duyệt"
                                                                 onclick="confirmApprove('${post.postId}')">
                                                             <i class="bi bi-check-lg"></i>
                                                         </button>
-                                                    </c:if>
-                                                    <c:if test="${post.status.name() ne 'REJECT'}">
                                                         <button class="btn-icon btn-icon-reject" title="Từ chối"
                                                                 onclick="confirmReject('${post.postId}')">
                                                             <i class="bi bi-x-lg"></i>

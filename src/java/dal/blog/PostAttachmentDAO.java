@@ -51,6 +51,20 @@ public class PostAttachmentDAO extends DAO {
         }
         return false;
     }
+
+    public int countByPostId(String postId) {
+        String sql = "SELECT COUNT(*) FROM tb_post_attachments WHERE post_id = ?";
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, postId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getInt(1) : 0;
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return 0;
+        }
+    }
+
     public boolean deleteExcept(String postId, List<String> keepIds) {
     if (keepIds == null || keepIds.isEmpty()) {
         return deleteAllByPostId(postId);
@@ -83,4 +97,4 @@ public class PostAttachmentDAO extends DAO {
         if (ua != null) a.setUpdatedAt(ua.toLocalDateTime());
         return a;
     }
-}   
+}
