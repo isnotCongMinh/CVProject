@@ -22,7 +22,7 @@
                 <div class="password-topbar">
                     <a href="${pageContext.request.contextPath}/candidate/profile" class="back-profile-btn">
                         <i class="bi bi-arrow-left"></i>
-                        Quay lại hồ sơ
+                        Quay lại
                     </a>
                 </div>
 

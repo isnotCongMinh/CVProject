@@ -3,10 +3,12 @@ package dal;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.Timestamp;
+import java.text.NumberFormat;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 public class DashboardDAO extends DBContext {
@@ -365,13 +367,14 @@ public class DashboardDAO extends DBContext {
         return list;
     }
 
-    public List<Map<String, Object>> getTopPackagePurchases(int limit) {
-        List<Map<String, Object>> list = new ArrayList<>();
+   public List<Map<String, Object>> getTopPackagePurchases(int limit) {
+    List<Map<String, Object>> list = new ArrayList<>();
 
-        String sql = """
+    String sql = """
         SELECT TOP (?)
             ap.package_id,
             ap.name AS package_name,
+            ap.price,
             ap.features,
             ap.package_group,
             COUNT(p.payment_id) AS purchase_count,
@@ -383,34 +386,329 @@ public class DashboardDAO extends DBContext {
         GROUP BY
             ap.package_id,
             ap.name,
+            ap.price,
             ap.features,
             ap.package_group
         ORDER BY purchase_count DESC, revenue DESC
     """;
 
-        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+    NumberFormat nf = NumberFormat.getInstance(Locale.US);
 
-            ps.setInt(1, limit);
+    try (PreparedStatement ps = connection.prepareStatement(sql)) {
 
-            try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    Map<String, Object> item = new HashMap<>();
+        ps.setInt(1, limit);
 
-                    item.put("packageId", rs.getString("package_id"));
-                    item.put("packageName", rs.getString("package_name"));
-                    item.put("features", rs.getString("features"));
-                    item.put("packageGroup", rs.getString("package_group"));
-                    item.put("purchaseCount", rs.getInt("purchase_count"));
-                    item.put("revenue", rs.getDouble("revenue"));
+        try (ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                Map<String, Object> item = new HashMap<>();
 
-                    list.add(item);
-                }
+                double price = rs.getDouble("price");
+
+                item.put("packageId", rs.getString("package_id"));
+                item.put("packageName", rs.getString("package_name"));
+                item.put("packagePrice", price);
+                item.put("packagePriceFormatted", nf.format(Math.round(price)) + " VNĐ");
+                item.put("features", rs.getString("features"));
+                item.put("packageGroup", rs.getString("package_group"));
+                item.put("purchaseCount", rs.getInt("purchase_count"));
+                item.put("revenue", rs.getDouble("revenue"));
+
+                list.add(item);
             }
-
-        } catch (Exception e) {
-            e.printStackTrace();
         }
 
-        return list;
+    } catch (Exception e) {
+        e.printStackTrace();
     }
+
+    return list;
+}
+    public int countUsersByRole(String role) {
+    String sql = """
+        SELECT COUNT(*)
+        FROM tb_users
+        WHERE UPPER(role) = UPPER(?)
+    """;
+
+    try (PreparedStatement ps = connection.prepareStatement(sql)) {
+        ps.setString(1, role);
+
+        try (ResultSet rs = ps.executeQuery()) {
+            if (rs.next()) {
+                return rs.getInt(1);
+            }
+        }
+
+    } catch (Exception e) {
+        e.printStackTrace();
+    }
+
+    return 0;
+}
+
+public int countCompaniesByStatuses(String... statuses) {
+    if (statuses == null || statuses.length == 0) {
+        return 0;
+    }
+
+    StringBuilder sql = new StringBuilder("""
+        SELECT COUNT(*)
+        FROM tb_companies
+        WHERE UPPER(status) IN (
+    """);
+
+    for (int i = 0; i < statuses.length; i++) {
+        sql.append("?");
+        if (i < statuses.length - 1) {
+            sql.append(",");
+        }
+    }
+
+    sql.append(")");
+
+    try (PreparedStatement ps = connection.prepareStatement(sql.toString())) {
+        for (int i = 0; i < statuses.length; i++) {
+            ps.setString(i + 1, statuses[i].toUpperCase());
+        }
+
+        try (ResultSet rs = ps.executeQuery()) {
+            if (rs.next()) {
+                return rs.getInt(1);
+            }
+        }
+
+    } catch (Exception e) {
+        e.printStackTrace();
+    }
+
+    return 0;
+}
+
+public int countJobsByStatuses(String... statuses) {
+    if (statuses == null || statuses.length == 0) {
+        return 0;
+    }
+
+    StringBuilder sql = new StringBuilder("""
+        SELECT COUNT(*)
+        FROM tb_jobs
+        WHERE UPPER(status) IN (
+    """);
+
+    for (int i = 0; i < statuses.length; i++) {
+        sql.append("?");
+        if (i < statuses.length - 1) {
+            sql.append(",");
+        }
+    }
+
+    sql.append(")");
+
+    try (PreparedStatement ps = connection.prepareStatement(sql.toString())) {
+        for (int i = 0; i < statuses.length; i++) {
+            ps.setString(i + 1, statuses[i].toUpperCase());
+        }
+
+        try (ResultSet rs = ps.executeQuery()) {
+            if (rs.next()) {
+                return rs.getInt(1);
+            }
+        }
+
+    } catch (Exception e) {
+        e.printStackTrace();
+    }
+
+    return 0;
+}
+
+public int countPostsByStatuses(String... statuses) {
+    if (statuses == null || statuses.length == 0) {
+        return 0;
+    }
+
+    StringBuilder sql = new StringBuilder("""
+        SELECT COUNT(*)
+        FROM tb_posts
+        WHERE UPPER(status) IN (
+    """);
+
+    for (int i = 0; i < statuses.length; i++) {
+        sql.append("?");
+        if (i < statuses.length - 1) {
+            sql.append(",");
+        }
+    }
+
+    sql.append(")");
+
+    try (PreparedStatement ps = connection.prepareStatement(sql.toString())) {
+        for (int i = 0; i < statuses.length; i++) {
+            ps.setString(i + 1, statuses[i].toUpperCase());
+        }
+
+        try (ResultSet rs = ps.executeQuery()) {
+            if (rs.next()) {
+                return rs.getInt(1);
+            }
+        }
+
+    } catch (Exception e) {
+        e.printStackTrace();
+    }
+
+    return 0;
+}
+
+public int getOldestPendingCompanyDays() {
+    String sql = """
+        SELECT ISNULL(MAX(DATEDIFF(DAY, created_at, GETDATE())), 0)
+        FROM tb_companies
+        WHERE UPPER(status) = 'PENDING'
+    """;
+
+    try (PreparedStatement ps = connection.prepareStatement(sql);
+         ResultSet rs = ps.executeQuery()) {
+
+        if (rs.next()) {
+            return rs.getInt(1);
+        }
+
+    } catch (Exception e) {
+        e.printStackTrace();
+    }
+
+    return 0;
+}
+
+public int getOldestPendingJobDays() {
+    String sql = """
+        SELECT ISNULL(MAX(DATEDIFF(DAY, created_at, GETDATE())), 0)
+        FROM tb_jobs
+        WHERE UPPER(status) = 'PENDING'
+    """;
+
+    try (PreparedStatement ps = connection.prepareStatement(sql);
+         ResultSet rs = ps.executeQuery()) {
+
+        if (rs.next()) {
+            return rs.getInt(1);
+        }
+
+    } catch (Exception e) {
+        e.printStackTrace();
+    }
+
+    return 0;
+}
+
+public int getOldestPendingPostDays() {
+    String sql = """
+        SELECT ISNULL(MAX(DATEDIFF(DAY, created_at, GETDATE())), 0)
+        FROM tb_posts
+        WHERE UPPER(status) = 'PENDING'
+    """;
+
+    try (PreparedStatement ps = connection.prepareStatement(sql);
+         ResultSet rs = ps.executeQuery()) {
+
+        if (rs.next()) {
+            return rs.getInt(1);
+        }
+
+    } catch (Exception e) {
+        e.printStackTrace();
+    }
+
+    return 0;
+}
+
+public int countAllPayments() {
+    String sql = """
+        SELECT COUNT(*)
+        FROM tb_payments
+    """;
+
+    try (PreparedStatement ps = connection.prepareStatement(sql);
+         ResultSet rs = ps.executeQuery()) {
+
+        if (rs.next()) {
+            return rs.getInt(1);
+        }
+
+    } catch (Exception e) {
+        e.printStackTrace();
+    }
+
+    return 0;
+}
+
+public int countPaymentsByStatus(String status) {
+    String sql = """
+        SELECT COUNT(*)
+        FROM tb_payments
+        WHERE UPPER(status) = UPPER(?)
+    """;
+
+    try (PreparedStatement ps = connection.prepareStatement(sql)) {
+        ps.setString(1, status);
+
+        try (ResultSet rs = ps.executeQuery()) {
+            if (rs.next()) {
+                return rs.getInt(1);
+            }
+        }
+
+    } catch (Exception e) {
+        e.printStackTrace();
+    }
+
+    return 0;
+}
+
+public double getCurrentMonthRevenue() {
+    String sql = """
+        SELECT COALESCE(SUM(amount), 0)
+        FROM tb_payments
+        WHERE UPPER(status) = 'SUCCESS'
+          AND MONTH(created_at) = MONTH(GETDATE())
+          AND YEAR(created_at) = YEAR(GETDATE())
+    """;
+
+    try (PreparedStatement ps = connection.prepareStatement(sql);
+         ResultSet rs = ps.executeQuery()) {
+
+        if (rs.next()) {
+            return rs.getDouble(1);
+        }
+
+    } catch (Exception e) {
+        e.printStackTrace();
+    }
+
+    return 0;
+}
+
+public int countCurrentMonthSuccessfulPayments() {
+    String sql = """
+        SELECT COUNT(*)
+        FROM tb_payments
+        WHERE UPPER(status) = 'SUCCESS'
+          AND MONTH(created_at) = MONTH(GETDATE())
+          AND YEAR(created_at) = YEAR(GETDATE())
+    """;
+
+    try (PreparedStatement ps = connection.prepareStatement(sql);
+         ResultSet rs = ps.executeQuery()) {
+
+        if (rs.next()) {
+            return rs.getInt(1);
+        }
+
+    } catch (Exception e) {
+        e.printStackTrace();
+    }
+
+    return 0;
+}
 }

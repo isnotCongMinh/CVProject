@@ -23,10 +23,16 @@
                 <div class="admin-password-page">
                     <div class="admin-password-shell">
                         <div class="admin-password-head">
-                            <h1 class="admin-password-title">Thay đổi mật khẩu</h1>
-                            <p class="admin-password-subtitle">
-                                Cập nhật mật khẩu đăng nhập để bảo vệ tài khoản của bạn.
-                            </p>
+                            <div>
+                                <h1 class="admin-password-title">Thay đổi mật khẩu</h1>
+                                <p class="admin-password-subtitle">
+                                    Cập nhật mật khẩu đăng nhập để bảo vệ tài khoản của bạn.
+                                </p>
+                            </div>
+                            <a href="${pageContext.request.contextPath}/admin/profile" class="cancel-top-btn">
+                                <i class="bi bi-arrow-left"></i>
+                                Quay lại
+                            </a>
                         </div>
 
                         <section class="admin-password-card">

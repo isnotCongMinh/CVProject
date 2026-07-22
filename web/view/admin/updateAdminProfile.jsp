@@ -54,10 +54,16 @@
                 <div class="admin-update-page">
                     <div class="admin-update-shell">
                         <div class="admin-update-head">
-                            <h1 class="admin-update-title">Chỉnh sửa hồ sơ</h1>
-                            <p class="admin-update-subtitle">
-                                Cập nhật thông tin tài khoản quản trị viên.
-                            </p>
+                            <div>
+                                <h1 class="admin-update-title">Chỉnh sửa hồ sơ</h1>
+                                <p class="admin-update-subtitle">
+                                    Cập nhật thông tin tài khoản quản trị viên.
+                                </p>
+                            </div>
+                            <a href="${contextPath}/admin/profile" class="cancel-top-btn">
+                                <i class="bi bi-arrow-left"></i>
+                                Quay lại
+                            </a>
                         </div>
 
                         <c:if test="${not empty errorMessage}">

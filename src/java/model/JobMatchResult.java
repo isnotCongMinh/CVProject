@@ -1,6 +1,7 @@
 package model;
 
 import java.util.List;
+import model.AiJobAnalysisResult;
 
 public class JobMatchResult {
 
@@ -21,11 +22,10 @@ public class JobMatchResult {
     private String aiSummary;
     private String aiStrengths;
     private String aiImprovements;
+    
+    private AiJobAnalysisResult aiAnalysis;
 
-    public JobMatchResult() {
-    }
-
-    public JobMatchResult(String jobId, String companyName, String location, String salary, String experience, String level, int totalJobSkills, int matchedSkillCount, double matchScore, List<String> matchedSkills, List<String> missingSkills, String aiSummary, String aiStrengths, String aiImprovements) {
+    public JobMatchResult(String jobId, String companyName, String location, String salary, String experience, String level, int totalJobSkills, int matchedSkillCount, double matchScore, List<String> matchedSkills, List<String> missingSkills, String aiSummary, String aiStrengths, String aiImprovements, AiJobAnalysisResult aiAnalysis) {
         this.jobId = jobId;
         this.companyName = companyName;
         this.location = location;
@@ -40,7 +40,22 @@ public class JobMatchResult {
         this.aiSummary = aiSummary;
         this.aiStrengths = aiStrengths;
         this.aiImprovements = aiImprovements;
+        this.aiAnalysis = aiAnalysis;
     }
+    
+    
+
+    public AiJobAnalysisResult getAiAnalysis() {
+        return aiAnalysis;
+    }
+
+    public void setAiAnalysis(AiJobAnalysisResult aiAnalysis) {
+        this.aiAnalysis = aiAnalysis;
+    }
+
+    public JobMatchResult() {
+    }
+
 
     public String getAiSummary() {
         return aiSummary;

@@ -28,7 +28,7 @@
                     </div>
                     <a href="${pageContext.request.contextPath}/candidate/profile" class="cancel-top-btn">
                         <i class="bi bi-arrow-left"></i>
-                        Quay lại hồ sơ
+                        Quay lại
                     </a>
                 </div>
 
@@ -149,9 +149,11 @@
                                        name="fullName"
                                        class="form-control update-input ${not empty fieldErrors.fullName ? 'is-invalid' : ''}"
                                        value="<c:out value='${formValues.fullName}'/>"
-                                       data-track="true">
+                                       data-track="true"
+                                       data-validate="fullName">
+                                <div id="fullNameClientError" class="invalid-feedback"></div>
                                 <c:if test="${not empty fieldErrors.fullName}">
-                                    <div class="invalid-feedback d-block"><c:out value="${fieldErrors.fullName}"/></div>
+                                    <div id="fullNameServerError" class="invalid-feedback d-block"><c:out value="${fieldErrors.fullName}"/></div>
                                 </c:if>
                             </div>
 
@@ -178,6 +180,8 @@
                                        class="form-control update-input ${not empty fieldErrors.dateOfBirth ? 'is-invalid' : ''}"
                                        value="<c:out value='${formValues.dateOfBirth}'/>"
                                        placeholder="dd/mm/yyyy"
+                                       min="<c:out value='${dateOfBirthMin}'/>"
+                                       max="<c:out value='${dateOfBirthMax}'/>"
                                        inputmode="numeric"
                                        autocomplete="off"
                                        data-track="true"
@@ -349,6 +353,7 @@
             </div>
         </main>
 
+        <script src="${pageContext.request.contextPath}/js/updateProfileFullNameValidation.js"></script>
         <script>
             (() => {
                 const form = document.getElementById('updateProfileForm');
@@ -399,6 +404,11 @@
 
                 const setFieldError = (field, message) => {
                     const clientError = document.getElementById(field.id + 'ClientError');
+                    const serverError = document.getElementById(field.id + 'ServerError');
+
+                    if (serverError) {
+                        serverError.style.display = 'none';
+                    }
 
                     if (message) {
                         field.classList.add('is-invalid');
@@ -465,8 +475,25 @@
                     return parsedDate;
                 };
 
+                const parseIsoDate = (value) => {
+                    const match = value.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+
+                    if (!match) {
+                        return null;
+                    }
+
+                    return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+                };
+
                 const validateField = (field) => {
                     const value = field.value.trim();
+
+                    if (field.dataset.validate === 'fullName') {
+                        return setFieldError(
+                            field,
+                            window.CVProjectUpdateProfileFullNameValidator.validate(value)
+                        );
+                    }
 
                     if (field.name === 'phoneNumber') {
                         return setFieldError(field, value && !/^0\d{9}$/.test(value)
@@ -475,8 +502,8 @@
                     }
 
                     if (field.name === 'dateOfBirth') {
-                        const today = new Date();
-                        today.setHours(0, 0, 0, 0);
+                        const minimumDate = parseIsoDate(field.getAttribute('min'));
+                        const maximumDate = parseIsoDate(field.getAttribute('max'));
 
                         if (value) {
                             if (!/^\d{2}\/\d{2}\/\d{4}$/.test(value)) {
@@ -489,8 +516,12 @@
                                 return setFieldError(field, 'Ngày sinh không hợp lệ.');
                             }
 
-                            if (selectedDate > today) {
+                            if (maximumDate && selectedDate > maximumDate) {
                                 return setFieldError(field, 'Ngày sinh không được lớn hơn ngày hiện tại.');
+                            }
+
+                            if (minimumDate && selectedDate < minimumDate) {
+                                return setFieldError(field, 'Tuổi không được lớn hơn 140 tuổi');
                             }
                         }
 
@@ -595,6 +626,10 @@
 
                 trackedFields.forEach((field) => {
                     field.addEventListener('input', () => {
+                        if (field.dataset.validate === 'fullName') {
+                            validateField(field);
+                        }
+
                         refreshSaveButton();
                     });
                     field.addEventListener('change', () => {

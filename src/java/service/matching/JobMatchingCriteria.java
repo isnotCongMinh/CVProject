@@ -22,17 +22,6 @@ public final class JobMatchingCriteria {
         "computer science", "information technology", "hoc van",
         "bang cap", "tot nghiep", "dai hoc", "cao dang", "chuyen nganh"
     };
-    private static final String[] PROJECT_REQUIREMENT_KEYWORDS = {
-        "project", "portfolio", "hands on", "hands-on",
-        "practical experience", "du an", "san pham thuc te",
-        "kinh nghiem thuc hanh", "project manager", "project leader",
-        "brse", "business analysis", "business analyst"
-    };
-    private static final String[] LANGUAGE_REQUIREMENT_KEYWORDS = {
-        "english", "japanese", "jlpt", "toeic", "ielts", "foreign language",
-        "ngoai ngu", "tieng anh", "tieng nhat"
-    };
-
     private JobMatchingCriteria() {
     }
 
@@ -41,7 +30,7 @@ public final class JobMatchingCriteria {
         EnumMap<MatchingCriterion, Boolean> active
                 = new EnumMap<>(MatchingCriterion.class);
         boolean technical = hasSkillType(jobSkills, "TECHNICAL");
-        boolean languageSkills = hasSkillType(jobSkills, "LANGUAGE");
+        boolean language = hasSkillType(jobSkills, "LANGUAGE");
         String requirementText = normalize(join(job == null
                 ? null : job.getDescription(), job == null
                 ? null : job.getRequirements()));
@@ -50,15 +39,11 @@ public final class JobMatchingCriteria {
         active.put(MatchingCriterion.EXPERIENCE,
                 job != null && job.getExperience() != null
                 && job.getExperience() != JobExperience.NO_EXPERIENCE);
-        active.put(MatchingCriterion.PROJECT,
-                technical || containsAny(requirementText,
-                        PROJECT_REQUIREMENT_KEYWORDS));
+        active.put(MatchingCriterion.PROJECT, technical || language);
         active.put(MatchingCriterion.EDUCATION,
                 containsAny(requirementText,
                         EDUCATION_REQUIREMENT_KEYWORDS));
-        active.put(MatchingCriterion.LANGUAGE,
-                languageSkills || containsAny(requirementText,
-                        LANGUAGE_REQUIREMENT_KEYWORDS));
+        active.put(MatchingCriterion.LANGUAGE, language);
         return active;
     }
 

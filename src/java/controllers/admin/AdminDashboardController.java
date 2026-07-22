@@ -34,28 +34,41 @@ public class AdminDashboardController extends HttpServlet {
             NumberFormat nf = NumberFormat.getInstance(Locale.US);
 
             /*
-             * 1. Tổng quan
+             * 1. Tổng quan hệ thống
              */
             int totalUsers = dashboardDAO.countAllUsers();
+            int totalCandidates = dashboardDAO.countUsersByRole("CANDIDATE");
+            int totalRecruiters = dashboardDAO.countUsersByRole("RECRUITER");
+            int totalAdmins = dashboardDAO.countUsersByRole("SYSTEM_ADMIN");
+
             int totalCompanies = dashboardDAO.countAllCompanies();
+            int approvedCompanies = dashboardDAO.countCompaniesByStatuses("APPROVED", "APPROVE");
+            int pendingCompanies = dashboardDAO.countCompaniesByStatuses("PENDING");
+            int rejectedCompanies = dashboardDAO.countCompaniesByStatuses("REJECTED", "REJECT");
+            int lockedCompanies = dashboardDAO.countCompaniesByStatuses("LOCKED", "BANNED");
+
             int totalJobs = dashboardDAO.countAllJobs();
+            int approvedJobs = dashboardDAO.countJobsByStatuses("APPROVE", "APPROVED");
+            int pendingJobs = dashboardDAO.countJobsByStatuses("PENDING");
+            int rejectedJobs = dashboardDAO.countJobsByStatuses("REJECT", "REJECTED");
+            int expiredJobs = dashboardDAO.countJobsByStatuses("EXPIRED");
+            int deletedJobs = dashboardDAO.countJobsByStatuses("DELETED");
+
             int totalPosts = dashboardDAO.countAllPosts();
+            int approvedPosts = dashboardDAO.countPostsByStatuses("APPROVE", "APPROVED");
+            int pendingPosts = dashboardDAO.countPostsByStatuses("PENDING");
+            int rejectedPosts = dashboardDAO.countPostsByStatuses("REJECT", "REJECTED");
 
             /*
-             * 2. Việc cần xử lý
+             * 2. Thời gian chờ xử lý lâu nhất
              */
-            int pendingCompanies = dashboardDAO.countCompaniesByStatus("PENDING");
-            int pendingJobs = dashboardDAO.countJobsByStatus("PENDING");
-            int pendingPosts = dashboardDAO.countPostsByStatus("PENDING");
+            int oldestPendingCompanyDays = dashboardDAO.getOldestPendingCompanyDays();
+            int oldestPendingJobDays = dashboardDAO.getOldestPendingJobDays();
+            int oldestPendingPostDays = dashboardDAO.getOldestPendingPostDays();
 
             /*
              * 3. Trạng thái tin tuyển dụng - donut chart
              */
-            int approvedJobs = dashboardDAO.countJobsByStatus("APPROVE");
-            int rejectedJobs = dashboardDAO.countJobsByStatus("REJECT");
-            int expiredJobs = dashboardDAO.countJobsByStatus("EXPIRED");
-            int deletedJobs = dashboardDAO.countJobsByStatus("DELETED");
-
             int chartTotal = approvedJobs
                     + pendingJobs
                     + expiredJobs
@@ -75,13 +88,19 @@ public class AdminDashboardController extends HttpServlet {
             int deletedEnd = 100;
 
             /*
-             * 4. Bảng nhỏ còn giữ lại
+             * 4. Gói đăng ký và thanh toán
              */
-            List<Map<String, Object>> latestCompanies = dashboardDAO.getLatestCompanies(3);
-            List<Map<String, Object>> latestPosts = dashboardDAO.getLatestPosts(3);
             int totalPackages = dashboardDAO.countAllPackages();
             int totalPurchases = dashboardDAO.countSuccessfulPayments();
+            int totalPayments = dashboardDAO.countAllPayments();
+            int failedPayments = dashboardDAO.countPaymentsByStatus("FAILED");
+            int pendingPayments = dashboardDAO.countPaymentsByStatus("PENDING");
+
             double totalRevenue = dashboardDAO.getTotalPaymentRevenue();
+            double monthlyRevenue = dashboardDAO.getCurrentMonthRevenue();
+            int monthlyPurchases = dashboardDAO.countCurrentMonthSuccessfulPayments();
+
+            int paymentSuccessRate = calculatePercent(totalPurchases, totalPayments);
 
             List<Map<String, Object>> packageGroupStats
                     = dashboardDAO.getRevenueByPackageGroup();
@@ -91,8 +110,15 @@ public class AdminDashboardController extends HttpServlet {
 
             decoratePackageChartData(packageGroupStats, nf);
             decoratePackageChartData(topPackageStats, nf);
+
             /*
-             * 5. Set dữ liệu lên JSP
+             * 5. Bảng nhỏ
+             */
+            List<Map<String, Object>> latestCompanies = dashboardDAO.getLatestCompanies(3);
+            List<Map<String, Object>> latestPosts = dashboardDAO.getLatestPosts(3);
+
+            /*
+             * 6. Set dữ liệu lên JSP
              */
             request.setAttribute(
                     "today",
@@ -101,21 +127,34 @@ public class AdminDashboardController extends HttpServlet {
 
             // Tổng quan
             request.setAttribute("totalUsers", nf.format(totalUsers));
+            request.setAttribute("totalCandidates", nf.format(totalCandidates));
+            request.setAttribute("totalRecruiters", nf.format(totalRecruiters));
+            request.setAttribute("totalAdmins", nf.format(totalAdmins));
+
             request.setAttribute("totalCompanies", nf.format(totalCompanies));
-            request.setAttribute("totalJobs", nf.format(totalJobs));
-            request.setAttribute("totalPosts", nf.format(totalPosts));
-
-            // Việc cần xử lý
+            request.setAttribute("approvedCompanies", nf.format(approvedCompanies));
             request.setAttribute("pendingCompanies", nf.format(pendingCompanies));
-            request.setAttribute("pendingJobs", nf.format(pendingJobs));
-            request.setAttribute("pendingPosts", nf.format(pendingPosts));
+            request.setAttribute("rejectedCompanies", nf.format(rejectedCompanies));
+            request.setAttribute("lockedCompanies", nf.format(lockedCompanies));
 
-            // Donut chart
+            request.setAttribute("totalJobs", nf.format(totalJobs));
             request.setAttribute("approvedJobs", nf.format(approvedJobs));
+            request.setAttribute("pendingJobs", nf.format(pendingJobs));
             request.setAttribute("rejectedJobs", nf.format(rejectedJobs));
             request.setAttribute("expiredJobs", nf.format(expiredJobs));
             request.setAttribute("deletedJobs", nf.format(deletedJobs));
 
+            request.setAttribute("totalPosts", nf.format(totalPosts));
+            request.setAttribute("approvedPosts", nf.format(approvedPosts));
+            request.setAttribute("pendingPosts", nf.format(pendingPosts));
+            request.setAttribute("rejectedPosts", nf.format(rejectedPosts));
+
+            // Việc cần xử lý
+            request.setAttribute("oldestPendingCompanyText", buildWaitingText(oldestPendingCompanyDays));
+            request.setAttribute("oldestPendingJobText", buildWaitingText(oldestPendingJobDays));
+            request.setAttribute("oldestPendingPostText", buildWaitingText(oldestPendingPostDays));
+
+            // Donut chart
             request.setAttribute("totalJobsRaw", chartTotal);
 
             request.setAttribute("approvedJobPercent", approvedJobPercent);
@@ -130,16 +169,25 @@ public class AdminDashboardController extends HttpServlet {
             request.setAttribute("rejectedEnd", rejectedEnd);
             request.setAttribute("deletedEnd", deletedEnd);
 
-            // Bảng nhỏ
-            request.setAttribute("latestCompanies", latestCompanies);
-            request.setAttribute("latestPosts", latestPosts);
-
+            // Package
             request.setAttribute("totalPackages", nf.format(totalPackages));
             request.setAttribute("totalPurchases", nf.format(totalPurchases));
             request.setAttribute("totalRevenue", nf.format(Math.round(totalRevenue)) + " VNĐ");
 
+            request.setAttribute("monthlyRevenue", nf.format(Math.round(monthlyRevenue)) + " VNĐ");
+            request.setAttribute("monthlyPurchases", nf.format(monthlyPurchases));
+            request.setAttribute("totalPayments", nf.format(totalPayments));
+            request.setAttribute("failedPayments", nf.format(failedPayments));
+            request.setAttribute("pendingPayments", nf.format(pendingPayments));
+            request.setAttribute("paymentSuccessRate", paymentSuccessRate);
+
             request.setAttribute("packageGroupStats", packageGroupStats);
             request.setAttribute("topPackageStats", topPackageStats);
+
+            // Bảng nhỏ
+            request.setAttribute("latestCompanies", latestCompanies);
+            request.setAttribute("latestPosts", latestPosts);
+
             // Chuông lịch sử đăng nhập
             request.setAttribute(
                     "latestLoginHistories",
@@ -166,12 +214,19 @@ public class AdminDashboardController extends HttpServlet {
     }
 
     private int calculatePercent(int value, int total) {
-
         if (total <= 0) {
             return 0;
         }
 
         return Math.round((value * 100.0f) / total);
+    }
+
+    private String buildWaitingText(int days) {
+        if (days <= 0) {
+            return "Cũ nhất: hôm nay";
+        }
+
+        return "Cũ nhất: " + days + " ngày trước";
     }
 
     private void decoratePackageChartData(List<Map<String, Object>> stats, NumberFormat nf) {

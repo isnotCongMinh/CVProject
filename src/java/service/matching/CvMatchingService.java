@@ -257,6 +257,7 @@ public class CvMatchingService {
         cvApply.setCandidateId(cv.getCandidateId());
         cvApply.setFullName(cv.getFullName());
         cvApply.setExpectedJobTitle(cv.getExpectedJobTitle());
+        cvApply.setCareerObjective(cv.getCareerObjective());
 
         return calculateRuleBased(job, cvApply, jobSkills, cvSkills,
                 convertSystemExperiences(experiences),

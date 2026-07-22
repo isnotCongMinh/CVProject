@@ -654,13 +654,9 @@
                                  alt="Recruiter avatar"
                                  class="avatar-admin-img">
                         </c:when>
-                        <c:when test="${not empty sidebarUser.fullName}">
+                        <c:otherwise>
                             <c:out value="${fn:toUpperCase(fn:substring(sidebarUser.fullName, 0, 1))}"/>
-                        </c:when>
-                        <c:when test="${not empty sidebarUser.username}">
-                            <c:out value="${fn:toUpperCase(fn:substring(sidebarUser.username, 0, 1))}"/>
-                        </c:when>
-                        <c:otherwise>R</c:otherwise>
+                        </c:otherwise>
                     </c:choose>
                 </div>
 
@@ -668,15 +664,7 @@
                 <div class="user-info flex-grow-1">
 
                     <div class="fw-semibold small">
-                        <c:choose>
-                            <c:when test="${not empty sidebarUser.fullName}">
-                                <c:out value="${sidebarUser.fullName}"/>
-                            </c:when>
-                            <c:when test="${not empty sidebarUser.username}">
-                                <c:out value="${sidebarUser.username}"/>
-                            </c:when>
-                            <c:otherwise>Nhà tuyển dụng</c:otherwise>
-                        </c:choose>
+                        <c:out value="${sessionScope.user.username}"/>
                     </div>
 
                     <small class="text-muted">
@@ -702,15 +690,7 @@
                 <li class="px-3 py-2 border-bottom">
 
                     <div class="fw-semibold">
-                        <c:choose>
-                            <c:when test="${not empty sidebarUser.fullName}">
-                                <c:out value="${sidebarUser.fullName}"/>
-                            </c:when>
-                            <c:when test="${not empty sidebarUser.username}">
-                                <c:out value="${sidebarUser.username}"/>
-                            </c:when>
-                            <c:otherwise>Nhà tuyển dụng</c:otherwise>
-                        </c:choose>
+                        <c:out value="${sessionScope.user.username}"/>
                     </div>
 
                     <small class="text-muted">

@@ -356,7 +356,7 @@
                                         <div class="row g-2">
                                             <div class="col-md-6"><div class="form-check"><input class="form-check-input matching-importance" type="checkbox" id="technicalImportant" name="technical_important" ${job.technicalImportant ? 'checked' : ''}><label class="form-check-label" for="technicalImportant" title="Chỉ bật khi có kỹ năng kỹ thuật yêu cầu">Kỹ năng kỹ thuật là tiêu chí quan trọng</label></div></div>
                                             <div class="col-md-6"><div class="form-check"><input class="form-check-input matching-importance" type="checkbox" id="experienceImportant" name="experience_important" ${job.experienceImportant ? 'checked' : ''}><label class="form-check-label" for="experienceImportant">Kinh nghiệm là tiêu chí quan trọng</label></div></div>
-                                            <div class="col-md-6"><div class="form-check"><input class="form-check-input matching-importance" type="checkbox" id="projectImportant" name="project_important" ${job.projectImportant ? 'checked' : ''}><label class="form-check-label" for="projectImportant" title="Dựa trên yêu cầu kỹ thuật hoặc nội dung dự án trong JD">Kinh nghiệm dự án là tiêu chí quan trọng</label></div></div>
+                                            <div class="col-md-6"><div class="form-check"><input class="form-check-input matching-importance" type="checkbox" id="projectImportant" name="project_important" ${job.projectImportant ? 'checked' : ''}><label class="form-check-label" for="projectImportant" title="Chỉ bật khi có kỹ năng kỹ thuật hoặc ngoại ngữ">Kinh nghiệm dự án là tiêu chí quan trọng</label></div></div>
                                             <div class="col-md-6"><div class="form-check"><input class="form-check-input matching-importance" type="checkbox" id="educationImportant" name="education_important" ${job.educationImportant ? 'checked' : ''}><label class="form-check-label" for="educationImportant" title="Chỉ bật khi JD có yêu cầu học vấn hoặc chuyên ngành">Học vấn là tiêu chí quan trọng</label></div></div>
                                             <div class="col-md-6"><div class="form-check"><input class="form-check-input matching-importance" type="checkbox" id="languageImportant" name="language_important" ${job.languageImportant ? 'checked' : ''}><label class="form-check-label" for="languageImportant" title="Chỉ bật khi có yêu cầu ngoại ngữ">Ngoại ngữ là tiêu chí quan trọng</label></div></div>
                                         </div>
@@ -690,10 +690,8 @@
                         (description ? description.value : '') + ' '
                         + (requirements ? requirements.value : ''));
                 const hasTechnical = selectedTypes.includes('TECHNICAL');
-                const hasLanguage = selectedTypes.includes('LANGUAGE')
-                        || /(english|japanese|jlpt|toeic|ielts|ngoai ngu|tieng anh|tieng nhat)/.test(requirementText);
-                const hasProject = hasTechnical
-                        || /(project|portfolio|hands-on|hands on|practical experience|du an|san pham thuc te|kinh nghiem thuc hanh|brse|business analyst)/.test(requirementText);
+                const hasLanguage = selectedTypes.includes('LANGUAGE');
+                const hasProject = hasTechnical || hasLanguage;
                 const hasEducation = /(education|degree|bachelor|university|college|hoc van|bang cap|tot nghiep|dai hoc|cao dang|chuyen nganh)/.test(requirementText);
                 const hasExperience = experience
                         && experience.value !== 'NO_EXPERIENCE';
@@ -714,8 +712,12 @@
 
             skillsTomSelect.on('change', syncMatchingImportanceCheckboxes);
             document.querySelectorAll('input[name="experience"], textarea[name="description"], textarea[name="requirements"]')
-                    .forEach(element => element.addEventListener(
-                        'input', syncMatchingImportanceCheckboxes));
+                    .forEach(element => {
+                        element.addEventListener(
+                                'input', syncMatchingImportanceCheckboxes);
+                        element.addEventListener(
+                                'change', syncMatchingImportanceCheckboxes);
+                    });
             syncMatchingImportanceCheckboxes();
         </script>
     </body>
