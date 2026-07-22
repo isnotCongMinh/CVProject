@@ -205,11 +205,17 @@ public class CvDAO extends DAO {
             String sql = """
                     SELECT COUNT(DISTINCT cv.cv_id) AS total
                     FROM tb_cv cv
-                    inner join tb_cv_skill tcs on cv.cv_id = tcs.cv_id
-                    inner join tb_skills s on tcs.skill_id = s.skill_id
-                    inner join tb_job_categories c on s.job_category_id = c.job_category_id
-                    where cv.status = ?    
                 """;
+            
+            if (keyword != null && !keyword.isBlank()) {
+                sql += """
+                        inner join tb_cv_skill tcs on cv.cv_id = tcs.cv_id
+                        inner join tb_skills s on tcs.skill_id = s.skill_id
+                        inner join tb_job_categories c on s.job_category_id = c.job_category_id
+                       """;
+            }
+            
+            sql += " where cv.status = ?";
             
             // search keyword
             if (keyword != null && !keyword.isBlank()) {
@@ -259,13 +265,19 @@ public class CvDAO extends DAO {
         try {
             String sql = """
                 select DISTINCT cv.*
-                from tb_cv cv 
-                inner join tb_cv_skill tcs on cv.cv_id = tcs.cv_id
-                inner join tb_skills s on tcs.skill_id = s.skill_id
-                inner join tb_job_categories c on s.job_category_id = c.job_category_id
-                where cv.status = ?
+                from tb_cv cv  
                 """;
 
+            if (keyword != null && !keyword.isBlank()) {
+                sql += """
+                        inner join tb_cv_skill tcs on cv.cv_id = tcs.cv_id
+                        inner join tb_skills s on tcs.skill_id = s.skill_id
+                        inner join tb_job_categories c on s.job_category_id = c.job_category_id
+                       """;
+            }
+            
+            sql += " where cv.status = ?";
+            
             if (keyword != null && !keyword.isBlank()) {
                 sql += " and cv.expected_job_title LIKE ?";
             }

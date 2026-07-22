@@ -731,7 +731,7 @@
                             <div class="keyword-search-wrap">
                                 <div class="filter-input-box" style="flex:1;">
                                     <input type="text" name="keyword" id="keywordInput"
-                                           placeholder="Tên công việc, kỹ năng..." value="${param.keyword}">
+                                           placeholder="Tên công việc..." value="${param.keyword}">
                                     <c:if test="${not empty param.keyword}">
                                         <button type="button" class="clear-btn"
                                                 onclick="clearInput('keywordInput')">
