@@ -1,6 +1,7 @@
 package utils;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -245,6 +246,132 @@ public final class CandidateAiMatchingDisplayTextFormatter {
                     + String.join(", ", languageSkills));
         }
         return items;
+    }
+
+    public static List<String> formatOptimizationSteps(CvMatchResult result,
+            List<String> missingTechnicalSkills,
+            List<String> missingLanguageSkills) {
+        List<OptimizationPriority> priorities = new ArrayList<>();
+        if (result == null) {
+            return List.of("Hãy bổ sung thông tin CV thật về kỹ năng, kinh nghiệm, dự án, học vấn và ngoại ngữ rồi phân tích lại.");
+        }
+
+        addOptimizationPriority(priorities, result.isTechnicalActive(),
+                result.isTechnicalImportant(), "Kỹ năng kỹ thuật",
+                result.getTechnicalWeight(),
+                result.getSkillScore(), technicalOptimizationAdvice(
+                        missingTechnicalSkills));
+        addOptimizationPriority(priorities, result.isExperienceActive(),
+                result.isExperienceImportant(), "Kinh nghiệm",
+                result.getExperienceWeight(),
+                result.getExperienceScore(),
+                "Nêu rõ thời gian, vai trò, nhiệm vụ liên quan trực tiếp đến vị trí và kết quả có thể đo lường. Chỉ bổ sung kinh nghiệm bạn thực sự đã có.");
+        addOptimizationPriority(priorities, result.isProjectActive(),
+                result.isProjectImportant(), "Dự án",
+                result.getProjectWeight(),
+                result.getProjectScore(),
+                "Với mỗi dự án, ghi mục tiêu, vai trò cá nhân, chức năng đã làm, công nghệ thực sự sử dụng và kết quả hoặc liên kết minh chứng.");
+        addOptimizationPriority(priorities, result.isEducationActive(),
+                result.isEducationImportant(), "Học vấn",
+                result.getEducationWeight(),
+                result.getEducationScore(),
+                "Làm rõ trường, chuyên ngành, thời gian học và môn học, đồ án hoặc thành tích liên quan nếu có.");
+        addOptimizationPriority(priorities, result.isLanguageActive(),
+                result.isLanguageImportant(), "Ngoại ngữ",
+                result.getLanguageWeight(),
+                result.getLanguageScore(), languageOptimizationAdvice(
+                        missingLanguageSkills));
+
+        priorities.sort(Comparator
+                .comparingDouble(OptimizationPriority::getPointGap)
+                .reversed());
+        List<String> steps = new ArrayList<>();
+        for (int index = 0; index < priorities.size(); index++) {
+            steps.add(buildConsultingStep(index + 1, priorities.get(index)));
+        }
+        if (steps.isEmpty()) {
+            steps.add("CV hiện đã gần mức điểm tối đa theo các tiêu chí đang bật. Hãy rà soát tính chính xác, cách trình bày và các minh chứng trước khi ứng tuyển.");
+        }
+        return limit(steps, 5);
+    }
+
+    private static void addOptimizationPriority(
+            List<OptimizationPriority> priorities, boolean active,
+            boolean important, String label, double weight,
+            Double componentScore, String advice) {
+        double currentScore = Math.min(weight, score(componentScore));
+        double pointGap = Math.max(0.0, weight - currentScore);
+        if (active && weight > 0.0 && pointGap >= 0.05) {
+            priorities.add(new OptimizationPriority(label, currentScore,
+                    weight, pointGap, important, advice));
+        }
+    }
+
+    private static String buildConsultingStep(int order,
+            OptimizationPriority priority) {
+        double completionRatio = priority.maximumScore <= 0.0
+                ? 0.0 : priority.currentScore / priority.maximumScore;
+        StringBuilder text = new StringBuilder("Ưu tiên ")
+                .append(order).append(" – ").append(priority.label)
+                .append(" (").append(formatScoreValue(priority.currentScore))
+                .append('/').append(formatScoreValue(priority.maximumScore))
+                .append(" điểm • mức ảnh hưởng ")
+                .append(impactLevel(priority, completionRatio)).append("): ");
+        if (priority.important) {
+            text.append("Đây là tiêu chí được ưu tiên trong tin tuyển dụng. ");
+        }
+        if (completionRatio < 0.40) {
+            text.append("CV hiện mới cung cấp rất ít bằng chứng cho tiêu chí này. ");
+        } else if (completionRatio < 0.70) {
+            text.append("CV đã có bằng chứng liên quan nhưng chưa thể hiện đầy đủ. ");
+        } else {
+            text.append("CV đã thể hiện khá tốt tiêu chí này; hãy hoàn thiện phần minh chứng còn thiếu. ");
+        }
+        return text.append(priority.advice).toString();
+    }
+
+    private static String impactLevel(OptimizationPriority priority,
+            double completionRatio) {
+        if ((priority.important && completionRatio < PARTIAL_RATIO)
+                || priority.pointGap >= 25.0) {
+            return "rất cao";
+        }
+        if (priority.pointGap >= 10.0) {
+            return "cao";
+        }
+        if (priority.pointGap >= 3.0) {
+            return "trung bình";
+        }
+        return "thấp";
+    }
+
+    private static String technicalOptimizationAdvice(
+            List<String> missingTechnicalSkills) {
+        List<String> missing = cleanItems(missingTechnicalSkills, 5);
+        if (missing.isEmpty()) {
+            return "Gắn từng kỹ năng đã có với dự án hoặc công việc cụ thể, nêu việc bạn đã làm và kết quả. Không thêm kỹ năng chưa từng sử dụng.";
+        }
+        return "Nếu bạn đã thực sự sử dụng "
+                + joinVietnamese(missing)
+                + ", hãy bổ sung vào mục Kỹ năng, đồng thời gắn với dự án hoặc công việc làm bằng chứng. Không khai kỹ năng chưa từng sử dụng.";
+    }
+
+    private static String languageOptimizationAdvice(
+            List<String> missingLanguageSkills) {
+        List<String> missing = cleanItems(missingLanguageSkills, 3);
+        String target = missing.isEmpty()
+                ? "ngoại ngữ mà vị trí yêu cầu"
+                : joinVietnamese(missing);
+        return "Làm rõ trình độ " + target
+                + ", chứng chỉ và tình huống đã sử dụng trong học tập hoặc công việc nếu có.";
+    }
+
+    private static String formatScoreValue(double value) {
+        double rounded = Math.round(value * 10.0) / 10.0;
+        if (Math.abs(rounded - Math.rint(rounded)) < 0.001) {
+            return String.valueOf((long) Math.rint(rounded));
+        }
+        return String.format(Locale.ROOT, "%.1f", rounded);
     }
 
     public static String formatComment(Job job, CvMatchResult result,
@@ -828,6 +955,31 @@ public final class CandidateAiMatchingDisplayTextFormatter {
             case "language" -> result.getLanguageRawMatchRatio();
             default -> 0.0;
         };
+    }
+
+    private static final class OptimizationPriority {
+
+        private final String label;
+        private final double currentScore;
+        private final double maximumScore;
+        private final double pointGap;
+        private final boolean important;
+        private final String advice;
+
+        private OptimizationPriority(String label, double currentScore,
+                double maximumScore, double pointGap, boolean important,
+                String advice) {
+            this.label = label;
+            this.currentScore = currentScore;
+            this.maximumScore = maximumScore;
+            this.pointGap = pointGap;
+            this.important = important;
+            this.advice = advice;
+        }
+
+        private double getPointGap() {
+            return pointGap;
+        }
     }
 
     private static boolean isActive(CvMatchResult result, String criterion) {

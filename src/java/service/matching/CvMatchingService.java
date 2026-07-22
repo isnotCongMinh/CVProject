@@ -182,7 +182,7 @@ public class CvMatchingService {
             throw new IllegalArgumentException(
                     "Dữ liệu CV hoặc tin tuyển dụng không hợp lệ.");
         }
-        validateExtractedDataForScoring(extractedData);
+//        validateExtractedDataForScoring(extractedData);
         ScoringInput scoringInput = convertExtractedDataToScoringInput(
                 cvApply.getCvId(), extractedData);
         CvMatchResult result = calculateRuleBased(job, cvApply, jobSkills,
@@ -582,23 +582,23 @@ public class CvMatchingService {
         return input;
     }
 
-    private static void validateExtractedDataForScoring(
-            CvExtractedData extractedData) {
-        if (extractedData == null) {
-            throw new IllegalArgumentException(
-                    "Gemini did not return enough CV data for scoring.");
-        }
-        if (hasAnyText(extractedData.getGeneralSkills())
-                || hasPositiveExperience(extractedData.getYearsOfExperience())
-                || hasAnyProjectEvidence(extractedData.getProjects())
-                || trimToNull(extractedData.getEducationLevel()) != null
-                || trimToNull(extractedData.getEducationMajor()) != null
-                || hasAnyLanguageEvidence(extractedData.getLanguages())) {
-            return;
-        }
-        throw new IllegalArgumentException(
-                "Gemini did not return enough CV data for scoring.");
-    }
+//    private static void validateExtractedDataForScoring(
+//            CvExtractedData extractedData) {
+//        if (extractedData == null) {
+//            throw new IllegalArgumentException(
+//                    "Gemini did not return enough CV data for scoring.");
+//        }
+//        if (hasAnyText(extractedData.getGeneralSkills())
+//                || hasPositiveExperience(extractedData.getYearsOfExperience())
+//                || hasAnyProjectEvidence(extractedData.getProjects())
+//                || trimToNull(extractedData.getEducationLevel()) != null
+//                || trimToNull(extractedData.getEducationMajor()) != null
+//                || hasAnyLanguageEvidence(extractedData.getLanguages())) {
+//            return;
+//        }
+//        throw new IllegalArgumentException(
+//                "Gemini did not return enough CV data for scoring.");
+//    }
 
     private static boolean hasPositiveExperience(Double yearsOfExperience) {
         return yearsOfExperience != null && yearsOfExperience > 0.0;

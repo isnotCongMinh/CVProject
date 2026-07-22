@@ -912,6 +912,24 @@
     grid-column: 1 / -1;
 }
 
+.candidate-ai-result-sections .candidate-ai-optimization-plan {
+    background: #f0fdf4;
+    border-color: #86efac;
+    grid-column: 1 / -1;
+}
+
+.candidate-ai-result-sections .candidate-ai-optimization-plan h6 {
+    color: #166534;
+}
+
+.candidate-ai-optimization-note {
+    border-top: 1px solid #bbf7d0;
+    color: #64748b !important;
+    font-size: 12px !important;
+    margin-top: 10px !important;
+    padding-top: 8px;
+}
+
 .candidate-ai-result-sections .candidate-ai-result-card-full {
     grid-column: 1 / -1;
 }

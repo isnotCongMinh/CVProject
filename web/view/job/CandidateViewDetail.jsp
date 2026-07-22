@@ -800,9 +800,9 @@
                         <div class="modal-header border-0">
                             <div>
                                 <h5 class="modal-title candidate-ai-modal-title" id="candidateAiMatchingResultModalLabel">
-                                    Kết quả AI Matching Preview
+                                    Hướng dẫn tối ưu CV theo tin tuyển dụng
                                 </h5>
-                                <p class="candidate-ai-modal-description">Kết quả xem trước, không tự động gửi hồ sơ ứng tuyển.</p>
+                                <p class="candidate-ai-modal-description">Xem điểm hiện tại và thứ tự nên chỉnh CV để tăng độ phù hợp. Chỉ bổ sung thông tin và bằng chứng đúng với kinh nghiệm thực tế của bạn.</p>
                             </div>
                             <button type="button"
                                     class="btn-close"
@@ -835,11 +835,11 @@
                             </div>
 
                             <div class="candidate-ai-result-sections">
+                                <section class="candidate-ai-optimization-plan" data-candidate-result-row="optimization"><h6>Tư vấn chỉnh CV – làm theo thứ tự ưu tiên</h6><ul id="candidateAiOptimizationSteps" class="candidate-ai-result-list"></ul><p class="candidate-ai-optimization-note">Điểm được tính từ nội dung CV hiện tại và trọng số của tin tuyển dụng. Chỉ bổ sung thông tin có thật; thay đổi cách trình bày không bảo đảm đạt điểm tối đa.</p></section>
                                 <section data-candidate-result-row="skills"><h6>Kỹ năng phù hợp</h6><ul id="candidateAiMatchedSkills" class="candidate-ai-result-list"></ul></section>
                                 <section data-candidate-result-row="skills"><h6>Kỹ năng liên quan</h6><ul id="candidateAiRelatedSkills" class="candidate-ai-result-list"></ul></section>
                                 <section data-candidate-result-row="skills"><h6>Kỹ năng còn thiếu</h6><ul id="candidateAiMissingSkills" class="candidate-ai-result-list"></ul></section>
                                 <section data-candidate-result-row="evidence"><h6>Điểm mạnh</h6><ul id="candidateAiStrengths" class="candidate-ai-result-list"></ul></section>
-                                <section data-candidate-result-row="evidence"><h6>Điểm cần cải thiện</h6><ul id="candidateAiWeaknesses" class="candidate-ai-result-list"></ul></section>
                                 <section class="candidate-ai-result-comment" data-candidate-result-row="comment"><h6>Nhận xét</h6><p id="candidateAiComment"></p></section>
                             </div>
                         </div>
@@ -1275,6 +1275,8 @@
                         'Chưa phát hiện kỹ năng phù hợp.');
                 renderCandidateResultList('candidateAiRelatedSkills',
                         data.relatedSkillItems);
+                renderCandidateResultList('candidateAiOptimizationSteps',
+                        data.optimizationSteps);
                 if (Array.isArray(data.missingSkillItems)) {
                     renderCandidateResultList('candidateAiMissingSkills',
                             data.missingSkillItems);
@@ -1286,7 +1288,6 @@
                             'Ngôn ngữ còn thiếu');
                 }
                 renderCandidateResultList('candidateAiStrengths', data.strengths);
-                renderCandidateResultList('candidateAiWeaknesses', data.weaknesses);
                 renderCandidateResultTextBlock('candidateAiComment', data.comment);
                 updateCandidateResultGridLayout();
 
@@ -1355,6 +1356,11 @@
                 setCandidatePreviewFeedback('', 'info');
                 showCandidateMatchingLoading();
 
+                const requestController = new AbortController();
+                const requestTimeout = window.setTimeout(function () {
+                    requestController.abort();
+                }, 125000);
+
                 try {
                     let requestBody;
                     let requestHeaders = {};
@@ -1381,7 +1387,8 @@
                     const response = await fetch(form.dataset.endpoint, {
                         method: 'POST',
                         headers: requestHeaders,
-                        body: requestBody
+                        body: requestBody,
+                        signal: requestController.signal
                     });
                     const payload = await response.json();
                     if (!response.ok) {
@@ -1392,12 +1399,14 @@
                     }
                     openCandidateMatchingResultModal(payload);
                 } catch (error) {
-                    setCandidatePreviewFeedback(
-                            error && error.message
+                    const errorMessage = error && error.name === 'AbortError'
+                            ? 'Phân tích CV mất quá nhiều thời gian. Vui lòng thử lại sau.'
+                            : error && error.message
                             ? error.message
-                            : 'Không thể phân tích CV lúc này.',
-                            'error');
+                            : 'Không thể phân tích CV lúc này.';
+                    setCandidatePreviewFeedback(errorMessage, 'error');
                 } finally {
+                    window.clearTimeout(requestTimeout);
                     isCandidatePreviewMatching = false;
                     hideCandidateMatchingLoading();
                 }
