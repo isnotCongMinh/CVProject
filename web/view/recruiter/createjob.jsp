@@ -195,16 +195,6 @@
                 grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
                 gap: 12px;
             }
-            .radio-grid-three-columns {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-                gap: 12px 10px;
-            }
-
-            @media (max-width: 575px) {
-                .radio-grid-three-columns {
-                    grid-template-columns: 1fr;
-                }
-            }
         </style>
     </head>
 
@@ -238,6 +228,7 @@
                                         ${error}
                                     </div>
                                 </c:if>
+                                
                                 <form id="createForm" action="${pageContext.request.contextPath}/recruiter/createjob" method="post">
 
                                     <div class="form-section-title mt-0"><i class="bi bi-info-circle me-2"></i>Thông tin chung</div>
@@ -383,47 +374,28 @@
                                     </select>
                                     <div class="p-3 mt-3 bg-light rounded-3 border" id="matchingImportancePanel">
                                         <div class="fw-semibold text-primary mb-1">
-                                            <i class="bi bi-sliders me-1"></i>Tiêu chí Quan Trọng
+                                            <i class="bi bi-sliders me-1"></i>Tiêu chí AI Matching
                                         </div>
                                         <small class="text-muted d-block mb-3">Tiêu chí quan trọng sẽ có trọng số cao hơn và được đánh giá nghiêm ngặt hơn.</small>
                                         <div class="row g-2">
                                             <div class="col-md-6"><div class="form-check"><input class="form-check-input matching-importance" type="checkbox" id="technicalImportant" name="technical_important" ${job.technicalImportant ? 'checked' : ''}><label class="form-check-label" for="technicalImportant" title="Chỉ bật khi có kỹ năng kỹ thuật yêu cầu">Kỹ năng kỹ thuật là tiêu chí quan trọng</label></div></div>
                                             <div class="col-md-6"><div class="form-check"><input class="form-check-input matching-importance" type="checkbox" id="experienceImportant" name="experience_important" ${job.experienceImportant ? 'checked' : ''}><label class="form-check-label" for="experienceImportant">Kinh nghiệm là tiêu chí quan trọng</label></div></div>
-
                                             <div class="col-md-6"><div class="form-check"><input class="form-check-input matching-importance" type="checkbox" id="projectImportant" name="project_important" ${job.projectImportant ? 'checked' : ''}><label class="form-check-label" for="projectImportant" title="Chỉ bật khi Yêu cầu ứng viên có yêu cầu kinh nghiệm dự án">Kinh nghiệm dự án là tiêu chí quan trọng</label></div></div>
-                                            <div class="col-md-6" id="educationImportantContainer" style="display: none;">
-                                                <div class="form-check">
-                                                    <input class="form-check-input matching-importance"
-                                                           type="checkbox"
-                                                           id="educationImportant"
-                                                           name="education_important"
-                                                           ${job.educationImportant ? 'checked' : ''}>
-                                                    <label class="form-check-label"
-                                                           for="educationImportant"
-                                                           title="Chỉ bật khi có yêu cầu học vấn">
-                                                        Học vấn là tiêu chí quan trọng
-                                                    </label>
-                                                </div>
-                                            </div>
-
-                                            <div class="col-md-6"><div class="form-check"><input class="form-check-input matching-importance" type="checkbox" id="projectImportant" name="project_important" ${job.projectImportant ? 'checked' : ''}><label class="form-check-label" for="projectImportant" title="Chỉ bật khi có kỹ năng kỹ thuật hoặc ngoại ngữ">Kinh nghiệm dự án là tiêu chí quan trọng</label></div></div>
                                             <div class="col-md-6"><div class="form-check"><input class="form-check-input matching-importance" type="checkbox" id="educationImportant" name="education_important" ${job.educationImportant ? 'checked' : ''}><label class="form-check-label" for="educationImportant" title="Chỉ bật khi JD có yêu cầu học vấn hoặc chuyên ngành">Học vấn là tiêu chí quan trọng</label></div></div>
-
                                             <div class="col-md-6"><div class="form-check"><input class="form-check-input matching-importance" type="checkbox" id="languageImportant" name="language_important" ${job.languageImportant ? 'checked' : ''}><label class="form-check-label" for="languageImportant" title="Chỉ bật khi có yêu cầu ngoại ngữ">Ngoại ngữ là tiêu chí quan trọng</label></div></div>
                                         </div>
                                     </div>
-                                    <div class="form-section-title mt-5"><i class="bi bi-wallet2 me-2"></i>Lương, Kinh nghiệm & Học vấn</div>
+                                    <div class="form-section-title mt-5"><i class="bi bi-wallet2 me-2"></i>Lương & Kinh nghiệm</div>
                                     <div class="row g-4 mb-4">
 
-                                        <!-- LƯƠNG -->
-                                        <div class="col-xl-4 col-lg-6">
+                                        <div class="col-xl-6">
                                             <div class="p-4 bg-light rounded-3 border h-100">
 
                                                 <label class="form-label fw-bold text-primary mb-3">
                                                     Mức lương đề nghị
                                                 </label>
 
-                                                <div class="radio-grid radio-grid-three-columns">
+                                                <div class="radio-grid">
 
                                                     <div class="form-check">
                                                         <input class="form-check-input"
@@ -431,9 +403,7 @@
                                                                name="salary"
                                                                id="sal1"
                                                                value="UNDER_10_MILLION"
-                                                               ${empty param.salary
-                                                                 || param.salary == 'UNDER_10_MILLION'
-                                                                 ? 'checked' : ''}>
+                                                               ${empty param.salary || param.salary == 'UNDER_10_MILLION' ? 'checked' : ''}>
                                                         <label class="form-check-label" for="sal1">
                                                             Dưới 10 triệu
                                                         </label>
@@ -445,8 +415,7 @@
                                                                name="salary"
                                                                id="sal2"
                                                                value="FROM_10_TO_15_MILLION"
-                                                               ${param.salary == 'FROM_10_TO_15_MILLION'
-                                                                 ? 'checked' : ''}>
+                                                               ${param.salary == 'FROM_10_TO_15_MILLION' ? 'checked' : ''}>
                                                         <label class="form-check-label" for="sal2">
                                                             10 - 15 triệu
                                                         </label>
@@ -458,8 +427,7 @@
                                                                name="salary"
                                                                id="sal3"
                                                                value="FROM_15_TO_20_MILLION"
-                                                               ${param.salary == 'FROM_15_TO_20_MILLION'
-                                                                 ? 'checked' : ''}>
+                                                               ${param.salary == 'FROM_15_TO_20_MILLION' ? 'checked' : ''}>
                                                         <label class="form-check-label" for="sal3">
                                                             15 - 20 triệu
                                                         </label>
@@ -471,8 +439,7 @@
                                                                name="salary"
                                                                id="sal4"
                                                                value="FROM_20_TO_25_MILLION"
-                                                               ${param.salary == 'FROM_20_TO_25_MILLION'
-                                                                 ? 'checked' : ''}>
+                                                               ${param.salary == 'FROM_20_TO_25_MILLION' ? 'checked' : ''}>
                                                         <label class="form-check-label" for="sal4">
                                                             20 - 25 triệu
                                                         </label>
@@ -484,8 +451,7 @@
                                                                name="salary"
                                                                id="sal5"
                                                                value="FROM_25_TO_30_MILLION"
-                                                               ${param.salary == 'FROM_25_TO_30_MILLION'
-                                                                 ? 'checked' : ''}>
+                                                               ${param.salary == 'FROM_25_TO_30_MILLION' ? 'checked' : ''}>
                                                         <label class="form-check-label" for="sal5">
                                                             25 - 30 triệu
                                                         </label>
@@ -497,8 +463,7 @@
                                                                name="salary"
                                                                id="sal6"
                                                                value="FROM_30_TO_50_MILLION"
-                                                               ${param.salary == 'FROM_30_TO_50_MILLION'
-                                                                 ? 'checked' : ''}>
+                                                               ${param.salary == 'FROM_30_TO_50_MILLION' ? 'checked' : ''}>
                                                         <label class="form-check-label" for="sal6">
                                                             30 - 50 triệu
                                                         </label>
@@ -510,8 +475,7 @@
                                                                name="salary"
                                                                id="sal7"
                                                                value="OVER_50_MILLION"
-                                                               ${param.salary == 'OVER_50_MILLION'
-                                                                 ? 'checked' : ''}>
+                                                               ${param.salary == 'OVER_50_MILLION' ? 'checked' : ''}>
                                                         <label class="form-check-label" for="sal7">
                                                             Trên 50 triệu
                                                         </label>
@@ -523,26 +487,25 @@
                                                                name="salary"
                                                                id="sal8"
                                                                value="NEGOTIABLE"
-                                                               ${param.salary == 'NEGOTIABLE'
-                                                                 ? 'checked' : ''}>
+                                                               ${param.salary == 'NEGOTIABLE' ? 'checked' : ''}>
                                                         <label class="form-check-label" for="sal8">
                                                             Thỏa thuận
                                                         </label>
                                                     </div>
 
                                                 </div>
+
                                             </div>
                                         </div>
 
-                                        <!-- KINH NGHIỆM -->
-                                        <div class="col-xl-4 col-lg-6">
+                                        <div class="col-xl-6">
                                             <div class="p-4 bg-light rounded-3 border h-100">
 
                                                 <label class="form-label fw-bold text-primary mb-3">
                                                     Yêu cầu kinh nghiệm
                                                 </label>
 
-                                                <div class="radio-grid radio-grid-three-columns">
+                                                <div class="radio-grid">
 
                                                     <div class="form-check">
                                                         <input class="form-check-input"
@@ -550,9 +513,7 @@
                                                                name="experience"
                                                                id="exp1"
                                                                value="NO_EXPERIENCE"
-                                                               ${empty param.experience
-                                                                 || param.experience == 'NO_EXPERIENCE'
-                                                                 ? 'checked' : ''}>
+                                                               ${empty param.experience || param.experience == 'NO_EXPERIENCE' ? 'checked' : ''}>
                                                         <label class="form-check-label" for="exp1">
                                                             Không yêu cầu
                                                         </label>
@@ -564,8 +525,7 @@
                                                                name="experience"
                                                                id="exp2"
                                                                value="UNDER_1_YEAR"
-                                                               ${param.experience == 'UNDER_1_YEAR'
-                                                                 ? 'checked' : ''}>
+                                                               ${param.experience == 'UNDER_1_YEAR' ? 'checked' : ''}>
                                                         <label class="form-check-label" for="exp2">
                                                             Dưới 1 năm
                                                         </label>
@@ -577,8 +537,7 @@
                                                                name="experience"
                                                                id="exp3"
                                                                value="ONE_YEAR"
-                                                               ${param.experience == 'ONE_YEAR'
-                                                                 ? 'checked' : ''}>
+                                                               ${param.experience == 'ONE_YEAR' ? 'checked' : ''}>
                                                         <label class="form-check-label" for="exp3">
                                                             1 năm
                                                         </label>
@@ -590,8 +549,7 @@
                                                                name="experience"
                                                                id="exp4"
                                                                value="TWO_YEARS"
-                                                               ${param.experience == 'TWO_YEARS'
-                                                                 ? 'checked' : ''}>
+                                                               ${param.experience == 'TWO_YEARS' ? 'checked' : ''}>
                                                         <label class="form-check-label" for="exp4">
                                                             2 năm
                                                         </label>
@@ -603,8 +561,7 @@
                                                                name="experience"
                                                                id="exp5"
                                                                value="THREE_YEARS"
-                                                               ${param.experience == 'THREE_YEARS'
-                                                                 ? 'checked' : ''}>
+                                                               ${param.experience == 'THREE_YEARS' ? 'checked' : ''}>
                                                         <label class="form-check-label" for="exp5">
                                                             3 năm
                                                         </label>
@@ -616,8 +573,7 @@
                                                                name="experience"
                                                                id="exp6"
                                                                value="FOUR_YEARS"
-                                                               ${param.experience == 'FOUR_YEARS'
-                                                                 ? 'checked' : ''}>
+                                                               ${param.experience == 'FOUR_YEARS' ? 'checked' : ''}>
                                                         <label class="form-check-label" for="exp6">
                                                             4 năm
                                                         </label>
@@ -629,8 +585,7 @@
                                                                name="experience"
                                                                id="exp7"
                                                                value="FIVE_YEARS"
-                                                               ${param.experience == 'FIVE_YEARS'
-                                                                 ? 'checked' : ''}>
+                                                               ${param.experience == 'FIVE_YEARS' ? 'checked' : ''}>
                                                         <label class="form-check-label" for="exp7">
                                                             5 năm
                                                         </label>
@@ -642,87 +597,17 @@
                                                                name="experience"
                                                                id="exp8"
                                                                value="OVER_5_YEARS"
-                                                               ${param.experience == 'OVER_5_YEARS'
-                                                                 ? 'checked' : ''}>
+                                                               ${param.experience == 'OVER_5_YEARS' ? 'checked' : ''}>
                                                         <label class="form-check-label" for="exp8">
                                                             Trên 5 năm
                                                         </label>
                                                     </div>
 
                                                 </div>
+
                                             </div>
                                         </div>
-
-                                        <!-- HỌC VẤN -->
-                                        <div class="col-xl-4 col-lg-12">
-                                            <div class="p-4 bg-light rounded-3 border h-100">
-
-                                                <label class="form-label fw-bold text-primary mb-3">
-                                                    Yêu cầu học vấn
-                                                </label>
-
-                                                <div class="radio-grid radio-grid-three-columns">
-
-                                                    <div class="form-check">
-                                                        <input class="form-check-input"
-                                                               type="radio"
-                                                               name="education"
-                                                               id="edu1"
-                                                               value="NO_REQUIREMENT"
-                                                               ${empty param.education
-                                                                 || param.education == 'NO_REQUIREMENT'
-                                                                 ? 'checked' : ''}>
-                                                        <label class="form-check-label" for="edu1">
-                                                            Không yêu cầu
-                                                        </label>
-                                                    </div>
-
-                                                    <div class="form-check">
-                                                        <input class="form-check-input"
-                                                               type="radio"
-                                                               name="education"
-                                                               id="edu2"
-                                                               value="UNIVERSITY"
-                                                               ${param.education == 'UNIVERSITY'
-                                                                 ? 'checked' : ''}>
-                                                        <label class="form-check-label" for="edu2">
-                                                            Đại học
-                                                        </label>
-                                                    </div>
-
-                                                    <div class="form-check">
-                                                        <input class="form-check-input"
-                                                               type="radio"
-                                                               name="education"
-                                                               id="edu3"
-                                                               value="COLLEGE"
-                                                               ${param.education == 'COLLEGE'
-                                                                 ? 'checked' : ''}>
-                                                        <label class="form-check-label" for="edu3">
-                                                            Cao đẳng
-                                                        </label>
-                                                    </div>
-
-                                                    <div class="form-check">
-                                                        <input class="form-check-input"
-                                                               type="radio"
-                                                               name="education"
-                                                               id="edu4"
-                                                               value="GRADUATED"
-                                                               ${param.education == 'GRADUATED'
-                                                                 ? 'checked' : ''}>
-                                                        <label class="form-check-label" for="edu4">
-                                                            Tốt nghiệp
-                                                        </label>
-                                                    </div>
-
-                                                </div>
-                                            </div>
-                                        </div>
-
                                     </div>
-
-
 
                                     <div class="form-section-title mt-5"><i class="bi bi-file-earmark-text me-2"></i>Nội dung chi tiết</div>
                                     <div class="row g-4 mb-4">
@@ -907,91 +792,205 @@
         </script>
         <script src="https://cdn.jsdelivr.net/npm/tom-select/dist/js/tom-select.complete.min.js"></script>
         <script>
-            const skillsTomSelect = new TomSelect("#skills", {
-                plugins: ['remove_button'],
-                create: false,
-                maxItems: null,
-                placeholder: "Tìm và chọn kỹ năng..."
-            });
+            document.addEventListener("DOMContentLoaded", function () {
 
-            function normalizeMatchingRequirement(value) {
-                return (value || '').normalize('NFD')
-                        .replace(/[\u0300-\u036f]/g, '').toLowerCase();
-            }
+                const skillSelect = document.getElementById("skills");
 
-            function syncMatchingImportanceCheckboxes() {
-                const skillSelect = document.getElementById('skills');
-                const selectedTypes = Array.from(skillSelect.selectedOptions)
-                        .map(option => (option.dataset.categoryType || 'TECHNICAL').toUpperCase());
-                const experience = document.querySelector('input[name="experience"]:checked');
-                const education = document.querySelector('input[name="education"]:checked');
-                const requirements = document.querySelector('textarea[name="requirements"]');
+                if (!skillSelect) {
+                    console.error("Không tìm thấy phần tử #skills");
+                    return;
+                }
 
-                const hasTechnical = selectedTypes.includes('TECHNICAL');
-                const hasLanguage = selectedTypes.includes('LANGUAGE');
+                if (typeof TomSelect === "undefined") {
+                    console.error("Tom Select chưa được tải");
+                    return;
+                }
 
-                const hasProject = hasProjectExperienceRequirement(
-                        requirements ? requirements.value : '');
+                const skillsTomSelect = new TomSelect(skillSelect, {
+                    plugins: {
+                        remove_button: {
+                            title: "Xóa kỹ năng"
+                        }
+                    },
+                    create: false,
+                    maxItems: null,
+                    closeAfterSelect: false,
+                    hideSelected: true,
+                    placeholder: "Tìm và chọn kỹ năng..."
+                });
 
-                const hasProject = hasTechnical || hasLanguage;
-                const hasEducation = /(education|degree|bachelor|university|college|hoc van|bang cap|tot nghiep|dai hoc|cao dang|chuyen nganh)/.test(requirementText);
+                function normalizeMatchingRequirement(value) {
+                    return (value || "")
+                            .normalize("NFD")
+                            .replace(/[\u0300-\u036f]/g, "")
+                            .toLowerCase();
+                }
 
-                const hasExperience = experience
-                        && experience.value !== 'NO_EXPERIENCE';
-                const hasEducation = education
-                        && education.value !== 'NO_REQUIREMENT';
+                function hasProjectExperienceRequirement(value) {
+                    const positivePatterns = [
+                        /\bco kinh nghiem (?:ve )?du an\b/,
+                        /\bco kinh nghiem (?:da )?(?:tung )?(?:tham gia|lam viec (?:trong|voi)|lam|thuc hien|phat trien|trien khai|hoan thanh|xay dung)\b.{0,80}\bdu an\b/,
+                        /\bda (?:tung )?(?:tham gia|thuc hien|phat trien|trien khai|hoan thanh|xay dung)\b.{0,80}\bdu an\b/,
+                        /\bda (?:tung )?lam (?:it nhat )?(?:(?:mot|hai|ba|bon|nam|sau|bay|tam|chin|muoi|\d+) )?(?:cac )?du an\b/,
+                        /\bco (?:it nhat )?(?:(?:mot|hai|ba|bon|nam|sau|bay|tam|chin|muoi|\d+) )?(?:cac )?du an (?:thuc te|ca nhan)\b/,
+                        /\b(?:must )?(?:have|has) (?:proven )?project experience\b/,
+                        /\bexperience (?:in |of )?(?:working|participating|developing|building|implementing|delivering|deploying|completing)\b.{0,80}\bprojects?\b/,
+                        /\b(?:participated|developed|built|implemented|delivered|completed|deployed)\b.{0,80}\bprojects?\b/,
+                        /\bworked (?:on|in)\b.{0,80}\bprojects?\b/
+                    ];
 
-                function setActive(id, active) {
-                    const checkbox = document.getElementById(id);
-                    checkbox.disabled = !active;
-                    if (!active) {
-                        checkbox.checked = false;
+                    const negativePatterns = [
+                        /\bkhong (?:yeu cau|can|bat buoc)\b.{0,80}\b(?:kinh nghiem.{0,30})?du an\b/,
+                        /\b(?:no|not|without)\b.{0,50}\bproject experience\b/,
+                        /\bproject experience\b.{0,40}\b(?:not required|optional)\b/
+                    ];
+
+                    return (value || "")
+                            .split(/[\r\n.!?;•]+/)
+                            .some(function (segment) {
+                                const normalized =
+                                        normalizeMatchingRequirement(segment)
+                                                .replace(/đ/g, "d")
+                                                .replace(/\s+/g, " ")
+                                                .trim();
+
+                                return normalized !== ""
+                                        && !negativePatterns.some(function (pattern) {
+                                            return pattern.test(normalized);
+                                        })
+                                        && positivePatterns.some(function (pattern) {
+                                            return pattern.test(normalized);
+                                        });
+                            });
+                }
+
+                function syncMatchingImportanceCheckboxes() {
+                    const selectedTypes =
+                            Array.from(skillSelect.selectedOptions)
+                                    .map(function (option) {
+                                        return (
+                                                option.dataset.categoryType
+                                                || "TECHNICAL"
+                                                ).toUpperCase();
+                                    });
+
+                    const experience =
+                            document.querySelector(
+                                    'input[name="experience"]:checked'
+                                    );
+
+                    const description =
+                            document.querySelector(
+                                    'textarea[name="description"]'
+                                    );
+
+                    const requirements =
+                            document.querySelector(
+                                    'textarea[name="requirements"]'
+                                    );
+
+                    const requirementText =
+                            normalizeMatchingRequirement(
+                                    (description ? description.value : "")
+                                    + " "
+                                    + (requirements ? requirements.value : "")
+                                    );
+
+                    const hasTechnical =
+                            selectedTypes.includes("TECHNICAL");
+
+                    const hasLanguage =
+                            selectedTypes.includes("LANGUAGE");
+
+                    const hasProject =
+                            hasProjectExperienceRequirement(
+                                    requirements ? requirements.value : ""
+                                    );
+
+                    const hasEducation =
+                            /(education|degree|bachelor|university|college|hoc van|bang cap|tot nghiep|dai hoc|cao dang|chuyen nganh)/
+                                    .test(requirementText);
+
+                    const hasExperience =
+                            experience
+                            && experience.value !== "NO_EXPERIENCE";
+
+                    function setActive(id, active) {
+                        const checkbox = document.getElementById(id);
+
+                        if (!checkbox) {
+                            return;
+                        }
+
+                        checkbox.disabled = !active;
+
+                        if (!active) {
+                            checkbox.checked = false;
+                        }
                     }
+
+                    setActive("technicalImportant", hasTechnical);
+                    setActive("experienceImportant", hasExperience);
+                    setActive("projectImportant", hasProject);
+                    setActive("educationImportant", hasEducation);
+                    setActive("languageImportant", hasLanguage);
                 }
-                setActive('technicalImportant', hasTechnical);
-                setActive('experienceImportant', hasExperience);
-                setActive('projectImportant', hasProject);
-                setActive('educationImportant', hasEducation);
-                setActive('languageImportant', hasLanguage);
 
-                const educationImportantContainer =
-                        document.getElementById('educationImportantContainer');
+                skillsTomSelect.on(
+                        "change",
+                        syncMatchingImportanceCheckboxes
+                        );
 
-                if (educationImportantContainer) {
-                    educationImportantContainer.style.display =
-                            hasEducation ? '' : 'none';
+                document.querySelectorAll(
+                        'input[name="experience"], '
+                        + 'textarea[name="description"], '
+                        + 'textarea[name="requirements"]'
+                        ).forEach(function (element) {
+                    element.addEventListener(
+                            "input",
+                            syncMatchingImportanceCheckboxes
+                            );
+
+                    element.addEventListener(
+                            "change",
+                            syncMatchingImportanceCheckboxes
+                            );
+                });
+
+                const createForm =
+                        document.getElementById("createForm");
+
+                if (createForm) {
+                    createForm.addEventListener(
+                            "submit",
+                            function (event) {
+                                const validDate =
+                                        validateDeadline();
+
+                                const validQuantity =
+                                        quantityError.innerText === "";
+
+                                if (!validDate || !validQuantity) {
+                                    event.preventDefault();
+                                }
+                            }
+                    );
+
+                    createForm.addEventListener(
+                            "reset",
+                            function () {
+                                window.setTimeout(function () {
+                                    skillsTomSelect.clear(true);
+                                    syncMatchingImportanceCheckboxes();
+                                    quantityError.innerText = "";
+                                    expiredAtError.innerText = "";
+                                }, 0);
+                            }
+                    );
                 }
-            }
 
-            skillsTomSelect.on('change', syncMatchingImportanceCheckboxes);
-
-            document.querySelectorAll(
-                    'input[name="experience"], '
-                    + 'input[name="education"], '
-                    + 'textarea[name="requirements"]'
-                    ).forEach(element => {
-                element.addEventListener(
-                        'input', syncMatchingImportanceCheckboxes);
-                element.addEventListener(
-                        'change', syncMatchingImportanceCheckboxes);
+                syncMatchingImportanceCheckboxes();
             });
-
-            const createForm = document.getElementById('createForm');
-
-            createForm.addEventListener('reset', function () {
-                setTimeout(syncMatchingImportanceCheckboxes, 0);
-            });
-
-            createForm.addEventListener('submit', function (e) {
-                const validDate = validateDeadline();
-                const validQuantity = quantityError.innerText === '';
-
-                if (!validDate || !validQuantity) {
-                    e.preventDefault();
-                }
-            });
-
-            syncMatchingImportanceCheckboxes();
         </script>
 
     </body>
