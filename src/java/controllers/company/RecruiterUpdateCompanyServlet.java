@@ -262,7 +262,8 @@ public class RecruiterUpdateCompanyServlet extends HttpServlet {
         validateCompanyEmail(formValues.get("companyEmail"), persistedCompany, fieldErrors);
         validateCompanySize(formValues.get("companySize"), fieldErrors);
         validatePhone("companyPhoneNumber", formValues.get("companyPhoneNumber"),
-                "^\\+84\\d{9}$", "Số điện thoại công ty phải có định dạng +84xxxxxxxxx.", fieldErrors);
+                "^(?:0\\d{9}|\\+84\\d{9})$",
+                "Số điện thoại công ty phải có định dạng 0xxxxxxxxx hoặc +84xxxxxxxxx.", fieldErrors);
         validateUrl("websiteUrl", formValues.get("websiteUrl"), "Website công ty không hợp lệ.", fieldErrors);
         validateImage("logoFile", logoPart, "Logo công ty chỉ hỗ trợ JPG, JPEG, PNG hoặc WEBP.",
                 "Logo công ty tối đa 10MB.", fieldErrors);
