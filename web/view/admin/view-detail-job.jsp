@@ -182,7 +182,7 @@
 
                                     <div class="d-flex gap-3">
 
-                                        <img src="${company.logoUrl}"
+                                        <img src="${pageContext.request.contextPath}/${company.logoUrl}"
                                              class="company-logo">
 
                                         <div>
