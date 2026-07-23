@@ -177,7 +177,7 @@ public class RecruiterBlogControllers extends HttpServlet {
         String title = getPartAsString(req, "title");
         String content = getPartAsString(req, "content");
         if (isBlank(title) || isBlank(content)) {
-            req.setAttribute("error", "Vui long nhap day du thong tin!");
+            req.setAttribute("error", "Vui lòng nhập đầy đủ thông tin!");
             req.getRequestDispatcher("/view/recruiter/blog-form.jsp").forward(req, resp);
             return;
         }

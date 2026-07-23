@@ -98,7 +98,7 @@ public class RecruiterDashboardController extends HttpServlet {
             request.setAttribute("recentApplications", recentApplications);
             request.setAttribute("jobPerformance", jobPerformance);
         } catch (Exception e) {
-            request.setAttribute("dashboardError", "Khong the tai thong ke dashboard.");
+            request.setAttribute("dashboardError", "Không thể tải thống kê dashboard.");
             e.printStackTrace();
         }
 

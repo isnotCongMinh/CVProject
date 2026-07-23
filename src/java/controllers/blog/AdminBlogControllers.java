@@ -115,21 +115,24 @@ public class AdminBlogControllers extends HttpServlet {
         if (uri.endsWith("/blog/approve")) {
             if (post != null && post.getStatus() == PostStatus.PENDING
                     && postDAO.approvePost(postId)) {
-                notifyPostOwner(post, admin, NotificationType.BLOG_APPROVED, "Bai viet da duoc duyet",
-                        "Admin da duyet bai viet cua ban.",
+                notifyPostOwner(post, admin, NotificationType.BLOG_APPROVED, "Bài viết đã được duyệt",
+                        "Admin đã duyệt bài viết của bạn.",
                         getBlogDetailUrlForOwner(post, postId));
             }
         } else if (uri.endsWith("/blog/reject")) {
             if (post != null && post.getStatus() == PostStatus.PENDING
                     && postDAO.rejectPost(postId)) {
-                notifyPostOwner(post, admin, NotificationType.BLOG_REJECTED, "Bai viet bi tu choi",
-                        "Admin da tu choi bai viet cua ban.",
+                notifyPostOwner(post, admin, NotificationType.BLOG_REJECTED, "Bài viết bị từ chối",
+                        "Admin đã từ chối bài viết của bạn.",
                         getBlogListUrlForOwner(post));
             }
         } else if (uri.endsWith("/admin/blog")) {
-            if (postDAO.deletePost(postId)) {
-                notifyPostOwner(post, admin, NotificationType.BLOG_DELETED, "Bai viet da bi xoa",
-                        "Admin da xoa bai viet cua ban.",
+            if (post != null
+                    && (post.getStatus() == PostStatus.APPROVE
+                        || post.getStatus() == PostStatus.REJECT)
+                    && postDAO.deletePost(postId)) {
+                notifyPostOwner(post, admin, NotificationType.BLOG_DELETED, "Bài viết đã bị xóa",
+                        "Admin đã xóa bài viết của bạn.",
                         getBlogListUrlForOwner(post));
             }
         }
@@ -154,7 +157,7 @@ public class AdminBlogControllers extends HttpServlet {
 
         if (title == null || title.trim().isEmpty()
                 || content == null || content.trim().isEmpty()) {
-            req.setAttribute("error", "Vui long nhap day du thong tin!");
+            req.setAttribute("error", "Vui lòng nhập đầy đủ thông tin!");
             req.getRequestDispatcher("/view/admin/blog-form.jsp").forward(req, resp);
             return;
         }
@@ -185,11 +188,6 @@ public class AdminBlogControllers extends HttpServlet {
         if (ok) {
             saveAttachments(req, savedPostId);
             postDAO.approvePost(savedPostId);
-            if (originalPost != null) {
-                notifyPostOwner(originalPost, admin, NotificationType.BLOG_UPDATED, "Bai viet da duoc cap nhat",
-                        "Admin da cap nhat bai viet cua ban.",
-                        getBlogDetailUrlForOwner(originalPost, savedPostId));
-            }
             resp.sendRedirect(req.getContextPath() + "/admin/blog/detail?postId=" + savedPostId);
         } else {
             resp.sendRedirect(req.getContextPath() + "/admin/blog?error=save_failed");

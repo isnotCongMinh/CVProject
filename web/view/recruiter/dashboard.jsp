@@ -344,7 +344,7 @@
 
                                 <article class="metric-card">
                                     <div class="metric-head">
-                                        <p class="metric-label">Tổng CV</p>
+                                        <p class="metric-label">Tổng CV đã ứng tuyển</p>
 
                                         <span class="metric-icon">
                                             <i class="bi bi-file-earmark-person"></i>
@@ -359,23 +359,6 @@
                                 </article>
 
 
-                            <article class="metric-card">
-                                <div class="metric-head">
-                                    <p class="metric-label">Đã xử lý</p>
-                                    <span class="metric-icon"><i class="bi bi-check2-circle"></i></span>
-                                </div>
-                                <div class="metric-value">${handleRate}%</div>
-                                <p class="metric-note">${approvedApplications} duyệt, ${rejectedApplications} từ chối</p>
-                            </article>
-
-                            <article class="metric-card">
-                                <div class="metric-head">
-                                    <p class="metric-label">Điểm match TB</p>
-                                    <span class="metric-icon"><i class="bi bi-stars"></i></span>
-                                </div>
-                                <div class="metric-value">${averageScore}%</div>
-                                <p class="metric-note">${pendingApplications} CV đang chờ quyết định</p>
-                            </article>
                         </section>
 
                         <section class="dashboard-panel performance-panel mb-4">

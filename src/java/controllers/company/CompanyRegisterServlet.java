@@ -218,8 +218,8 @@ public class CompanyRegisterServlet extends HttpServlet {
                     adminId,
                     user.getUserId(),
                     NotificationType.COMPANY_SUBMITTED,
-                    "Cong ty cho duyet",
-                    user.getFullName() + " da gui thong tin cong ty: " + companyName,
+                    "Công ty chờ duyệt",
+                    user.getFullName() + " đã gửi thông tin công ty: " + companyName,
                     NotificationRoutes.adminPendingCompanies()
             );
         }
