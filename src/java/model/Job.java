@@ -1,6 +1,7 @@
 package model;
 
 import enums.JobExperience;
+import enums.JobEducation;
 import enums.JobLevel;
 import enums.JobSalary;
 import enums.JobStatus;
@@ -15,6 +16,7 @@ public class Job {
     private JobSalary salary;
     private String location;
     private JobExperience experience;
+    private JobEducation education = JobEducation.NO_REQUIREMENT;
     private JobLevel level;
     private int quantity;
     private LocalDateTime expiredAt;
@@ -119,6 +121,15 @@ public class Job {
 
     public void setExperience(JobExperience experience) {
         this.experience = experience;
+    }
+
+    public JobEducation getEducation() {
+        return education;
+    }
+
+    public void setEducation(JobEducation education) {
+        this.education = education == null
+                ? JobEducation.NO_REQUIREMENT : education;
     }
 
     public JobLevel getLevel() {

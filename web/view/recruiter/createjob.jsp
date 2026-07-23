@@ -400,14 +400,14 @@
                                             <div class="col-md-6"><div class="form-check"><input class="form-check-input matching-importance" type="checkbox" id="technicalImportant" name="technical_important" ${job.technicalImportant ? 'checked' : ''}><label class="form-check-label" for="technicalImportant" title="Chỉ bật khi có kỹ năng kỹ thuật yêu cầu">Kỹ năng kỹ thuật là tiêu chí quan trọng</label></div></div>
                                             <div class="col-md-6"><div class="form-check"><input class="form-check-input matching-importance" type="checkbox" id="experienceImportant" name="experience_important" ${job.experienceImportant ? 'checked' : ''}><label class="form-check-label" for="experienceImportant">Kinh nghiệm là tiêu chí quan trọng</label></div></div>
                                             <div class="col-md-6"><div class="form-check"><input class="form-check-input matching-importance" type="checkbox" id="projectImportant" name="project_important" ${job.projectImportant ? 'checked' : ''}><label class="form-check-label" for="projectImportant" title="Chỉ bật khi có kỹ năng kỹ thuật hoặc ngoại ngữ">Kinh nghiệm dự án là tiêu chí quan trọng</label></div></div>
-                                            <div class="col-md-6"><div class="form-check"><input class="form-check-input matching-importance" type="checkbox" id="educationImportant" name="education_important" ${job.educationImportant ? 'checked' : ''}><label class="form-check-label" for="educationImportant" title="Chỉ bật khi JD có yêu cầu học vấn hoặc chuyên ngành">Học vấn là tiêu chí quan trọng</label></div></div>
+                                            <div class="col-md-6" id="educationImportanceOption"><div class="form-check"><input class="form-check-input matching-importance" type="checkbox" id="educationImportant" name="education_important" ${job.educationImportant && not empty param.education && param.education != 'NO_REQUIREMENT' ? 'checked' : ''} ${empty param.education || param.education == 'NO_REQUIREMENT' ? 'disabled' : ''}><label class="form-check-label" for="educationImportant" title="Chỉ bật khi tin tuyển dụng có yêu cầu học vấn">Học vấn là tiêu chí quan trọng</label></div></div>
                                             <div class="col-md-6"><div class="form-check"><input class="form-check-input matching-importance" type="checkbox" id="languageImportant" name="language_important" ${job.languageImportant ? 'checked' : ''}><label class="form-check-label" for="languageImportant" title="Chỉ bật khi có yêu cầu ngoại ngữ">Ngoại ngữ là tiêu chí quan trọng</label></div></div>
                                         </div>
                                     </div>
-                                    <div class="form-section-title mt-5"><i class="bi bi-wallet2 me-2"></i>Lương & Kinh nghiệm</div>
+                                    <div class="form-section-title mt-5"><i class="bi bi-wallet2 me-2"></i>Lương, Kinh nghiệm & Học vấn</div>
                                     <div class="row g-4 mb-4">
 
-                                        <div class="col-xl-6">
+                                        <div class="col-xl-4">
                                             <div class="p-4 bg-light rounded-3 border h-100">
 
                                                 <label class="form-label fw-bold text-primary mb-3">
@@ -517,7 +517,7 @@
                                             </div>
                                         </div>
 
-                                        <div class="col-xl-6">
+                                        <div class="col-xl-4">
                                             <div class="p-4 bg-light rounded-3 border h-100">
 
                                                 <label class="form-label fw-bold text-primary mb-3">
@@ -624,6 +624,44 @@
 
                                                 </div>
 
+                                            </div>
+                                        </div>
+
+                                        <div class="col-xl-4">
+                                            <div class="p-4 bg-light rounded-3 border h-100">
+                                                <label class="form-label fw-bold text-primary mb-3">
+                                                    Yêu cầu học vấn
+                                                </label>
+                                                <div class="radio-grid">
+                                                    <div class="form-check">
+                                                        <input class="form-check-input" type="radio"
+                                                               name="education" id="edu1"
+                                                               value="NO_REQUIREMENT"
+                                                               ${empty param.education || param.education == 'NO_REQUIREMENT' ? 'checked' : ''}>
+                                                        <label class="form-check-label" for="edu1">Không yêu cầu</label>
+                                                    </div>
+                                                    <div class="form-check">
+                                                        <input class="form-check-input" type="radio"
+                                                               name="education" id="edu2"
+                                                               value="GRADUATED"
+                                                               ${param.education == 'GRADUATED' ? 'checked' : ''}>
+                                                        <label class="form-check-label" for="edu2">Tốt nghiệp</label>
+                                                    </div>
+                                                    <div class="form-check">
+                                                        <input class="form-check-input" type="radio"
+                                                               name="education" id="edu3"
+                                                               value="COLLEGE"
+                                                               ${param.education == 'COLLEGE' ? 'checked' : ''}>
+                                                        <label class="form-check-label" for="edu3">Cao đẳng</label>
+                                                    </div>
+                                                    <div class="form-check">
+                                                        <input class="form-check-input" type="radio"
+                                                               name="education" id="edu4"
+                                                               value="UNIVERSITY"
+                                                               ${param.education == 'UNIVERSITY' ? 'checked' : ''}>
+                                                        <label class="form-check-label" for="edu4">Đại học</label>
+                                                    </div>
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
@@ -818,25 +856,17 @@
                 placeholder: "Tìm và chọn kỹ năng..."
             });
 
-            function normalizeMatchingRequirement(value) {
-                return (value || '').normalize('NFD')
-                        .replace(/[\u0300-\u036f]/g, '').toLowerCase();
-            }
-
             function syncMatchingImportanceCheckboxes() {
                 const skillSelect = document.getElementById('skills');
                 const selectedTypes = Array.from(skillSelect.selectedOptions)
                         .map(option => (option.dataset.categoryType || 'TECHNICAL').toUpperCase());
                 const experience = document.querySelector('input[name="experience"]:checked');
-                const description = document.querySelector('textarea[name="description"]');
-                const requirements = document.querySelector('textarea[name="requirements"]');
-                const requirementText = normalizeMatchingRequirement(
-                        (description ? description.value : '') + ' '
-                        + (requirements ? requirements.value : ''));
+                const education = document.querySelector('input[name="education"]:checked');
                 const hasTechnical = selectedTypes.includes('TECHNICAL');
                 const hasLanguage = selectedTypes.includes('LANGUAGE');
                 const hasProject = hasTechnical || hasLanguage;
-                const hasEducation = /(education|degree|bachelor|university|college|hoc van|bang cap|tot nghiep|dai hoc|cao dang|chuyen nganh)/.test(requirementText);
+                const hasEducation = education
+                        && education.value !== 'NO_REQUIREMENT';
                 const hasExperience = experience
                         && experience.value !== 'NO_EXPERIENCE';
 
@@ -855,10 +885,15 @@
             }
 
             skillsTomSelect.on('change', syncMatchingImportanceCheckboxes);
-            document.querySelectorAll('input[name="experience"], textarea[name="description"], textarea[name="requirements"]')
+            document.querySelectorAll('input[name="experience"]')
                     .forEach(element => {
                         element.addEventListener(
                                 'input', syncMatchingImportanceCheckboxes);
+                        element.addEventListener(
+                                'change', syncMatchingImportanceCheckboxes);
+                    });
+            document.querySelectorAll('input[name="education"]')
+                    .forEach(element => {
                         element.addEventListener(
                                 'change', syncMatchingImportanceCheckboxes);
                     });
