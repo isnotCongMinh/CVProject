@@ -1,6 +1,7 @@
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
+<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 
 <!DOCTYPE html>
 <html lang="vi">
@@ -400,7 +401,7 @@
                                 Phân tích CV để tìm việc phù hợp
                             </h5>
                             <div class="text-muted">
-                                Điểm phù hợp được tính dựa trên số kỹ năng trong CV trùng với kỹ năng mà công việc yêu cầu.
+                                Điểm phù hợp dùng cùng tiêu chí và công thức với AI Matching CV của nhà tuyển dụng.
                             </div>
                         </div>
                     </div>
@@ -506,7 +507,7 @@
 
                                 <div>
                                     <div class="job-title">
-                                        ${item.level}
+                                        ${item.title}
                                     </div>
 
                                     <div class="company-name">
@@ -535,10 +536,10 @@
                                 <div class="score-octagon" style="--score:${item.matchScore};">
                                     <div class="score-content">
                                         <div class="score-percent">
-                                            ${item.matchScore}%
+                                            <fmt:formatNumber value="${item.matchScore}" minFractionDigits="2" maxFractionDigits="2"/>%
                                         </div>
                                         <div class="score-label">
-                                            Match
+                                            ${item.matchLevel}
                                         </div>
                                     </div>
                                 </div>
@@ -551,11 +552,11 @@
                         <div class="mb-3">
                             <div class="d-flex justify-content-between mb-2">
                                 <strong>
-                                    Kỹ năng phù hợp
+                                    Mức độ phù hợp tổng thể
                                 </strong>
 
                                 <span class="text-muted">
-                                    ${item.matchedSkillCount} / ${item.totalJobSkills}
+                                    ${item.matchLevel}
                                 </span>
                             </div>
 
@@ -574,18 +575,17 @@
                                     Kỹ năng phù hợp
                                 </div>
 
-                                <div class="skill-badge-list">
-                                    <c:forEach var="skill" items="${item.matchedSkills}">
-                                        <span class="skill-badge matched">
-                                            ${skill}
-                                        </span>
-                                    </c:forEach>
-
-                                    <c:if test="${empty item.matchedSkills}">
+                                <div class="skill-badge-list" style="white-space: pre-line;">
+                                    <c:choose>
+                                        <c:when test="${not empty item.matchResult.matchedSkills}">
+                                            <span class="skill-badge matched">${item.matchResult.matchedSkills}</span>
+                                        </c:when>
+                                        <c:otherwise>
                                         <span class="text-muted">
-                                            Chưa có kỹ năng nào trùng.
+                                            Chưa có kỹ năng nào khớp.
                                         </span>
-                                    </c:if>
+                                        </c:otherwise>
+                                    </c:choose>
                                 </div>
                             </div>
 
@@ -595,18 +595,17 @@
                                     Kỹ năng còn thiếu
                                 </div>
 
-                                <div class="skill-badge-list">
-                                    <c:forEach var="skill" items="${item.missingSkills}">
-                                        <span class="skill-badge missing">
-                                            ${skill}
-                                        </span>
-                                    </c:forEach>
-
-                                    <c:if test="${empty item.missingSkills}">
+                                <div class="skill-badge-list" style="white-space: pre-line;">
+                                    <c:choose>
+                                        <c:when test="${not empty item.matchResult.missingSkills}">
+                                            <span class="skill-badge missing">${item.matchResult.missingSkills}</span>
+                                        </c:when>
+                                        <c:otherwise>
                                         <span class="skill-badge perfect">
                                             Đã đáp ứng đủ kỹ năng yêu cầu
                                         </span>
-                                    </c:if>
+                                        </c:otherwise>
+                                    </c:choose>
                                 </div>
                             </div>
 
@@ -666,8 +665,13 @@
                                         <div class="border rounded-3 p-3 h-100">
                                             <div class="text-muted mb-1">Kỹ năng</div>
                                             <strong>
-                                                ${item.aiAnalysis.skillScore} / 100
+                                                <fmt:formatNumber value="${item.matchResult.skillScore}" minFractionDigits="2" maxFractionDigits="2"/>
+                                                /
+                                                <fmt:formatNumber value="${item.matchResult.technicalWeight}" minFractionDigits="2" maxFractionDigits="2"/>
                                             </strong>
+                                            <div class="small text-muted">
+                                                ${item.matchResult.technicalActive ? (item.matchResult.technicalImportant ? 'Quan trọng' : 'Đang áp dụng') : 'Không áp dụng'}
+                                            </div>
                                         </div>
                                     </div>
 
@@ -675,8 +679,13 @@
                                         <div class="border rounded-3 p-3 h-100">
                                             <div class="text-muted mb-1">Kinh nghiệm</div>
                                             <strong>
-                                                ${item.aiAnalysis.experienceScore} / 100
+                                                <fmt:formatNumber value="${item.matchResult.experienceScore}" minFractionDigits="2" maxFractionDigits="2"/>
+                                                /
+                                                <fmt:formatNumber value="${item.matchResult.experienceWeight}" minFractionDigits="2" maxFractionDigits="2"/>
                                             </strong>
+                                            <div class="small text-muted">
+                                                ${item.matchResult.experienceActive ? (item.matchResult.experienceImportant ? 'Quan trọng' : 'Đang áp dụng') : 'Không áp dụng'}
+                                            </div>
                                         </div>
                                     </div>
 
@@ -684,8 +693,13 @@
                                         <div class="border rounded-3 p-3 h-100">
                                             <div class="text-muted mb-1">Dự án</div>
                                             <strong>
-                                                ${item.aiAnalysis.projectScore} / 100
+                                                <fmt:formatNumber value="${item.matchResult.projectScore}" minFractionDigits="2" maxFractionDigits="2"/>
+                                                /
+                                                <fmt:formatNumber value="${item.matchResult.projectWeight}" minFractionDigits="2" maxFractionDigits="2"/>
                                             </strong>
+                                            <div class="small text-muted">
+                                                ${item.matchResult.projectActive ? (item.matchResult.projectImportant ? 'Quan trọng' : 'Đang áp dụng') : 'Không áp dụng'}
+                                            </div>
                                         </div>
                                     </div>
 
@@ -693,17 +707,27 @@
                                         <div class="border rounded-3 p-3 h-100">
                                             <div class="text-muted mb-1">Học vấn</div>
                                             <strong>
-                                                ${item.aiAnalysis.educationScore} / 100
+                                                <fmt:formatNumber value="${item.matchResult.educationScore}" minFractionDigits="2" maxFractionDigits="2"/>
+                                                /
+                                                <fmt:formatNumber value="${item.matchResult.educationWeight}" minFractionDigits="2" maxFractionDigits="2"/>
                                             </strong>
+                                            <div class="small text-muted">
+                                                ${item.matchResult.educationActive ? (item.matchResult.educationImportant ? 'Quan trọng' : 'Đang áp dụng') : 'Không áp dụng'}
+                                            </div>
                                         </div>
                                     </div>
 
                                     <div class="col-md">
                                         <div class="border rounded-3 p-3 h-100">
-                                            <div class="text-muted mb-1">Chứng chỉ</div>
+                                            <div class="text-muted mb-1">Ngoại ngữ</div>
                                             <strong>
-                                                ${item.aiAnalysis.certificateScore} / 100
+                                                <fmt:formatNumber value="${item.matchResult.languageScore}" minFractionDigits="2" maxFractionDigits="2"/>
+                                                /
+                                                <fmt:formatNumber value="${item.matchResult.languageWeight}" minFractionDigits="2" maxFractionDigits="2"/>
                                             </strong>
+                                            <div class="small text-muted">
+                                                ${item.matchResult.languageActive ? (item.matchResult.languageImportant ? 'Quan trọng' : 'Đang áp dụng') : 'Không áp dụng'}
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
@@ -713,12 +737,17 @@
 
                                     <ul class="mb-0">
                                         <c:forEach var="content"
-                                                   items="${item.aiAnalysis.relatedSkills}">
-                                            <li class="mb-2">${content}</li>
+                                                   items="${item.matchResult.relatedSkills}">
+                                            <li class="mb-2">
+                                                ${content.requiredSkill}: ${content.relationLevel}
+                                                <c:if test="${not empty content.directRelatedSkills}">
+                                                    — ${content.directRelatedSkills}
+                                                </c:if>
+                                            </li>
                                         </c:forEach>
                                     </ul>
 
-                                    <c:if test="${empty item.aiAnalysis.relatedSkills}">
+                                    <c:if test="${empty item.matchResult.relatedSkills}">
                                         <div class="text-muted">
                                             Chưa tìm thấy kỹ năng liên quan.
                                         </div>
@@ -728,81 +757,16 @@
                                 <div class="row g-3 mb-3">
                                     <div class="col-md-6">
                                         <div class="border rounded-3 p-3 h-100">
-                                            <h5 class="fw-bold">Kinh nghiệm phù hợp</h5>
-
-                                            <ul class="mb-0">
-                                                <c:forEach var="content"
-                                                           items="${item.aiAnalysis.relevantExperiences}">
-                                                    <li class="mb-2">${content}</li>
-                                                </c:forEach>
-                                            </ul>
-
-                                            <c:if test="${empty item.aiAnalysis.relevantExperiences}">
-                                                <div class="text-muted">
-                                                    Chưa có kinh nghiệm phù hợp nổi bật.
-                                                </div>
-                                            </c:if>
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-6">
-                                        <div class="border rounded-3 p-3 h-100">
-                                            <h5 class="fw-bold">Dự án phù hợp</h5>
-
-                                            <ul class="mb-0">
-                                                <c:forEach var="content"
-                                                           items="${item.aiAnalysis.relevantProjects}">
-                                                    <li class="mb-2">${content}</li>
-                                                </c:forEach>
-                                            </ul>
-
-                                            <c:if test="${empty item.aiAnalysis.relevantProjects}">
-                                                <div class="text-muted">
-                                                    Chưa có dự án phù hợp nổi bật.
-                                                </div>
-                                            </c:if>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="row g-3 mb-3">
-                                    <div class="col-md-6">
-                                        <div class="border rounded-3 p-3 h-100">
                                             <h5 class="fw-bold">Điểm mạnh</h5>
-
-                                            <ul class="mb-0">
-                                                <c:forEach var="content"
-                                                           items="${item.aiAnalysis.strengths}">
-                                                    <li class="mb-2">${content}</li>
-                                                </c:forEach>
-                                            </ul>
+                                            <div style="white-space: pre-line;">${item.matchResult.strengths}</div>
                                         </div>
                                     </div>
 
                                     <div class="col-md-6">
                                         <div class="border rounded-3 p-3 h-100">
                                             <h5 class="fw-bold">Điểm cần cải thiện</h5>
-
-                                            <ul class="mb-0">
-                                                <c:forEach var="content"
-                                                           items="${item.aiAnalysis.improvements}">
-                                                    <li class="mb-2">${content}</li>
-                                                </c:forEach>
-                                            </ul>
+                                            <div style="white-space: pre-line;">${item.matchResult.weaknesses}</div>
                                         </div>
-                                    </div>
-                                </div>
-
-                                <div class="border rounded-3 p-3 mb-3">
-                                    <h5 class="fw-bold">Gợi ý học thêm</h5>
-
-                                    <div class="d-flex flex-wrap gap-2">
-                                        <c:forEach var="content"
-                                                   items="${item.aiAnalysis.learningSuggestions}">
-                                            <span class="badge rounded-pill text-bg-primary px-3 py-2">
-                                                ${content}
-                                            </span>
-                                        </c:forEach>
                                     </div>
                                 </div>
 
@@ -810,7 +774,7 @@
                                     <h5 class="fw-bold">Nhận xét</h5>
 
                                     <p class="mb-0">
-                                        ${item.aiAnalysis.summary}
+                                        ${item.matchResult.aiSummary}
                                     </p>
                                 </div>
 
