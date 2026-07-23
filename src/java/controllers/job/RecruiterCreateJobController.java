@@ -155,6 +155,7 @@ public class RecruiterCreateJobController extends HttpServlet {
 
             job.setBenefits(request.getParameter("benefits"));
             String[] skillIds = request.getParameterValues("skills");
+            
             applyRequestedImportance(request, job);
             String expiredDateStr = request.getParameter("expired_at");
             try {
@@ -232,26 +233,38 @@ public class RecruiterCreateJobController extends HttpServlet {
             }
             JobDAO dao = new JobDAO();
 
-if (dao.isDuplicateJobTitle(company.getCompanyId(), job.getTitle())) {
+            if (dao.isDuplicateJobTitle(company.getCompanyId(), job.getTitle())) {
 
-    loadFormData(request);
+                loadFormData(request);
 
-    request.setAttribute("job", job);
+                request.setAttribute("job", job);
 
-    request.setAttribute("selectedSkills", skillIds);
+                request.setAttribute("selectedSkills", skillIds);
 
-    request.setAttribute(
-            "error",
-            "Bạn đã có một tin tuyển dụng với tiêu đề này."
-    );
+                request.setAttribute(
+                        "error",
+                        "Bạn đã có một tin tuyển dụng với tiêu đề này."
+                );
 
-    request.getRequestDispatcher("/view/recruiter/createjob.jsp")
-            .forward(request, response);
+                request.getRequestDispatcher("/view/recruiter/createjob.jsp")
+                        .forward(request, response);
 
-    return;
-}
+                return;
+            }
             job.setStatus(JobStatus.PENDING);
+            if (skillIds == null || skillIds.length == 0) {
+                loadFormData(request);
 
+                request.setAttribute("job", job);
+                request.setAttribute("selectedSkills", new String[0]);
+                request.setAttribute("error", "Bạn chưa chọn skill");
+
+                request.getRequestDispatcher(
+                        "/view/recruiter/createjob.jsp"
+                ).forward(request, response);
+
+                return;
+            }
             SkillDAO skillDAO = new SkillDAO();
             List<Skill> selectedSkills = skillDAO.getSkillsByIds(skillIds);
             JobMatchingCriteria.normalizeImportance(job, selectedSkills);
@@ -267,8 +280,6 @@ if (dao.isDuplicateJobTitle(company.getCompanyId(), job.getTitle())) {
                         .forward(request, response);
                 return;
             }
-
-            
 
             boolean success = dao.insertJob(job);
 
