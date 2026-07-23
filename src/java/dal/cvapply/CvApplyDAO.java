@@ -384,6 +384,33 @@ public class CvApplyDAO extends DAO {
         }
     }
 
+    /**
+     * Updates an AI Matching score only while the application is still
+     * pending. Intended for use inside the same transaction that persists the
+     * matching result so a concurrent approve/reject rolls the whole write
+     * back.
+     */
+    public boolean updateScoreIfPending(Connection targetConnection,
+            String cvApplyId, double score) {
+        String sql = """
+                UPDATE tb_cv_apply
+                SET score = ?
+                WHERE cv_id = ?
+                  AND status = ?
+                """;
+
+        try (PreparedStatement ps = targetConnection.prepareStatement(sql)) {
+            ps.setDouble(1, score);
+            ps.setString(2, cvApplyId);
+            ps.setString(3, ApplyStatus.PENDING.getValue());
+            return ps.executeUpdate() == 1;
+        } catch (SQLException e) {
+            status = e.getMessage();
+            throw new IllegalArgumentException(
+                    "Không thể cập nhật điểm phù hợp của CV đang chờ duyệt.", e);
+        }
+    }
+
     private CvApply mapListItem(ResultSet rs) throws SQLException {
         CvApply application = new CvApply();
         application.setCvId(rs.getString("cv_id"));

@@ -225,10 +225,13 @@
                                                             <i class="bi bi-x-lg"></i>
                                                         </button>
                                                     </c:if>
-                                                    <button class="btn-icon btn-icon-del" title="Xóa"
-                                                            onclick="confirmDelete('${post.postId}')">
-                                                        <i class="bi bi-trash"></i>
-                                                    </button>
+                                                    <c:if test="${post.status.name() eq 'APPROVE'
+                                                                  or post.status.name() eq 'REJECT'}">
+                                                        <button class="btn-icon btn-icon-del" title="Xóa"
+                                                                onclick="confirmDelete('${post.postId}')">
+                                                            <i class="bi bi-trash"></i>
+                                                        </button>
+                                                    </c:if>
                                                 </td>
                                             </tr>
                                         </c:forEach>

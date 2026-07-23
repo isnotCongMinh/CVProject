@@ -344,7 +344,6 @@
                                                    name="taxCode"
                                                    class="form-control update-input ${not empty fieldErrors.taxCode ? 'is-invalid' : ''}"
                                                    value="<c:out value='${formValues.taxCode}'/>"
-                                                   placeholder="0102575014 hoặc 0100111111-230"
                                                    data-track="true"
                                                    data-required="${not empty company.taxCode ? 'true' : 'false'}">
                                             <div class="form-hint">Nhập 10 chữ số hoặc 10 chữ số - 3 chữ số.</div>
@@ -375,7 +374,6 @@
                                                    name="companyEmail"
                                                    class="form-control update-input ${not empty fieldErrors.companyEmail ? 'is-invalid' : ''}"
                                                    value="<c:out value='${formValues.companyEmail}'/>"
-                                                   placeholder="hr@company.com"
                                                    data-track="true"
                                                    data-required="${not empty company.email ? 'true' : 'false'}">
                                             <div id="companyEmailClientError" class="invalid-feedback"></div>
@@ -386,16 +384,16 @@
 
                                         <div>
                                             <label for="companyPhoneNumber" class="form-label update-label">Số điện thoại công ty</label>
-                                            <input type="tel"
+                                            <input type="text"
                                                    id="companyPhoneNumber"
                                                    name="companyPhoneNumber"
                                                    class="form-control update-input ${not empty fieldErrors.companyPhoneNumber ? 'is-invalid' : ''}"
                                                    value="<c:out value='${formValues.companyPhoneNumber}'/>"
-                                                   placeholder="+84901234567"
+                                                   maxlength="12"
                                                    data-track="true">
                                             <div id="companyPhoneNumberClientError" class="invalid-feedback"></div>
                                             <c:if test="${not empty fieldErrors.companyPhoneNumber}">
-                                                <div class="invalid-feedback d-block"><c:out value="${fieldErrors.companyPhoneNumber}"/></div>
+                                                <div id="companyPhoneNumberServerError" class="invalid-feedback d-block"><c:out value="${fieldErrors.companyPhoneNumber}"/></div>
                                             </c:if>
                                         </div>
 
@@ -481,6 +479,12 @@
 
                 const setFieldError = (field, message) => {
                     const clientError = document.getElementById(field.id + 'ClientError');
+                    const serverError = document.getElementById(field.id + 'ServerError');
+
+                    if (serverError) {
+                        serverError.classList.remove('d-block');
+                        serverError.classList.add('d-none');
+                    }
 
                     if (message) {
                         field.classList.add('is-invalid');
@@ -562,8 +566,8 @@
                     }
 
                     if (field.name === 'companyPhoneNumber') {
-                        return setFieldError(field, value && !/^\+84\d{9}$/.test(value)
-                            ? 'Số điện thoại công ty phải có định dạng +84xxxxxxxxx.'
+                        return setFieldError(field, value && !/^(?:0\d{9}|\+84\d{9})$/.test(value)
+                            ? 'Số điện thoại công ty phải có định dạng 0xxxxxxxxx hoặc +84xxxxxxxxx.'
                             : '');
                     }
 

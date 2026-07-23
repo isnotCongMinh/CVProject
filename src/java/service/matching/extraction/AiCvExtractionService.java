@@ -5,6 +5,8 @@ import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import model.CvExtractedData;
+import model.ProjectExperienceData;
+import model.WorkExperienceData;
 
 public class AiCvExtractionService {
 
@@ -81,11 +83,29 @@ public class AiCvExtractionService {
     }
 
     private void normalizeLists(CvExtractedData data) {
-        data.setTechnicalSkills(emptyIfNull(data.getTechnicalSkills()));
+        data.setGeneralSkills(emptyIfNull(data.getGeneralSkills()));
+        data.setWorkExperiences(emptyIfNull(data.getWorkExperiences()));
         data.setProjects(emptyIfNull(data.getProjects()));
         data.setLanguages(emptyIfNull(data.getLanguages()));
         data.setSoftSkills(emptyIfNull(data.getSoftSkills()));
         data.setCertificates(emptyIfNull(data.getCertificates()));
+        normalizeNestedEvidence(data);
+    }
+
+    private void normalizeNestedEvidence(CvExtractedData data) {
+        for (WorkExperienceData experience : data.getWorkExperiences()) {
+            if (experience != null) {
+                experience.setResponsibilities(emptyIfNull(
+                        experience.getResponsibilities()));
+            }
+        }
+        for (ProjectExperienceData project : data.getProjects()) {
+            if (project != null) {
+                project.setTechnologies(emptyIfNull(project.getTechnologies()));
+                project.setResponsibilities(emptyIfNull(
+                        project.getResponsibilities()));
+            }
+        }
     }
 
     private <T> List<T> emptyIfNull(List<T> values) {

@@ -261,8 +261,8 @@ public class ResubmitCompany extends HttpServlet {
                     adminId,
                     user.getUserId(),
                     NotificationType.COMPANY_SUBMITTED,
-                    "Cong ty cho duyet",
-                    user.getFullName() + " da gui lai thong tin cong ty: " + companyName,
+                    "Công ty chờ duyệt",
+                    user.getFullName() + " đã gửi lại thông tin công ty: " + companyName,
                     NotificationRoutes.adminPendingCompanies()
             );
         }

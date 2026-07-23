@@ -13,6 +13,13 @@ import model.ProjectExperienceData;
 
 public class MockAiCvExtractionClient implements AiCvExtractionClient {
 
+    private static final Pattern GENERAL_SKILL_SECTION = Pattern.compile(
+            "(?is)(?:^|\\R)\\s*(?:general\\s+skills?|technical\\s+skills?|skills?)"
+            + "\\s*:?[ \\t]*(.*?)"
+            + "(?=\\R\\s*(?:projects?|project\\s+experience|work\\s+experience|"
+            + "professional\\s+experience|experience|education|languages?|"
+            + "soft\\s+skills?|certificates?)\\s*:?[ \\t]*(?:\\R|$)|\\z)");
+
     /**
      * Mock AI extraction client for testing the hybrid AI matching flow.
      * This class does not call any real API; it will be replaced by a real
@@ -29,11 +36,11 @@ public class MockAiCvExtractionClient implements AiCvExtractionClient {
             return data;
         }
 
-        List<String> technicalSkills = extractTechnicalSkills(normalizedText);
+        List<String> generalSkills = extractGeneralSkills(rawCvText);
         List<LanguageData> languages = extractLanguages(normalizedText);
         List<ProjectExperienceData> projects = extractProjects(normalizedText);
 
-        data.setTechnicalSkills(technicalSkills);
+        data.setGeneralSkills(generalSkills);
         data.setLanguages(languages);
         data.setProjects(projects);
         data.setYearsOfExperience(extractYearsOfExperience(normalizedText));
@@ -46,8 +53,9 @@ public class MockAiCvExtractionClient implements AiCvExtractionClient {
 
     private CvExtractedData createEmptyData() {
         CvExtractedData data = new CvExtractedData();
-        data.setTechnicalSkills(new ArrayList<>());
+        data.setGeneralSkills(new ArrayList<>());
         data.setYearsOfExperience(0.0);
+        data.setWorkExperiences(new ArrayList<>());
         data.setProjects(new ArrayList<>());
         data.setLanguages(new ArrayList<>());
         data.setSoftSkills(new ArrayList<>());
@@ -56,7 +64,10 @@ public class MockAiCvExtractionClient implements AiCvExtractionClient {
         return data;
     }
 
-    private List<String> extractTechnicalSkills(String text) {
+    private List<String> extractGeneralSkills(String rawText) {
+        Matcher section = GENERAL_SKILL_SECTION.matcher(
+                rawText == null ? "" : rawText);
+        String text = section.find() ? normalizeText(section.group(1)) : "";
         Set<String> skills = new LinkedHashSet<>();
         addIfContainsWord(skills, text, "Java", "java");
         addIfContainsWord(skills, text, "SQL", "sql");
@@ -135,27 +146,55 @@ public class MockAiCvExtractionClient implements AiCvExtractionClient {
     private List<ProjectExperienceData> extractProjects(String text) {
         List<ProjectExperienceData> projects = new ArrayList<>();
         if (containsPhrase(text, "online reading website")) {
+            String projectText = projectEvidenceText(text,
+                    "online reading website", "automatic parking system");
             ProjectExperienceData project = new ProjectExperienceData();
             project.setName("Online Reading Website");
-            project.setDescription(
-                    "Developed a web application that allows users to read stories online.");
+            project.setDescription(projectText);
             project.setTechnologies(extractProjectTechnologies(
-                    text, "JSP", "Servlet", "SQL"));
-            project.setRole("Developer");
+                    projectText, "Java", "JavaScript", "Git", "JSP",
+                    "Servlet", "SQL"));
+            project.setResponsibilities(new ArrayList<>());
+            project.setRole(containsWord(projectText, "developer")
+                    ? "Developer" : null);
             projects.add(project);
         }
         if (containsPhrase(text, "automatic parking system")) {
+            String projectText = projectEvidenceText(text,
+                    "automatic parking system", "online reading website");
             ProjectExperienceData project = new ProjectExperienceData();
             project.setName("Automatic Parking System");
-            project.setDescription(
-                    "Developed a smart parking system using RFID, Arduino, ultrasonic sensor and servo motor.");
+            project.setDescription(projectText);
             project.setTechnologies(extractProjectTechnologies(
-                    text, "Arduino", "RFID", "Servo Motor",
+                    projectText, "Arduino", "RFID", "Servo Motor",
                     "Ultrasonic Sensor"));
-            project.setRole("Developer");
+            project.setResponsibilities(new ArrayList<>());
+            project.setRole(containsWord(projectText, "developer")
+                    ? "Developer" : null);
             projects.add(project);
         }
         return projects;
+    }
+
+    private String projectEvidenceText(String text, String projectMarker,
+            String otherProjectMarker) {
+        int start = text.indexOf(normalizeText(projectMarker));
+        if (start < 0) {
+            return "";
+        }
+        int end = text.length();
+        String[] boundaries = {
+            otherProjectMarker, "technical skills", "general skills",
+            "work experience", "professional experience", "education",
+            "languages", "certificates", "soft skills"
+        };
+        for (String boundary : boundaries) {
+            int candidate = text.indexOf(normalizeText(boundary), start + 1);
+            if (candidate > start && candidate < end) {
+                end = candidate;
+            }
+        }
+        return text.substring(start, end).trim();
     }
 
     private List<String> extractProjectTechnologies(
@@ -192,7 +231,7 @@ public class MockAiCvExtractionClient implements AiCvExtractionClient {
 
     private String buildSummary(CvExtractedData data) {
         List<String> details = new ArrayList<>();
-        List<String> skills = data.getTechnicalSkills();
+        List<String> skills = data.getGeneralSkills();
         if (skills.contains("Java") || skills.contains("JSP")
                 || skills.contains("Servlet") || skills.contains("SQL")) {
             details.add("Java web development skills");

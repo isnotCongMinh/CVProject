@@ -101,10 +101,10 @@ protected void doPost(HttpServletRequest request, HttpServletResponse response)
             );
         }
 
-    notifyCandidateOfStatus(request, apply, NotificationType.CV_REJECTED, "CV bi tu choi",
+    notifyCandidateOfStatus(request, apply, NotificationType.CV_REJECTED, "CV bị từ chối",
             reason == null || reason.isBlank()
-                    ? "Ho so ung tuyen cua ban chua phu hop."
-                    : "Ho so ung tuyen cua ban chua phu hop. Ly do: " + reason);
+                    ? "Hồ sơ ứng tuyển của bạn chưa phù hợp."
+                    : "Hồ sơ ứng tuyển của bạn chưa phù hợp. Lý do: " + reason);
 
     response.sendRedirect(request.getContextPath() + "/recruiter/job-applications?jobId=" + jobId);
 }

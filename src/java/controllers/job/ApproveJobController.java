@@ -103,8 +103,8 @@ public class ApproveJobController extends HttpServlet {
                     recruiter.getUserId(),
                     admin == null ? null : admin.getUserId(),
                     NotificationType.JOB_APPROVED,
-                    "Tin tuyen dung da duoc duyet",
-                    "Tin \"" + job.getTitle() + "\" da duoc admin phe duyet.",
+                    "Tin tuyển dụng đã được duyệt",
+                    "Tin \"" + job.getTitle() + "\" đã được admin phê duyệt.",
                     NotificationRoutes.recruiterJobDetail(jobId)
             );
 

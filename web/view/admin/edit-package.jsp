@@ -77,17 +77,7 @@
                                   method="post">
                                 <input type="hidden"
                                        name="packageId"
-                                       value="${AIPackage.packageId}">
-
-                                <c:if test="${not empty error}">
-
-                                    <div class="alert alert-danger">
-
-                                        ${error}
-
-                                    </div>
-
-                                </c:if>
+                                       value="${formSubmitted ? packageIdValue : AIPackage.packageId}">
 
                                 <!-- NAME -->
 
@@ -127,11 +117,18 @@
 
                                     <input type="number"
                                            name="price"
-                                           min="0"
-                                           class="form-control"
+                                           min="10000"
+                                           max="10000000"
+                                           class="form-control ${not empty priceError ? 'is-invalid' : ''}"
                                            placeholder="Ví dụ: 199000"
-                                           value="${AIPackage.price}"
+                                           value="${formSubmitted ? priceValue : AIPackage.price}"
                                            required>
+
+                                    <c:if test="${not empty priceError}">
+                                        <div class="invalid-feedback">
+                                            ${priceError}
+                                        </div>
+                                    </c:if>
 
                                 </div>
 
@@ -149,10 +146,17 @@
                                     <input type="number"
                                            name="durationMonths"
                                            min="1"
-                                           class="form-control"
+                                           step="1"
+                                           class="form-control ${not empty durationError ? 'is-invalid' : ''}"
                                            placeholder="Ví dụ: 1, 3, 6, 12"
-                                           value="${AIPackage.durationMonths}"
+                                           value="${formSubmitted ? durationValue : AIPackage.durationMonths}"
                                            required>
+
+                                    <c:if test="${not empty durationError}">
+                                        <div class="invalid-feedback">
+                                            ${durationError}
+                                        </div>
+                                    </c:if>
 
                                 </div>
 
@@ -168,10 +172,16 @@
 
                                     <input type="text"
                                            name="name"
-                                           class="form-control"
+                                           class="form-control ${not empty nameError ? 'is-invalid' : ''}"
                                            placeholder="Nhập mức gói..."
-                                           value="${AIPackage.name}"
+                                           value="${formSubmitted ? nameValue : AIPackage.name}"
                                            required>
+
+                                    <c:if test="${not empty nameError}">
+                                        <div class="invalid-feedback">
+                                            ${nameError}
+                                        </div>
+                                    </c:if>
 
                                 </div>
 
@@ -189,10 +199,7 @@
                                         name="description"
                                         rows="5"
                                         class="form-control"
-
-                                        placeholder="Mô tả quyền lợi của gói...">
-                                        ${AIPackage.description}
-                                    </textarea>
+                                        placeholder="Mô tả quyền lợi của gói...">${formSubmitted ? descriptionValue : AIPackage.description}</textarea>
 
                                 </div>
 
@@ -210,14 +217,18 @@
                                             class="form-select">
 
                                         <option value="active"
-                                                ${AIPackage.status == 'ACTIVE' ? 'selected' : ''}>
+                                                ${(formSubmitted && statusValue == 'active')
+                                                    || (!formSubmitted && AIPackage.status == 'ACTIVE')
+                                                    ? 'selected' : ''}>
 
                                             Active
 
                                         </option>
 
                                         <option value="inactive"
-                                                ${AIPackage.status == 'INACTIVE' ? 'selected' : ''}>
+                                                ${(formSubmitted && statusValue == 'inactive')
+                                                    || (!formSubmitted && AIPackage.status == 'INACTIVE')
+                                                    ? 'selected' : ''}>
 
                                             Inactive
 

@@ -58,7 +58,7 @@
                             <!-- Tiêu đề -->
                             <div class="mb-4">
                                 <label class="form-label-custom">
-                                    <i class="bi bi-type-h1"></i>
+                                    <i class="bi bi-card-heading"></i>
                                     Tiêu đề <span class="required">*</span>
                                 </label>
                                 <input type="text"

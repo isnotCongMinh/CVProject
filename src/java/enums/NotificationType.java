@@ -4,8 +4,6 @@ public enum NotificationType {
     BLOG_APPROVED,
     BLOG_REJECTED,
     BLOG_DELETED,
-    BLOG_UPDATED,
-    BLOG_UPDATED_BY_ADMIN,
     BLOG_COMMENT,
     BLOG_COMMENT_ADMIN,
     JOB_APPLIED,

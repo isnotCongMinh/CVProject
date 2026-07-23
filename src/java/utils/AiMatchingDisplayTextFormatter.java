@@ -101,9 +101,8 @@ public final class AiMatchingDisplayTextFormatter {
         text = text.replace(
                 "Chưa ghi nhận điểm yếu đáng kể theo các tiêu chí rule-based.",
                 "Không có điểm yếu đáng chú ý.");
-        text = appendUnqualifiedProjectAssessments(text, result);
-        return WeaknessConsistencyPolicy.enforce(
-                result, normalizeCommon(text));
+        return blankToDefault(normalizeCommon(text),
+                WeaknessConsistencyPolicy.NO_NOTABLE_WEAKNESS);
     }
 
     public static List<String> formatStrengthItems(CvMatchResult result) {
@@ -221,59 +220,12 @@ public final class AiMatchingDisplayTextFormatter {
             if (!isProjectEvidence(item)) {
                 strengths.add(item);
             } else if (isQualifiedProjectStrength(item, result)) {
-                strengths.add(projectSubject(item)
+                strengths.add(isSkillBasedProjectEvidence(item)
+                        ? item : projectSubject(item)
                         + " cung cấp bằng chứng thực hành liên quan trực tiếp đến yêu cầu kỹ thuật của tin tuyển dụng.");
             }
         }
         return String.join("\n", strengths);
-    }
-
-    private static String appendUnqualifiedProjectAssessments(String value,
-            CvMatchResult result) {
-        List<String> weaknesses = splitDisplayItems(value);
-        List<String> projectEvidence = projectEvidenceItems(result);
-        if (result == null || !result.isProjectActive()) {
-            return String.join("\n", weaknesses);
-        }
-        List<String> missingTechnical = extractTechnicalMissingSkills(result);
-        if (!projectEvidence.isEmpty()) {
-            weaknesses.removeIf(
-                    AiMatchingDisplayTextFormatter::isGenericProjectWeakness);
-        }
-        for (String evidence : projectEvidence) {
-            if (isQualifiedProjectStrength(evidence, result)) {
-                continue;
-            }
-            if (weaknesses.size() == 1
-                    && "Không có điểm yếu đáng chú ý."
-                            .equals(weaknesses.get(0))) {
-                weaknesses.clear();
-            }
-            String assessment = buildRecruiterProjectAssessment(
-                    evidence, missingTechnical);
-            if (!weaknesses.contains(assessment)) {
-                weaknesses.add(assessment);
-            }
-        }
-        return String.join("\n", weaknesses);
-    }
-
-    private static boolean isGenericProjectWeakness(String value) {
-        String normalized = value.toLowerCase(Locale.ROOT);
-        return normalized.contains("các project trong cv")
-                && normalized.contains("chưa thể hiện rõ");
-    }
-
-    private static List<String> projectEvidenceItems(CvMatchResult result) {
-        List<String> projectItems = new ArrayList<>();
-        String strengths = normalizeCommon(result == null
-                ? null : result.getStrengths());
-        for (String item : splitDisplayItems(strengths)) {
-            if (isProjectEvidence(item)) {
-                projectItems.add(item);
-            }
-        }
-        return projectItems;
     }
 
     private static boolean isProjectEvidence(String value) {
@@ -287,9 +239,14 @@ public final class AiMatchingDisplayTextFormatter {
         if (result == null || !result.isProjectActive()) {
             return false;
         }
+        if (isSkillBasedProjectEvidence(evidence)) {
+            return true;
+        }
         double projectRatio = result.getProjectRawMatchRatio();
-        if (projectRatio < DIRECT_PROJECT_STRENGTH_RATIO
-                || !hasDirectProjectEvidence(evidence)) {
+        if (projectRatio < DIRECT_PROJECT_STRENGTH_RATIO) {
+            return false;
+        }
+        if (!hasDirectProjectEvidence(evidence)) {
             return false;
         }
         return !(isHardwareProject(evidence)
@@ -310,31 +267,22 @@ public final class AiMatchingDisplayTextFormatter {
                 "phát triển frontend");
     }
 
+    private static boolean isSkillBasedProjectEvidence(String evidence) {
+        String normalized = trimToNull(evidence);
+        if (normalized == null) {
+            return false;
+        }
+        normalized = normalized.toLowerCase(Locale.ROOT);
+        return normalized.contains("chứng minh trực tiếp các kỹ năng")
+                || normalized.contains(
+                        "cung cấp bằng chứng liên quan một phần");
+    }
+
     private static boolean isHardwareProject(String evidence) {
         String normalized = evidence.toLowerCase(Locale.ROOT);
         return containsAny(normalized, "rfid", "arduino", "ultra sonic",
                 "ultrasonic", "servo", "iot", "cảm biến", "sensor",
                 "embedded", "esp32", "raspberry", "phần cứng");
-    }
-
-    private static String buildRecruiterProjectAssessment(String evidence,
-            List<String> missingTechnical) {
-        String subject = projectSubject(evidence);
-        String missingEvidence = missingRequirementEvidence(missingTechnical);
-        if (isHardwareProject(evidence)) {
-            return subject
-                    + " thể hiện kinh nghiệm triển khai một sản phẩm kỹ thuật và tích hợp phần cứng, nhưng chưa thể hiện rõ "
-                    + missingEvidence
-                    + " theo yêu cầu của tin tuyển dụng.";
-        }
-        if (!missingTechnical.isEmpty()) {
-            return subject
-                    + " thể hiện kinh nghiệm triển khai một sản phẩm kỹ thuật, nhưng chưa thể hiện rõ "
-                    + missingEvidence
-                    + " theo yêu cầu của tin tuyển dụng.";
-        }
-        return subject
-                + " thể hiện kinh nghiệm triển khai một sản phẩm kỹ thuật, nhưng chưa có đủ bằng chứng để xác định đây là điểm mạnh liên quan trực tiếp đến tin tuyển dụng.";
     }
 
     private static String projectSubject(String evidence) {
@@ -391,24 +339,6 @@ public final class AiMatchingDisplayTextFormatter {
             }
         }
         return false;
-    }
-
-    private static String missingRequirementEvidence(List<String> skills) {
-        if (skills.isEmpty()) {
-            return "kinh nghiệm trực tiếp với yêu cầu kỹ thuật của vị trí";
-        }
-        String skillText = joinVietnamese(skills);
-        return hasFrontendRequirement(skills)
-                ? "kinh nghiệm Frontend hoặc " + skillText
-                : "kinh nghiệm trực tiếp với " + skillText;
-    }
-
-    private static String joinVietnamese(List<String> values) {
-        if (values.size() == 1) {
-            return values.get(0);
-        }
-        return String.join(", ", values.subList(0, values.size() - 1))
-                + " và " + values.get(values.size() - 1);
     }
 
     private static boolean containsAny(String value, String... tokens) {

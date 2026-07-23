@@ -137,8 +137,8 @@ public class CandidateViewListWishlist extends HttpServlet {
                     user.getUserId(),
                     null,
                     NotificationType.JOB_SAVED_EXPIRED,
-                    "Tin da luu khong con kha dung",
-                    "Tin \"" + job.getTitle() + "\" trong wishlist da het han hoac bi xoa.",
+                    "Tin đã lưu không còn khả dụng",
+                    "Tin \"" + job.getTitle() + "\" trong danh sách yêu thích đã hết hạn hoặc bị xóa.",
                     actionUrl
             );
         }

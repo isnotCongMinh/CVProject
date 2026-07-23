@@ -35,6 +35,7 @@ import model.LanguageData;
 import model.ProjectExperienceData;
 import model.RelatedSkillMatch;
 import model.Skill;
+import model.WorkExperienceData;
 import model.cv.Cv;
 import model.cvapply.CertificateApply;
 import model.cvapply.CvApply;
@@ -57,7 +58,6 @@ public class CvMatchingService {
     // Effective component weights always come from DynamicScoringWeightResolver.
     private static final double TECHNICAL_RAW_SCORE_SCALE = 45.0;
     private static final double EXPERIENCE_RAW_SCORE_SCALE = 15.0;
-    private static final double PROJECT_RAW_SCORE_SCALE = 15.0;
     private static final double EDUCATION_RAW_SCORE_SCALE = 10.0;
     private static final double LANGUAGE_RAW_SCORE_SCALE = 15.0;
 
@@ -81,42 +81,6 @@ public class CvMatchingService {
         "stakeholder management", "requirement gathering",
         "requirements analysis", "project planning", "team leadership"
     };
-
-    private static final String[] COMMON_TECHNOLOGY_NAMES = {
-        "Java", "SQL", "MySQL", "SQL Server", "HTML", "CSS", "Bootstrap",
-        "JavaScript", "JSP", "Servlet", "Spring Boot", "REST API",
-        "Docker", "Git", "Android", "Flutter", "Dart", "Firebase",
-        "React", "Node.js", "Python", "C/C++", "Arduino", "RFID",
-        "Servo Motor", "Ultrasonic Sensor"
-    };
-
-    private static final String[] MOBILE_TITLE_PHRASES = {
-        "mobile developer", "mobile engineer",
-        "android developer", "android engineer",
-        "flutter developer", "flutter engineer",
-        "ios developer", "ios engineer",
-        "react native developer", "react native engineer"
-    };
-
-    private static final String[] MOBILE_BODY_PHRASES = {
-        "mobile app development", "mobile application development",
-        "develop mobile applications", "develop mobile apps",
-        "android application", "android app development",
-        "ios application", "ios app development",
-        "flutter application", "flutter app development",
-        "react native application", "react native app development",
-        "phat trien ung dung mobile", "phat trien ung dung di dong"
-    };
-
-    private static final Set<String> MOBILE_SPECIFIC_SKILLS = Set.of(
-            "android", "flutter", "dart", "firebase", "react native",
-            "ios", "swift");
-    private static final Set<String> BACKEND_SPECIFIC_SKILLS = Set.of(
-            "spring boot", "rest api", "restful api", "docker", "mysql",
-            "sql", "node js", "asp.net");
-    private static final Set<String> WEB_SPECIFIC_SKILLS = Set.of(
-            "html", "css", "javascript", "angular", "react",
-            "bootstrap", "jsp", "servlet");
 
     private final JobDAO jobDAO;
     private final SkillDAO skillDAO;
@@ -219,7 +183,7 @@ public class CvMatchingService {
             throw new IllegalArgumentException(
                     "Dữ liệu CV hoặc tin tuyển dụng không hợp lệ.");
         }
-        validateExtractedDataForScoring(extractedData);
+//        validateExtractedDataForScoring(extractedData);
         ScoringInput scoringInput = convertExtractedDataToScoringInput(
                 cvApply.getCvId(), extractedData);
         CvMatchResult result = calculateRuleBased(job, cvApply, jobSkills,
@@ -245,6 +209,18 @@ public class CvMatchingService {
             List<model.cv.Project> projects,
             List<model.cv.Education> educations,
             List<model.cv.Certificate> certificates) {
+        return matchSystemCv(job, cv, jobSkills, cvSkills, experiences,
+                projects, educations, certificates,
+                new GeminiSkillRelationClient());
+    }
+
+    static CvMatchResult matchSystemCv(Job job, Cv cv,
+            List<Skill> jobSkills, List<Skill> cvSkills,
+            List<model.cv.WorkExperience> experiences,
+            List<model.cv.Project> projects,
+            List<model.cv.Education> educations,
+            List<model.cv.Certificate> certificates,
+            SemanticSkillRelationClient semanticSkillRelationClient) {
         if (job == null || job.getJobId() == null
                 || job.getJobId().isBlank() || cv == null
                 || cv.getCvId() == null || cv.getCvId().isBlank()) {
@@ -265,7 +241,7 @@ public class CvMatchingService {
                 convertSystemProjects(projects),
                 convertSystemEducations(educations),
                 convertSystemCertificates(certificates),
-                new GeminiSkillRelationClient());
+                semanticSkillRelationClient);
     }
 
     private static List<WorkExperienceApply> convertSystemExperiences(
@@ -397,7 +373,6 @@ public class CvMatchingService {
                                 MatchingCriterion.TECHNICAL)),
                         requiredSkillGroups.technicalSkills,
                         candidateSkillGroups.technicalSkills,
-                        safeProjects, safeExperiences,
                         semanticSkillRelationClient)
                 : new SkillMatch(0.0, new ArrayList<>(),
                         new ArrayList<>(), new ArrayList<>());
@@ -418,6 +393,20 @@ public class CvMatchingService {
             languageMatch = language.skillMatch;
         }
 
+        boolean projectActive = Boolean.TRUE.equals(
+                activeCriteria.get(MatchingCriterion.PROJECT));
+        ProjectSkillMatchingEngine.Evaluation projectSkillMatch
+                = projectActive
+                        ? ProjectSkillMatchingEngine.evaluate(
+                                cvApply == null ? null : cvApply.getCvId(),
+                                Boolean.TRUE.equals(importantCriteria.get(
+                                        MatchingCriterion.PROJECT)),
+                                skillNames(safeJobSkills),
+                                buildSemanticProjectEvidence(safeProjects),
+                                semanticSkillRelationClient)
+                        : ProjectSkillMatchingEngine.empty(
+                                skillNames(safeJobSkills));
+
         double requiredYears = parseRequiredExperienceYears(
                 job == null || job.getExperience() == null
                         ? null : job.getExperience().name());
@@ -428,12 +417,6 @@ public class CvMatchingService {
                 jobText, requiredSkillGroups.technicalSkills,
                 safeExperiences);
         double experienceBaseScore = yearScore * experienceRelevance;
-
-        double projectRelevance = calculateProjectRelevance(
-                jobText, requiredSkillGroups.technicalSkills,
-                safeProjects);
-        double projectBaseScore = calculateProjectBaseScore(safeProjects)
-                * projectRelevance;
 
         double educationBaseScore = calculateEducationScore(safeEducations);
 
@@ -454,10 +437,7 @@ public class CvMatchingService {
                         criterionWeights.get(MatchingCriterion.EXPERIENCE)));
         criterionScores.put(MatchingCriterion.PROJECT,
                 buildCriterionScore(MatchingCriterion.PROJECT,
-                        ratioForActive(activeCriteria,
-                                MatchingCriterion.PROJECT,
-                                projectBaseScore,
-                                PROJECT_RAW_SCORE_SCALE),
+                        projectSkillMatch.getRawRatio(),
                         criterionWeights.get(MatchingCriterion.PROJECT)));
         criterionScores.put(MatchingCriterion.EDUCATION,
                 buildCriterionScore(MatchingCriterion.EDUCATION,
@@ -506,6 +486,22 @@ public class CvMatchingService {
                 technicalDiagnostic == null ? 0.0
                         : technicalDiagnostic.getEffectiveWeight(),
                 result.getSkillScore());
+        CriterionScore projectDiagnostic = criterionScores.get(
+                MatchingCriterion.PROJECT);
+        SemanticMatchingDiagnostics.log(LOGGER,
+                "cvApplyId={0}, projectRawRatio={1}, "
+                + "projectEffectiveWeight={2}, projectFinalScore={3}, "
+                + "projectExact={4}, projectAlias={5}, projectRelated={6}, "
+                + "projectUnmatched={7}",
+                cvApply == null ? "UNKNOWN" : cvApply.getCvId(),
+                projectDiagnostic == null ? 0.0
+                        : projectDiagnostic.getRawMatchRatio(),
+                projectDiagnostic == null ? 0.0
+                        : projectDiagnostic.getEffectiveWeight(),
+                result.getProjectScore(), projectSkillMatch.getExactSkills(),
+                projectSkillMatch.getAliasSkills(),
+                projectSkillMatch.getRelatedSkills(),
+                projectSkillMatch.getUnmatchedSkills());
         result.setMatchedSkills(buildMatchedSkillText(
                 skillMatch, language.skillMatch));
         result.setMissingSkills(buildMissingSkillText(
@@ -515,24 +511,24 @@ public class CvMatchingService {
                 requiredSkillGroups.technicalSkills,
                 candidateSkillGroups.technicalSkills,
                 skillMatch, language.skillMatch,
-                experienceRelevance, safeExperiences, safeProjects,
-                projectRelevance, safeEducations, educationBaseScore,
+                experienceRelevance, safeExperiences, projectSkillMatch,
+                safeEducations, educationBaseScore,
                 activeCriteria));
         String generatedWeaknesses = buildWeaknesses(job,
                 requiredSkillGroups.technicalSkills,
-                requiredSkillGroups.languageSkills,
-                skillMatch, requiredYears, cvYears, experienceRelevance,
-                safeExperiences, safeProjects, projectRelevance,
-                safeEducations, educationBaseScore, language, jobText,
-                activeCriteria);
+                 requiredSkillGroups.languageSkills,
+                 skillMatch, requiredYears, cvYears, experienceRelevance,
+                 safeExperiences, projectSkillMatch,
+                 safeEducations, educationBaseScore, language, jobText,
+                 activeCriteria);
         result.setWeaknesses(WeaknessConsistencyPolicy.enforce(
                 result, generatedWeaknesses));
         result.setAiSummary(buildSummary(totalScore, job,
                 requiredSkillGroups.technicalSkills,
-                candidateSkillGroups.technicalSkills,
-                skillMatch, language.skillMatch, safeExperiences,
-                safeProjects, safeEducations, experienceRelevance,
-                projectRelevance, language, activeCriteria));
+                 candidateSkillGroups.technicalSkills,
+                 skillMatch, language.skillMatch, safeExperiences,
+                 safeEducations, experienceRelevance, projectSkillMatch,
+                 language, activeCriteria));
         result.setRecommendation(buildRecommendation(totalScore, language));
         result.setStatus("SUCCESS");
         result.setErrorMessage(null);
@@ -586,11 +582,12 @@ public class CvMatchingService {
                 ? new CvExtractedData() : extractedData;
         ScoringInput input = new ScoringInput();
         input.cvSkills.addAll(convertTechnicalSkills(
-                safeData.getTechnicalSkills()));
+                safeData.getGeneralSkills()));
         input.cvSkills.addAll(convertLanguageSkills(safeData.getLanguages()));
         input.experiences.addAll(convertExperience(
                 cvApplyId, safeData.getYearsOfExperience(),
-                safeData.getTechnicalSkills(), safeData.getSummary()));
+                safeData.getWorkExperiences(), safeData.getGeneralSkills(),
+                safeData.getSummary()));
         input.educations.addAll(convertEducation(
                 cvApplyId, safeData.getEducationLevel(),
                 safeData.getEducationMajor()));
@@ -599,23 +596,23 @@ public class CvMatchingService {
         return input;
     }
 
-    private static void validateExtractedDataForScoring(
-            CvExtractedData extractedData) {
-        if (extractedData == null) {
-            throw new IllegalArgumentException(
-                    "Gemini did not return enough CV data for scoring.");
-        }
-        if (hasAnyText(extractedData.getTechnicalSkills())
-                || hasPositiveExperience(extractedData.getYearsOfExperience())
-                || hasAnyProjectEvidence(extractedData.getProjects())
-                || trimToNull(extractedData.getEducationLevel()) != null
-                || trimToNull(extractedData.getEducationMajor()) != null
-                || hasAnyLanguageEvidence(extractedData.getLanguages())) {
-            return;
-        }
-        throw new IllegalArgumentException(
-                "Gemini did not return enough CV data for scoring.");
-    }
+//    private static void validateExtractedDataForScoring(
+//            CvExtractedData extractedData) {
+//        if (extractedData == null) {
+//            throw new IllegalArgumentException(
+//                    "Gemini did not return enough CV data for scoring.");
+//        }
+//        if (hasAnyText(extractedData.getGeneralSkills())
+//                || hasPositiveExperience(extractedData.getYearsOfExperience())
+//                || hasAnyProjectEvidence(extractedData.getProjects())
+//                || trimToNull(extractedData.getEducationLevel()) != null
+//                || trimToNull(extractedData.getEducationMajor()) != null
+//                || hasAnyLanguageEvidence(extractedData.getLanguages())) {
+//            return;
+//        }
+//        throw new IllegalArgumentException(
+//                "Gemini did not return enough CV data for scoring.");
+//    }
 
     private static boolean hasPositiveExperience(Double yearsOfExperience) {
         return yearsOfExperience != null && yearsOfExperience > 0.0;
@@ -639,7 +636,8 @@ public class CvMatchingService {
             if (trimToNull(project.getName()) != null
                     || trimToNull(project.getDescription()) != null
                     || trimToNull(project.getRole()) != null
-                    || hasAnyText(project.getTechnologies())) {
+                    || hasAnyText(project.getTechnologies())
+                    || hasAnyText(project.getResponsibilities())) {
                 return true;
             }
         }
@@ -725,25 +723,61 @@ public class CvMatchingService {
 
     private static List<WorkExperienceApply> convertExperience(
             String cvApplyId, Double yearsOfExperience,
-            List<String> technicalSkills, String summary) {
+            List<WorkExperienceData> workExperiences,
+            List<String> legacyGeneralSkills, String legacySummary) {
         List<WorkExperienceApply> experiences = new ArrayList<>();
-        if (yearsOfExperience == null || yearsOfExperience <= 0.0) {
+        List<WorkExperienceData> evidence = safeList(workExperiences);
+        boolean hasYears = yearsOfExperience != null
+                && yearsOfExperience > 0.0;
+        if (!hasYears && evidence.isEmpty()) {
             return experiences;
         }
 
+        if (evidence.isEmpty()) {
+            WorkExperienceApply experience = new WorkExperienceApply();
+            experience.setCvId(cvApplyId);
+            applyExtractedExperienceDuration(experience, yearsOfExperience);
+            experience.setCompanyName("AI extracted experience");
+            experience.setPosition("AI extracted role");
+            // Backward-compatible fallback for extraction payloads produced
+            // before workExperiences became a separate source.
+            experience.setDescription(joinText(legacySummary,
+                    joinValues(legacyGeneralSkills)));
+            experiences.add(experience);
+            return experiences;
+        }
+
+        boolean durationAssigned = false;
+        for (WorkExperienceData item : evidence) {
+            if (item == null) {
+                continue;
+            }
+            WorkExperienceApply experience = new WorkExperienceApply();
+            experience.setCvId(cvApplyId);
+            if (hasYears && !durationAssigned) {
+                applyExtractedExperienceDuration(experience,
+                        yearsOfExperience);
+                durationAssigned = true;
+            }
+            experience.setCompanyName(item.getCompanyName());
+            experience.setPosition(item.getPosition());
+            experience.setDescription(joinText(item.getDescription(),
+                    joinValues(item.getResponsibilities())));
+            experiences.add(experience);
+        }
+        return experiences;
+    }
+
+    private static void applyExtractedExperienceDuration(
+            WorkExperienceApply experience, Double yearsOfExperience) {
+        if (experience == null || yearsOfExperience == null
+                || yearsOfExperience <= 0.0) {
+            return;
+        }
         long days = Math.max(1L, Math.round(yearsOfExperience * 365.25));
         LocalDateTime end = LocalDate.now().atStartOfDay();
-        WorkExperienceApply experience = new WorkExperienceApply();
-        experience.setCvId(cvApplyId);
         experience.setDateEnd(end);
         experience.setDateStart(end.minusDays(days));
-        experience.setCompanyName("AI extracted experience");
-        experience.setPosition("AI extracted role");
-        experience.setDescription(joinText(
-                summary,
-                joinValues(technicalSkills)));
-        experiences.add(experience);
-        return experiences;
     }
 
     private static List<EducationApply> convertEducation(String cvApplyId,
@@ -777,7 +811,8 @@ public class CvMatchingService {
             projectApply.setPosition(project.getRole());
             projectApply.setDescription(joinText(
                     project.getDescription(),
-                    joinValues(project.getTechnologies())));
+                    joinValues(project.getTechnologies()),
+                    joinValues(project.getResponsibilities())));
             projectApplies.add(projectApply);
         }
         return projectApplies;
@@ -798,7 +833,9 @@ public class CvMatchingService {
         return builder.toString();
     }
 
-    // Technical skills are scored only from category_type=TECHNICAL.
+    // Technical skills are scored only from declared GENERAL_SKILL evidence
+    // with category_type=TECHNICAL. Project and responsibility evidence are
+    // intentionally excluded from this criterion.
     // If the job has no technical requirements, the criterion is treated as
     // not applicable and receives full technical-skill points to avoid
     // divide-by-zero.
@@ -806,16 +843,13 @@ public class CvMatchingService {
             String cvApplyId, boolean requiredSkillsImportant,
             List<Skill> technicalRequiredSkills,
             List<Skill> technicalCandidateSkills,
-            List<ProjectApply> projects,
-            List<WorkExperienceApply> experiences,
             SemanticSkillRelationClient semanticSkillRelationClient) {
         TechnicalSkillMatchingEngine.Evaluation evaluation
                 = TechnicalSkillMatchingEngine.evaluate(
                         cvApplyId, requiredSkillsImportant,
                         skillNames(technicalRequiredSkills),
                         skillNames(technicalCandidateSkills),
-                        buildSemanticProjectEvidence(projects),
-                        buildSemanticResponsibilityEvidence(experiences),
+                        new ArrayList<>(), new ArrayList<>(),
                         TECHNICAL_RAW_SCORE_SCALE,
                         semanticSkillRelationClient);
         return new SkillMatch(evaluation.getScore(),
@@ -839,24 +873,10 @@ public class CvMatchingService {
             if (role != null) {
                 descriptions.add("Role: " + role);
             }
-            if (!descriptions.isEmpty()) {
+            String projectName = trimToNull(project.getProjectName());
+            if (projectName != null || !descriptions.isEmpty()) {
                 evidence.add(new SkillProjectEvidence(
-                        trimToNull(project.getProjectName()), descriptions));
-            }
-        }
-        return evidence;
-    }
-
-    private static List<String> buildSemanticResponsibilityEvidence(
-            List<WorkExperienceApply> experiences) {
-        List<String> evidence = new ArrayList<>();
-        for (WorkExperienceApply experience : safeList(experiences)) {
-            if (experience == null) {
-                continue;
-            }
-            String description = trimToNull(experience.getDescription());
-            if (description != null) {
-                evidence.add(description);
+                        projectName, descriptions));
             }
         }
         return evidence;
@@ -1195,72 +1215,6 @@ public class CvMatchingService {
     }
 
     /**
-     * Tính điểm nền cho phần dự án của CV.
-     * Hàm cho điểm theo số lượng dự án, với một dự án nhận một phần điểm và
-     * từ hai dự án trở lên nhận điểm nền tối đa.
-     *
-     * @param projects danh sách dự án trong CV.
-     * @return điểm nền của tiêu chí dự án trước khi xét độ liên quan.
-     */
-    private static double calculateProjectBaseScore(
-            List<ProjectApply> projects) {
-        if (projects.isEmpty()) {
-            return 0.0;
-        }
-        return projects.size() == 1
-                ? PROJECT_RAW_SCORE_SCALE / 2.0
-                : PROJECT_RAW_SCORE_SCALE;
-    }
-
-    /**
-     * Đánh giá độ liên quan của các dự án trong CV với tin tuyển dụng.
-     * Hàm so sánh nội dung dự án với JD, kỹ năng yêu cầu và các dấu hiệu vai
-     * trò điều phối như BrSE, Project Leader hoặc Business Analysis.
-     *
-     * @param jobText nội dung job đã chuẩn hóa.
-     * @param jobSkills danh sách kỹ năng yêu cầu của job.
-     * @param projects danh sách dự án trong CV.
-     * @return hệ số liên quan dùng để nhân với điểm nền dự án.
-     */
-    private static double calculateProjectRelevance(String jobText,
-            List<Skill> jobSkills, List<ProjectApply> projects) {
-        if (projects.isEmpty()) {
-            return 0.0;
-        }
-
-        String projectText = buildProjectText(projects);
-        boolean coordinationJob = containsAny(
-                jobText, COORDINATION_JOB_KEYWORDS);
-        if (coordinationJob) {
-            int coordinationEvidence = countMatches(
-                    projectText, COORDINATION_EVIDENCE_KEYWORDS);
-            if (coordinationEvidence >= 2) {
-                return 1.0;
-            }
-            if (coordinationEvidence == 1) {
-                return 0.80;
-            }
-            if (containsAny(projectText, SOFTWARE_KEYWORDS)) {
-                return 0.35;
-            }
-            return 0.20;
-        }
-
-        int skillOverlap = countSkillEvidence(jobSkills, projectText);
-        if (skillOverlap >= 2) {
-            return 0.95;
-        }
-        if (skillOverlap == 1) {
-            return 0.80;
-        }
-        if (containsAny(jobText, SOFTWARE_KEYWORDS)
-                && containsAny(projectText, SOFTWARE_KEYWORDS)) {
-            return 0.65;
-        }
-        return 0.20;
-    }
-
-    /**
      * Tính điểm học vấn của ứng viên.
      * Hàm kiểm tra ngành học, trường và mô tả học vấn để nhận diện nền tảng
      * IT/software phù hợp với nghiệp vụ tuyển dụng công nghệ.
@@ -1410,8 +1364,7 @@ public class CvMatchingService {
      * @param skillMatch kết quả so khớp kỹ năng.
      * @param experienceRelevance hệ số liên quan của kinh nghiệm.
      * @param experiences danh sách kinh nghiệm làm việc trong CV.
-     * @param projects danh sách dự án trong CV.
-     * @param projectRelevance hệ số liên quan của dự án.
+     * @param projectSkillMatch kết quả kỹ năng được chứng minh trong Project.
      * @param educationScore điểm học vấn đã tính.
      * @return chuỗi mô tả các điểm mạnh của ứng viên.
      */
@@ -1422,16 +1375,11 @@ public class CvMatchingService {
             SkillMatch languageMatch,
             double experienceRelevance,
             List<WorkExperienceApply> experiences,
-            List<ProjectApply> projects,
-            double projectRelevance,
+            ProjectSkillMatchingEngine.Evaluation projectSkillMatch,
             List<EducationApply> educations,
             double educationScore,
             Map<MatchingCriterion, Boolean> activeCriteria) {
         List<String> strengths = new ArrayList<>();
-        List<String> requiredTechnical = skillNames(requiredTechnicalSkills);
-        List<String> candidateTechnical = skillNames(candidateTechnicalSkills);
-        List<String> matchedTechnical = safeList(skillMatch.matched);
-        JobProfile profile = buildJobProfile(job, requiredTechnical);
 
         boolean projectActive = Boolean.TRUE.equals(
                 activeCriteria.get(MatchingCriterion.PROJECT));
@@ -1439,23 +1387,10 @@ public class CvMatchingService {
                 activeCriteria.get(MatchingCriterion.EDUCATION));
         boolean experienceActive = Boolean.TRUE.equals(
                 activeCriteria.get(MatchingCriterion.EXPERIENCE));
-        ProjectEvidence projectEvidence = projectActive
-                ? findBestProjectEvidence(projects, matchedTechnical,
-                        candidateTechnical, requiredTechnical, profile)
-                : null;
-        if (projectEvidence != null) {
-            strengths.add(buildProjectStrength(projectEvidence, profile,
-                    projectRelevance));
-        }
-        if (projectActive && profile.mobileJob) {
-            ProjectEvidence iotProject = findFirstProjectByDomain(projects,
-                    ProjectDomain.IOT, candidateTechnical);
-            if (iotProject != null
-                    && (projectEvidence == null
-                    || !iotProject.name.equals(projectEvidence.name))) {
-                strengths.add("Project " + iotProject.name
-                        + " thể hiện khả năng thực hành kỹ thuật và triển khai logic hệ thống thực tế.");
-            }
+        String projectStrength = projectActive
+                ? buildProjectSkillStrength(projectSkillMatch) : null;
+        if (projectStrength != null) {
+            strengths.add(projectStrength);
         }
 
         EducationEvidence educationEvidence = firstEducationEvidence(
@@ -1486,8 +1421,7 @@ public class CvMatchingService {
      * @param requiredYears số năm kinh nghiệm job yêu cầu.
      * @param cvYears số năm kinh nghiệm tính được từ CV.
      * @param experienceRelevance hệ số liên quan của kinh nghiệm.
-     * @param projects danh sách dự án trong CV.
-     * @param projectRelevance hệ số liên quan của dự án.
+     * @param projectSkillMatch kết quả kỹ năng được chứng minh trong Project.
      * @param educations danh sách học vấn trong CV.
      * @param educationScore điểm học vấn đã tính.
      * @param language kết quả đánh giá ngoại ngữ.
@@ -1501,13 +1435,11 @@ public class CvMatchingService {
             double requiredYears, double cvYears,
             double experienceRelevance,
             List<WorkExperienceApply> experiences,
-            List<ProjectApply> projects, double projectRelevance,
+            ProjectSkillMatchingEngine.Evaluation projectSkillMatch,
             List<EducationApply> educations, double educationScore,
             LanguageAssessment language, String jobText,
             Map<MatchingCriterion, Boolean> activeCriteria) {
         List<String> weaknesses = new ArrayList<>();
-        List<String> requiredTechnical = skillNames(requiredTechnicalSkills);
-        JobProfile profile = buildJobProfile(job, requiredTechnical);
 
         boolean experienceActive = Boolean.TRUE.equals(
                 activeCriteria.get(MatchingCriterion.EXPERIENCE));
@@ -1539,18 +1471,10 @@ public class CvMatchingService {
                     + describeJob(job) + ".");
         }
 
-        if (projectActive && projects.isEmpty()) {
-            weaknesses.add("CV chưa thể hiện project để đối chiếu với yêu cầu kỹ thuật "
-                    + "và kinh nghiệm thực hành của JD.");
-        } else if (projectActive && profile.mobileJob
-                && !hasMobileProject(projects)) {
-            weaknesses.add("CV chưa thể hiện project mobile phù hợp trực tiếp với "
-                    + describeJob(job)
-                    + ". Nhà tuyển dụng cần kiểm tra thêm khả năng áp dụng kinh nghiệm dự án hiện có vào yêu cầu phát triển ứng dụng mobile của vị trí.");
-        } else if (projectActive && projectRelevance < 0.80
-                && !skillMatch.missing.isEmpty()) {
-            weaknesses.add("Các project trong CV chưa thể hiện rõ kinh nghiệm thực hành trực tiếp tương ứng với định hướng kỹ thuật của tin tuyển dụng. "
-                    + "Nhà tuyển dụng cần kiểm tra thêm khả năng áp dụng kiến thức của ứng viên vào các yêu cầu chuyên môn của vị trí.");
+        String projectWeakness = projectActive
+                ? buildProjectSkillWeakness(projectSkillMatch) : null;
+        if (projectWeakness != null) {
+            weaknesses.add(projectWeakness);
         }
 
         if (educationActive && educations.isEmpty()) {
@@ -1578,7 +1502,7 @@ public class CvMatchingService {
      * @param totalScore tổng điểm matching đã áp trần và làm tròn.
      * @param skillMatch kết quả so khớp kỹ năng.
      * @param experienceRelevance hệ số liên quan của kinh nghiệm.
-     * @param projectRelevance hệ số liên quan của dự án.
+     * @param projectSkillMatch kết quả kỹ năng được chứng minh trong Project.
      * @param language kết quả đánh giá ngoại ngữ.
      * @return chuỗi tóm tắt đánh giá rule-based.
      */
@@ -1589,38 +1513,23 @@ public class CvMatchingService {
             SkillMatch skillMatch,
             SkillMatch languageMatch,
             List<WorkExperienceApply> experiences,
-            List<ProjectApply> projects,
             List<EducationApply> educations,
             double experienceRelevance,
-            double projectRelevance,
+            ProjectSkillMatchingEngine.Evaluation projectSkillMatch,
             LanguageAssessment language,
             Map<MatchingCriterion, Boolean> activeCriteria) {
         List<String> candidateTechnical = skillNames(candidateTechnicalSkills);
-        List<String> requiredTechnical = skillNames(requiredTechnicalSkills);
-        JobProfile profile = buildJobProfile(job, requiredTechnical);
         boolean projectActive = Boolean.TRUE.equals(
                 activeCriteria.get(MatchingCriterion.PROJECT));
         boolean educationActive = Boolean.TRUE.equals(
                 activeCriteria.get(MatchingCriterion.EDUCATION));
-        List<ProjectApply> summaryProjects = projectActive
-                ? projects : new ArrayList<>();
         EducationEvidence educationEvidence = educationActive
                 ? firstEducationEvidence(educations) : null;
-
-        if (profile.mobileJob) {
-            return buildMobileSummary(totalScore, job,
-                    educationEvidence, summaryProjects);
-        }
-        if (profile.backendJob) {
-            return buildBackendSummary(totalScore, job, skillMatch,
-                    summaryProjects, profile);
-        }
-        if (profile.javaWebJob || profile.webJob) {
-            return buildWebSummary(totalScore, job, skillMatch,
-                    summaryProjects, profile);
-        }
-        return buildGeneralSummary(totalScore, job, skillMatch,
+        String summary = buildGeneralSummary(totalScore, job, skillMatch,
                 languageMatch, candidateTechnical, educationEvidence);
+        return projectActive
+                ? appendProjectSkillSummary(summary, projectSkillMatch)
+                : summary;
     }
 
     private static List<String> skillNames(List<Skill> skills) {
@@ -1666,104 +1575,87 @@ public class CvMatchingService {
         return new ArrayList<>(values.subList(0, maxItems));
     }
 
-    private static String buildProjectStrength(ProjectEvidence project,
-            JobProfile profile, double projectRelevance) {
-        String projectLabel = "Project " + project.name;
-        if (profile.mobileJob) {
-            if (project.domain == ProjectDomain.MOBILE) {
-                return projectLabel
-                        + " phù hợp trực tiếp với yêu cầu mobile app trong JD.";
-            }
-            if (project.domain == ProjectDomain.WEB) {
-                return projectLabel
-                        + " cho thấy nền tảng phát triển ứng dụng, "
-                        + "nhưng đây là web project chứ chưa phải mobile project.";
-            }
-            if (project.domain == ProjectDomain.IOT) {
-                return projectLabel
-                        + " là project kỹ thuật/IoT, chỉ liên quan gián tiếp đến yêu cầu mobile app.";
-            }
+    private static String buildProjectSkillStrength(
+            ProjectSkillMatchingEngine.Evaluation projectMatch) {
+        if (projectMatch == null) {
+            return null;
         }
-        if (profile.javaWebJob || profile.webJob) {
-            return projectLabel
-                    + " phù hợp trực tiếp với yêu cầu phát triển Java/web trong JD.";
+        List<String> direct = new ArrayList<>();
+        direct.addAll(projectMatch.getExactSkills());
+        direct.addAll(projectMatch.getAliasSkills());
+        List<String> related = projectMatch.getRelatedSkills();
+        if (direct.isEmpty() && related.isEmpty()) {
+            return null;
         }
-        if (profile.backendJob
-                && (project.domain == ProjectDomain.WEB
-                || project.domain == ProjectDomain.BACKEND)) {
-            return projectLabel
-                    + " gần với yêu cầu backend/web trong JD.";
+
+        StringBuilder strength = new StringBuilder("Project trong CV ");
+        if (!direct.isEmpty()) {
+            strength.append("chứng minh trực tiếp các kỹ năng ")
+                    .append(formatList(direct, 8))
+                    .append(" theo yêu cầu của JD");
         }
-        return projectLabel + ". Nội dung này "
-                + indirectRelationText(projectRelevance)
-                + " liên quan đến yêu cầu của JD.";
+        if (!related.isEmpty()) {
+            if (!direct.isEmpty()) {
+                strength.append(" và ");
+            }
+            strength.append("cung cấp bằng chứng liên quan một phần cho ")
+                    .append(formatList(related, 8));
+        }
+        return strength.append('.').toString();
     }
 
-    private static String buildMobileSummary(double totalScore, Job job,
-            EducationEvidence educationEvidence,
-            List<ProjectApply> projects) {
-        StringBuilder summary = new StringBuilder();
-        summary.append("Ứng viên ")
-                .append(scoreLevelText(totalScore))
-                .append(" với ")
-                .append(describeJob(job));
-        if (educationEvidence != null) {
-            summary.append(" và có nền tảng học vấn liên quan");
+    private static String buildProjectSkillWeakness(
+            ProjectSkillMatchingEngine.Evaluation projectMatch) {
+        if (projectMatch == null || projectMatch.getSkills().isEmpty()) {
+            return null;
         }
-        if (!hasMobileProject(projects)) {
-            summary.append(", nhưng các project hiện tại chưa thể hiện rõ kinh nghiệm phát triển ứng dụng mobile. ");
-        } else {
-            summary.append(" và đã có project thể hiện kinh nghiệm phát triển ứng dụng mobile. ");
+        List<String> unmatched = projectMatch.getUnmatchedSkills();
+        List<String> proven = projectMatch.getProvenSkills();
+        if (!unmatched.isEmpty()) {
+            if (proven.isEmpty()) {
+                return "Các project trong CV chưa có bằng chứng dự án cho "
+                        + formatList(unmatched, 8) + ".";
+            }
+            return "Các project trong CV hiện chỉ chứng minh được "
+                    + formatList(proven, 8)
+                    + "; chưa có bằng chứng dự án cho "
+                    + formatList(unmatched, 8) + ".";
         }
-        summary.append("Nhà tuyển dụng nên xác nhận thêm mức độ tham gia và khả năng áp dụng kinh nghiệm này vào yêu cầu thực tế của vị trí.");
-        return summary.toString();
+        if (projectMatch.getRawRatio() < 0.60
+                && !projectMatch.getRelatedSkills().isEmpty()) {
+            return "Bằng chứng trong project cho "
+                    + formatList(projectMatch.getRelatedSkills(), 8)
+                    + " mới ở mức liên quan một phần; cần xác minh thêm "
+                    + "kinh nghiệm áp dụng thực tế.";
+        }
+        return null;
     }
 
-    private static String buildBackendSummary(double totalScore, Job job,
-            SkillMatch skillMatch, List<ProjectApply> projects,
-            JobProfile profile) {
-        ProjectEvidence project = findBestProjectEvidence(projects,
-                skillMatch.matched, skillMatch.matched, skillMatch.missing,
-                profile);
-        StringBuilder summary = new StringBuilder();
-        summary.append("Ứng viên ")
-                .append(scoreLevelText(totalScore))
-                .append(" với ")
-                .append(describeJob(job));
-        if (project != null && (project.domain == ProjectDomain.BACKEND
-                || project.domain == ProjectDomain.WEB)) {
-            summary.append("; project ")
-                    .append(project.name)
-                    .append(" cung cấp bằng chứng thực hành có liên quan");
-        } else {
-            summary.append("; dữ liệu project hiện chưa thể hiện rõ kinh nghiệm backend trực tiếp");
+    private static String appendProjectSkillSummary(String summary,
+            ProjectSkillMatchingEngine.Evaluation projectMatch) {
+        if (projectMatch == null || projectMatch.getSkills().isEmpty()) {
+            return summary;
         }
-        summary.append(". ");
-        summary.append("Nên xác nhận thêm khả năng áp dụng kinh nghiệm của ứng viên vào yêu cầu thực tế trong phỏng vấn kỹ thuật.");
-        return summary.toString();
-    }
-
-    private static String buildWebSummary(double totalScore, Job job,
-            SkillMatch skillMatch, List<ProjectApply> projects,
-            JobProfile profile) {
-        ProjectEvidence project = findBestProjectEvidence(projects,
-                skillMatch.matched, skillMatch.matched, skillMatch.missing,
-                profile);
-        StringBuilder summary = new StringBuilder();
-        summary.append("Ứng viên ")
-                .append(scoreLevelText(totalScore))
-                .append(" với ")
-                .append(describeJob(job));
-        if (project != null && project.domain == ProjectDomain.WEB) {
-            summary.append("; project ")
-                    .append(project.name)
-                    .append(" cung cấp bằng chứng thực hành có liên quan");
+        String projectAssessment;
+        List<String> proven = projectMatch.getProvenSkills();
+        List<String> unmatched = projectMatch.getUnmatchedSkills();
+        if (proven.isEmpty()) {
+            projectAssessment = "Các project trong CV chưa cung cấp bằng chứng "
+                    + "cho các kỹ năng đã chọn trong JD.";
+        } else if (unmatched.isEmpty()) {
+            projectAssessment = projectMatch.getRawRatio() >= 0.60
+                    ? "Các project trong CV cung cấp bằng chứng cho "
+                    + formatList(proven, 8) + "."
+                    : "Các project trong CV mới cung cấp bằng chứng liên quan "
+                    + "một phần cho " + formatList(proven, 8) + ".";
         } else {
-            summary.append("; dữ liệu project hiện chưa thể hiện rõ kinh nghiệm web trực tiếp");
+            projectAssessment = "Các project trong CV có bằng chứng cho "
+                    + formatList(proven, 8)
+                    + ", nhưng chưa chứng minh đầy đủ "
+                    + formatList(unmatched, 8) + ".";
         }
-        summary.append(". ");
-        summary.append("Nhà tuyển dụng nên xác nhận thêm khả năng áp dụng kinh nghiệm của ứng viên vào yêu cầu thực tế trong phỏng vấn kỹ thuật.");
-        return summary.toString();
+        String base = trimToNull(summary);
+        return base == null ? projectAssessment : base + " " + projectAssessment;
     }
 
     private static String buildGeneralSummary(double totalScore, Job job,
@@ -1801,95 +1693,6 @@ public class CvMatchingService {
         return summary.toString();
     }
 
-    private static ProjectEvidence findBestProjectEvidence(
-            List<ProjectApply> projects,
-            List<String> primarySkills,
-            List<String> candidateSkills,
-            List<String> fallbackSkills,
-            JobProfile profile) {
-        ProjectEvidence bestEvidence = null;
-        int bestScore = -1;
-        for (ProjectApply project : safeList(projects)) {
-            if (project == null || !hasProjectEvidence(project)) {
-                continue;
-            }
-            List<String> technologies = collectProjectTechnologies(
-                    project, primarySkills, candidateSkills, fallbackSkills);
-            ProjectDomain domain = classifyProject(project);
-            int score = technologies.size()
-                    + projectDomainPriority(domain, profile);
-            if (trimToNull(project.getProjectName()) != null) {
-                score++;
-            }
-            if (score > bestScore) {
-                bestEvidence = new ProjectEvidence(
-                        projectNameOrFallback(project), technologies, domain);
-                bestScore = score;
-            }
-        }
-        return bestEvidence;
-    }
-
-    private static ProjectEvidence findFirstProjectByDomain(
-            List<ProjectApply> projects, ProjectDomain domain,
-            List<String> skills) {
-        for (ProjectApply project : safeList(projects)) {
-            if (project == null || classifyProject(project) != domain) {
-                continue;
-            }
-            return new ProjectEvidence(projectNameOrFallback(project),
-                    collectProjectTechnologies(project, skills, skills,
-                            new ArrayList<>()),
-                    domain);
-        }
-        return null;
-    }
-
-    private static boolean hasMobileProject(List<ProjectApply> projects) {
-        return findFirstProjectByDomain(projects, ProjectDomain.MOBILE,
-                new ArrayList<>()) != null;
-    }
-
-    private static List<String> matchedTechnicalOrCandidate(
-            SkillMatch skillMatch, List<String> fallbackSkills) {
-        return skillMatch == null || skillMatch.matched.isEmpty()
-                ? fallbackSkills : skillMatch.matched;
-    }
-
-    private static boolean containsCanonicalSkill(List<String> skills,
-            String expectedSkill) {
-        String expected = canonicalSkillName(expectedSkill);
-        for (String skill : safeList(skills)) {
-            if (canonicalSkillName(skill).equals(expected)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private static int projectDomainPriority(ProjectDomain domain,
-            JobProfile profile) {
-        if (profile.mobileJob) {
-            if (domain == ProjectDomain.MOBILE) {
-                return 100;
-            }
-            if (domain == ProjectDomain.WEB) {
-                return 30;
-            }
-            if (domain == ProjectDomain.IOT) {
-                return 10;
-            }
-        }
-        if (profile.backendJob) {
-            return domain == ProjectDomain.BACKEND
-                    || domain == ProjectDomain.WEB ? 60 : 5;
-        }
-        if (profile.webJob || profile.javaWebJob) {
-            return domain == ProjectDomain.WEB ? 60 : 5;
-        }
-        return domain == ProjectDomain.GENERAL ? 0 : 10;
-    }
-
     private static String describeCoordinationRequirements(String jobText) {
         List<String> roles = new ArrayList<>();
         if (containsAny(jobText, "bridge engineer", "brse")) {
@@ -1907,142 +1710,6 @@ public class CvMatchingService {
         return roles.isEmpty()
                 ? "vai trò điều phối được nêu trong JD"
                 : String.join(", ", roles);
-    }
-
-    private static JobProfile buildJobProfile(Job job,
-            List<String> requiredTechnicalSkills) {
-        String titleText = normalizeText(
-                job == null ? null : job.getTitle());
-        String bodyText = normalizeText(joinText(
-                job == null ? null : job.getDescription(),
-                job == null ? null : job.getRequirements()));
-        List<String> technicalSkills = safeList(requiredTechnicalSkills);
-
-        boolean explicitMobileTitle = containsAny(
-                titleText, MOBILE_TITLE_PHRASES);
-        boolean explicitMobileBody = containsAny(
-                bodyText, MOBILE_BODY_PHRASES);
-        boolean mobileSkillEvidence = hasStrongDomainSkillEvidence(
-                technicalSkills, MOBILE_SPECIFIC_SKILLS);
-        boolean mobile = explicitMobileTitle
-                || explicitMobileBody || mobileSkillEvidence;
-
-        boolean explicitBackend = containsAny(titleText,
-                "backend", "back end", "server side")
-                || containsAny(bodyText,
-                        "backend", "back end development",
-                        "server side development", "phat trien backend",
-                        "xay dung backend");
-        boolean backend = explicitBackend || hasStrongDomainSkillEvidence(
-                technicalSkills, BACKEND_SPECIFIC_SKILLS);
-
-        boolean explicitWeb = containsAny(titleText,
-                "web developer", "web engineer", "frontend developer",
-                "front end developer", "full stack developer")
-                || containsAny(bodyText,
-                        "web application development", "website development",
-                        "frontend development", "front end development",
-                        "phat trien ung dung web", "phat trien website");
-        boolean web = explicitWeb || hasStrongDomainSkillEvidence(
-                technicalSkills, WEB_SPECIFIC_SKILLS);
-        boolean javaEvidence = containsKeyword(titleText, "java")
-                || containsCanonicalSkill(technicalSkills, "Java");
-        boolean javaWeb = web && javaEvidence;
-        return new JobProfile(mobile, backend, web, javaWeb);
-    }
-
-    private static boolean hasStrongDomainSkillEvidence(
-            List<String> requiredTechnicalSkills,
-            Set<String> domainSkills) {
-        Set<String> uniqueSkills = new HashSet<>();
-        int domainSkillCount = 0;
-        for (String skill : safeList(requiredTechnicalSkills)) {
-            String canonicalName = canonicalSkillName(skill);
-            if (canonicalName.isEmpty() || !uniqueSkills.add(canonicalName)) {
-                continue;
-            }
-            if (domainSkills.contains(canonicalName)) {
-                domainSkillCount++;
-            }
-        }
-        if (uniqueSkills.isEmpty() || domainSkillCount < 2) {
-            return false;
-        }
-        double domainRatio = (double) domainSkillCount / uniqueSkills.size();
-        return domainSkillCount >= 3 || domainRatio >= 0.40;
-    }
-
-    private static ProjectDomain classifyProject(ProjectApply project) {
-        String projectText = normalizeText(joinText(
-                project == null ? null : project.getProjectName(),
-                project == null ? null : project.getPosition(),
-                project == null ? null : project.getDescription()));
-        if (containsAny(projectText,
-                "mobile", "android", "flutter", "dart", "firebase")) {
-            return ProjectDomain.MOBILE;
-        }
-        if (containsAny(projectText,
-                "iot", "arduino", "rfid", "ultrasonic", "servo")) {
-            return ProjectDomain.IOT;
-        }
-        if (containsAny(projectText,
-                "web", "website", "jsp", "servlet", "html", "css",
-                "bootstrap")) {
-            return ProjectDomain.WEB;
-        }
-        if (containsAny(projectText,
-                "backend", "spring boot", "rest api", "api", "mysql",
-                "database", "sql")) {
-            return ProjectDomain.BACKEND;
-        }
-        return ProjectDomain.GENERAL;
-    }
-
-    private static List<String> collectProjectTechnologies(
-            ProjectApply project,
-            List<String> primarySkills,
-            List<String> candidateSkills,
-            List<String> fallbackSkills) {
-        String projectText = joinText(
-                project.getProjectName(),
-                project.getPosition(),
-                project.getDescription());
-        List<String> technologies = new ArrayList<>();
-        addTechnologiesFromPool(technologies, projectText, primarySkills);
-        addTechnologiesFromPool(technologies, projectText, candidateSkills);
-        addTechnologiesFromPool(technologies, projectText, fallbackSkills);
-        for (String technology : COMMON_TECHNOLOGY_NAMES) {
-            if (containsKeyword(projectText, technology)) {
-                addUniqueDisplay(technologies, technology);
-            }
-        }
-        return technologies;
-    }
-
-    private static void addTechnologiesFromPool(List<String> target,
-            String projectText, List<String> skills) {
-        for (String skill : safeList(skills)) {
-            if (containsKeyword(projectText, skill)
-                    || hasPartialSkillEvidence(
-                            canonicalSkillName(skill), normalizeText(projectText))) {
-                addUniqueDisplay(target, skill);
-            }
-        }
-    }
-
-    private static boolean hasProjectEvidence(ProjectApply project) {
-        return trimToNull(project.getProjectName()) != null
-                || trimToNull(project.getPosition()) != null
-                || trimToNull(project.getDescription()) != null;
-    }
-
-    private static String projectNameOrFallback(ProjectApply project) {
-        String name = trimToNull(project.getProjectName());
-        if (name != null) {
-            return name;
-        }
-        String position = trimToNull(project.getPosition());
-        return position == null ? "chưa ghi tên" : position;
     }
 
     private static EducationEvidence firstEducationEvidence(
@@ -2612,8 +2279,8 @@ public class CvMatchingService {
                     false, false);
         }
         double raw = clampRatio(rawMatchRatio);
-        double adjusted = criterion.isTechnical() || weight.isImportant()
-                ? raw : 0.50 + 0.50 * raw;
+        double adjusted = adjustedRatioFor(
+                criterion, raw, weight.isImportant());
         BigDecimal component = BigDecimal
                 .valueOf(weight.getEffectiveWeight())
                 .multiply(BigDecimal.valueOf(adjusted))
@@ -2621,6 +2288,17 @@ public class CvMatchingService {
         return new CriterionScore(criterion, raw, adjusted,
                 weight.getEffectiveWeight(), component.doubleValue(), true,
                 weight.isImportant());
+    }
+
+    static double adjustedRatioFor(MatchingCriterion criterion,
+            double rawMatchRatio, boolean important) {
+        double raw = clampRatio(rawMatchRatio);
+        if (criterion == null || criterion.usesRawRatioAsAdjusted()
+                || important) {
+            return raw;
+        }
+        double floor = criterion.getNonImportantAdjustedFloor();
+        return floor + (1.0 - floor) * raw;
     }
 
     private static double ratioForActive(
@@ -2659,51 +2337,6 @@ public class CvMatchingService {
      */
     private static <T> List<T> safeList(List<T> values) {
         return values == null ? new ArrayList<>() : values;
-    }
-
-    private static final class ProjectEvidence {
-
-        private final String name;
-        private final List<String> technologies;
-        private final ProjectDomain domain;
-
-        private ProjectEvidence(String name, List<String> technologies,
-                ProjectDomain domain) {
-            this.name = name;
-            this.technologies = technologies == null
-                    ? new ArrayList<>() : technologies;
-            this.domain = domain == null ? ProjectDomain.GENERAL : domain;
-        }
-
-        private String technologyPhrase() {
-            return technologies.isEmpty()
-                    ? ""
-                    : " dùng " + formatList(technologies, 6);
-        }
-    }
-
-    private enum ProjectDomain {
-        MOBILE,
-        WEB,
-        BACKEND,
-        IOT,
-        GENERAL
-    }
-
-    private static final class JobProfile {
-
-        private final boolean mobileJob;
-        private final boolean backendJob;
-        private final boolean webJob;
-        private final boolean javaWebJob;
-
-        private JobProfile(boolean mobileJob, boolean backendJob,
-                boolean webJob, boolean javaWebJob) {
-            this.mobileJob = mobileJob;
-            this.backendJob = backendJob;
-            this.webJob = webJob;
-            this.javaWebJob = javaWebJob;
-        }
     }
 
     private static final class EducationEvidence {

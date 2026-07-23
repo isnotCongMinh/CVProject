@@ -224,27 +224,13 @@
 
                         <div class="card shadow-sm border-0 rounded-4">
                             <div class="card-body p-4 p-lg-5">
+
                                 <c:if test="${not empty error}">
                                     <div class="alert alert-danger">
                                         ${error}
                                     </div>
                                 </c:if>
-                                <script>
 
-                                    document
-                                            .getElementById("editForm")
-                                            .addEventListener(
-                                                    "submit",
-                                                    function (e) {
-
-                                                        if (!validateDeadline()) {
-
-                                                            e.preventDefault();
-                                                        }
-                                                    }
-                                            );
-
-                                </script>
                                 <form id="editForm"
                                       action="${pageContext.request.contextPath}/recruiter/edit-job"
                                       method="post">
@@ -308,7 +294,6 @@
                                                    value="${not empty invalidDate 
                                                             ? invalidDate 
                                                             : job.expiredAt.toLocalDate()}"
-                                                   max="2040-12-31"
                                                    required>
 
                                             <small id="expiredAtError"
@@ -316,7 +301,7 @@
                                         </div>
                                     </div>
                                     <label class="form-label fw-bold">
-                                        Kĩ năng
+                                        Kĩ năng <span class="text-danger">*</span>
                                     </label>
 
                                     <select
@@ -348,6 +333,7 @@
                                         </c:forEach>
 
                                     </select>
+                                    <small id="skillsError" class="text-danger d-block mt-1"></small>               
                                     <div class="p-3 mt-3 bg-light rounded-3 border" id="matchingImportancePanel">
                                         <div class="fw-semibold text-primary mb-1">
                                             <i class="bi bi-sliders me-1"></i>Tiêu chí AI Matching
@@ -357,14 +343,14 @@
                                             <div class="col-md-6"><div class="form-check"><input class="form-check-input matching-importance" type="checkbox" id="technicalImportant" name="technical_important" ${job.technicalImportant ? 'checked' : ''}><label class="form-check-label" for="technicalImportant" title="Chỉ bật khi có kỹ năng kỹ thuật yêu cầu">Kỹ năng kỹ thuật là tiêu chí quan trọng</label></div></div>
                                             <div class="col-md-6"><div class="form-check"><input class="form-check-input matching-importance" type="checkbox" id="experienceImportant" name="experience_important" ${job.experienceImportant ? 'checked' : ''}><label class="form-check-label" for="experienceImportant">Kinh nghiệm là tiêu chí quan trọng</label></div></div>
                                             <div class="col-md-6"><div class="form-check"><input class="form-check-input matching-importance" type="checkbox" id="projectImportant" name="project_important" ${job.projectImportant ? 'checked' : ''}><label class="form-check-label" for="projectImportant" title="Chỉ bật khi có kỹ năng kỹ thuật hoặc ngoại ngữ">Kinh nghiệm dự án là tiêu chí quan trọng</label></div></div>
-                                            <div class="col-md-6"><div class="form-check"><input class="form-check-input matching-importance" type="checkbox" id="educationImportant" name="education_important" ${job.educationImportant ? 'checked' : ''}><label class="form-check-label" for="educationImportant" title="Chỉ bật khi JD có yêu cầu học vấn hoặc chuyên ngành">Học vấn là tiêu chí quan trọng</label></div></div>
+                                            <div class="col-md-6" id="educationImportanceOption"><div class="form-check"><input class="form-check-input matching-importance" type="checkbox" id="educationImportant" name="education_important" ${job.educationImportant && job.education.name() ne 'NO_REQUIREMENT' ? 'checked' : ''} ${job.education.name() eq 'NO_REQUIREMENT' ? 'disabled' : ''}><label class="form-check-label" for="educationImportant" title="Chỉ bật khi tin tuyển dụng có yêu cầu học vấn">Học vấn là tiêu chí quan trọng</label></div></div>
                                             <div class="col-md-6"><div class="form-check"><input class="form-check-input matching-importance" type="checkbox" id="languageImportant" name="language_important" ${job.languageImportant ? 'checked' : ''}><label class="form-check-label" for="languageImportant" title="Chỉ bật khi có yêu cầu ngoại ngữ">Ngoại ngữ là tiêu chí quan trọng</label></div></div>
                                         </div>
                                     </div>
-                                    <div class="form-section-title mt-5"><i class="bi bi-wallet2 me-2"></i>Lương & Kinh nghiệm</div>    
+                                    <div class="form-section-title mt-5"><i class="bi bi-wallet2 me-2"></i>Lương, Kinh nghiệm & Học vấn</div>
                                     <div class="row g-4 mb-4">
 
-                                        <div class="col-xl-6">
+                                        <div class="col-xl-4">
                                             <div class="p-4 bg-light rounded-3 border h-100">
                                                 <label class="form-label fw-bold text-primary mb-3">Mức lương đề nghị</label>
                                                 <div class="radio-grid">
@@ -404,7 +390,7 @@
                                             </div>
                                         </div>
 
-                                        <div class="col-xl-6">
+                                        <div class="col-xl-4">
                                             <div class="p-4 bg-light rounded-3 border h-100">
                                                 <label class="form-label fw-bold text-primary mb-3">Yêu cầu kinh nghiệm</label>
                                                 <div class="radio-grid">
@@ -439,6 +425,30 @@
                                                     <div class="form-check">
                                                         <input class="form-check-input" type="radio" name="experience" id="exp8" value="OVER_5_YEARS" ${job.experience.name() eq 'OVER_5_YEARS' ? 'checked' : ''}>
                                                         <label class="form-check-label" for="exp8">Trên 5 năm</label>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-xl-4">
+                                            <div class="p-4 bg-light rounded-3 border h-100">
+                                                <label class="form-label fw-bold text-primary mb-3">Yêu cầu học vấn</label>
+                                                <div class="radio-grid">
+                                                    <div class="form-check">
+                                                        <input class="form-check-input" type="radio" name="education" id="edu1" value="NO_REQUIREMENT" ${job.education.name() eq 'NO_REQUIREMENT' ? 'checked' : ''}>
+                                                        <label class="form-check-label" for="edu1">Không yêu cầu</label>
+                                                    </div>
+                                                    <div class="form-check">
+                                                        <input class="form-check-input" type="radio" name="education" id="edu2" value="GRADUATED" ${job.education.name() eq 'GRADUATED' ? 'checked' : ''}>
+                                                        <label class="form-check-label" for="edu2">Tốt nghiệp</label>
+                                                    </div>
+                                                    <div class="form-check">
+                                                        <input class="form-check-input" type="radio" name="education" id="edu3" value="COLLEGE" ${job.education.name() eq 'COLLEGE' ? 'checked' : ''}>
+                                                        <label class="form-check-label" for="edu3">Cao đẳng</label>
+                                                    </div>
+                                                    <div class="form-check">
+                                                        <input class="form-check-input" type="radio" name="education" id="edu4" value="UNIVERSITY" ${job.education.name() eq 'UNIVERSITY' ? 'checked' : ''}>
+                                                        <label class="form-check-label" for="edu4">Đại học</label>
                                                     </div>
                                                 </div>
                                             </div>
@@ -502,18 +512,18 @@
 
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"></script>
         <script>
-                                    function toggleSidebar() {
-                                        const sidebar = document.getElementById("sidebar");
-                                        const icon = document.getElementById("collapseIcon");
-                                        sidebar.classList.toggle("collapsed");
-                                        if (sidebar.classList.contains("collapsed")) {
-                                            icon.classList.remove("bi-chevron-left");
-                                            icon.classList.add("bi-chevron-right");
-                                        } else {
-                                            icon.classList.remove("bi-chevron-right");
-                                            icon.classList.add("bi-chevron-left");
-                                        }
-                                    }
+            function toggleSidebar() {
+                const sidebar = document.getElementById("sidebar");
+                const icon = document.getElementById("collapseIcon");
+                sidebar.classList.toggle("collapsed");
+                if (sidebar.classList.contains("collapsed")) {
+                    icon.classList.remove("bi-chevron-left");
+                    icon.classList.add("bi-chevron-right");
+                } else {
+                    icon.classList.remove("bi-chevron-right");
+                    icon.classList.add("bi-chevron-left");
+                }
+            }
         </script>
         <script>
             const citySelect = document.getElementById("city");
@@ -578,92 +588,71 @@
             });
         </script>
         <script>
-            const quantity =
-                    document.getElementById("quantity");
+            const quantity = document.getElementById("quantity");
+            const quantityError = document.getElementById("quantityError");
 
-            const quantityError =
-                    document.getElementById("quantityError");
-
-            quantity.addEventListener("input", function () {
-
-                const value =
-                        this.value.trim();
+            function validateQuantity() {
+                const value = quantity.value.trim();
 
                 if (value === "") {
-
                     quantityError.innerText =
                             "Vui lòng nhập số lượng tuyển";
-
-                    return;
+                    return false;
                 }
 
-                if (!Number.isInteger(Number(value))) {
-
+                if (!/^-?\d+$/.test(value)) {
                     quantityError.innerText =
-                            "Chỉ được nhập số nguyên";
-
-                    return;
+                            "Số lượng tuyển phải là số nguyên";
+                    return false;
                 }
 
                 if (Number(value) <= 0) {
-
                     quantityError.innerText =
                             "Số lượng phải lớn hơn 0";
-
-                    return;
+                    return false;
                 }
 
                 quantityError.innerText = "";
-
-            });
-        </script>
-        <script>
-
-            const expiredAt =
-                    document.getElementById("expiredAt");
-
-            const expiredAtError =
-                    document.getElementById("expiredAtError");
-            function validateDeadline() {
-
-                if (!expiredAt.value) {
-
-                    expiredAtError.innerText = "";
-                    return false;
-                }
-
-                const selected =
-                        new Date(expiredAt.value);
-
-                selected.setHours(0, 0, 0, 0);
-
-                const today =
-                        new Date();
-
-                today.setHours(0, 0, 0, 0);
-
-
-
-                if (selected < today) {
-
-                    expiredAtError.innerText =
-                            "Hạn nộp hồ sơ phải lớn hơn hoặc bằng ngày hiện tại";
-
-                    return false;
-                }
-
-
-
-                expiredAtError.innerText = "";
-
                 return true;
             }
 
-            expiredAt.addEventListener(
-                    "change",
-                    validateDeadline
-                    );
+            quantity.addEventListener("input", validateQuantity);
+        </script>
+        <script>
+            const expiredAt = document.getElementById("expiredAt");
+            const expiredAtError = document.getElementById("expiredAtError");
 
+            function validateDeadline() {
+                if (!expiredAt.value) {
+                    expiredAtError.innerText =
+                            "Vui lòng chọn hạn nộp hồ sơ";
+                    return false;
+                }
+
+                const selectedDate =
+                        new Date(expiredAt.value + "T00:00:00");
+
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+
+                if (selectedDate.getFullYear() > 2040) {
+                    expiredAtError.innerText =
+                            "Năm không được vượt quá 2040";
+                    return false;
+                }
+
+                if (selectedDate < today) {
+                    expiredAtError.innerText =
+                            "Hạn nộp hồ sơ phải lớn hơn hoặc bằng ngày hiện tại";
+                    return false;
+                }
+
+                expiredAtError.innerText = "";
+                return true;
+            }
+
+            expiredAt.addEventListener("input", validateDeadline);
+            expiredAt.addEventListener("change", validateDeadline);
         </script>
         <script src="https://cdn.jsdelivr.net/npm/tom-select/dist/js/tom-select.complete.min.js"></script>
 
@@ -673,26 +662,34 @@
                 create: false,
                 maxItems: null
             });
+            const skillsError = document.getElementById("skillsError");
 
-            function normalizeMatchingRequirement(value) {
-                return (value || '').normalize('NFD')
-                        .replace(/[\u0300-\u036f]/g, '').toLowerCase();
+            function validateSkills() {
+                const selectedSkills = skillsTomSelect.getValue();
+
+                if (!selectedSkills || selectedSkills.length === 0) {
+                    skillsError.innerText = "Bạn chưa chọn skill";
+                    return false;
+                }
+
+                skillsError.innerText = "";
+                return true;
             }
 
+            skillsTomSelect.on("change", function () {
+                validateSkills();
+            });
             function syncMatchingImportanceCheckboxes() {
                 const skillSelect = document.getElementById('skills');
                 const selectedTypes = Array.from(skillSelect.selectedOptions)
                         .map(option => (option.dataset.categoryType || 'TECHNICAL').toUpperCase());
                 const experience = document.querySelector('input[name="experience"]:checked');
-                const description = document.querySelector('textarea[name="description"]');
-                const requirements = document.querySelector('textarea[name="requirements"]');
-                const requirementText = normalizeMatchingRequirement(
-                        (description ? description.value : '') + ' '
-                        + (requirements ? requirements.value : ''));
+                const education = document.querySelector('input[name="education"]:checked');
                 const hasTechnical = selectedTypes.includes('TECHNICAL');
                 const hasLanguage = selectedTypes.includes('LANGUAGE');
                 const hasProject = hasTechnical || hasLanguage;
-                const hasEducation = /(education|degree|bachelor|university|college|hoc van|bang cap|tot nghiep|dai hoc|cao dang|chuyen nganh)/.test(requirementText);
+                const hasEducation = education
+                        && education.value !== 'NO_REQUIREMENT';
                 const hasExperience = experience
                         && experience.value !== 'NO_EXPERIENCE';
 
@@ -711,14 +708,59 @@
             }
 
             skillsTomSelect.on('change', syncMatchingImportanceCheckboxes);
-            document.querySelectorAll('input[name="experience"], textarea[name="description"], textarea[name="requirements"]')
+            document.querySelectorAll('input[name="experience"]')
                     .forEach(element => {
                         element.addEventListener(
                                 'input', syncMatchingImportanceCheckboxes);
                         element.addEventListener(
                                 'change', syncMatchingImportanceCheckboxes);
                     });
+            document.querySelectorAll('input[name="education"]')
+                    .forEach(element => {
+                        element.addEventListener(
+                                'change', syncMatchingImportanceCheckboxes);
+                    });
             syncMatchingImportanceCheckboxes();
         </script>
+        <script>
+    const editForm = document.getElementById("editForm");
+
+    editForm.addEventListener("submit", function (event) {
+        const validQuantity = validateQuantity();
+        const validDate = validateDeadline();
+        const validSkills = validateSkills();
+
+        if (!validQuantity || !validDate || !validSkills) {
+            event.preventDefault();
+
+            let firstInvalidElement = null;
+
+            if (!validQuantity) {
+                firstInvalidElement = quantity;
+            } else if (!validDate) {
+                firstInvalidElement = expiredAt;
+            } else if (!validSkills) {
+                firstInvalidElement =
+                        document.querySelector("#skills + .ts-wrapper")
+                        || document.querySelector(".ts-wrapper");
+            }
+
+            if (firstInvalidElement) {
+                firstInvalidElement.scrollIntoView({
+                    behavior: "smooth",
+                    block: "center"
+                });
+            }
+
+            if (!validQuantity) {
+                quantity.focus();
+            } else if (!validDate) {
+                expiredAt.focus();
+            } else if (!validSkills) {
+                skillsTomSelect.focus();
+            }
+        }
+    });
+</script>
     </body>
 </html>

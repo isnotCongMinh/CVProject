@@ -111,11 +111,14 @@
                                             </a>
                                         </c:if>
 
-                                        <%-- Delete --%>
-                                        <button class="btn-icon btn-icon-del" title="Xóa"
-                                                onclick="confirmDelete('${post.postId}')">
-                                            <i class="bi bi-trash"></i>
-                                        </button>
+                                        <%-- Posts can be deleted after a final moderation decision. --%>
+                                        <c:if test="${post.status.name() eq 'APPROVE'
+                                                      or post.status.name() eq 'REJECT'}">
+                                            <button class="btn-icon btn-icon-del" title="Xóa"
+                                                    onclick="confirmDelete('${post.postId}')">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </c:if>
                                     </div>
                                 </div>
                             </div>

@@ -135,8 +135,13 @@ public class CandidateAiMatchingPreviewController extends HttpServlet {
             writeError(response, HttpServletResponse.SC_BAD_REQUEST,
                     e.code, e.getMessage());
         } catch (PreviewOperationException e) {
+            Throwable cause = e.getCause();
+            String causeSummary = cause == null
+                    ? "none"
+                    : cause.getClass().getSimpleName() + ": "
+                    + String.valueOf(cause.getMessage());
             log("Candidate AI Matching Preview operation failed. code="
-                    + e.getCode());
+                    + e.getCode() + ", cause=" + causeSummary);
             writeError(response, e.getHttpStatus(),
                     e.getCode(), e.getPublicMessage());
         } catch (PreviewAccessDeniedException e) {

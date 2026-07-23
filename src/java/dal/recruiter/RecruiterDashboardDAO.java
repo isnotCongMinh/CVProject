@@ -31,7 +31,7 @@ public class RecruiterDashboardDAO extends DAO {
             }
         } catch (SQLException e) {
             status = e.getMessage();
-            throw new IllegalArgumentException("Khong the dem tin tuyen dung.", e);
+            throw new IllegalArgumentException("Không thể đếm tin tuyển dụng.", e);
         }
     }
 
@@ -56,7 +56,7 @@ public class RecruiterDashboardDAO extends DAO {
             }
         } catch (SQLException e) {
             status = e.getMessage();
-            throw new IllegalArgumentException("Khong the dem CV ung tuyen.", e);
+            throw new IllegalArgumentException("Không thể đếm CV ứng tuyển.", e);
         }
     }
 
@@ -76,7 +76,7 @@ public class RecruiterDashboardDAO extends DAO {
             }
         } catch (SQLException e) {
             status = e.getMessage();
-            throw new IllegalArgumentException("Khong the dem CV chua doc.", e);
+            throw new IllegalArgumentException("Không thể đếm CV chưa đọc.", e);
         }
     }
 
@@ -100,7 +100,7 @@ public class RecruiterDashboardDAO extends DAO {
             }
         } catch (SQLException e) {
             status = e.getMessage();
-            throw new IllegalArgumentException("Khong the tinh diem phu hop trung binh.", e);
+            throw new IllegalArgumentException("Không thể tính điểm phù hợp trung bình.", e);
         }
     }
 
@@ -138,7 +138,7 @@ public class RecruiterDashboardDAO extends DAO {
             }
         } catch (SQLException e) {
             status = e.getMessage();
-            throw new IllegalArgumentException("Khong the tai top tin tuyen dung.", e);
+            throw new IllegalArgumentException("Không thể tải danh sách tin tuyển dụng nổi bật.", e);
         }
         return jobs;
     }
@@ -185,7 +185,7 @@ public class RecruiterDashboardDAO extends DAO {
             }
         } catch (SQLException e) {
             status = e.getMessage();
-            throw new IllegalArgumentException("Khong the tai bieu do CV theo ngay.", e);
+            throw new IllegalArgumentException("Không thể tải biểu đồ CV theo ngày.", e);
         }
         return rows;
     }
@@ -227,7 +227,7 @@ public class RecruiterDashboardDAO extends DAO {
             }
         } catch (SQLException e) {
             status = e.getMessage();
-            throw new IllegalArgumentException("Khong the tai CV moi nhat.", e);
+            throw new IllegalArgumentException("Không thể tải CV mới nhất.", e);
         }
         return rows;
     }

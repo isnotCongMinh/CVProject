@@ -7,7 +7,7 @@
     <base href="${pageContext.request.contextPath}/">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>${empty post ? 'Tao bai dang' : 'Chinh sua bai dang'} - Admin</title>
+    <title>${empty post ? 'Tạo bài đăng' : 'Chỉnh sửa bài đăng'} - Admin</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
@@ -23,10 +23,10 @@
 
             <div class="breadcrumb-bar mb-4">
                 <a href="${pageContext.request.contextPath}/admin/blog">
-                    <i class="bi bi-journals me-1"></i>Quan ly bai dang
+                    <i class="bi bi-journals me-1"></i>Quản lý bài đăng
                 </a>
                 <i class="bi bi-chevron-right"></i>
-                <span>${empty post ? 'Tao bai moi' : 'Chinh sua'}</span>
+                <span>${empty post ? 'Tạo bài mới' : 'Chỉnh sửa'}</span>
             </div>
 
             <div style="max-width:780px">
@@ -34,14 +34,14 @@
                     <div class="form-card-header">
                         <c:if test="${not empty post}">
                             <div class="edit-badge">
-                                <i class="bi bi-pencil-square"></i> Che do chinh sua
+                                <i class="bi bi-pencil-square"></i> Chế độ chỉnh sửa
                             </div>
                         </c:if>
                         <div class="header-icon">
                             <i class="bi bi-${empty post ? 'plus-square' : 'pencil-square'}"></i>
                         </div>
-                        <h1>${empty post ? 'Tao bai dang moi' : 'Chinh sua bai dang'}</h1>
-                        <p>Bai dang cua admin se duoc hien thi cong khai sau khi luu.</p>
+                        <h1>${empty post ? 'Tạo bài đăng mới' : 'Chỉnh sửa bài đăng'}</h1>
+                        <p>Bài đăng của admin sẽ được hiển thị công khai sau khi lưu.</p>
                     </div>
 
                     <div class="form-card-body">
@@ -61,27 +61,27 @@
 
                             <div class="mb-4">
                                 <label class="form-label-custom">
-                                    <i class="bi bi-type-h1"></i> Tieu de <span class="required">*</span>
+                                    <i class="bi bi-card-heading"></i> Tiêu đề <span class="required">*</span>
                                 </label>
                                 <input type="text" name="title" class="form-control"
-                                       maxlength="255" placeholder="Nhap tieu de bai dang..."
+                                       maxlength="255" placeholder="Nhập tiêu đề bài đăng..."
                                        value="${fn:escapeXml(post.title)}" required>
                             </div>
 
                             <div class="mb-4">
                                 <label class="form-label-custom">
-                                    <i class="bi bi-card-text"></i> Noi dung <span class="required">*</span>
+                                    <i class="bi bi-card-text"></i> Nội dung <span class="required">*</span>
                                 </label>
                                 <textarea id="contentArea" name="content" class="content-area"
-                                          maxlength="5000" placeholder="Nhap noi dung bai dang..."
+                                          maxlength="5000" placeholder="Nhập nội dung bài đăng..."
                                           oninput="updateCount()" required><c:if test="${not empty post}">${fn:escapeXml(post.content)}</c:if></textarea>
-                                <div class="char-count" id="charCount">0 / 5000 ky tu</div>
+                                <div class="char-count" id="charCount">0 / 5000 ký tự</div>
                             </div>
 
                             <c:if test="${not empty existingAttachments}">
                                 <div class="mb-4">
                                     <label class="form-label-custom">
-                                        <i class="bi bi-images"></i> Anh dinh kem hien tai
+                                        <i class="bi bi-images"></i> Ảnh đính kèm hiện tại
                                     </label>
                                     <div class="attach-preview-wrap" id="existingGrid">
                                         <c:forEach items="${existingAttachments}" var="att">
@@ -107,7 +107,7 @@
                                         </c:forEach>
                                     </div>
                                     <p class="mt-2" style="font-size:12px;color:#94a3b8">
-                                        <i class="bi bi-info-circle me-1"></i>Bo chon anh de xoa.
+                                        <i class="bi bi-info-circle me-1"></i>Bỏ chọn ảnh để xóa.
                                     </p>
                                 </div>
                             </c:if>
@@ -115,23 +115,23 @@
                             <div class="mb-4">
                                 <label class="form-label-custom">
                                     <i class="bi bi-paperclip"></i>
-                                    ${empty post ? 'Dinh kem hinh anh' : 'Them anh moi'}
-                                    <span style="font-size:12px;color:#94a3b8;font-weight:400">(toi da 5 anh)</span>
+                                    ${empty post ? 'Đính kèm hình ảnh' : 'Thêm ảnh mới'}
+                                    <span style="font-size:12px;color:#94a3b8;font-weight:400">(tối đa 5 ảnh)</span>
                                 </label>
                                 <div class="attach-tabs">
                                     <button type="button" class="attach-tab active" onclick="switchTab('upload')">
                                         <i class="bi bi-upload me-1"></i> Upload file
                                     </button>
                                     <button type="button" class="attach-tab" onclick="switchTab('url')">
-                                        <i class="bi bi-link-45deg me-1"></i> Nhap URL
+                                        <i class="bi bi-link-45deg me-1"></i> Nhập URL
                                     </button>
                                 </div>
                                 <div class="attach-panel active" id="panel-upload">
                                     <div class="drop-zone" id="dropZone"
                                          onclick="document.getElementById('fileInput').click()">
                                         <div class="dz-icon"><i class="bi bi-cloud-arrow-up"></i></div>
-                                        <p>Keo tha anh vao day hoac <strong style="color:#4f46e5">chon file</strong></p>
-                                        <span>PNG, JPG, WEBP - toi da 5MB/anh</span>
+                                        <p>Kéo thả ảnh vào đây hoặc <strong style="color:#4f46e5">chọn file</strong></p>
+                                        <span>PNG, JPG, WEBP - tối đa 5MB/ảnh</span>
                                     </div>
                                     <input type="file" id="fileInput" name="attachments"
                                            accept="image/*" multiple style="display:none"
@@ -145,7 +145,7 @@
                                                placeholder="https://example.com/image.jpg"
                                                onkeydown="if(event.key==='Enter'){event.preventDefault();addUrl()}">
                                         <button type="button" class="btn-add-url" onclick="addUrl()">
-                                            <i class="bi bi-plus-lg me-1"></i> Them
+                                            <i class="bi bi-plus-lg me-1"></i> Thêm
                                         </button>
                                     </div>
                                     <div class="url-preview-list" id="urlPreviewList"></div>
@@ -154,7 +154,7 @@
 
                             <div class="notice-pending">
                                 <i class="bi bi-info-circle-fill"></i>
-                                <span>Bai dang cua admin se duoc tu dong duyet va hien thi cong khai.</span>
+                                <span>Bài đăng của admin sẽ được tự động duyệt và hiển thị công khai.</span>
                             </div>
 
                             <hr class="form-divider">
@@ -162,14 +162,14 @@
                             <div class="d-flex align-items-center gap-3 flex-wrap">
                                 <button type="submit" class="btn-submit" id="submitBtn">
                                     <i class="bi bi-${empty post ? 'send' : 'check-lg'}"></i>
-                                    ${empty post ? 'Dang bai' : 'Luu thay doi'}
+                                    ${empty post ? 'Đăng bài' : 'Lưu thay đổi'}
                                 </button>
                                 <a href="${pageContext.request.contextPath}/admin/blog" class="btn-cancel">
-                                    <i class="bi bi-x-lg"></i> Huy
+                                    <i class="bi bi-x-lg"></i> Hủy
                                 </a>
                                 <span id="validationMsg" style="font-size:13px;color:#ef4444;display:none">
                                     <i class="bi bi-exclamation-circle me-1"></i>
-                                    Vui long nhap noi dung bai dang!
+                                    Vui lòng nhập nội dung bài đăng!
                                 </span>
                             </div>
 
