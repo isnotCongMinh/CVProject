@@ -32,13 +32,13 @@ public class GeminiAiCvExtractionClient implements AiCvExtractionClient {
     private static final Logger LOGGER
                    = Logger.getLogger(GeminiAiCvExtractionClient.class.getName());
 
-    private static final int CONNECT_TIMEOUT_MS = 15000;
-    private static final int READ_TIMEOUT_MS = 180000;
-    private static final int SEMANTIC_READ_TIMEOUT_MS = 180000;
+    private static final int CONNECT_TIMEOUT_MS = 10000;
+    private static final int READ_TIMEOUT_MS = 30000;
+    private static final int SEMANTIC_READ_TIMEOUT_MS = 30000;
     private static final int MAX_HTTP_ATTEMPTS = 2;
     private static final long DEFAULT_RETRY_DELAY_MS = 1000L;
     private static final long RETRY_SAFETY_BUFFER_MS = 2000L;
-    private static final long MAX_RETRY_DELAY_MS = 65000L;
+    private static final long MAX_RETRY_DELAY_MS = 10000L;
     private static final Pattern RETRY_SECONDS_PATTERN = Pattern.compile(
             "(?i)retry\\s+in\\s+([0-9]+(?:\\.[0-9]+)?)s");
     private static final int RESPONSE_PREVIEW_LIMIT = 500;
@@ -109,14 +109,15 @@ public class GeminiAiCvExtractionClient implements AiCvExtractionClient {
         String apiKey = getApiKey();
         String normalizedOperation = operation == null
                 ? "GENERIC" : operation.trim();
-        String responseJson = callGemini(apiKey,
-                buildRequestJson(prompt, normalizedOperation),
+        GeminiCallResult callResult = callWithFallbacks(apiKey, prompt,
                 normalizedOperation);
+        String responseJson = callResult.getResponseJson();
+        String selectedModel = callResult.getModel();
         final String rawOutput;
         try {
             rawOutput = extractOutputText(responseJson);
         } catch (Exception ex) {
-            logResponseProcessingFailure(normalizedOperation,
+            logResponseProcessingFailure(normalizedOperation, selectedModel,
                     "INTERACTION_TEXT_EXTRACTION", ex);
             throw ex;
         }
@@ -124,7 +125,7 @@ public class GeminiAiCvExtractionClient implements AiCvExtractionClient {
         try {
             cleanedOutput = cleanJsonOutput(rawOutput);
         } catch (RuntimeException ex) {
-            logResponseProcessingFailure(normalizedOperation,
+            logResponseProcessingFailure(normalizedOperation, selectedModel,
                     "MARKDOWN_CODE_FENCE_CLEANUP", ex);
             throw ex;
         }
@@ -142,11 +143,86 @@ public class GeminiAiCvExtractionClient implements AiCvExtractionClient {
         return requireApiKey();
     }
 
-    private String buildRequestJson(String prompt, String operation) {
+    private GeminiCallResult callWithFallbacks(String primaryApiKey,
+            String prompt, String operation) throws Exception {
+        try {
+            return callModel(primaryApiKey, prompt, operation,
+                    GeminiConfig.PRIMARY_MODEL, MAX_HTTP_ATTEMPTS);
+        } catch (GeminiHttpException ex) {
+            if (isQuotaExhausted(ex)) {
+                return callWithFallbackApiKey(primaryApiKey, prompt,
+                        operation, ex);
+            }
+            if (!isFallbackEligibleHttpStatus(ex.getStatusCode())) {
+                throw ex;
+            }
+            return callFallbackModelWithPrimaryKey(primaryApiKey, prompt,
+                    operation, "HTTP " + ex.getStatusCode());
+        } catch (GeminiRequestTimeoutException ex) {
+            return callFallbackModelWithPrimaryKey(primaryApiKey, prompt,
+                    operation, "TIMEOUT");
+        }
+    }
+
+    private GeminiCallResult callFallbackModelWithPrimaryKey(
+            String primaryApiKey, String prompt, String operation,
+            String reason) throws Exception {
+        LOGGER.log(Level.WARNING,
+                "Gemini primary model unavailable; switching model. "
+                + "operation={0}, fallbackModel={1}, reason={2}",
+                new Object[]{operation, GeminiConfig.FALLBACK_MODEL, reason});
+        try {
+            return callModel(primaryApiKey, prompt, operation,
+                    GeminiConfig.FALLBACK_MODEL, 1);
+        } catch (GeminiHttpException ex) {
+            if (!isQuotaExhausted(ex)) {
+                throw ex;
+            }
+            return callWithFallbackApiKey(primaryApiKey, prompt,
+                    operation, ex);
+        }
+    }
+
+    private GeminiCallResult callWithFallbackApiKey(String primaryApiKey,
+            String prompt, String operation,
+            GeminiHttpException quotaException) throws Exception {
+        String fallbackApiKey = trimToNull(GeminiConfig
+                .resolveFallbackApiKeyConfiguration().getValue());
+        if (fallbackApiKey == null
+                || startsWithSetxCommand(fallbackApiKey)
+                || fallbackApiKey.equals(primaryApiKey)) {
+            LOGGER.log(Level.WARNING,
+                    "Gemini quota exhausted but no distinct fallback API key "
+                    + "is configured. operation={0}, model={1}",
+                    new Object[]{operation, quotaException.getModel()});
+            throw quotaException;
+        }
+
+        LOGGER.log(Level.WARNING,
+                "Gemini quota exhausted; switching API key. "
+                + "operation={0}, model={1}, status={2}",
+                new Object[]{operation, GeminiConfig.FALLBACK_MODEL,
+                    quotaException.getStatusCode()});
+        return callModel(fallbackApiKey, prompt, operation,
+                GeminiConfig.FALLBACK_MODEL, 1);
+    }
+
+    private GeminiCallResult callModel(String apiKey, String prompt,
+            String operation, String model, int maxAttempts)
+            throws Exception {
+        String responseJson = callGemini(apiKey,
+                buildRequestJson(prompt, operation, model),
+                operation, model, 1, maxAttempts);
+        return new GeminiCallResult(responseJson, model);
+    }
+
+    private String buildRequestJson(String prompt, String operation,
+            String model) {
         JsonObject root = new JsonObject();
-        root.addProperty("model", GeminiConfig.MODEL);
+        root.addProperty("model", model);
         root.addProperty("input", prompt);
-        if (SEMANTIC_OPERATION.equals(operation)) {
+        if (SEMANTIC_OPERATION.equals(operation)
+                && !GeminiConfig.FALLBACK_MODEL.equals(model)) {
             JsonObject generationConfig = new JsonObject();
             generationConfig.addProperty("temperature", 0.1);
             root.add("generation_config", generationConfig);
@@ -161,9 +237,12 @@ public class GeminiAiCvExtractionClient implements AiCvExtractionClient {
         prompt.append("Do NOT judge whether the candidate should pass or fail.\n");
         prompt.append("Extract only evidence explicitly present in the CV text; do not invent missing skills, projects, years, companies, or education.\n");
         prompt.append("For each project, keep a short evidence-based description and technologies actually mentioned in that project.\n");
+        prompt.append("generalSkills must contain only skills explicitly declared in a general Skills or Technical Skills section outside Project and Work Experience sections.\n");
+        prompt.append("Never copy a technology found only in a project name, project description, project role, project responsibility, or projects[].technologies into generalSkills.\n");
+        prompt.append("If the same skill is explicitly declared in the general Skills section and also appears in a project, keep it in both generalSkills and that project's technologies.\n");
         prompt.append("For languages, put the exact short CV evidence into the evidence field when available.\n");
         prompt.append("The summary must be an evidence digest only, not a suitability recommendation.\n");
-        prompt.append("Technical skills must include only IT technical/job skills.\n");
+        prompt.append("General skills must include only explicitly declared IT technical/job skills.\n");
         prompt.append("Language ability must go only into languages.\n");
         prompt.append("Soft skills go only into softSkills.\n");
         prompt.append("Certificates go only into certificates.\n");
@@ -176,7 +255,7 @@ public class GeminiAiCvExtractionClient implements AiCvExtractionClient {
         prompt.append("Return JSON only, no markdown, no explanation outside JSON.\n\n");
         prompt.append("Expected JSON format:\n");
         prompt.append("{\n");
-        prompt.append("  \"technicalSkills\": [\"Java\", \"SQL\"],\n");
+        prompt.append("  \"generalSkills\": [\"Java\", \"SQL\"],\n");
         prompt.append("  \"yearsOfExperience\": 0.0,\n");
         prompt.append("  \"educationLevel\": \"Bachelor\",\n");
         prompt.append("  \"educationMajor\": \"Software Engineering\",\n");
@@ -214,13 +293,7 @@ public class GeminiAiCvExtractionClient implements AiCvExtractionClient {
     }
 
     private String callGemini(String apiKey, String requestJson,
-            String operation)
-            throws Exception {
-        return callGemini(apiKey, requestJson, operation, 1);
-    }
-
-    private String callGemini(String apiKey, String requestJson,
-            String operation, int attempt)
+            String operation, String model, int attempt, int maxAttempts)
                    throws Exception {
         HttpURLConnection connection = null;
         long startedAt = System.nanoTime();
@@ -228,7 +301,7 @@ public class GeminiAiCvExtractionClient implements AiCvExtractionClient {
                 ? SEMANTIC_READ_TIMEOUT_MS : READ_TIMEOUT_MS;
         try {
             LOGGER.info("Gemini endpoint: " + GeminiConfig.ENDPOINT);
-            LOGGER.info("Gemini model: " + GeminiConfig.MODEL);
+            LOGGER.info("Gemini model: " + model);
             connection = (HttpURLConnection) new URL(GeminiConfig.ENDPOINT)
                            .openConnection();
             connection.setRequestMethod("POST");
@@ -239,9 +312,10 @@ public class GeminiAiCvExtractionClient implements AiCvExtractionClient {
             connection.setRequestProperty(
                            "Content-Type", "application/json");
             LOGGER.log(Level.INFO,
-                    "Gemini operation={0}, attempt={1}/{2}, readTimeoutMs={3}",
-                    new Object[]{operation, attempt,
-                        MAX_HTTP_ATTEMPTS, readTimeout});
+                    "Gemini operation={0}, model={1}, attempt={2}/{3}, "
+                    + "readTimeoutMs={4}",
+                    new Object[]{operation, model, attempt,
+                        maxAttempts, readTimeout});
 
             try (OutputStream outputStream = connection.getOutputStream()) {
                 outputStream.write(requestJson.getBytes(StandardCharsets.UTF_8));
@@ -262,49 +336,58 @@ public class GeminiAiCvExtractionClient implements AiCvExtractionClient {
 
             if (responseCode != HttpURLConnection.HTTP_OK) {
                 LOGGER.log(Level.WARNING,
-                        "Gemini HTTP failure. operation={0}, attempt={1}/{2}, status={3}, durationMs={4}, responseBodyPreview={5}",
-                        new Object[]{operation, attempt,
-                            MAX_HTTP_ATTEMPTS, responseCode,
+                        "Gemini HTTP failure. operation={0}, model={1}, "
+                        + "attempt={2}/{3}, status={4}, durationMs={5}, "
+                        + "responseBodyPreview={6}",
+                        new Object[]{operation, model, attempt,
+                            maxAttempts, responseCode,
                             elapsedMillis(startedAt), preview(responseBody)});
-                if (isRetryableHttpStatus(responseCode)
-                        && attempt < MAX_HTTP_ATTEMPTS) {
+                if (isSameKeyRetryableHttpStatus(responseCode)
+                        && attempt < maxAttempts) {
                     long retryDelayMs = determineRetryDelayMillis(
                             connection, responseCode, responseBody);
                     LOGGER.log(Level.WARNING,
-                            "Gemini transient HTTP failure; retrying. operation={0}, nextAttempt={1}/{2}, retryDelayMs={3}",
-                            new Object[]{operation, attempt + 1,
-                                MAX_HTTP_ATTEMPTS, retryDelayMs});
+                            "Gemini quota failure; retrying same key. "
+                            + "operation={0}, model={1}, nextAttempt={2}/{3}, "
+                            + "retryDelayMs={4}",
+                            new Object[]{operation, model, attempt + 1,
+                                maxAttempts, retryDelayMs});
                     waitBeforeRetry(retryDelayMs);
                     return callGemini(apiKey, requestJson,
-                            operation, attempt + 1);
+                            operation, model, attempt + 1, maxAttempts);
                 }
-                throw new Exception("HTTP " + responseCode
-                               + " for Gemini model " + GeminiConfig.MODEL
-                               + " - " + preview(responseBody));
+                throw new GeminiHttpException(responseCode, model,
+                        "HTTP " + responseCode + " for Gemini model " + model
+                        + " - " + preview(responseBody));
             }
             if (responseBody == null || responseBody.isBlank()) {
                 throw new Exception("Gemini API response body is empty.");
             }
             LOGGER.log(Level.INFO,
-                    "Gemini HTTP completed. operation={0}, durationMs={1}",
-                    new Object[]{operation, elapsedMillis(startedAt)});
+                    "Gemini HTTP completed. operation={0}, model={1}, "
+                    + "durationMs={2}",
+                    new Object[]{operation, model,
+                        elapsedMillis(startedAt)});
             return responseBody;
         } catch (SocketTimeoutException ex) {
             long durationMs = elapsedMillis(startedAt);
             LOGGER.log(Level.WARNING,
-                    "Gemini client timeout. operation={0}, timeoutSeconds={1}, "
-                    + "durationMs={2}, exceptionClass={3}, message={4}",
-                    new Object[]{operation, readTimeout / 1000,
+                    "Gemini client timeout. operation={0}, model={1}, "
+                    + "timeoutSeconds={2}, durationMs={3}, "
+                    + "exceptionClass={4}, message={5}",
+                    new Object[]{operation, model, readTimeout / 1000,
                         durationMs, ex.getClass().getName(),
                         preview(ex.getMessage())});
-            throw new Exception("Timeout - Gemini " + operation
+            throw new GeminiRequestTimeoutException(model,
+                    "Timeout - Gemini " + operation
+                    + " using model " + model
                     + " request timed out after " + (readTimeout / 1000)
                     + " seconds: " + preview(ex.getMessage()), ex);
         } catch (IOException ex) {
             LOGGER.log(Level.WARNING,
-                    "Gemini network failure. operation={0}, durationMs={1}, "
-                    + "exceptionClass={2}, message={3}",
-                    new Object[]{operation, elapsedMillis(startedAt),
+                    "Gemini network failure. operation={0}, model={1}, "
+                    + "durationMs={2}, exceptionClass={3}, message={4}",
+                    new Object[]{operation, model, elapsedMillis(startedAt),
                         ex.getClass().getName(), preview(ex.getMessage())});
             throw new Exception("Network error - Gemini API request failed: "
                            + preview(ex.getMessage()), ex);
@@ -315,12 +398,19 @@ public class GeminiAiCvExtractionClient implements AiCvExtractionClient {
         }
     }
 
-    private boolean isRetryableHttpStatus(int responseCode) {
-        return responseCode == 429
-                || responseCode == 500
+    private boolean isQuotaExhausted(GeminiHttpException exception) {
+        return exception.getStatusCode() == 429;
+    }
+
+    private boolean isFallbackEligibleHttpStatus(int responseCode) {
+        return responseCode == 500
                 || responseCode == 502
                 || responseCode == 503
                 || responseCode == 504;
+    }
+
+    private boolean isSameKeyRetryableHttpStatus(int responseCode) {
+        return responseCode == 429;
     }
 
     private long determineRetryDelayMillis(HttpURLConnection connection,
@@ -366,13 +456,70 @@ public class GeminiAiCvExtractionClient implements AiCvExtractionClient {
         }
     }
 
-    private void logResponseProcessingFailure(String operation, String stage,
-            Exception ex) {
+    private void logResponseProcessingFailure(String operation, String model,
+            String stage, Exception ex) {
         LOGGER.log(Level.WARNING,
-                "Gemini response processing failed. operation={0}, stage={1}, "
-                + "exceptionClass={2}, message={3}",
-                new Object[]{operation, stage, ex.getClass().getName(),
+                "Gemini response processing failed. operation={0}, model={1}, "
+                + "stage={2}, exceptionClass={3}, message={4}",
+                new Object[]{operation, model, stage,
+                    ex.getClass().getName(),
                     preview(ex.getMessage())});
+    }
+
+    private static final class GeminiCallResult {
+
+        private final String responseJson;
+        private final String model;
+
+        private GeminiCallResult(String responseJson, String model) {
+            this.responseJson = responseJson;
+            this.model = model;
+        }
+
+        private String getResponseJson() {
+            return responseJson;
+        }
+
+        private String getModel() {
+            return model;
+        }
+    }
+
+    private static final class GeminiHttpException extends Exception {
+
+        private final int statusCode;
+        private final String model;
+
+        private GeminiHttpException(int statusCode, String model,
+                String message) {
+            super(message);
+            this.statusCode = statusCode;
+            this.model = model;
+        }
+
+        private int getStatusCode() {
+            return statusCode;
+        }
+
+        private String getModel() {
+            return model;
+        }
+    }
+
+    private static final class GeminiRequestTimeoutException
+            extends Exception {
+
+        private final String model;
+
+        private GeminiRequestTimeoutException(String model, String message,
+                Throwable cause) {
+            super(message, cause);
+            this.model = model;
+        }
+
+        private String getModel() {
+            return model;
+        }
     }
 
     private long elapsedMillis(long startedAt) {
@@ -486,7 +633,7 @@ public class GeminiAiCvExtractionClient implements AiCvExtractionClient {
 
     private CvExtractedData createEmptyData() {
         CvExtractedData data = new CvExtractedData();
-        data.setTechnicalSkills(new ArrayList<>());
+        data.setGeneralSkills(new ArrayList<>());
         data.setProjects(new ArrayList<>());
         data.setLanguages(new ArrayList<>());
         data.setSoftSkills(new ArrayList<>());
@@ -495,7 +642,7 @@ public class GeminiAiCvExtractionClient implements AiCvExtractionClient {
     }
 
     private void normalizeData(CvExtractedData data) {
-        data.setTechnicalSkills(normalizeStringList(data.getTechnicalSkills()));
+        data.setGeneralSkills(normalizeStringList(data.getGeneralSkills()));
         data.setProjects(data.getProjects() == null
                        ? new ArrayList<>() : data.getProjects());
         data.setLanguages(data.getLanguages() == null

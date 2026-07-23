@@ -55,6 +55,10 @@ public class CandidateAiMatchingPreviewService {
             = "Hiện tại hệ thống chỉ hỗ trợ AI Matching cho file PDF và DOCX.";
     private static final String UNREADABLE_FILE_MESSAGE
             = "Không thể đọc nội dung CV. Vui lòng kiểm tra lại file.";
+    private static final String INSUFFICIENT_CV_DATA_MESSAGE
+            = "Tài liệu không chứa đủ thông tin CV để thực hiện AI Matching.";
+    private static final String CV_SCORING_FAILED_MESSAGE
+            = "Không thể chấm điểm dữ liệu CV đã trích xuất.";
     private static final String AI_BUSY_MESSAGE
             = "Dịch vụ AI đang bận. Vui lòng thử lại sau.";
     private static final String AI_TIMEOUT_MESSAGE
@@ -195,7 +199,7 @@ public class CandidateAiMatchingPreviewService {
         } catch (SemanticSkillMatchingException e) {
             throw mapAiFailure(e);
         } catch (IllegalArgumentException e) {
-            throw fileError("unreadable_file", UNREADABLE_FILE_MESSAGE, e);
+            throw mapScoringFailure(e);
         }
     }
 
@@ -252,6 +256,24 @@ public class CandidateAiMatchingPreviewService {
         }
         return new PreviewOperationException(503, "ai_unavailable",
                 AI_BUSY_MESSAGE, exception);
+    }
+
+    private PreviewOperationException mapScoringFailure(
+            IllegalArgumentException exception) {
+        String details = collectExceptionText(exception)
+                .toLowerCase(Locale.ROOT);
+        LOGGER.log(Level.WARNING,
+                "Candidate preview scoring failed. errorType={0}, message={1}",
+                new Object[]{exception.getClass().getSimpleName(),
+                    exception.getMessage()});
+        if (details.contains("did not return enough cv data for scoring")) {
+            return new PreviewOperationException(422,
+                    "insufficient_cv_data",
+                    INSUFFICIENT_CV_DATA_MESSAGE, exception);
+        }
+        return new PreviewOperationException(422,
+                "cv_scoring_failed",
+                CV_SCORING_FAILED_MESSAGE, exception);
     }
 
     private String collectExceptionText(Throwable throwable) {
@@ -359,6 +381,7 @@ public class CandidateAiMatchingPreviewService {
         private final List<String> missingLanguageSkills;
         private final List<String> missingSkillItems;
         private final List<String> relatedSkillItems;
+        private final List<String> optimizationSteps;
         private final List<String> strengths;
         private final List<String> weaknesses;
         private final String comment;
@@ -400,6 +423,9 @@ public class CandidateAiMatchingPreviewService {
                             missingLanguageSkills);
             relatedSkillItems = CandidateAiMatchingDisplayTextFormatter
                     .formatRelatedSkillItems(result);
+            optimizationSteps = CandidateAiMatchingDisplayTextFormatter
+                    .formatOptimizationSteps(result, missingTechnicalSkills,
+                            missingLanguageSkills);
             strengths = CandidateAiMatchingDisplayTextFormatter
                     .formatStrengthItems(result, matchedTechnicalSkills,
                             matchedLanguageSkills);

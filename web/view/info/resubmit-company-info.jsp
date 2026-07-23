@@ -20,7 +20,14 @@
     <body>
 
         <div class="container py-5">
+            <a href="${pageContext.request.contextPath}/logout"
+                   class="logout-btn">
 
+                    <i class="fa-solid fa-right-from-bracket"></i>
+
+                    Quay lại
+
+                </a>
             <form action="${pageContext.request.contextPath}/resubmit-company"
                   method="post"
                   enctype="multipart/form-data"
@@ -204,14 +211,7 @@
                 </button>
                 
 
-                <a href="${pageContext.request.contextPath}/logout"
-                   class="logout-btn">
-
-                    <i class="fa-solid fa-right-from-bracket"></i>
-
-                    Đăng xuất
-
-                </a>
+                
 
             </div>
             </form>

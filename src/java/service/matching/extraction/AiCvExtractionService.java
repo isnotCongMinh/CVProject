@@ -81,7 +81,7 @@ public class AiCvExtractionService {
     }
 
     private void normalizeLists(CvExtractedData data) {
-        data.setTechnicalSkills(emptyIfNull(data.getTechnicalSkills()));
+        data.setGeneralSkills(emptyIfNull(data.getGeneralSkills()));
         data.setProjects(emptyIfNull(data.getProjects()));
         data.setLanguages(emptyIfNull(data.getLanguages()));
         data.setSoftSkills(emptyIfNull(data.getSoftSkills()));

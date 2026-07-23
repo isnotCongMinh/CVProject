@@ -40,17 +40,14 @@
                         <div class="alert alert-success job-applications-alert" role="alert">
                             <span>
                                 <strong>AI Matching hoàn tất.</strong>
-                                Đã phân tích <c:out value="${param.systemMatched}" /> CV tạo trên hệ thống.
-                                Đã phân tích <c:out value="${param.attachedMatched}" /> CV đính kèm.
-                                <c:if test="${param.unprocessed > 0}">
-                                    <c:choose>
-                                        <c:when test="${param.unprocessed == 1}">
-                                            Bỏ qua 1 CV vì định dạng file chưa được hỗ trợ. Hệ thống hiện chỉ hỗ trợ PDF và DOCX.
-                                        </c:when>
-                                        <c:otherwise>
-                                            Bỏ qua <c:out value="${param.unprocessed}" /> CV vì định dạng file chưa được hỗ trợ hoặc không thể đọc nội dung.
-                                        </c:otherwise>
-                                    </c:choose>
+                                Đã phân tích <c:out value="${param.matched}" /> hồ sơ đang chờ duyệt
+                                (<c:out value="${param.systemMatched}" /> CV hệ thống,
+                                <c:out value="${param.attachedMatched}" /> CV đính kèm).
+                                <c:if test="${param.skippedNonPending > 0}">
+                                    Đã bỏ qua <c:out value="${param.skippedNonPending}" /> hồ sơ đã được xử lý hoặc không có trạng thái hợp lệ.
+                                </c:if>
+                                <c:if test="${param.skippedStatusChanged > 0}">
+                                    Đã bỏ qua <c:out value="${param.skippedStatusChanged}" /> hồ sơ vì trạng thái thay đổi trong lúc xử lý.
                                 </c:if>
                             </span>
                         </div>
@@ -60,14 +57,32 @@
                             <i class="bi bi-exclamation-triangle-fill job-applications-alert-icon"></i>
                             <span>
                                 <strong>AI Matching hoàn tất một phần.</strong>
-                                Đã phân tích <c:out value="${param.systemMatched}" /> CV tạo trên hệ thống.
-                                Đã phân tích <c:out value="${param.attachedMatched}" /> CV đính kèm.
+                                Đã phân tích <c:out value="${param.matched}" /> hồ sơ đang chờ duyệt
+                                (<c:out value="${param.systemMatched}" /> CV hệ thống,
+                                <c:out value="${param.attachedMatched}" /> CV đính kèm).
                                 <c:if test="${param.failed > 0}">
                                     Không thể hoàn tất AI Matching cho
                                     <c:out value="${param.failed}" /> CV tại thời điểm này. Vui lòng thử lại sau.
                                 </c:if>
-                                <c:if test="${param.skipped > 0}">
-                                    Bỏ qua <c:out value="${param.skipped}" /> CV vì nguồn hoặc định dạng chưa được hỗ trợ.
+                                <c:if test="${param.skippedUnsupported > 0}">
+                                    Bỏ qua <c:out value="${param.skippedUnsupported}" /> CV vì nguồn chưa được hỗ trợ.
+                                </c:if>
+                                <c:if test="${param.skippedNonPending > 0}">
+                                    Đã bỏ qua <c:out value="${param.skippedNonPending}" /> hồ sơ đã được xử lý hoặc không có trạng thái hợp lệ.
+                                </c:if>
+                                <c:if test="${param.skippedStatusChanged > 0}">
+                                    Đã bỏ qua <c:out value="${param.skippedStatusChanged}" /> hồ sơ vì trạng thái thay đổi trong lúc xử lý.
+                                </c:if>
+                            </span>
+                        </div>
+                    </c:if>
+                    <c:if test="${param.matchingStatus == 'no-pending'}">
+                        <div class="alert alert-info job-applications-alert" role="alert">
+                            <i class="bi bi-info-circle-fill job-applications-alert-icon"></i>
+                            <span>
+                                <strong>Không có hồ sơ đang chờ duyệt để chạy AI Matching.</strong>
+                                <c:if test="${param.skippedNonPending > 0}">
+                                    Đã bỏ qua <c:out value="${param.skippedNonPending}" /> hồ sơ đã được xử lý hoặc không có trạng thái hợp lệ.
                                 </c:if>
                             </span>
                         </div>
@@ -96,6 +111,15 @@
                             <span>
                                 <strong>AI Matching thất bại.</strong>
                                 Không thể hoàn tất AI CV Matching tại thời điểm này. Vui lòng thử lại sau.
+                                <c:if test="${param.failed > 0}">
+                                    Có <c:out value="${param.failed}" /> hồ sơ đang chờ duyệt xử lý thất bại.
+                                </c:if>
+                                <c:if test="${param.skippedNonPending > 0}">
+                                    Đã bỏ qua <c:out value="${param.skippedNonPending}" /> hồ sơ đã được xử lý hoặc không có trạng thái hợp lệ.
+                                </c:if>
+                                <c:if test="${param.skippedStatusChanged > 0}">
+                                    Đã bỏ qua <c:out value="${param.skippedStatusChanged}" /> hồ sơ vì trạng thái thay đổi trong lúc xử lý.
+                                </c:if>
                             </span>
                         </div>
                     </c:if>
@@ -178,8 +202,8 @@
                                             <input type="hidden" name="jobId" value="<c:out value='${job.jobId}' />">
                                             <button type="submit"
                                                     class="job-applications-ai-action ai-matching-btn"
-                                                    title="AI CV Matching cho toàn bộ hồ sơ ứng tuyển"
-                                                    aria-label="AI CV Matching cho toàn bộ hồ sơ ứng tuyển">
+                                                    title="AI CV Matching cho các hồ sơ đang chờ duyệt"
+                                                    aria-label="AI CV Matching cho các hồ sơ đang chờ duyệt">
                                                 <i class="bi bi-stars"></i>
                                                 <span>AI Matching</span>
                                             </button>

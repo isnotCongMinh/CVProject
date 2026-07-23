@@ -228,26 +228,7 @@
                                         ${error}
                                     </div>
                                 </c:if>
-                                <script>
-                                    document
-                                            .getElementById("createForm")
-                                            .addEventListener(
-                                                    "submit",
-                                                    function (e) {
 
-                                                        const validDate =
-                                                                validateDeadline();
-
-                                                        const validQuantity =
-                                                                quantityError.innerText === "";
-
-                                                        if (!validDate || !validQuantity) {
-
-                                                            e.preventDefault();
-                                                        }
-                                                    }
-                                            );
-                                </script>
                                 <form id="createForm" action="${pageContext.request.contextPath}/recruiter/createjob" method="post">
 
                                     <div class="form-section-title mt-0"><i class="bi bi-info-circle me-2"></i>Thông tin chung</div>
@@ -399,7 +380,7 @@
                                         <div class="row g-2">
                                             <div class="col-md-6"><div class="form-check"><input class="form-check-input matching-importance" type="checkbox" id="technicalImportant" name="technical_important" ${job.technicalImportant ? 'checked' : ''}><label class="form-check-label" for="technicalImportant" title="Chỉ bật khi có kỹ năng kỹ thuật yêu cầu">Kỹ năng kỹ thuật là tiêu chí quan trọng</label></div></div>
                                             <div class="col-md-6"><div class="form-check"><input class="form-check-input matching-importance" type="checkbox" id="experienceImportant" name="experience_important" ${job.experienceImportant ? 'checked' : ''}><label class="form-check-label" for="experienceImportant">Kinh nghiệm là tiêu chí quan trọng</label></div></div>
-                                            <div class="col-md-6"><div class="form-check"><input class="form-check-input matching-importance" type="checkbox" id="projectImportant" name="project_important" ${job.projectImportant ? 'checked' : ''}><label class="form-check-label" for="projectImportant" title="Chỉ bật khi có kỹ năng kỹ thuật hoặc ngoại ngữ">Kinh nghiệm dự án là tiêu chí quan trọng</label></div></div>
+                                            <div class="col-md-6"><div class="form-check"><input class="form-check-input matching-importance" type="checkbox" id="projectImportant" name="project_important" ${job.projectImportant ? 'checked' : ''}><label class="form-check-label" for="projectImportant" title="Chỉ bật khi Yêu cầu ứng viên có yêu cầu kinh nghiệm dự án">Kinh nghiệm dự án là tiêu chí quan trọng</label></div></div>
                                             <div class="col-md-6" id="educationImportanceOption"><div class="form-check"><input class="form-check-input matching-importance" type="checkbox" id="educationImportant" name="education_important" ${job.educationImportant && not empty param.education && param.education != 'NO_REQUIREMENT' ? 'checked' : ''} ${empty param.education || param.education == 'NO_REQUIREMENT' ? 'disabled' : ''}><label class="form-check-label" for="educationImportant" title="Chỉ bật khi tin tuyển dụng có yêu cầu học vấn">Học vấn là tiêu chí quan trọng</label></div></div>
                                             <div class="col-md-6"><div class="form-check"><input class="form-check-input matching-importance" type="checkbox" id="languageImportant" name="language_important" ${job.languageImportant ? 'checked' : ''}><label class="form-check-label" for="languageImportant" title="Chỉ bật khi có yêu cầu ngoại ngữ">Ngoại ngữ là tiêu chí quan trọng</label></div></div>
                                         </div>
@@ -849,55 +830,198 @@
         </script>
         <script src="https://cdn.jsdelivr.net/npm/tom-select/dist/js/tom-select.complete.min.js"></script>
         <script>
-            const skillsTomSelect = new TomSelect("#skills", {
-                plugins: ['remove_button'],
-                create: false,
-                maxItems: null,
-                placeholder: "Tìm và chọn kỹ năng..."
-            });
+            document.addEventListener("DOMContentLoaded", function () {
 
-            function syncMatchingImportanceCheckboxes() {
-                const skillSelect = document.getElementById('skills');
-                const selectedTypes = Array.from(skillSelect.selectedOptions)
-                        .map(option => (option.dataset.categoryType || 'TECHNICAL').toUpperCase());
-                const experience = document.querySelector('input[name="experience"]:checked');
-                const education = document.querySelector('input[name="education"]:checked');
-                const hasTechnical = selectedTypes.includes('TECHNICAL');
-                const hasLanguage = selectedTypes.includes('LANGUAGE');
-                const hasProject = hasTechnical || hasLanguage;
-                const hasEducation = education
-                        && education.value !== 'NO_REQUIREMENT';
-                const hasExperience = experience
-                        && experience.value !== 'NO_EXPERIENCE';
+                const skillSelect = document.getElementById("skills");
 
-                function setActive(id, active) {
-                    const checkbox = document.getElementById(id);
-                    checkbox.disabled = !active;
-                    if (!active) {
-                        checkbox.checked = false;
-                    }
+                if (!skillSelect) {
+                    console.error("Không tìm thấy phần tử #skills");
+                    return;
                 }
-                setActive('technicalImportant', hasTechnical);
-                setActive('experienceImportant', hasExperience);
-                setActive('projectImportant', hasProject);
-                setActive('educationImportant', hasEducation);
-                setActive('languageImportant', hasLanguage);
-            }
 
-            skillsTomSelect.on('change', syncMatchingImportanceCheckboxes);
-            document.querySelectorAll('input[name="experience"]')
-                    .forEach(element => {
-                        element.addEventListener(
-                                'input', syncMatchingImportanceCheckboxes);
-                        element.addEventListener(
-                                'change', syncMatchingImportanceCheckboxes);
-                    });
-            document.querySelectorAll('input[name="education"]')
-                    .forEach(element => {
-                        element.addEventListener(
-                                'change', syncMatchingImportanceCheckboxes);
-                    });
-            syncMatchingImportanceCheckboxes();
+                if (typeof TomSelect === "undefined") {
+                    console.error("Tom Select chưa được tải");
+                    return;
+                }
+
+                const skillsTomSelect = new TomSelect(skillSelect, {
+                    plugins: {
+                        remove_button: {
+                            title: "Xóa kỹ năng"
+                        }
+                    },
+                    create: false,
+                    maxItems: null,
+                    closeAfterSelect: false,
+                    hideSelected: true,
+                    placeholder: "Tìm và chọn kỹ năng..."
+                });
+
+                function normalizeMatchingRequirement(value) {
+                    return (value || "")
+                            .normalize("NFD")
+                            .replace(/[\u0300-\u036f]/g, "")
+                            .toLowerCase();
+                }
+
+                function hasProjectExperienceRequirement(value) {
+                    const positivePatterns = [
+                        /\bco kinh nghiem (?:ve )?du an\b/,
+                        /\bco kinh nghiem (?:da )?(?:tung )?(?:tham gia|lam viec (?:trong|voi)|lam|thuc hien|phat trien|trien khai|hoan thanh|xay dung)\b.{0,80}\bdu an\b/,
+                        /\bda (?:tung )?(?:tham gia|thuc hien|phat trien|trien khai|hoan thanh|xay dung)\b.{0,80}\bdu an\b/,
+                        /\bda (?:tung )?lam (?:it nhat )?(?:(?:mot|hai|ba|bon|nam|sau|bay|tam|chin|muoi|\d+) )?(?:cac )?du an\b/,
+                        /\bco (?:it nhat )?(?:(?:mot|hai|ba|bon|nam|sau|bay|tam|chin|muoi|\d+) )?(?:cac )?du an (?:thuc te|ca nhan)\b/,
+                        /\b(?:must )?(?:have|has) (?:proven )?project experience\b/,
+                        /\bexperience (?:in |of )?(?:working|participating|developing|building|implementing|delivering|deploying|completing)\b.{0,80}\bprojects?\b/,
+                        /\b(?:participated|developed|built|implemented|delivered|completed|deployed)\b.{0,80}\bprojects?\b/,
+                        /\bworked (?:on|in)\b.{0,80}\bprojects?\b/
+                    ];
+
+                    const negativePatterns = [
+                        /\bkhong (?:yeu cau|can|bat buoc)\b.{0,80}\b(?:kinh nghiem.{0,30})?du an\b/,
+                        /\b(?:no|not|without)\b.{0,50}\bproject experience\b/,
+                        /\bproject experience\b.{0,40}\b(?:not required|optional)\b/
+                    ];
+
+                    return (value || "")
+                            .split(/[\r\n.!?;•]+/)
+                            .some(function (segment) {
+                                const normalized =
+                                        normalizeMatchingRequirement(segment)
+                                                .replace(/đ/g, "d")
+                                                .replace(/\s+/g, " ")
+                                                .trim();
+
+                                return normalized !== ""
+                                        && !negativePatterns.some(function (pattern) {
+                                            return pattern.test(normalized);
+                                        })
+                                        && positivePatterns.some(function (pattern) {
+                                            return pattern.test(normalized);
+                                        });
+                            });
+                }
+
+                function syncMatchingImportanceCheckboxes() {
+                    const selectedTypes =
+                            Array.from(skillSelect.selectedOptions)
+                                    .map(function (option) {
+                                        return (
+                                                option.dataset.categoryType
+                                                || "TECHNICAL"
+                                                ).toUpperCase();
+                                    });
+
+                    const experience =
+                            document.querySelector(
+                                    'input[name="experience"]:checked'
+                                    );
+
+                    const education =
+                            document.querySelector(
+                                    'input[name="education"]:checked'
+                                    );
+
+                    const requirements =
+                            document.querySelector(
+                                    'textarea[name="requirements"]'
+                                    );
+
+                    const hasTechnical =
+                            selectedTypes.includes("TECHNICAL");
+
+                    const hasLanguage =
+                            selectedTypes.includes("LANGUAGE");
+
+                    const hasProject =
+                            hasProjectExperienceRequirement(
+                                    requirements ? requirements.value : ""
+                                    );
+
+                    const hasEducation =
+                            education
+                            && education.value !== "NO_REQUIREMENT";
+
+                    const hasExperience =
+                            experience
+                            && experience.value !== "NO_EXPERIENCE";
+
+                    function setActive(id, active) {
+                        const checkbox = document.getElementById(id);
+
+                        if (!checkbox) {
+                            return;
+                        }
+
+                        checkbox.disabled = !active;
+
+                        if (!active) {
+                            checkbox.checked = false;
+                        }
+                    }
+
+                    setActive("technicalImportant", hasTechnical);
+                    setActive("experienceImportant", hasExperience);
+                    setActive("projectImportant", hasProject);
+                    setActive("educationImportant", hasEducation);
+                    setActive("languageImportant", hasLanguage);
+                }
+
+                skillsTomSelect.on(
+                        "change",
+                        syncMatchingImportanceCheckboxes
+                        );
+
+                document.querySelectorAll(
+                        'input[name="experience"], '
+                        + 'input[name="education"], '
+                        + 'textarea[name="requirements"]'
+                        ).forEach(function (element) {
+                    element.addEventListener(
+                            "input",
+                            syncMatchingImportanceCheckboxes
+                            );
+
+                    element.addEventListener(
+                            "change",
+                            syncMatchingImportanceCheckboxes
+                            );
+                });
+
+                const createForm =
+                        document.getElementById("createForm");
+
+                if (createForm) {
+                    createForm.addEventListener(
+                            "submit",
+                            function (event) {
+                                const validDate =
+                                        validateDeadline();
+
+                                const validQuantity =
+                                        quantityError.innerText === "";
+
+                                if (!validDate || !validQuantity) {
+                                    event.preventDefault();
+                                }
+                            }
+                    );
+
+                    createForm.addEventListener(
+                            "reset",
+                            function () {
+                                window.setTimeout(function () {
+                                    skillsTomSelect.clear(true);
+                                    syncMatchingImportanceCheckboxes();
+                                    quantityError.innerText = "";
+                                    expiredAtError.innerText = "";
+                                }, 0);
+                            }
+                    );
+                }
+
+                syncMatchingImportanceCheckboxes();
+            });
         </script>
 
     </body>

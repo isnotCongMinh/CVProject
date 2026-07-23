@@ -221,7 +221,8 @@ public final class AiMatchingDisplayTextFormatter {
             if (!isProjectEvidence(item)) {
                 strengths.add(item);
             } else if (isQualifiedProjectStrength(item, result)) {
-                strengths.add(projectSubject(item)
+                strengths.add(isSkillBasedProjectEvidence(item)
+                        ? item : projectSubject(item)
                         + " cung cấp bằng chứng thực hành liên quan trực tiếp đến yêu cầu kỹ thuật của tin tuyển dụng.");
             }
         }
@@ -288,8 +289,13 @@ public final class AiMatchingDisplayTextFormatter {
             return false;
         }
         double projectRatio = result.getProjectRawMatchRatio();
-        if (projectRatio < DIRECT_PROJECT_STRENGTH_RATIO
-                || !hasDirectProjectEvidence(evidence)) {
+        if (projectRatio < DIRECT_PROJECT_STRENGTH_RATIO) {
+            return false;
+        }
+        if (isSkillBasedProjectEvidence(evidence)) {
+            return true;
+        }
+        if (!hasDirectProjectEvidence(evidence)) {
             return false;
         }
         return !(isHardwareProject(evidence)
@@ -308,6 +314,17 @@ public final class AiMatchingDisplayTextFormatter {
                 "gần với yêu cầu", "kinh nghiệm frontend",
                 "kinh nghiệm javascript", "sử dụng javascript",
                 "phát triển frontend");
+    }
+
+    private static boolean isSkillBasedProjectEvidence(String evidence) {
+        String normalized = trimToNull(evidence);
+        if (normalized == null) {
+            return false;
+        }
+        normalized = normalized.toLowerCase(Locale.ROOT);
+        return normalized.contains("chứng minh trực tiếp các kỹ năng")
+                || normalized.contains(
+                        "cung cấp bằng chứng liên quan một phần");
     }
 
     private static boolean isHardwareProject(String evidence) {
