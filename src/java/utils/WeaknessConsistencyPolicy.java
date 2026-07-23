@@ -153,9 +153,31 @@ public final class WeaknessConsistencyPolicy {
 
     private static Assessment classifyExisting(String text) {
         MatchingCriterion criterion = classifyCriterion(text);
-        WeaknessReason reason = classifyReason(text);
-        return new Assessment(criterion, reason, text,
+        String sanitized = sanitizeExistingAssessment(text, criterion);
+        if (sanitized == null) {
+            return null;
+        }
+        WeaknessReason reason = classifyReason(sanitized);
+        return new Assessment(criterion, reason, sanitized,
                 EXISTING_ASSESSMENT_PRIORITY);
+    }
+
+    private static String sanitizeExistingAssessment(String text,
+            MatchingCriterion criterion) {
+        String sanitized = clean(text);
+        if (sanitized == null) {
+            return null;
+        }
+        if (criterion != null) {
+            sanitized = sanitized.replace(
+                    buildCriterionAssessment(criterion, true), "");
+            sanitized = sanitized.replace(
+                    buildCriterionAssessment(criterion, false), "");
+        }
+        sanitized = sanitized.replace(
+                "Đây là tiêu chí Important nên cần được ưu tiên xác minh.",
+                "");
+        return deduplicateSentenceFragments(sanitized);
     }
 
     private static MatchingCriterion classifyCriterion(String text) {
@@ -219,11 +241,12 @@ public final class WeaknessConsistencyPolicy {
         LinkedHashSet<String> generalItems = new LinkedHashSet<>();
         for (Assessment assessment : assessments.values()) {
             if (assessment.criterion == null) {
-                generalItems.add(assessment.text);
+                generalItems.add(deduplicateSentenceFragments(
+                        assessment.text));
             } else {
                 criterionItems.computeIfAbsent(assessment.criterion,
                         ignored -> new LinkedHashSet<>())
-                        .add(assessment.text);
+                        .add(deduplicateSentenceFragments(assessment.text));
             }
         }
 
@@ -231,10 +254,30 @@ public final class WeaknessConsistencyPolicy {
         for (MatchingCriterion criterion : MatchingCriterion.values()) {
             Set<String> parts = criterionItems.get(criterion);
             if (parts != null && !parts.isEmpty()) {
-                result.add(String.join(" ", parts));
+                result.add(deduplicateSentenceFragments(
+                        String.join(" ", parts)));
             }
         }
         return result;
+    }
+
+    private static String deduplicateSentenceFragments(String value) {
+        String text = clean(value);
+        if (text == null) {
+            return null;
+        }
+        LinkedHashMap<String, String> unique = new LinkedHashMap<>();
+        for (String fragment : text.split("(?<=[.!?;])\\s+")) {
+            String display = clean(fragment);
+            if (display == null) {
+                continue;
+            }
+            String key = display.toLowerCase(Locale.ROOT)
+                    .replaceAll("\\s+", " ").trim();
+            unique.putIfAbsent(key, display);
+        }
+        return String.join(" ", unique.values())
+                .replaceAll("\\s{2,}", " ").trim();
     }
 
     private static String buildTechnicalMissingAssessment(CvMatchResult result,

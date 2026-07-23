@@ -35,6 +35,7 @@ import model.LanguageData;
 import model.ProjectExperienceData;
 import model.RelatedSkillMatch;
 import model.Skill;
+import model.WorkExperienceData;
 import model.cv.Cv;
 import model.cvapply.CertificateApply;
 import model.cvapply.CvApply;
@@ -585,7 +586,8 @@ public class CvMatchingService {
         input.cvSkills.addAll(convertLanguageSkills(safeData.getLanguages()));
         input.experiences.addAll(convertExperience(
                 cvApplyId, safeData.getYearsOfExperience(),
-                safeData.getGeneralSkills(), safeData.getSummary()));
+                safeData.getWorkExperiences(), safeData.getGeneralSkills(),
+                safeData.getSummary()));
         input.educations.addAll(convertEducation(
                 cvApplyId, safeData.getEducationLevel(),
                 safeData.getEducationMajor()));
@@ -634,7 +636,8 @@ public class CvMatchingService {
             if (trimToNull(project.getName()) != null
                     || trimToNull(project.getDescription()) != null
                     || trimToNull(project.getRole()) != null
-                    || hasAnyText(project.getTechnologies())) {
+                    || hasAnyText(project.getTechnologies())
+                    || hasAnyText(project.getResponsibilities())) {
                 return true;
             }
         }
@@ -720,25 +723,61 @@ public class CvMatchingService {
 
     private static List<WorkExperienceApply> convertExperience(
             String cvApplyId, Double yearsOfExperience,
-            List<String> generalSkills, String summary) {
+            List<WorkExperienceData> workExperiences,
+            List<String> legacyGeneralSkills, String legacySummary) {
         List<WorkExperienceApply> experiences = new ArrayList<>();
-        if (yearsOfExperience == null || yearsOfExperience <= 0.0) {
+        List<WorkExperienceData> evidence = safeList(workExperiences);
+        boolean hasYears = yearsOfExperience != null
+                && yearsOfExperience > 0.0;
+        if (!hasYears && evidence.isEmpty()) {
             return experiences;
         }
 
+        if (evidence.isEmpty()) {
+            WorkExperienceApply experience = new WorkExperienceApply();
+            experience.setCvId(cvApplyId);
+            applyExtractedExperienceDuration(experience, yearsOfExperience);
+            experience.setCompanyName("AI extracted experience");
+            experience.setPosition("AI extracted role");
+            // Backward-compatible fallback for extraction payloads produced
+            // before workExperiences became a separate source.
+            experience.setDescription(joinText(legacySummary,
+                    joinValues(legacyGeneralSkills)));
+            experiences.add(experience);
+            return experiences;
+        }
+
+        boolean durationAssigned = false;
+        for (WorkExperienceData item : evidence) {
+            if (item == null) {
+                continue;
+            }
+            WorkExperienceApply experience = new WorkExperienceApply();
+            experience.setCvId(cvApplyId);
+            if (hasYears && !durationAssigned) {
+                applyExtractedExperienceDuration(experience,
+                        yearsOfExperience);
+                durationAssigned = true;
+            }
+            experience.setCompanyName(item.getCompanyName());
+            experience.setPosition(item.getPosition());
+            experience.setDescription(joinText(item.getDescription(),
+                    joinValues(item.getResponsibilities())));
+            experiences.add(experience);
+        }
+        return experiences;
+    }
+
+    private static void applyExtractedExperienceDuration(
+            WorkExperienceApply experience, Double yearsOfExperience) {
+        if (experience == null || yearsOfExperience == null
+                || yearsOfExperience <= 0.0) {
+            return;
+        }
         long days = Math.max(1L, Math.round(yearsOfExperience * 365.25));
         LocalDateTime end = LocalDate.now().atStartOfDay();
-        WorkExperienceApply experience = new WorkExperienceApply();
-        experience.setCvId(cvApplyId);
         experience.setDateEnd(end);
         experience.setDateStart(end.minusDays(days));
-        experience.setCompanyName("AI extracted experience");
-        experience.setPosition("AI extracted role");
-        experience.setDescription(joinText(
-                summary,
-                joinValues(generalSkills)));
-        experiences.add(experience);
-        return experiences;
     }
 
     private static List<EducationApply> convertEducation(String cvApplyId,
@@ -772,7 +811,8 @@ public class CvMatchingService {
             projectApply.setPosition(project.getRole());
             projectApply.setDescription(joinText(
                     project.getDescription(),
-                    joinValues(project.getTechnologies())));
+                    joinValues(project.getTechnologies()),
+                    joinValues(project.getResponsibilities())));
             projectApplies.add(projectApply);
         }
         return projectApplies;
@@ -1537,7 +1577,7 @@ public class CvMatchingService {
 
     private static String buildProjectSkillStrength(
             ProjectSkillMatchingEngine.Evaluation projectMatch) {
-        if (projectMatch == null || projectMatch.getRawRatio() < 0.60) {
+        if (projectMatch == null) {
             return null;
         }
         List<String> direct = new ArrayList<>();
@@ -2239,8 +2279,8 @@ public class CvMatchingService {
                     false, false);
         }
         double raw = clampRatio(rawMatchRatio);
-        double adjusted = criterion.isTechnical() || weight.isImportant()
-                ? raw : 0.50 + 0.50 * raw;
+        double adjusted = adjustedRatioFor(
+                criterion, raw, weight.isImportant());
         BigDecimal component = BigDecimal
                 .valueOf(weight.getEffectiveWeight())
                 .multiply(BigDecimal.valueOf(adjusted))
@@ -2248,6 +2288,17 @@ public class CvMatchingService {
         return new CriterionScore(criterion, raw, adjusted,
                 weight.getEffectiveWeight(), component.doubleValue(), true,
                 weight.isImportant());
+    }
+
+    static double adjustedRatioFor(MatchingCriterion criterion,
+            double rawMatchRatio, boolean important) {
+        double raw = clampRatio(rawMatchRatio);
+        if (criterion == null || criterion.usesRawRatioAsAdjusted()
+                || important) {
+            return raw;
+        }
+        double floor = criterion.getNonImportantAdjustedFloor();
+        return floor + (1.0 - floor) * raw;
     }
 
     private static double ratioForActive(

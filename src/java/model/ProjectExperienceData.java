@@ -7,6 +7,7 @@ public class ProjectExperienceData {
     private String name;
     private String description;
     private List<String> technologies;
+    private List<String> responsibilities;
     private String role;
 
     public ProjectExperienceData() {
@@ -34,6 +35,14 @@ public class ProjectExperienceData {
 
     public void setTechnologies(List<String> technologies) {
         this.technologies = technologies;
+    }
+
+    public List<String> getResponsibilities() {
+        return responsibilities;
+    }
+
+    public void setResponsibilities(List<String> responsibilities) {
+        this.responsibilities = responsibilities;
     }
 
     public String getRole() {

@@ -55,6 +55,7 @@ public class MockAiCvExtractionClient implements AiCvExtractionClient {
         CvExtractedData data = new CvExtractedData();
         data.setGeneralSkills(new ArrayList<>());
         data.setYearsOfExperience(0.0);
+        data.setWorkExperiences(new ArrayList<>());
         data.setProjects(new ArrayList<>());
         data.setLanguages(new ArrayList<>());
         data.setSoftSkills(new ArrayList<>());
@@ -153,6 +154,7 @@ public class MockAiCvExtractionClient implements AiCvExtractionClient {
             project.setTechnologies(extractProjectTechnologies(
                     projectText, "Java", "JavaScript", "Git", "JSP",
                     "Servlet", "SQL"));
+            project.setResponsibilities(new ArrayList<>());
             project.setRole(containsWord(projectText, "developer")
                     ? "Developer" : null);
             projects.add(project);
@@ -166,6 +168,7 @@ public class MockAiCvExtractionClient implements AiCvExtractionClient {
             project.setTechnologies(extractProjectTechnologies(
                     projectText, "Arduino", "RFID", "Servo Motor",
                     "Ultrasonic Sensor"));
+            project.setResponsibilities(new ArrayList<>());
             project.setRole(containsWord(projectText, "developer")
                     ? "Developer" : null);
             projects.add(project);
