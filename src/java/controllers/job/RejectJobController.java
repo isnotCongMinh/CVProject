@@ -113,8 +113,8 @@ public class RejectJobController extends HttpServlet {
                 recruiter.getUserId(),
                 admin == null ? null : admin.getUserId(),
                 NotificationType.JOB_REJECTED,
-                "Tin tuyen dung bi tu choi",
-                "Tin \"" + job.getTitle() + "\" bi tu choi. Ly do: " + reason,
+                "Tin tuyển dụng bị từ chối",
+                "Tin \"" + job.getTitle() + "\" bị từ chối. Lý do: " + reason,
                 NotificationRoutes.recruiterJobDetail(jobId)
         );
 

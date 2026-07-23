@@ -56,7 +56,7 @@ public class JobAnalyticsDAO extends DAO {
             ps.executeUpdate();
         } catch (SQLException e) {
             status = e.getMessage();
-            throw new IllegalArgumentException("Khong the ghi nhan thong ke tin tuyen dung.", e);
+            throw new IllegalArgumentException("Không thể ghi nhận thống kê tin tuyển dụng.", e);
         }
     }
 
@@ -97,7 +97,7 @@ public class JobAnalyticsDAO extends DAO {
             }
         } catch (SQLException e) {
             status = e.getMessage();
-            throw new IllegalArgumentException("Khong the tai hieu qua tin tuyen dung.", e);
+            throw new IllegalArgumentException("Không thể tải hiệu quả tin tuyển dụng.", e);
         }
         return rows;
     }
@@ -125,7 +125,7 @@ public class JobAnalyticsDAO extends DAO {
             ps.executeBatch();
         } catch (SQLException e) {
             status = e.getMessage();
-            throw new IllegalArgumentException("Khong the ghi nhan luot hien thi tin tuyen dung.", e);
+            throw new IllegalArgumentException("Không thể ghi nhận lượt hiển thị tin tuyển dụng.", e);
         }
     }
 
@@ -170,7 +170,7 @@ public class JobAnalyticsDAO extends DAO {
                 schemaReady = true;
             } catch (SQLException e) {
                 status = e.getMessage();
-                throw new IllegalArgumentException("Khong the khoi tao thong ke tin tuyen dung.", e);
+                throw new IllegalArgumentException("Không thể khởi tạo thống kê tin tuyển dụng.", e);
             }
         }
     }

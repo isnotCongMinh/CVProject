@@ -204,8 +204,8 @@ public class AuthorizationFilter implements Filter {
                 user.getUserId(),
                 null,
                 NotificationType.PACKAGE_EXPIRED,
-                "Goi da het han",
-                "Goi " + user.getMembershipLevel() + " cua ban da het han.",
+                "Gói đã hết hạn",
+                "Gói " + user.getMembershipLevel() + " của bạn đã hết hạn.",
                 getPackageUrl(user)
         );
     }

@@ -196,7 +196,7 @@ public class PostControllers extends HttpServlet {
         String redirectUrl = !isBlank(back) ? back : "/blog";
 
         if (isBlank(postId) || isBlank(title) || isBlank(content)) {
-            req.setAttribute("error", "Vui long nhap day du thong tin!");
+            req.setAttribute("error", "Vui lòng nhập đầy đủ thông tin!");
             req.getRequestDispatcher("/view/Blogs/post-form.jsp").forward(req, resp);
             return;
         }
@@ -225,10 +225,6 @@ public class PostControllers extends HttpServlet {
             attachmentDAO.deleteExcept(postId, keepIds);
             saveAttachments(req, postId);
         }
-        if (ok && isAdmin(sessionUser)) {
-            notifyPostOwner(existing, sessionUser, NotificationType.BLOG_UPDATED_BY_ADMIN, "Bai viet da duoc cap nhat",
-                    "Admin da cap nhat noi dung bai viet cua ban.", "/blog/detail?postId=" + postId);
-        }
         resp.sendRedirect(req.getContextPath() + redirectUrl + (ok ? "" : "?error=update_failed"));
     }
 
@@ -246,8 +242,8 @@ public class PostControllers extends HttpServlet {
         User sessionUser = getSessionUser(req);
         boolean ok = canManagePost(post, sessionUser) && postDAO.deletePost(postId);
         if (ok && isAdmin(sessionUser)) {
-            notifyPostOwner(post, sessionUser, NotificationType.BLOG_DELETED, "Bai viet da bi xoa",
-                    "Admin da xoa bai viet cua ban.", getBlogListUrlForUser(
+            notifyPostOwner(post, sessionUser, NotificationType.BLOG_DELETED, "Bài viết đã bị xóa",
+                    "Admin đã xóa bài viết của bạn.", getBlogListUrlForUser(
                             post.getUserCreated() != null
                                     ? post.getUserCreated().getUserId() : null));
         }
@@ -321,8 +317,8 @@ public class PostControllers extends HttpServlet {
                     comment.getUserCreated(),
                     sessionUser.getUserId(),
                     NotificationType.BLOG_COMMENT_ADMIN,
-                    "Binh luan da bi xoa",
-                    "Admin da xoa binh luan cua ban tren mot bai viet.",
+                    "Bình luận đã bị xóa",
+                    "Admin đã xóa bình luận của bạn trên một bài viết.",
                     getBlogDetailUrlForUser(comment.getUserCreated(), postId)
             );
         }
@@ -406,8 +402,8 @@ public class PostControllers extends HttpServlet {
                     adminId,
                     commenterId,
                     NotificationType.BLOG_COMMENT_ADMIN,
-                    "Co binh luan moi",
-                    "Co 1 binh luan moi trong quan ly cong dong.",
+                    "Có bình luận mới",
+                    "Có 1 bình luận mới trong quản lý cộng đồng.",
                     NotificationRoutes.blogDetail("SYSTEM_ADMIN", post.getPostId())
             );
         }

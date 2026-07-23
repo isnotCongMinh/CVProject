@@ -457,8 +457,8 @@ public class CandidateJobDetailController extends HttpServlet {
                     job.getUserCreated(),
                     user.getUserId(),
                     NotificationType.JOB_APPLIED,
-                    "Co ung vien moi",
-                    user.getFullName() + " da ung tuyen vao tin: " + job.getTitle(),
+                    "Có ứng viên mới",
+                    user.getFullName() + " đã ứng tuyển vào tin: " + job.getTitle(),
                     NotificationRoutes.recruiterJobApplications(jobId)
             );
             request.setAttribute("type", "success");

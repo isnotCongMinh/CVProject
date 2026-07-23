@@ -137,8 +137,8 @@ public class VNPayReturnServlet extends HttpServlet {
                         payment.getUserId(),
                         null,
                         NotificationType.PACKAGE_PURCHASED,
-                        "Mua goi thanh cong",
-                        "Ban da kich hoat goi "
+                        "Mua gói thành công",
+                        "Bạn đã kích hoạt gói "
                         + packageName
                         + ".",
                         packageActionUrl
@@ -189,10 +189,10 @@ public class VNPayReturnServlet extends HttpServlet {
                         payment.getUserId(),
                         null,
                         NotificationType.PAYMENT_FAILED,
-                        "Thanh toan that bai",
-                        "Thanh toan cho goi "
+                        "Thanh toán thất bại",
+                        "Thanh toán cho gói "
                         + packageName
-                        + " that bai.",
+                        + " thất bại.",
                         packageActionUrl
                 );
 

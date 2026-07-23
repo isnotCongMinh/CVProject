@@ -104,8 +104,8 @@ public class RecruiterApproveCVController extends HttpServlet {
         MailUtil.sendEmail(apply.getEmail(),"Hồ sơ ứng tuyển đã được phê duyệt",
   EmailTemplateUtil.candidateApproved( apply.getFullName(), apply.getExpectedJobTitle()));
     }
-    notifyCandidateOfStatus(request, apply, NotificationType.CV_APPROVED, "CV da duoc duyet",
-            "Ho so ung tuyen cua ban da duoc nha tuyen dung duyet.");
+    notifyCandidateOfStatus(request, apply, NotificationType.CV_APPROVED, "CV đã được duyệt",
+            "Hồ sơ ứng tuyển của bạn đã được nhà tuyển dụng duyệt.");
 
     response.sendRedirect(request.getContextPath() + "/recruiter/job-applications?jobId="+ jobId);
     }

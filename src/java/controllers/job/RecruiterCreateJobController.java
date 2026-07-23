@@ -352,8 +352,8 @@ public class RecruiterCreateJobController extends HttpServlet {
                     adminId,
                     user.getUserId(),
                     NotificationType.NEW_JOB_PENDING,
-                    "Tin tuyen dung cho duyet",
-                    user.getFullName() + " da tao tin tuyen dung moi: " + job.getTitle(),
+                    "Tin tuyển dụng chờ duyệt",
+                    user.getFullName() + " đã tạo tin tuyển dụng mới: " + job.getTitle(),
                     NotificationRoutes.adminPendingJobs()
             );
         }

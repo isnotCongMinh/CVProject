@@ -172,8 +172,8 @@ public class CompanyManagementServlet extends HttpServlet {
                     user.getUserId(),
                     admin == null ? null : admin.getUserId(),
                     NotificationType.COMPANY_APPROVED,
-                    "Cong ty da duoc duyet",
-                    "Cong ty \"" + company.getCompanyName() + "\" da duoc admin phe duyet.",
+                    "Công ty đã được duyệt",
+                    "Công ty \"" + company.getCompanyName() + "\" đã được admin phê duyệt.",
                     NotificationRoutes.recruiterCompanyDetail()
             );
         }
@@ -244,8 +244,8 @@ public class CompanyManagementServlet extends HttpServlet {
                     user.getUserId(),
                     admin == null ? null : admin.getUserId(),
                     NotificationType.COMPANY_REJECTED,
-                    "Cong ty bi tu choi",
-                    "Cong ty \"" + company.getCompanyName() + "\" bi tu choi. Ly do: " + reason,
+                    "Công ty bị từ chối",
+                    "Công ty \"" + company.getCompanyName() + "\" bị từ chối. Lý do: " + reason,
                     NotificationRoutes.resubmitCompany()
             );
         }
