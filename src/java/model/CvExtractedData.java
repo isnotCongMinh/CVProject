@@ -7,6 +7,7 @@ public class CvExtractedData {
     /** Skills explicitly declared outside project-specific evidence. */
     private List<String> generalSkills;
     private Double yearsOfExperience;
+    private List<WorkExperienceData> workExperiences;
     private String educationLevel;
     private String educationMajor;
     private List<ProjectExperienceData> projects;
@@ -34,6 +35,14 @@ public class CvExtractedData {
 
     public void setYearsOfExperience(Double yearsOfExperience) {
         this.yearsOfExperience = yearsOfExperience;
+    }
+
+    public List<WorkExperienceData> getWorkExperiences() {
+        return workExperiences;
+    }
+
+    public void setWorkExperiences(List<WorkExperienceData> workExperiences) {
+        this.workExperiences = workExperiences;
     }
 
     public String getEducationLevel() {

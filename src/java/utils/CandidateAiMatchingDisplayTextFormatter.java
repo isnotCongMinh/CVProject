@@ -108,111 +108,13 @@ public final class CandidateAiMatchingDisplayTextFormatter {
     public static List<String> formatImprovementItems(CvMatchResult result,
             List<String> missingTechnicalSkills,
             List<String> missingLanguageSkills) {
-        List<String> improvements = new ArrayList<>(
-                WeaknessConsistencyPolicy.requiredAssessmentItems(result));
-        double technicalRatio = rawRatio(result, "technical");
-        double experienceRatio = rawRatio(result, "experience");
-        double projectRatio = rawRatio(result, "project");
-        double educationRatio = rawRatio(result, "education");
-        double languageRatio = rawRatio(result, "language");
-
-        if (isActive(result, "technical")
-                && missingTechnicalSkills != null
-                && missingTechnicalSkills.size() == 1) {
-            String missingSkill = clean(missingTechnicalSkills.get(0));
-            if (missingSkill != null) {
-                improvements.add("Kỹ năng bạn nên ưu tiên làm rõ là "
-                        + missingSkill + ". Nếu đã từng sử dụng, hãy bổ sung tên dự án, chức năng bạn thực hiện và kết quả đạt được; nếu chưa có, bạn có thể xây dựng một dự án nhỏ để tạo bằng chứng thực tế.");
-            }
-        } else if (isActive(result, "technical")
-                && hasItems(missingTechnicalSkills)) {
-            improvements.add(buildGroupedTechnicalGap(missingTechnicalSkills));
-        } else if (isActive(result, "technical")
-                && technicalRatio < PARTIAL_RATIO) {
-            improvements.add("Nền tảng kỹ thuật của bạn đã có, nhưng cách trình bày chưa cho thấy rõ mức độ sử dụng thực tế. Với mỗi công nghệ, hãy gắn nó với một dự án, nhiệm vụ và kết quả cụ thể.");
+        List<String> weaknesses = new ArrayList<>(
+                AiMatchingDisplayTextFormatter.formatWeaknessItems(result));
+        weaknesses.removeIf(value -> clean(value) == null);
+        if (weaknesses.isEmpty()) {
+            weaknesses.add(WeaknessConsistencyPolicy.NO_NOTABLE_WEAKNESS);
         }
-
-        boolean experienceZeroExplained = isActive(result, "experience")
-                && experienceRatio == 0.0;
-        if (experienceZeroExplained) {
-            if (result.isExperienceImportant()) {
-                improvements.add("Kinh nghiệm là tiêu chí quan trọng của vị trí này. Hãy bổ sung công việc, kỳ thực tập, dự án thực tế hoặc hoạt động chuyên môn có liên quan, kèm vai trò và kết quả cụ thể.");
-            } else {
-                improvements.add("Kinh nghiệm chưa phải yêu cầu bắt buộc, nhưng thêm kỳ thực tập, dự án thực tế hoặc hoạt động chuyên môn sẽ giúp CV của bạn cạnh tranh hơn.");
-            }
-        }
-
-        String projectEvidence = findEvidenceLine(
-                result == null ? null : result.getStrengths(), "Project ");
-        String projectWeakness = findProjectAssessment(
-                result == null ? null : result.getWeaknesses());
-        boolean projectZeroExplained = isActive(result, "project")
-                && projectRatio == 0.0;
-        if (isActive(result, "project") && projectWeakness != null) {
-            improvements.add(projectWeakness);
-        } else if (projectZeroExplained) {
-            improvements.add(result.isProjectImportant()
-                    ? "Dự án là tiêu chí quan trọng của vị trí này. Hãy bổ sung bằng chứng trong project cho các kỹ năng JD đã chọn."
-                    : "Hãy bổ sung bằng chứng trong project cho các kỹ năng JD đã chọn để CV thuyết phục hơn.");
-        } else if (isActive(result, "project") && projectEvidence != null
-                && !isQualifiedProjectStrength(
-                projectEvidence, projectRatio, missingTechnicalSkills)) {
-            improvements.add("Bằng chứng kỹ năng trong project hiện mới đáp ứng một phần các kỹ năng JD đã chọn; hãy nêu rõ công nghệ hoặc kỹ năng đã thực sự sử dụng trong từng dự án.");
-        } else if (isActive(result, "project")
-                && projectRatio < LOW_PROJECT_RATIO) {
-            improvements.add("Các project hiện chưa chứng minh đủ các kỹ năng JD đã chọn. Hãy mô tả rõ kỹ năng và công nghệ thực sự được sử dụng trong từng project.");
-        } else if (isActive(result, "project")
-                && projectRatio < PARTIAL_RATIO) {
-            improvements.add("Bằng chứng kỹ năng trong project đang ở mức một phần. Hãy bổ sung kỹ năng JD còn thiếu vào mô tả project nếu bạn thực sự đã sử dụng.");
-        }
-
-        if (!experienceZeroExplained && isActive(result, "experience")
-                && experienceRatio < PARTIAL_RATIO) {
-            improvements.add("Phần kinh nghiệm cần thêm bằng chứng liên quan trực tiếp đến vị trí. Với mỗi vai trò, hãy nêu rõ thời gian, trách nhiệm chính và kết quả có thể đo lường được.");
-        } else if (!experienceZeroExplained
-                && isActive(result, "experience")
-                && experienceRatio < HIGH_RATIO) {
-            improvements.add("Kinh nghiệm của bạn đã có sự liên quan. Hãy bổ sung ví dụ cụ thể về công việc đã thực hiện, công cụ sử dụng và kết quả đạt được để làm rõ mức độ phù hợp.");
-        }
-
-        boolean educationZeroExplained = isActive(result, "education")
-                && educationRatio == 0.0;
-        if (educationZeroExplained) {
-            improvements.add(result.isEducationImportant()
-                    ? "Học vấn là tiêu chí quan trọng của vị trí này. Hãy bổ sung chuyên ngành, trường, thời gian học và các môn học hoặc đồ án liên quan nếu có."
-                    : "Học vấn chưa phải yêu cầu bắt buộc, nhưng trình bày rõ chuyên ngành, đồ án và nội dung học tập liên quan sẽ giúp hồ sơ đầy đủ hơn.");
-        } else if (isActive(result, "education")
-                && educationRatio < PARTIAL_RATIO) {
-            improvements.add("Phần học vấn chưa làm rõ nền tảng chuyên môn liên quan. Bạn nên bổ sung chuyên ngành, môn học, đồ án hoặc thành tích phù hợp nếu có.");
-        } else if (isActive(result, "education")
-                && educationRatio < HIGH_RATIO) {
-            improvements.add("Học vấn của bạn đã có sự liên quan. Hãy làm rõ thêm chuyên ngành, đồ án hoặc nội dung học tập sát với vị trí để tăng sức thuyết phục.");
-        }
-
-        boolean languageZeroExplained = isActive(result, "language")
-                && languageRatio == 0.0;
-        if (languageZeroExplained) {
-            improvements.add(result.isLanguageImportant()
-                    ? "Ngoại ngữ là tiêu chí quan trọng của vị trí này. Hãy bổ sung trình độ, chứng chỉ và ví dụ về môi trường bạn đã sử dụng ngoại ngữ trong học tập hoặc công việc."
-                    : "Ngoại ngữ chưa phải yêu cầu bắt buộc, nhưng bổ sung trình độ, chứng chỉ hoặc tình huống sử dụng thực tế sẽ giúp CV cạnh tranh hơn.");
-        } else if (isActive(result, "language")
-                && hasItems(missingLanguageSkills)) {
-            if (missingLanguageSkills.size() == 1) {
-                improvements.add("Bạn nên làm rõ khả năng "
-                        + missingLanguageSkills.get(0)
-                        + " bằng cách bổ sung trình độ, chứng chỉ hoặc môi trường sử dụng thực tế nếu có.");
-            } else {
-                improvements.add("Phần ngoại ngữ cần được trình bày rõ hơn. Hãy bổ sung trình độ, chứng chỉ và tình huống sử dụng thực tế cho từng ngôn ngữ nếu có.");
-            }
-        } else if (isActive(result, "language")
-                && languageRatio < HIGH_RATIO) {
-            improvements.add("Khả năng ngoại ngữ của bạn đã có nền tảng, nhưng cần thêm bằng chứng. Hãy làm rõ trình độ, chứng chỉ hoặc kinh nghiệm sử dụng thực tế nếu có.");
-        }
-
-        if (improvements.isEmpty()) {
-            improvements.add("CV của bạn đang khá phù hợp và chưa có khoảng trống lớn. Bước tiếp theo là bổ sung số liệu, phạm vi trách nhiệm và kết quả cụ thể để hồ sơ nổi bật hơn.");
-        }
-        return limit(new ArrayList<>(new LinkedHashSet<>(improvements)), 5);
+        return limit(new ArrayList<>(new LinkedHashSet<>(weaknesses)), 5);
     }
 
     public static List<String> formatMissingSkillItems(
@@ -455,12 +357,14 @@ public final class CandidateAiMatchingDisplayTextFormatter {
 
     private static boolean isQualifiedProjectStrength(String evidence,
             double projectRatio, List<String> missingTechnicalSkills) {
-        if (evidence == null
-                || projectRatio < DIRECT_PROJECT_STRENGTH_RATIO) {
+        if (evidence == null) {
             return false;
         }
         if (isSkillBasedProjectEvidence(evidence)) {
             return true;
+        }
+        if (projectRatio < DIRECT_PROJECT_STRENGTH_RATIO) {
+            return false;
         }
         if (!hasDirectProjectEvidence(evidence)) {
             return false;

@@ -50,12 +50,22 @@ public final class ProjectSkillMatchingEngine {
 
         if (!unresolved.isEmpty() && !projects.isEmpty()) {
             Map<String, SkillEvaluation> bestRelated = new LinkedHashMap<>();
+            Map<String, TechnicalSkillMatchingEngine.Evaluation> semanticCache
+                    = new LinkedHashMap<>();
             for (SkillProjectEvidence project : projects) {
+                String semanticKey = semanticEvidenceKey(project);
+                if (semanticKey == null) {
+                    continue;
+                }
                 TechnicalSkillMatchingEngine.Evaluation semanticEvaluation
-                        = TechnicalSkillMatchingEngine.evaluate(
-                                cvApplyId, projectImportant, unresolved,
-                                Collections.emptyList(), List.of(project),
-                                Collections.emptyList(), 1.0, semanticClient);
+                        = semanticCache.get(semanticKey);
+                if (semanticEvaluation == null) {
+                    semanticEvaluation = TechnicalSkillMatchingEngine.evaluate(
+                            cvApplyId, projectImportant, unresolved,
+                            Collections.emptyList(), List.of(project),
+                            Collections.emptyList(), 1.0, semanticClient);
+                    semanticCache.put(semanticKey, semanticEvaluation);
+                }
                 for (RelatedSkillMatch relation
                         : semanticEvaluation.getRelatedSkills()) {
                     String requiredSkill = clean(relation == null
@@ -176,6 +186,26 @@ public final class ProjectSkillMatchingEngine {
             }
         }
         return key.toString().toLowerCase().replaceAll("\\s+", " ").trim();
+    }
+
+    /**
+     * Request-local semantic cache key. Project names are excluded because a
+     * generic title is not semantic skill evidence; direct title matches have
+     * already been handled before this stage.
+     */
+    private static String semanticEvidenceKey(SkillProjectEvidence project) {
+        if (project == null) {
+            return null;
+        }
+        StringBuilder key = new StringBuilder();
+        for (String description : project.getDescriptions()) {
+            String value = clean(description);
+            if (value != null) {
+                key.append(value.toLowerCase().replaceAll("\\s+", " "))
+                        .append('|');
+            }
+        }
+        return key.length() == 0 ? null : key.toString();
     }
 
     private static Map<String, String> uniqueRequiredSkills(

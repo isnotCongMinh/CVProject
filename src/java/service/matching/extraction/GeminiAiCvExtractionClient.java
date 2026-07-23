@@ -25,6 +25,8 @@ import java.util.logging.Logger;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import model.CvExtractedData;
+import model.ProjectExperienceData;
+import model.WorkExperienceData;
 import service.matching.SemanticMatchingDiagnostics;
 
 public class GeminiAiCvExtractionClient implements AiCvExtractionClient {
@@ -237,6 +239,7 @@ public class GeminiAiCvExtractionClient implements AiCvExtractionClient {
         prompt.append("Do NOT judge whether the candidate should pass or fail.\n");
         prompt.append("Extract only evidence explicitly present in the CV text; do not invent missing skills, projects, years, companies, or education.\n");
         prompt.append("For each project, keep a short evidence-based description and technologies actually mentioned in that project.\n");
+        prompt.append("Keep workExperiences separate from projects; workExperiences may contain only evidence from employment or internship sections.\n");
         prompt.append("generalSkills must contain only skills explicitly declared in a general Skills or Technical Skills section outside Project and Work Experience sections.\n");
         prompt.append("Never copy a technology found only in a project name, project description, project role, project responsibility, or projects[].technologies into generalSkills.\n");
         prompt.append("If the same skill is explicitly declared in the general Skills section and also appears in a project, keep it in both generalSkills and that project's technologies.\n");
@@ -257,6 +260,14 @@ public class GeminiAiCvExtractionClient implements AiCvExtractionClient {
         prompt.append("{\n");
         prompt.append("  \"generalSkills\": [\"Java\", \"SQL\"],\n");
         prompt.append("  \"yearsOfExperience\": 0.0,\n");
+        prompt.append("  \"workExperiences\": [\n");
+        prompt.append("    {\n");
+        prompt.append("      \"companyName\": \"Example Company\",\n");
+        prompt.append("      \"position\": \"Software Developer\",\n");
+        prompt.append("      \"description\": \"Built and maintained web features.\",\n");
+        prompt.append("      \"responsibilities\": [\"Implemented APIs\", \"Reviewed code\"]\n");
+        prompt.append("    }\n");
+        prompt.append("  ],\n");
         prompt.append("  \"educationLevel\": \"Bachelor\",\n");
         prompt.append("  \"educationMajor\": \"Software Engineering\",\n");
         prompt.append("  \"projects\": [\n");
@@ -264,6 +275,7 @@ public class GeminiAiCvExtractionClient implements AiCvExtractionClient {
         prompt.append("      \"name\": \"Online Reading Website\",\n");
         prompt.append("      \"description\": \"Developed a web application for reading stories online.\",\n");
         prompt.append("      \"technologies\": [\"Java\", \"JSP\", \"Servlet\", \"SQL\"],\n");
+        prompt.append("      \"responsibilities\": [\"Implemented story search\", \"Integrated the database\"],\n");
         prompt.append("      \"role\": \"Developer\"\n");
         prompt.append("    }\n");
         prompt.append("  ],\n");
@@ -634,6 +646,7 @@ public class GeminiAiCvExtractionClient implements AiCvExtractionClient {
     private CvExtractedData createEmptyData() {
         CvExtractedData data = new CvExtractedData();
         data.setGeneralSkills(new ArrayList<>());
+        data.setWorkExperiences(new ArrayList<>());
         data.setProjects(new ArrayList<>());
         data.setLanguages(new ArrayList<>());
         data.setSoftSkills(new ArrayList<>());
@@ -643,12 +656,28 @@ public class GeminiAiCvExtractionClient implements AiCvExtractionClient {
 
     private void normalizeData(CvExtractedData data) {
         data.setGeneralSkills(normalizeStringList(data.getGeneralSkills()));
+        data.setWorkExperiences(data.getWorkExperiences() == null
+                       ? new ArrayList<>() : data.getWorkExperiences());
         data.setProjects(data.getProjects() == null
                        ? new ArrayList<>() : data.getProjects());
         data.setLanguages(data.getLanguages() == null
                        ? new ArrayList<>() : data.getLanguages());
         data.setSoftSkills(normalizeStringList(data.getSoftSkills()));
         data.setCertificates(normalizeStringList(data.getCertificates()));
+        for (WorkExperienceData experience : data.getWorkExperiences()) {
+            if (experience != null) {
+                experience.setResponsibilities(normalizeStringList(
+                        experience.getResponsibilities()));
+            }
+        }
+        for (ProjectExperienceData project : data.getProjects()) {
+            if (project != null) {
+                project.setTechnologies(normalizeStringList(
+                        project.getTechnologies()));
+                project.setResponsibilities(normalizeStringList(
+                        project.getResponsibilities()));
+            }
+        }
     }
 
     private List<String> normalizeStringList(List<String> values) {

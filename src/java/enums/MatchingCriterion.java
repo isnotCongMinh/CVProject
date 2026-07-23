@@ -23,4 +23,20 @@ public enum MatchingCriterion {
     public boolean isTechnical() {
         return technical;
     }
+
+    /**
+     * Criteria whose adjusted ratio is always the evidence-backed raw ratio.
+     * Importance for these criteria changes only their dynamic weight.
+     */
+    public boolean usesRawRatioAsAdjusted() {
+        return this == TECHNICAL || this == PROJECT || this == LANGUAGE;
+    }
+
+    /**
+     * Evidence floor for an active criterion that is not marked Important.
+     * Criteria using the raw ratio directly never consume this value.
+     */
+    public double getNonImportantAdjustedFloor() {
+        return this == EXPERIENCE ? 0.25 : 0.50;
+    }
 }

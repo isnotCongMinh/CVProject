@@ -34,8 +34,9 @@ public final class CriterionScore {
         double score = componentScore == null ? 0.0
                 : Math.max(0.0, componentScore);
         double adjusted = active ? clamp(score / weight) : 0.0;
-        double raw = criterion.isTechnical() || important
-                ? adjusted : clamp((adjusted - 0.50) / 0.50);
+        double floor = criterion.getNonImportantAdjustedFloor();
+        double raw = criterion.usesRawRatioAsAdjusted() || important
+                ? adjusted : clamp((adjusted - floor) / (1.0 - floor));
         return new CriterionScore(criterion, raw, adjusted, weight, score,
                 active, important);
     }
