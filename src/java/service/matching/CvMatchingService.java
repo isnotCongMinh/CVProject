@@ -208,6 +208,18 @@ public class CvMatchingService {
             List<model.cv.Project> projects,
             List<model.cv.Education> educations,
             List<model.cv.Certificate> certificates) {
+        return matchSystemCv(job, cv, jobSkills, cvSkills, experiences,
+                projects, educations, certificates,
+                new GeminiSkillRelationClient());
+    }
+
+    static CvMatchResult matchSystemCv(Job job, Cv cv,
+            List<Skill> jobSkills, List<Skill> cvSkills,
+            List<model.cv.WorkExperience> experiences,
+            List<model.cv.Project> projects,
+            List<model.cv.Education> educations,
+            List<model.cv.Certificate> certificates,
+            SemanticSkillRelationClient semanticSkillRelationClient) {
         if (job == null || job.getJobId() == null
                 || job.getJobId().isBlank() || cv == null
                 || cv.getCvId() == null || cv.getCvId().isBlank()) {
@@ -228,7 +240,7 @@ public class CvMatchingService {
                 convertSystemProjects(projects),
                 convertSystemEducations(educations),
                 convertSystemCertificates(certificates),
-                new GeminiSkillRelationClient());
+                semanticSkillRelationClient);
     }
 
     private static List<WorkExperienceApply> convertSystemExperiences(

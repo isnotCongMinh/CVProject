@@ -1,11 +1,13 @@
 package model;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import model.AiJobAnalysisResult;
 
 public class JobMatchResult {
 
     private String jobId;
+    private String title;
     private String companyName;
     private String location;
     private String salary;
@@ -15,6 +17,9 @@ public class JobMatchResult {
     private int totalJobSkills;
     private int matchedSkillCount;
     private double matchScore;
+    private String matchLevel;
+    private LocalDateTime createdAt;
+    private CvMatchResult matchResult;
 
     private List<String> matchedSkills;
     private List<String> missingSkills;
@@ -106,6 +111,14 @@ public class JobMatchResult {
         this.jobId = jobId;
     }
 
+    public String getTitle() {
+        return title;
+    }
+
+    public void setTitle(String title) {
+        this.title = title;
+    }
+
     public String getCompanyName() {
         return companyName;
     }
@@ -168,5 +181,29 @@ public class JobMatchResult {
 
     public void setMatchScore(double matchScore) {
         this.matchScore = matchScore;
+    }
+
+    public String getMatchLevel() {
+        return matchLevel;
+    }
+
+    public void setMatchLevel(String matchLevel) {
+        this.matchLevel = matchLevel;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
+
+    public CvMatchResult getMatchResult() {
+        return matchResult;
+    }
+
+    public void setMatchResult(CvMatchResult matchResult) {
+        this.matchResult = matchResult;
     }
 }

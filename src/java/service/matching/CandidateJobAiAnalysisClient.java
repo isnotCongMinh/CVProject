@@ -215,6 +215,13 @@ public class CandidateJobAiAnalysisClient {
         );
 
         jobData.addProperty(
+                "education",
+                job.getEducation() == null
+                        ? ""
+                        : job.getEducation().toString()
+        );
+
+        jobData.addProperty(
                 "level",
                 job.getLevel() == null
                         ? ""

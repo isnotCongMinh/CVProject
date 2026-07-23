@@ -1,6 +1,7 @@
 package dal.job;
 
 import dal.DAO;
+import enums.JobEducation;
 import enums.JobExperience;
 import enums.JobLevel;
 import enums.JobSalary;
@@ -489,6 +490,7 @@ public class JobDAO extends DAO {
             salary,
             location,
             experience,
+            education,
             level,
             quantity,
             expired_at,
@@ -506,7 +508,7 @@ public class JobDAO extends DAO {
         )
         VALUES (
             ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
-            ?, ?, ?, ?, ?, ?, ?, ?, ?, GETDATE(), GETDATE()
+            ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, GETDATE(), GETDATE()
         )
         """;
 
@@ -531,34 +533,37 @@ public class JobDAO extends DAO {
                     job.getExperience().name());
 
             st.setString(8,
+                    job.getEducation().name());
+
+            st.setString(9,
                     job.getLevel().name());
 
-            st.setInt(9,
+            st.setInt(10,
                     job.getQuantity());
 
             st.setTimestamp(
-                    10,
+                    11,
                     java.sql.Timestamp.valueOf(
                             job.getExpiredAt()
                     )
             );
 
-            st.setString(11,
+            st.setString(12,
                     job.getDescription());
 
-            st.setString(12,
+            st.setString(13,
                     job.getRequirements());
 
-            st.setString(13,
+            st.setString(14,
                     job.getBenefits());
 
-            st.setBoolean(14, job.isTechnicalImportant());
-            st.setBoolean(15, job.isExperienceImportant());
-            st.setBoolean(16, job.isProjectImportant());
-            st.setBoolean(17, job.isEducationImportant());
-            st.setBoolean(18, job.isLanguageImportant());
+            st.setBoolean(15, job.isTechnicalImportant());
+            st.setBoolean(16, job.isExperienceImportant());
+            st.setBoolean(17, job.isProjectImportant());
+            st.setBoolean(18, job.isEducationImportant());
+            st.setBoolean(19, job.isLanguageImportant());
 
-            st.setString(19,
+            st.setString(20,
                     job.getStatus().getValue());
 
             return st.executeUpdate() > 0;
@@ -724,6 +729,7 @@ public class JobDAO extends DAO {
             salary = ?,
             location = ?,
             experience = ?,
+            education = ?,
             level = ?,
             quantity = ?,
             expired_at = ?,
@@ -758,38 +764,41 @@ public class JobDAO extends DAO {
                     job.getExperience().name());
 
             st.setString(5,
+                    job.getEducation().name());
+
+            st.setString(6,
                     job.getLevel().name());
 
-            st.setInt(6,
+            st.setInt(7,
                     job.getQuantity());
 
             st.setTimestamp(
-                    7,
+                    8,
                     java.sql.Timestamp.valueOf(
                             job.getExpiredAt()
                     )
             );
 
-            st.setString(8,
+            st.setString(9,
                     job.getDescription());
 
-            st.setString(9,
+            st.setString(10,
                     job.getRequirements());
 
-            st.setString(10,
+            st.setString(11,
                     job.getBenefits());
 
-            st.setBoolean(11, job.isTechnicalImportant());
-            st.setBoolean(12, job.isExperienceImportant());
-            st.setBoolean(13, job.isProjectImportant());
-            st.setBoolean(14, job.isEducationImportant());
-            st.setBoolean(15, job.isLanguageImportant());
+            st.setBoolean(12, job.isTechnicalImportant());
+            st.setBoolean(13, job.isExperienceImportant());
+            st.setBoolean(14, job.isProjectImportant());
+            st.setBoolean(15, job.isEducationImportant());
+            st.setBoolean(16, job.isLanguageImportant());
 
             // STATUS
-            st.setString(16,
+            st.setString(17,
                     job.getStatus().name());
 
-            st.setString(17,
+            st.setString(18,
                     job.getJobId());
 
             return st.executeUpdate() > 0;
@@ -999,6 +1008,8 @@ public class JobDAO extends DAO {
 
     private void mapImportanceFlags(Job job, ResultSet rs)
             throws SQLException {
+        job.setEducation(JobEducation.fromDatabaseValue(
+                rs.getString("education")));
         job.setTechnicalImportant(rs.getBoolean("is_technical_important"));
         job.setExperienceImportant(rs.getBoolean("is_experience_important"));
         job.setProjectImportant(rs.getBoolean("is_project_important"));
