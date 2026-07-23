@@ -193,22 +193,22 @@
                                 <h6 class="fw-bold mb-3">Thông tin liên hệ</h6>
 
                                 <div class="mb-3">
-                                    <label class="form-label"><span class="input-icon"><i class="bi bi-person"></i></span>Họ tên</label>
+                                    <label class="form-label"><span class="input-icon"><i class="bi bi-person"></i></span>Họ tên<span class="text-danger">*</span></label>
                                     <input class="form-control" name="fullName" placeholder="Nguyễn Văn A" value="${fn:escapeXml(param.fullName)}">
                                 </div>
 
                                 <div class="mb-3">
-                                    <label class="form-label"><span class="input-icon"><i class="bi bi-briefcase"></i></span>Vị trí mong muốn</label>
+                                    <label class="form-label"><span class="input-icon"><i class="bi bi-briefcase"></i></span>Vị trí mong muốn<span class="text-danger">*</span></label>
                                     <input class="form-control" name="jobTitle" placeholder="Java Developer" value="${fn:escapeXml(param.jobTitle)}">
                                 </div>
 
                                 <div class="mb-3">
-                                    <label class="form-label"><span class="input-icon"><i class="bi bi-envelope"></i></span>Email</label>
+                                    <label class="form-label"><span class="input-icon"><i class="bi bi-envelope"></i></span>Email<span class="text-danger">*</span></label>
                                     <input class="form-control" name="email" type="email" placeholder="email@example.com" value="${fn:escapeXml(param.email)}">
                                 </div>
 
                                 <div class="mb-3">
-                                    <label class="form-label"><span class="input-icon"><i class="bi bi-telephone"></i></span>Số điện thoại</label>
+                                    <label class="form-label"><span class="input-icon"><i class="bi bi-telephone"></i></span>Số điện thoại<span class="text-danger">*</span></label>
                                     <input class="form-control" name="phone" placeholder="0900000000" value="${fn:escapeXml(param.phone)}">
                                 </div>
 
@@ -226,7 +226,7 @@
                                 </div>
 
                                 <div class="mb-3">
-                                    <label class="form-label"><span class="input-icon"><i class="bi bi-geo-alt"></i></span>Địa chỉ</label>
+                                    <label class="form-label"><span class="input-icon"><i class="bi bi-geo-alt"></i></span>Địa chỉ<span class="text-danger">*</span></label>
                                     <input class="form-control" name="address" placeholder="Thành phố, quận/huyện" value="${fn:escapeXml(param.address)}">
                                 </div>
 

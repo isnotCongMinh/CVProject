@@ -271,6 +271,18 @@
                                 </c:if>
 
                                 <hr class="my-5 border-light">
+                                        
+                                <section class="mb-5">
+                                    <div class="d-flex align-items-center gap-3 mb-4">
+                                        <div class="rounded-3 bg-primary bg-opacity-10 d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                                            <i class="bi bi-mortarboard fs-5 text-primary"></i>
+                                        </div>
+                                        <div>
+                                            <h2 class="h5 fw-bold mb-0">Học vấn</h2>
+                                        </div>
+                                    </div>
+                                    <div class="job-content text-secondary user-content" style="font-size: 0.975rem; line-height: 1.8;"><c:out value="${job.education.getValue()}"/></div>
+                                </section>
 
                                 <section class="mb-5">
                                     <div class="d-flex align-items-center gap-3 mb-4">
