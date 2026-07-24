@@ -1,6 +1,7 @@
 package enums;
 
 public enum NotificationType {
+    BLOG_SUBMITTED,
     BLOG_APPROVED,
     BLOG_REJECTED,
     BLOG_DELETED,

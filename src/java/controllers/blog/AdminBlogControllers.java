@@ -150,6 +150,7 @@ public class AdminBlogControllers extends HttpServlet {
                     && (post.getStatus() == PostStatus.APPROVE
                         || post.getStatus() == PostStatus.REJECT)
                     && postDAO.deletePost(postId)) {
+                deleteSubmittedNotifications(postId);
                 notifyPostOwner(post, admin, NotificationType.BLOG_DELETED, "Bài viết đã bị xóa",
                         "Admin đã xóa bài viết của bạn.",
                         getBlogListUrlForOwner(post));
@@ -262,6 +263,13 @@ public class AdminBlogControllers extends HttpServlet {
                 title,
                 message,
                 actionUrl
+        );
+    }
+
+    private void deleteSubmittedNotifications(String postId) {
+        notificationDAO.deleteByTypeAndActionUrl(
+                NotificationType.BLOG_SUBMITTED.name(),
+                NotificationRoutes.blogDetail("SYSTEM_ADMIN", postId)
         );
     }
 

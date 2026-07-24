@@ -183,6 +183,7 @@ public class PostControllers extends HttpServlet {
         boolean ok = postDAO.createPost(postId, userId, title.trim(), content.trim());
         if (ok) {
             saveAttachments(req, postId);
+            notifyAdminsPostSubmitted(getSessionUser(req), postId, title.trim(), false);
         }
 
         String redirectUrl = !isBlank(back) ? back : "/blog";
@@ -236,6 +237,9 @@ public class PostControllers extends HttpServlet {
             }
             attachmentDAO.deleteExcept(postId, keepIds);
             saveAttachments(req, postId);
+            if (!isAdmin(sessionUser)) {
+                notifyAdminsPostSubmitted(sessionUser, postId, title.trim(), true);
+            }
         }
         resp.sendRedirect(req.getContextPath() + redirectUrl + (ok ? "" : "?error=update_failed"));
     }
@@ -253,6 +257,9 @@ public class PostControllers extends HttpServlet {
         Post post = postDAO.getPostById(postId);
         User sessionUser = getSessionUser(req);
         boolean ok = canManagePost(post, sessionUser) && postDAO.deletePost(postId);
+        if (ok) {
+            deleteSubmittedNotifications(postId);
+        }
         if (ok && isAdmin(sessionUser)) {
             notifyPostOwner(post, sessionUser, NotificationType.BLOG_DELETED, "Bài viết đã bị xóa",
                     "Admin đã xóa bài viết của bạn.", getBlogListUrlForUser(
@@ -419,6 +426,32 @@ public class PostControllers extends HttpServlet {
                     NotificationRoutes.blogDetail("SYSTEM_ADMIN", post.getPostId())
             );
         }
+    }
+
+    private void notifyAdminsPostSubmitted(User author, String postId, String postTitle,
+            boolean resubmitted) {
+        if (author == null || author.getUserId() == null || postId == null) return;
+        String authorName = isBlank(author.getFullName()) ? "Một người dùng" : author.getFullName();
+        String message = resubmitted
+                ? authorName + " đã cập nhật và gửi duyệt lại bài viết: " + postTitle
+                : authorName + " đã đăng bài viết mới: " + postTitle;
+        for (String adminId : notificationDAO.getSystemAdminUserIds()) {
+            notificationService.send(
+                    adminId,
+                    author.getUserId(),
+                    NotificationType.BLOG_SUBMITTED,
+                    "Bài viết chờ duyệt",
+                    message,
+                    NotificationRoutes.blogDetail("SYSTEM_ADMIN", postId)
+            );
+        }
+    }
+
+    private void deleteSubmittedNotifications(String postId) {
+        notificationDAO.deleteByTypeAndActionUrl(
+                NotificationType.BLOG_SUBMITTED.name(),
+                NotificationRoutes.blogDetail("SYSTEM_ADMIN", postId)
+        );
     }
 
     private String getBlogDetailUrlForUser(String userId, String postId) {

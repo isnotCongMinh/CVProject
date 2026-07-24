@@ -1,6 +1,7 @@
 package controllers.cv;
 
 import dal.candidate.CandidateDAO;
+import dal.cv.CvAttachmentDAO;
 import dal.cvapply.CvApplyDAO;
 import enums.ApplyType;
 import jakarta.servlet.ServletException;
@@ -20,9 +21,13 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import model.Candidate;
 import model.User;
+import model.cv.CvAttachment;
 import model.cvapply.CvApply;
 
-@WebServlet(urlPatterns = {"/candidate/view-submitted-cv-file"})
+@WebServlet(urlPatterns = {
+    "/candidate/view-submitted-cv-file",
+    "/candidate/view-uploaded-cv-file"
+})
 public class CandidateSubmittedCvAttachmentController extends HttpServlet {
 
     @Override
@@ -35,27 +40,46 @@ public class CandidateSubmittedCvAttachmentController extends HttpServlet {
             return;
         }
 
-        String cvApplyId = trimToNull(request.getParameter("cvApplyId"));
-        if (cvApplyId == null) {
-            response.sendError(HttpServletResponse.SC_BAD_REQUEST);
-            return;
-        }
-
         Candidate candidate = new CandidateDAO().getCandidateDetailByUserId(user.getUserId());
         if (candidate == null || candidate.getCandidateId() == null) {
             response.sendError(HttpServletResponse.SC_FORBIDDEN);
             return;
         }
 
-        CvApply application = new CvApplyDAO().getById(cvApplyId);
-        if (application == null
-                || application.getApplyType() != ApplyType.ATTACHED_CV
-                || !candidate.getCandidateId().equals(application.getCandidateId())) {
-            response.sendError(HttpServletResponse.SC_NOT_FOUND);
-            return;
+        String attachmentUrl;
+        if ("/candidate/view-uploaded-cv-file".equals(
+                request.getServletPath())) {
+            String attachmentId = trimToNull(
+                    request.getParameter("attachmentId"));
+            if (attachmentId == null) {
+                response.sendError(HttpServletResponse.SC_BAD_REQUEST);
+                return;
+            }
+            CvAttachment attachment = new CvAttachmentDAO()
+                    .getByIdAndCandidateId(
+                            attachmentId, candidate.getCandidateId());
+            if (attachment == null) {
+                response.sendError(HttpServletResponse.SC_NOT_FOUND);
+                return;
+            }
+            attachmentUrl = trimToNull(attachment.getUrl());
+        } else {
+            String cvApplyId = trimToNull(request.getParameter("cvApplyId"));
+            if (cvApplyId == null) {
+                response.sendError(HttpServletResponse.SC_BAD_REQUEST);
+                return;
+            }
+            CvApply application = new CvApplyDAO().getById(cvApplyId);
+            if (application == null
+                    || application.getApplyType() != ApplyType.ATTACHED_CV
+                    || !candidate.getCandidateId().equals(
+                            application.getCandidateId())) {
+                response.sendError(HttpServletResponse.SC_NOT_FOUND);
+                return;
+            }
+            attachmentUrl = trimToNull(application.getAttachmentUrl());
         }
 
-        String attachmentUrl = trimToNull(application.getAttachmentUrl());
         if (attachmentUrl == null) {
             response.sendError(HttpServletResponse.SC_NOT_FOUND);
             return;

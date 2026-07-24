@@ -716,22 +716,16 @@
                                                             <c:out value="${attachedCv.url}" />
                                                         </span>
                                                     </span>
-                                                    <c:choose>
-                                                        <c:when test="${fn:startsWith(attachedCv.url, 'http')}">
-                                                            <a href="${attachedCv.url}"
-                                                               target="_blank"
-                                                               rel="noopener noreferrer"
-                                                               class="btn btn-sm btn-outline-primary rounded-pill candidate-ai-view-cv"
-                                                               onclick="event.stopPropagation();">Xem</a>
-                                                        </c:when>
-                                                        <c:otherwise>
-                                                            <a href="${pageContext.request.contextPath}${attachedCv.url}"
-                                                               target="_blank"
-                                                               rel="noopener noreferrer"
-                                                               class="btn btn-sm btn-outline-primary rounded-pill candidate-ai-view-cv"
-                                                               onclick="event.stopPropagation();">Xem</a>
-                                                        </c:otherwise>
-                                                    </c:choose>
+                                                    <c:url var="candidateUploadedCvViewUrl"
+                                                           value="/candidate/view-uploaded-cv-file">
+                                                        <c:param name="attachmentId"
+                                                                 value="${attachedCv.cvAttachmentsId}" />
+                                                    </c:url>
+                                                    <a href="${candidateUploadedCvViewUrl}"
+                                                       target="_blank"
+                                                       rel="noopener noreferrer"
+                                                       class="btn btn-sm btn-outline-primary rounded-pill candidate-ai-view-cv"
+                                                       onclick="event.stopPropagation();">Xem</a>
                                                 </label>
                                             </c:forEach>
                                         </div>

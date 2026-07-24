@@ -5,6 +5,7 @@ import dal.blog.PostAttachmentDAO;
 import dal.blog.PostDAO;
 import dal.NotificationDAO;
 import dal.company.CompanyDAO;
+import enums.NotificationType;
 import enums.PostStatus;
 import filters.AccessDeniedUtils;
 import jakarta.servlet.ServletException;
@@ -25,6 +26,8 @@ import model.Company;
 import model.Post;
 import model.PostAttachment;
 import model.User;
+import service.NotificationService;
+import utils.NotificationRoutes;
 import utils.PostAttachmentValidation;
 
 @MultipartConfig(
@@ -42,6 +45,7 @@ public class RecruiterBlogControllers extends HttpServlet {
     private final CommentDAO commentDAO = new CommentDAO();
     private final PostAttachmentDAO attachmentDAO = new PostAttachmentDAO();
     private final NotificationDAO notificationDAO = new NotificationDAO();
+    private final NotificationService notificationService = new NotificationService();
     private static final String UPLOAD_DIR = "uploads/posts";
     private final CompanyDAO companyDAO = new CompanyDAO();
 
@@ -220,6 +224,7 @@ public class RecruiterBlogControllers extends HttpServlet {
                 }
                 attachmentDAO.deleteExcept(postId, keepIds);
                 saveAttachments(req, postId);
+                notifyAdminsPostSubmitted(sessionUser, postId, title.trim(), true);
             }
         } else {
             redirectPostId = UUID.randomUUID().toString();
@@ -227,6 +232,7 @@ public class RecruiterBlogControllers extends HttpServlet {
                     title.trim(), content.trim());
             if (ok) {
                 saveAttachments(req, redirectPostId);
+                notifyAdminsPostSubmitted(sessionUser, redirectPostId, title.trim(), false);
             }
         }
 
@@ -252,8 +258,12 @@ public class RecruiterBlogControllers extends HttpServlet {
             AccessDeniedUtils.accessDenied(req, resp);
             return;
         }
-        postDAO.deletePost(postId);
-        resp.sendRedirect(req.getContextPath() + "/recruiter/blog?mine=1");
+        boolean deleted = postDAO.deletePost(postId);
+        if (deleted) {
+            deleteSubmittedNotifications(postId);
+        }
+        resp.sendRedirect(req.getContextPath() + "/recruiter/blog?mine=1"
+                + (deleted ? "" : "&error=failed"));
     }
 
     private User getSessionUser(HttpServletRequest req) {
@@ -291,6 +301,35 @@ public class RecruiterBlogControllers extends HttpServlet {
                 notificationDAO.getLatestByUserId(user.getUserId(), 5));
         req.setAttribute("headerUnreadNotifications",
                 notificationDAO.countUnreadByUserId(user.getUserId()));
+    }
+
+    private void notifyAdminsPostSubmitted(User author, String postId, String postTitle,
+            boolean resubmitted) {
+        if (author == null || author.getUserId() == null || postId == null) {
+            return;
+        }
+        String authorName = author.getFullName() == null || author.getFullName().isBlank()
+                ? "Một nhà tuyển dụng" : author.getFullName();
+        String message = resubmitted
+                ? authorName + " đã cập nhật và gửi duyệt lại bài viết: " + postTitle
+                : authorName + " đã đăng bài viết mới: " + postTitle;
+        for (String adminId : notificationDAO.getSystemAdminUserIds()) {
+            notificationService.send(
+                    adminId,
+                    author.getUserId(),
+                    NotificationType.BLOG_SUBMITTED,
+                    "Bài viết chờ duyệt",
+                    message,
+                    NotificationRoutes.blogDetail("SYSTEM_ADMIN", postId)
+            );
+        }
+    }
+
+    private void deleteSubmittedNotifications(String postId) {
+        notificationDAO.deleteByTypeAndActionUrl(
+                NotificationType.BLOG_SUBMITTED.name(),
+                NotificationRoutes.blogDetail("SYSTEM_ADMIN", postId)
+        );
     }
 
     private String getPartAsString(HttpServletRequest req, String fieldName)

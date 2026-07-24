@@ -32,6 +32,21 @@ public class NotificationDAO extends DAO {
         return false;
     }
 
+    public int deleteByTypeAndActionUrl(String type, String actionUrl) {
+        if (type == null || type.isBlank() || actionUrl == null || actionUrl.isBlank()) {
+            return 0;
+        }
+        String sql = "DELETE FROM tb_notifications WHERE type = ? AND action_url = ?";
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, type);
+            ps.setString(2, actionUrl);
+            return ps.executeUpdate();
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return 0;
+        }
+    }
+
     public List<Notification> getLatestByUserId(String userId, int limit) {
         List<Notification> list = new ArrayList<>();
         String sql = """
