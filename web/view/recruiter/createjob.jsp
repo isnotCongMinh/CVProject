@@ -223,7 +223,7 @@
 
                         <div class="card shadow-sm border-0 rounded-4">
                             <div class="card-body p-4 p-lg-5">
-                                
+
 
                                 <c:if test="${not empty error}">
                                     <div class="alert alert-danger">
@@ -237,7 +237,18 @@
                                     <div class="row g-4 mb-4">
                                         <div class="col-md-6">
                                             <label class="form-label fw-medium text-dark">Tiêu đề công việc <span class="text-danger">*</span></label>
-                                            <input type="text" class="form-control form-control-lg fs-6" name="job_title" placeholder="VD: Frontend Developer" value="${param.job_title}" required>
+                                            <input type="text"
+                                                   id="jobTitle"
+                                                   class="form-control form-control-lg fs-6"
+                                                   name="job_title"
+                                                   value="${job.title}"
+                                                   placeholder="VD: Frontend Developer"
+                                                   maxlength="255"
+                                                   required>
+
+                                            <small id="jobTitleError"
+                                                   class="text-danger d-block mt-1"></small>
+
                                         </div>
 
                                         <div class="col-md-6">
@@ -330,14 +341,12 @@
                                             <input type="date"
                                                    id="expiredAt"
                                                    class="form-control"
-                                                   value="${not empty invalidDate
-                                                            ? invalidDate
-                                                            : not empty param.expired_at
-                                                            ? param.expired_at
-                                                            : not empty job.expiredAt
-                                                            ? job.expiredAt.toLocalDate()
-                                                            : ''}"
                                                    name="expired_at"
+                                                   min=""
+                                                   max="9999-12-31"
+                                                   value="${not empty invalidDate 
+                                                            ? invalidDate 
+                                                            : job.expiredAt.toLocalDate()}"
                                                    required>
 
                                             <small id="expiredAtError"
@@ -744,71 +753,180 @@
             };
         </script>
         <script>
-    const quantity = document.getElementById("quantity");
-    const quantityError = document.getElementById("quantityError");
+            const quantity = document.getElementById("quantity");
+            const quantityError = document.getElementById("quantityError");
 
-    function validateQuantity() {
-        const value = quantity.value.trim();
+            function validateQuantity() {
+                const value = quantity.value.trim();
 
-        if (value === "") {
-            quantityError.innerText =
-                    "Vui lòng nhập số lượng tuyển";
-            return false;
-        }
+                if (value === "") {
+                    quantityError.innerText =
+                            "Vui lòng nhập số lượng tuyển";
+                    return false;
+                }
 
-        if (!/^\d+$/.test(value)) {
-            quantityError.innerText =
-                    "Chỉ được nhập số nguyên dương";
-            return false;
-        }
+                if (!/^\d+$/.test(value)) {
+                    quantityError.innerText =
+                            "Chỉ được nhập số nguyên dương";
+                    return false;
+                }
 
-        if (Number(value) <= 0) {
-            quantityError.innerText =
-                    "Số lượng phải lớn hơn 0";
-            return false;
-        }
+                if (Number(value) <= 0) {
+                    quantityError.innerText =
+                            "Số lượng phải lớn hơn 0";
+                    return false;
+                }
 
-        quantityError.innerText = "";
-        return true;
-    }
+                quantityError.innerText = "";
+                return true;
+            }
 
-    quantity.addEventListener("input", validateQuantity);
-</script>
+            quantity.addEventListener("input", validateQuantity);
+        </script>
         <script>
             const expiredAt = document.getElementById("expiredAt");
             const expiredAtError = document.getElementById("expiredAtError");
-
-            function validateDeadline() {
+            expiredAt.addEventListener("input", function () {
                 const value = expiredAt.value;
 
-                if (!value) {
-                    expiredAtError.innerText = "Vui lòng chọn hạn nộp hồ sơ";
+                if (value) {
+                    const yearPart = value.split("-")[0];
+
+                    if (yearPart.length > 4) {
+                        expiredAt.value = "";
+                        expiredAtError.innerText =
+                                "Năm chỉ được phép có tối đa 4 chữ số";
+                        expiredAt.setCustomValidity(
+                                "Năm chỉ được phép có tối đa 4 chữ số"
+                                );
+                    }
+                }
+            });
+            function isValidDateString(value) {
+                // Năm bắt buộc đúng 4 chữ số
+                const datePattern = /^(\d{4})-(\d{2})-(\d{2})$/;
+                const match = value.match(datePattern);
+
+                if (!match) {
                     return false;
                 }
 
-                const selectedDate = new Date(value + "T00:00:00");
-                const today = new Date();
+                const year = Number(match[1]);
+                const month = Number(match[2]);
+                const day = Number(match[3]);
 
-                today.setHours(0, 0, 0, 0);
+                if (year < 1 || year > 9999) {
+                    return false;
+                }
 
-                if (selectedDate.getFullYear() > 2040) {
+                if (month < 1 || month > 12 || day < 1) {
+                    return false;
+                }
+
+                const daysInMonth = new Date(year, month, 0).getDate();
+
+                return day <= daysInMonth;
+            }
+            function validateDeadline() {
+                const value = expiredAt.value.trim();
+
+                /*
+                 * Người dùng đã nhập dữ liệu nhưng ngày không tồn tại,
+                 * ví dụ 30/02/2222.
+                 *
+                 * Với input type="date", trình duyệt có thể đặt value = ""
+                 * nhưng validity.badInput = true.
+                 */
+                if (expiredAt.validity.badInput) {
                     expiredAtError.innerText =
-                            "Năm không được vượt quá 2040";
+                            "Hạn nộp hồ sơ không phải là ngày hợp lệ";
+
+                    expiredAt.setCustomValidity(
+                            "Hạn nộp hồ sơ không phải là ngày hợp lệ"
+                            );
+
                     return false;
                 }
+
+                // Thực sự chưa nhập gì
+                if (value === "") {
+                    expiredAtError.innerText =
+                            "Vui lòng chọn hạn nộp hồ sơ";
+
+                    expiredAt.setCustomValidity(
+                            "Vui lòng chọn hạn nộp hồ sơ"
+                            );
+
+                    return false;
+                }
+
+                if (!isValidDateString(value)) {
+                    expiredAtError.innerText =
+                            "Hạn nộp hồ sơ không phải là ngày hợp lệ";
+
+                    expiredAt.setCustomValidity(
+                            "Hạn nộp hồ sơ không phải là ngày hợp lệ"
+                            );
+
+                    return false;
+                }
+
+                const [year, month, day] =
+                        value.split("-").map(Number);
+
+                const selectedDate =
+                        new Date(year, month - 1, day);
+
+                selectedDate.setHours(0, 0, 0, 0);
+
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
 
                 if (selectedDate < today) {
                     expiredAtError.innerText =
                             "Hạn nộp hồ sơ phải lớn hơn hoặc bằng ngày hiện tại";
+
+                    expiredAt.setCustomValidity(
+                            "Hạn nộp hồ sơ phải lớn hơn hoặc bằng ngày hiện tại"
+                            );
+
                     return false;
                 }
 
                 expiredAtError.innerText = "";
+                expiredAt.setCustomValidity("");
+
                 return true;
             }
 
-            expiredAt.addEventListener("change", validateDeadline);
             expiredAt.addEventListener("input", validateDeadline);
+            expiredAt.addEventListener("change", validateDeadline);
+            expiredAt.addEventListener("blur", validateDeadline);
+        </script>
+        <script>
+            const jobTitle = document.getElementById("jobTitle");
+            const jobTitleError =
+                    document.getElementById("jobTitleError");
+
+            function validateJobTitle() {
+                const value = jobTitle.value.trim();
+
+                if (value === "") {
+                    jobTitleError.innerText =
+                            "Vui lòng nhập tiêu đề công việc";
+                    return false;
+                }
+                if (value.length > 255) {
+                    jobTitleError.innerText =
+                            "Tiêu đề công việc không được vượt quá 255 ký tự";
+                    return false;
+                }
+                jobTitleError.innerText = "";
+                return true;
+            }
+
+            jobTitle.addEventListener("input", validateJobTitle);
+            jobTitle.addEventListener("blur", validateJobTitle);
         </script>
         <script src="https://cdn.jsdelivr.net/npm/tom-select/dist/js/tom-select.complete.min.js"></script>
         <script>
@@ -879,44 +997,53 @@
             syncMatchingImportanceCheckboxes();
         </script>
         <script>
-    const createForm = document.getElementById("createForm");
+            const createForm = document.getElementById("createForm");
 
-    createForm.addEventListener("submit", function (event) {
-        const validQuantity = validateQuantity();
-        const validDate = validateDeadline();
-        const validSkills = validateSkills();
+            createForm.addEventListener("submit", function (event) {
+                const validTitle = validateJobTitle();
+                const validQuantity = validateQuantity();
+                const validDate = validateDeadline();
+                const validSkills = validateSkills();
 
-        if (!validQuantity || !validDate || !validSkills) {
-            event.preventDefault();
+                if (!validTitle
+                        || !validQuantity
+                        || !validDate
+                        || !validSkills) {
 
-            let firstInvalidElement = null;
+                    event.preventDefault();
 
-            if (!validQuantity) {
-                firstInvalidElement = quantity;
-            } else if (!validDate) {
-                firstInvalidElement = expiredAt;
-            } else if (!validSkills) {
-                firstInvalidElement =
-                        document.querySelector("#skills + .ts-wrapper")
-                        || document.getElementById("skills");
-            }
+                    let firstInvalidElement = null;
 
-            if (firstInvalidElement) {
-                firstInvalidElement.scrollIntoView({
-                    behavior: "smooth",
-                    block: "center"
-                });
-            }
+                    if (!validTitle) {
+                        firstInvalidElement = jobTitle;
+                    } else if (!validQuantity) {
+                        firstInvalidElement = quantity;
+                    } else if (!validDate) {
+                        firstInvalidElement = expiredAt;
+                    } else if (!validSkills) {
+                        firstInvalidElement =
+                                document.querySelector("#skills + .ts-wrapper")
+                                || document.querySelector(".ts-wrapper");
+                    }
 
-            if (!validQuantity) {
-                quantity.focus();
-            } else if (!validDate) {
-                expiredAt.focus();
-            } else if (!validSkills) {
-                skillsTomSelect.focus();
-            }
-        }
-    });
-</script>
+                    if (firstInvalidElement) {
+                        firstInvalidElement.scrollIntoView({
+                            behavior: "smooth",
+                            block: "center"
+                        });
+                    }
+
+                    if (!validTitle) {
+                        jobTitle.focus();
+                    } else if (!validQuantity) {
+                        quantity.focus();
+                    } else if (!validDate) {
+                        expiredAt.focus();
+                    } else if (!validSkills) {
+                        skillsTomSelect.focus();
+                    }
+                }
+            });
+        </script>
     </body>
 </html>

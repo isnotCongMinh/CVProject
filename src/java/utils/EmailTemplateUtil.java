@@ -280,7 +280,7 @@ public class EmailTemplateUtil {
     public static String jobApproved(String jobId, String jobTitle) {
 
     String detailUrl =
-            "http://localhost:8080/CVProject/recruiter/detail-job?id=" + jobId;
+            "http://localhost:8080/CVProject/login";
 
     String content = """
         <h2 style="color:#16a34a;">
@@ -334,7 +334,7 @@ public class EmailTemplateUtil {
         String reason) {
 
     String editUrl =
-            "http://localhost:8080/CVProject/recruiter/edit-job?id=" + jobId;
+            "http://localhost:8080/CVProject/login" ;
 
     String content = """
         <h2 style="color:#dc2626;">
