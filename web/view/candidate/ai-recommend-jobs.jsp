@@ -661,75 +661,85 @@
                             <div class="modal-body">
 
                                 <div class="row g-3 mb-4">
-                                    <div class="col-md">
-                                        <div class="border rounded-3 p-3 h-100">
-                                            <div class="text-muted mb-1">Kỹ năng</div>
-                                            <strong>
-                                                <fmt:formatNumber value="${item.matchResult.skillScore}" minFractionDigits="2" maxFractionDigits="2"/>
-                                                /
-                                                <fmt:formatNumber value="${item.matchResult.technicalWeight}" minFractionDigits="2" maxFractionDigits="2"/>
-                                            </strong>
-                                            <div class="small text-muted">
-                                                ${item.matchResult.technicalActive ? (item.matchResult.technicalImportant ? 'Quan trọng' : 'Đang áp dụng') : 'Không áp dụng'}
+                                    <c:if test="${not empty item.matchResult and item.matchResult.technicalVisible}">
+                                        <div class="col-md">
+                                            <div class="border rounded-3 p-3 h-100">
+                                                <div class="text-muted mb-1">Kỹ năng</div>
+                                                <strong>
+                                                    <fmt:formatNumber value="${item.matchResult.skillScore}" minFractionDigits="2" maxFractionDigits="2"/>
+                                                    /
+                                                    <fmt:formatNumber value="${item.matchResult.technicalWeight}" minFractionDigits="2" maxFractionDigits="2"/>
+                                                </strong>
+                                                <div class="small text-muted">
+                                                    ${item.matchResult.technicalActive ? (item.matchResult.technicalImportant ? 'Quan trọng' : 'Đang áp dụng') : 'Không áp dụng'}
+                                                </div>
                                             </div>
                                         </div>
-                                    </div>
+                                    </c:if>
 
-                                    <div class="col-md">
-                                        <div class="border rounded-3 p-3 h-100">
-                                            <div class="text-muted mb-1">Kinh nghiệm</div>
-                                            <strong>
-                                                <fmt:formatNumber value="${item.matchResult.experienceScore}" minFractionDigits="2" maxFractionDigits="2"/>
-                                                /
-                                                <fmt:formatNumber value="${item.matchResult.experienceWeight}" minFractionDigits="2" maxFractionDigits="2"/>
-                                            </strong>
-                                            <div class="small text-muted">
-                                                ${item.matchResult.experienceActive ? (item.matchResult.experienceImportant ? 'Quan trọng' : 'Đang áp dụng') : 'Không áp dụng'}
+                                    <c:if test="${not empty item.matchResult and item.matchResult.experienceVisible}">
+                                        <div class="col-md">
+                                            <div class="border rounded-3 p-3 h-100">
+                                                <div class="text-muted mb-1">Kinh nghiệm</div>
+                                                <strong>
+                                                    <fmt:formatNumber value="${item.matchResult.experienceScore}" minFractionDigits="2" maxFractionDigits="2"/>
+                                                    /
+                                                    <fmt:formatNumber value="${item.matchResult.experienceWeight}" minFractionDigits="2" maxFractionDigits="2"/>
+                                                </strong>
+                                                <div class="small text-muted">
+                                                    ${item.matchResult.experienceActive ? (item.matchResult.experienceImportant ? 'Quan trọng' : 'Đang áp dụng') : 'Không áp dụng'}
+                                                </div>
                                             </div>
                                         </div>
-                                    </div>
+                                    </c:if>
 
-                                    <div class="col-md">
-                                        <div class="border rounded-3 p-3 h-100">
-                                            <div class="text-muted mb-1">Dự án</div>
-                                            <strong>
-                                                <fmt:formatNumber value="${item.matchResult.projectScore}" minFractionDigits="2" maxFractionDigits="2"/>
-                                                /
-                                                <fmt:formatNumber value="${item.matchResult.projectWeight}" minFractionDigits="2" maxFractionDigits="2"/>
-                                            </strong>
-                                            <div class="small text-muted">
-                                                ${item.matchResult.projectActive ? (item.matchResult.projectImportant ? 'Quan trọng' : 'Đang áp dụng') : 'Không áp dụng'}
+                                    <c:if test="${not empty item.matchResult and item.matchResult.projectVisible}">
+                                        <div class="col-md">
+                                            <div class="border rounded-3 p-3 h-100">
+                                                <div class="text-muted mb-1">Dự án</div>
+                                                <strong>
+                                                    <fmt:formatNumber value="${item.matchResult.projectScore}" minFractionDigits="2" maxFractionDigits="2"/>
+                                                    /
+                                                    <fmt:formatNumber value="${item.matchResult.projectWeight}" minFractionDigits="2" maxFractionDigits="2"/>
+                                                </strong>
+                                                <div class="small text-muted">
+                                                    ${item.matchResult.projectActive ? (item.matchResult.projectImportant ? 'Quan trọng' : 'Đang áp dụng') : 'Không áp dụng'}
+                                                </div>
                                             </div>
                                         </div>
-                                    </div>
+                                    </c:if>
 
-                                    <div class="col-md">
-                                        <div class="border rounded-3 p-3 h-100">
-                                            <div class="text-muted mb-1">Học vấn</div>
-                                            <strong>
-                                                <fmt:formatNumber value="${item.matchResult.educationScore}" minFractionDigits="2" maxFractionDigits="2"/>
-                                                /
-                                                <fmt:formatNumber value="${item.matchResult.educationWeight}" minFractionDigits="2" maxFractionDigits="2"/>
-                                            </strong>
-                                            <div class="small text-muted">
-                                                ${item.matchResult.educationActive ? (item.matchResult.educationImportant ? 'Quan trọng' : 'Đang áp dụng') : 'Không áp dụng'}
+                                    <c:if test="${not empty item.matchResult and item.matchResult.educationVisible}">
+                                        <div class="col-md">
+                                            <div class="border rounded-3 p-3 h-100">
+                                                <div class="text-muted mb-1">Học vấn</div>
+                                                <strong>
+                                                    <fmt:formatNumber value="${item.matchResult.educationScore}" minFractionDigits="2" maxFractionDigits="2"/>
+                                                    /
+                                                    <fmt:formatNumber value="${item.matchResult.educationWeight}" minFractionDigits="2" maxFractionDigits="2"/>
+                                                </strong>
+                                                <div class="small text-muted">
+                                                    ${item.matchResult.educationActive ? (item.matchResult.educationImportant ? 'Quan trọng' : 'Đang áp dụng') : 'Không áp dụng'}
+                                                </div>
                                             </div>
                                         </div>
-                                    </div>
+                                    </c:if>
 
-                                    <div class="col-md">
-                                        <div class="border rounded-3 p-3 h-100">
-                                            <div class="text-muted mb-1">Ngoại ngữ</div>
-                                            <strong>
-                                                <fmt:formatNumber value="${item.matchResult.languageScore}" minFractionDigits="2" maxFractionDigits="2"/>
-                                                /
-                                                <fmt:formatNumber value="${item.matchResult.languageWeight}" minFractionDigits="2" maxFractionDigits="2"/>
-                                            </strong>
-                                            <div class="small text-muted">
-                                                ${item.matchResult.languageActive ? (item.matchResult.languageImportant ? 'Quan trọng' : 'Đang áp dụng') : 'Không áp dụng'}
+                                    <c:if test="${not empty item.matchResult and item.matchResult.languageVisible}">
+                                        <div class="col-md">
+                                            <div class="border rounded-3 p-3 h-100">
+                                                <div class="text-muted mb-1">Ngoại ngữ</div>
+                                                <strong>
+                                                    <fmt:formatNumber value="${item.matchResult.languageScore}" minFractionDigits="2" maxFractionDigits="2"/>
+                                                    /
+                                                    <fmt:formatNumber value="${item.matchResult.languageWeight}" minFractionDigits="2" maxFractionDigits="2"/>
+                                                </strong>
+                                                <div class="small text-muted">
+                                                    ${item.matchResult.languageActive ? (item.matchResult.languageImportant ? 'Quan trọng' : 'Đang áp dụng') : 'Không áp dụng'}
+                                                </div>
                                             </div>
                                         </div>
-                                    </div>
+                                    </c:if>
                                 </div>
 
                                 <div class="border rounded-3 p-3 mb-3">
@@ -803,8 +813,6 @@
         </div>
 
         <jsp:include page="/view/public/notify.jsp"/>
-
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
     </body>
 </html>

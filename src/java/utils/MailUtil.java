@@ -17,7 +17,27 @@ public class MailUtil {
             String subject,
             String content
     ) {
+        sendEmailWithResult(to, subject, content);
+    }
 
+    public static boolean sendEmailWithResult(
+            String to,
+            String subject,
+            String content
+    ) {
+        try {
+            send(to, subject, content);
+            System.out.println("MAIL UTIL: gửi thành công tới " + to);
+            return true;
+        } catch (MessagingException e) {
+            System.err.println("MAIL UTIL: gửi thất bại tới " + to);
+            e.printStackTrace();
+            return false;
+        }
+    }
+
+    private static void send(String to, String subject, String content)
+            throws MessagingException {
         Properties props = new Properties();
 
         props.put("mail.smtp.host", "smtp.gmail.com");
@@ -37,35 +57,29 @@ public class MailUtil {
             }
         });
 
-        try {
-            System.out.println("MAIL UTIL: đang gửi tới " + to);
-            MimeMessage message = new MimeMessage(session);
+        System.out.println("MAIL UTIL: đang gửi tới " + to);
+        MimeMessage message = new MimeMessage(session);
 
-            message.setFrom(
-                    new InternetAddress(EMAIL)
-            );
+        message.setFrom(
+                new InternetAddress(EMAIL)
+        );
 
-            message.setRecipients(
-                    Message.RecipientType.TO,
-                    InternetAddress.parse(to)
-            );
+        message.setRecipients(
+                Message.RecipientType.TO,
+                InternetAddress.parse(to)
+        );
 
-            message.setSubject(
-                    subject,
-                    "UTF-8"
-            );
+        message.setSubject(
+                subject,
+                "UTF-8"
+        );
 
-            message.setContent(
-                    content,
-                    "text/html; charset=UTF-8"
-            );
+        message.setContent(
+                content,
+                "text/html; charset=UTF-8"
+        );
 
-            Transport.send(message);
-             System.out.println("MAIL UTIL: gửi thành công tới " + to);
-        } catch (MessagingException e) {
-            System.out.println("MAIL UTIL: gửi thất bại tới " + to);
-            e.printStackTrace();
-        }
+        Transport.send(message);
     }
 
     public static void main(String[] args) {

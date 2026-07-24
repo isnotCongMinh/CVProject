@@ -83,7 +83,7 @@
 
         <!-- Logo -->
         <a class="navbar-brand d-flex align-items-center gap-2 fw-semibold"
-           href="home">
+           href="${pageContext.request.contextPath}/home">
 
             <div class="bg-primary rounded d-flex justify-content-center align-items-center"
                  style="width:32px;height:32px;">

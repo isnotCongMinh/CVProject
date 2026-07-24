@@ -145,6 +145,26 @@ public class CvMatchResult {
         return weight(MatchingCriterion.LANGUAGE);
     }
 
+    public boolean isTechnicalVisible() {
+        return hasPositiveFiniteWeight(MatchingCriterion.TECHNICAL);
+    }
+
+    public boolean isExperienceVisible() {
+        return hasPositiveFiniteWeight(MatchingCriterion.EXPERIENCE);
+    }
+
+    public boolean isProjectVisible() {
+        return hasPositiveFiniteWeight(MatchingCriterion.PROJECT);
+    }
+
+    public boolean isEducationVisible() {
+        return hasPositiveFiniteWeight(MatchingCriterion.EDUCATION);
+    }
+
+    public boolean isLanguageVisible() {
+        return hasPositiveFiniteWeight(MatchingCriterion.LANGUAGE);
+    }
+
     public boolean isTechnicalActive() {
         return active(MatchingCriterion.TECHNICAL);
     }
@@ -229,6 +249,15 @@ public class CvMatchResult {
         CriterionScore score = criterionScores.get(criterion);
         return score == null ? criterion.getBaseWeight()
                 : score.getEffectiveWeight();
+    }
+
+    private boolean hasPositiveFiniteWeight(MatchingCriterion criterion) {
+        CriterionScore score = criterionScores.get(criterion);
+        if (score == null) {
+            return false;
+        }
+        double maxScore = score.getEffectiveWeight();
+        return Double.isFinite(maxScore) && maxScore > 0.0;
     }
 
     private boolean active(MatchingCriterion criterion) {

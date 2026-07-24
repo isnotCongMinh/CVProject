@@ -173,9 +173,34 @@
                 align-items: center;
                 border-top: 1px solid #eef2f7;
                 display: flex;
+                flex-wrap: wrap;
+                gap: 10px;
                 justify-content: space-between;
                 margin-top: auto;
                 padding: 14px 20px;
+            }
+
+            .cv-card-actions {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 8px;
+                justify-content: flex-end;
+                margin-left: auto;
+            }
+
+            .invite-candidate-summary {
+                background: #f8fafc;
+                border: 1px solid #e2e8f0;
+                border-radius: 12px;
+                padding: 14px;
+            }
+
+            .invite-candidate-summary .summary-label {
+                color: #64748b;
+                font-size: 12px;
+                font-weight: 700;
+                margin-bottom: 2px;
+                text-transform: uppercase;
             }
 
             .public-badge {
@@ -225,6 +250,21 @@
 
                 .cv-grid {
                     grid-template-columns: 1fr;
+                }
+
+                .cv-card-footer {
+                    align-items: flex-start;
+                    flex-direction: column;
+                }
+
+                .cv-card-actions {
+                    justify-content: stretch;
+                    margin-left: 0;
+                    width: 100%;
+                }
+
+                .cv-card-actions .btn {
+                    flex: 1 1 auto;
                 }
             }
         </style>
@@ -324,7 +364,7 @@
 
                                             <div class="info-row">
                                                 <i class="bi bi-envelope"></i>
-                                                <span>${cv.email}</span>
+                                                <span><c:out value="${candidateEmailMap[cv.cvId]}"/></span>
                                             </div>
                                             <div class="info-row">
                                                 <i class="bi bi-telephone"></i>
@@ -373,18 +413,32 @@
                                                 </c:choose>
                                             </small>
 
-                                            <c:if test="${locked == true}">
-                                                <button type="button"
-                                                        class="btn btn-sm btn-secondary rounded-pill px-3"
-                                                        disabled>
-                                                    <i class="bi bi-lock-fill me-1"></i> Bị khóa
-                                                </button>
-                                            </c:if>
+                                            <div class="cv-card-actions">
+                                                <c:if test="${locked == true}">
+                                                    <button type="button"
+                                                            class="btn btn-sm btn-secondary rounded-pill px-3"
+                                                            disabled>
+                                                        <i class="bi bi-lock-fill me-1"></i> Bị khóa
+                                                    </button>
+                                                </c:if>
 
-                                            <a href="${pageContext.request.contextPath}/find-cv-detail?id=${cv.cvId}"
-                                               class="btn btn-sm btn-outline-primary rounded-pill px-3">
-                                                <i class="bi bi-eye me-1"></i> Xem CV
-                                            </a>
+                                                <button type="button"
+                                                        class="btn btn-sm btn-primary rounded-pill px-3 invite-candidate-btn"
+                                                        data-bs-toggle="modal"
+                                                        data-bs-target="#inviteCandidateModal"
+                                                        data-candidate-id="${fn:escapeXml(cv.candidateId)}"
+                                                        data-cv-id="${fn:escapeXml(cv.cvId)}"
+                                                        data-candidate-name="${fn:escapeXml(cv.fullName)}"
+                                                        data-candidate-title="${fn:escapeXml(cv.expectedJobTitle)}"
+                                                        data-candidate-email="${fn:escapeXml(candidateEmailMap[cv.cvId])}">
+                                                    <i class="bi bi-send me-1"></i> Mời ứng viên
+                                                </button>
+
+                                                <a href="${pageContext.request.contextPath}/find-cv-detail?id=${cv.cvId}"
+                                                   class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                                                    <i class="bi bi-eye me-1"></i> Xem CV
+                                                </a>
+                                            </div>
 
                                         </div>
                                     </div>
@@ -425,7 +479,279 @@
             </div>
         </div>
 
+        <div class="modal fade" id="inviteCandidateModal" tabindex="-1"
+             aria-labelledby="inviteCandidateModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered modal-lg">
+                <div class="modal-content border-0 shadow">
+                    <form id="inviteCandidateForm"
+                          action="${pageContext.request.contextPath}/recruiter/invite-candidate"
+                          method="post">
+                        <div class="modal-header">
+                            <div>
+                                <h5 class="modal-title fw-bold"
+                                    id="inviteCandidateModalLabel">
+                                    Mời ứng viên
+                                </h5>
+                                <div class="text-secondary small">
+                                    Gửi lời mời ứng tuyển qua email hệ thống
+                                </div>
+                            </div>
+                            <button type="button" class="btn-close"
+                                    data-bs-dismiss="modal"
+                                    aria-label="Đóng"></button>
+                        </div>
+                        <div class="modal-body">
+                            <input type="hidden" name="candidateId"
+                                   id="inviteCandidateId">
+                            <input type="hidden" name="cvId" id="inviteCvId">
+
+                            <div class="invite-candidate-summary mb-3">
+                                <div class="row g-3">
+                                    <div class="col-md-4">
+                                        <div class="summary-label">Ứng viên</div>
+                                        <div class="fw-semibold user-content"
+                                             id="inviteCandidateName"></div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="summary-label">
+                                            Vị trí mong muốn
+                                        </div>
+                                        <div class="user-content"
+                                             id="inviteCandidateTitle"></div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="summary-label">Email</div>
+                                        <div class="text-break"
+                                             id="inviteCandidateEmail"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <c:if test="${not inviteEnabled}">
+                                <div class="alert alert-warning" role="alert">
+                                    <i class="bi bi-exclamation-triangle me-1"></i>
+                                    <c:out value="${inviteDisabledMessage}"/>
+                                    <c:if test="${not empty inviteJobs || inviteDisabledMessage == 'Bạn chưa có công việc đang tuyển để gửi lời mời.'}">
+                                        <a class="alert-link ms-1"
+                                           href="${pageContext.request.contextPath}/recruiter/job-list">
+                                            Quản lý tin tuyển dụng
+                                        </a>
+                                    </c:if>
+                                </div>
+                            </c:if>
+
+                            <div class="mb-3">
+                                <label for="inviteJobId"
+                                       class="form-label fw-semibold">
+                                    Công việc <span class="text-danger">*</span>
+                                </label>
+                                <select class="form-select" id="inviteJobId"
+                                        name="jobId" required
+                                        <c:if test="${empty inviteJobs}">disabled</c:if>>
+                                    <option value="">Chọn công việc</option>
+                                    <c:forEach items="${inviteJobs}" var="job">
+                                        <option value="${fn:escapeXml(job.jobId)}">
+                                            <c:out value="${job.title}"/>
+                                        </option>
+                                    </c:forEach>
+                                </select>
+                                <div class="invalid-feedback">
+                                    Vui lòng chọn công việc cần mời.
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="inviteSubject"
+                                       class="form-label fw-semibold">
+                                    Tiêu đề email
+                                    <span class="text-danger">*</span>
+                                </label>
+                                <input type="text" class="form-control"
+                                       id="inviteSubject" name="subject"
+                                       minlength="5" maxlength="200" required>
+                                <div class="form-text">
+                                    Từ 5 đến 200 ký tự.
+                                </div>
+                                <div class="invalid-feedback">
+                                    Tiêu đề email phải từ 5 đến 200 ký tự.
+                                </div>
+                            </div>
+
+                            <div>
+                                <label for="inviteMessage"
+                                       class="form-label fw-semibold">
+                                    Nội dung lời mời
+                                    <span class="text-danger">*</span>
+                                </label>
+                                <textarea class="form-control"
+                                          id="inviteMessage" name="message"
+                                          rows="7" minlength="10"
+                                          maxlength="2000" required></textarea>
+                                <div class="form-text">
+                                    Từ 10 đến 2000 ký tự. Nội dung sẽ được
+                                    xử lý an toàn trước khi đưa vào email.
+                                </div>
+                                <div class="invalid-feedback">
+                                    Nội dung lời mời phải từ 10 đến 2000 ký tự.
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button"
+                                    class="btn btn-outline-secondary"
+                                    data-bs-dismiss="modal">
+                                Hủy
+                            </button>
+                            <button type="submit" class="btn btn-primary"
+                                    id="sendInvitationButton"
+                                    <c:if test="${not inviteEnabled}">disabled</c:if>>
+                                <span class="invite-submit-label">
+                                    <i class="bi bi-send me-1"></i>
+                                    Gửi lời mời
+                                </span>
+                                <span class="invite-submit-loading d-none">
+                                    <span class="spinner-border spinner-border-sm me-1"
+                                          aria-hidden="true"></span>
+                                    Đang gửi...
+                                </span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-none" aria-hidden="true">
+            <input type="hidden" id="inviteCompanyName"
+                   value="<c:out value='${inviteCompanyName}'/>">
+            <input type="hidden" id="inviteFlashCandidateId"
+                   value="<c:out value='${inviteFormCandidateId}'/>">
+            <input type="hidden" id="inviteFlashCvId"
+                   value="<c:out value='${inviteFormCvId}'/>">
+            <input type="hidden" id="inviteFlashJobId"
+                   value="<c:out value='${inviteFormJobId}'/>">
+            <input type="hidden" id="inviteFlashSubject"
+                   value="<c:out value='${inviteFormSubject}'/>">
+            <textarea id="inviteFlashMessage"><c:out value="${inviteFormMessage}"/></textarea>
+        </div>
+
         <%@ include file="./../../public/notify.jsp" %>
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"></script>
+        <script>
+            document.addEventListener("DOMContentLoaded", function () {
+                const modalElement = document.getElementById("inviteCandidateModal");
+                const form = document.getElementById("inviteCandidateForm");
+                const candidateIdInput = document.getElementById("inviteCandidateId");
+                const cvIdInput = document.getElementById("inviteCvId");
+                const candidateName = document.getElementById("inviteCandidateName");
+                const candidateTitle = document.getElementById("inviteCandidateTitle");
+                const candidateEmail = document.getElementById("inviteCandidateEmail");
+                const jobSelect = document.getElementById("inviteJobId");
+                const subjectInput = document.getElementById("inviteSubject");
+                const messageInput = document.getElementById("inviteMessage");
+                const sendButton = document.getElementById("sendInvitationButton");
+                const companyName = document.getElementById("inviteCompanyName").value.trim();
+                let submitting = false;
+
+                function selectedJobTitle() {
+                    if (!jobSelect || jobSelect.selectedIndex < 0) {
+                        return "";
+                    }
+                    return jobSelect.options[jobSelect.selectedIndex].text.trim();
+                }
+
+                function defaultSubject() {
+                    const jobTitle = selectedJobTitle();
+                    if (jobTitle && jobSelect.value) {
+                        return "[CV Project] Lời mời ứng tuyển vị trí "
+                                + jobTitle + (companyName ? " tại " + companyName : "");
+                    }
+                    return "[CV Project] Lời mời ứng tuyển"
+                            + (companyName ? " tại " + companyName : "");
+                }
+
+                function fillCandidate(button, keepFormValues) {
+                    candidateIdInput.value = button.dataset.candidateId || "";
+                    cvIdInput.value = button.dataset.cvId || "";
+                    candidateName.textContent = button.dataset.candidateName || "Ứng viên";
+                    candidateTitle.textContent = button.dataset.candidateTitle || "Chưa cập nhật";
+                    candidateEmail.textContent = button.dataset.candidateEmail || "Chưa cập nhật";
+                    form.classList.remove("was-validated");
+
+                    if (!keepFormValues) {
+                        if (jobSelect && !jobSelect.disabled) {
+                            jobSelect.value = "";
+                        }
+                        subjectInput.value = defaultSubject();
+                        messageInput.value = "Xin chào "
+                                + (button.dataset.candidateName || "bạn")
+                                + ",\n\nChúng tôi đã xem CV công khai của bạn "
+                                + "và muốn mời bạn ứng tuyển vào vị trí đang tuyển dụng.\n\n"
+                                + "Rất mong nhận được phản hồi từ bạn.";
+                    }
+                }
+
+                document.querySelectorAll(".invite-candidate-btn")
+                        .forEach(function (button) {
+                            button.addEventListener("click", function () {
+                                fillCandidate(button, false);
+                            });
+                        });
+
+                if (jobSelect) {
+                    jobSelect.addEventListener("change", function () {
+                        if (!subjectInput.dataset.edited
+                                || subjectInput.value.startsWith("[CV Project]")) {
+                            subjectInput.value = defaultSubject();
+                        }
+                    });
+                }
+
+                subjectInput.addEventListener("input", function () {
+                    subjectInput.dataset.edited = "true";
+                });
+
+                form.addEventListener("submit", function (event) {
+                    if (submitting || !form.checkValidity()) {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        form.classList.add("was-validated");
+                        return;
+                    }
+
+                    submitting = true;
+                    sendButton.disabled = true;
+                    sendButton.querySelector(".invite-submit-label")
+                            .classList.add("d-none");
+                    sendButton.querySelector(".invite-submit-loading")
+                            .classList.remove("d-none");
+                });
+
+                const flashCandidateId = document
+                        .getElementById("inviteFlashCandidateId").value;
+                const flashCvId = document
+                        .getElementById("inviteFlashCvId").value;
+                if (flashCandidateId && flashCvId) {
+                    const matchingButton = Array.from(document
+                            .querySelectorAll(".invite-candidate-btn"))
+                            .find(function (button) {
+                                return button.dataset.candidateId === flashCandidateId
+                                        && button.dataset.cvId === flashCvId;
+                            });
+                    if (matchingButton) {
+                        fillCandidate(matchingButton, true);
+                        if (jobSelect && !jobSelect.disabled) {
+                            jobSelect.value = document
+                                    .getElementById("inviteFlashJobId").value;
+                        }
+                        subjectInput.value = document
+                                .getElementById("inviteFlashSubject").value;
+                        messageInput.value = document
+                                .getElementById("inviteFlashMessage").value;
+                        bootstrap.Modal.getOrCreateInstance(modalElement).show();
+                    }
+                }
+            });
+        </script>
     </body>
 </html>

@@ -2,8 +2,12 @@ package controllers.cv;
 
 import dal.company.CompanyDAO;
 import dal.cv.CvDAO;
+import dal.invitation.CandidateInvitationDAO;
 import dal.jobcategory.JobCategoryDAO;
 import dal.skill.SkillDAO;
+import dal.CandidateDAO;
+import dal.UserDAO;
+import enums.CompanyStatus;
 import enums.JobCategoryStatus;
 import java.io.IOException;
 import java.time.format.DateTimeFormatter;
@@ -16,8 +20,11 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 import java.util.Collections;
+import model.Candidate;
 import model.Company;
+import model.Job;
 import model.JobCategory;
 import model.Skill;
 import model.User;
@@ -32,6 +39,7 @@ public class RecruiterCvFindController extends HttpServlet {
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         try {
+            moveInvitationFlash(request);
             int page = 1;
             int pageSize = 10;
 
@@ -76,6 +84,12 @@ public class RecruiterCvFindController extends HttpServlet {
                 request.setAttribute("totalPages", 0);
                 request.setAttribute("totalCv", 0);
                 request.setAttribute("formatter", DateTimeFormatter.ofPattern("dd/MM/yyyy"));
+                request.setAttribute("inviteJobs", Collections.emptyList());
+                request.setAttribute("inviteEnabled", false);
+                request.setAttribute("inviteDisabledMessage",
+                        "Công ty của bạn đang bị khóa.");
+                request.setAttribute("candidateEmailMap",
+                        new HashMap<String, String>());
 
                 return;
             }
@@ -97,6 +111,24 @@ public class RecruiterCvFindController extends HttpServlet {
                 skillMap.put(cv.getCvId(), skillDAO.getListSkillByCvId(cv.getCvId()));
             }
 
+            Map<String, String> candidateEmailMap = loadCandidateEmails(cvs);
+            List<Job> inviteJobs = company != null
+                    && company.getStatus() == CompanyStatus.APPROVED
+                    ? new CandidateInvitationDAO().getEligibleJobs(
+                            user.getUserId(), company.getCompanyId())
+                    : Collections.emptyList();
+            boolean inviteEnabled = company != null
+                    && company.getStatus() == CompanyStatus.APPROVED
+                    && !inviteJobs.isEmpty();
+            String inviteDisabledMessage = "";
+            if (company == null || company.getStatus() != CompanyStatus.APPROVED) {
+                inviteDisabledMessage
+                        = "Công ty phải được phê duyệt trước khi gửi lời mời.";
+            } else if (inviteJobs.isEmpty()) {
+                inviteDisabledMessage
+                        = "Bạn chưa có công việc đang tuyển để gửi lời mời.";
+            }
+
             JobCategoryDAO jobCategoryDAO = new JobCategoryDAO();
             List<JobCategory> categorys = jobCategoryDAO.getListJobCategory(null, JobCategoryStatus.ACTIVE, "created_desc");
 
@@ -109,6 +141,13 @@ public class RecruiterCvFindController extends HttpServlet {
             request.setAttribute("totalPages", totalPages);
             request.setAttribute("totalCv", totalCv);
             request.setAttribute("formatter", DateTimeFormatter.ofPattern("dd/MM/yyyy"));
+            request.setAttribute("inviteJobs", inviteJobs);
+            request.setAttribute("inviteEnabled", inviteEnabled);
+            request.setAttribute("inviteDisabledMessage",
+                    inviteDisabledMessage);
+            request.setAttribute("candidateEmailMap", candidateEmailMap);
+            request.setAttribute("inviteCompanyName",
+                    company == null ? "" : company.getCompanyName());
         } catch (Exception e) {
             System.err.println("Error: " + e.getMessage());
             request.setAttribute("type", "error");
@@ -122,5 +161,58 @@ public class RecruiterCvFindController extends HttpServlet {
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         doGet(request, response);
+    }
+
+    private Map<String, String> loadCandidateEmails(List<Cv> cvs) {
+        Map<String, String> emails = new HashMap<>();
+        CandidateDAO candidateDAO = new CandidateDAO();
+        UserDAO userDAO = new UserDAO();
+        for (Cv cv : cvs) {
+            Candidate candidate = candidateDAO.getCandidateById(
+                    cv.getCandidateId());
+            User candidateUser = candidate == null
+                    ? null : userDAO.getUserById(candidate.getUserId());
+            String email = candidateUser == null
+                    ? null : candidateUser.getEmail();
+            emails.put(cv.getCvId(),
+                    email == null || email.isBlank() ? cv.getEmail() : email);
+        }
+        return emails;
+    }
+
+    private void moveInvitationFlash(HttpServletRequest request) {
+        HttpSession session = request.getSession(false);
+        if (session == null) {
+            return;
+        }
+        moveFlashAttribute(session, request,
+                RecruiterInviteCandidateController.FLASH_TYPE, "type");
+        moveFlashAttribute(session, request,
+                RecruiterInviteCandidateController.FLASH_MESSAGE, "mess");
+        moveFlashAttribute(session, request,
+                RecruiterInviteCandidateController.FLASH_CANDIDATE_ID,
+                "inviteFormCandidateId");
+        moveFlashAttribute(session, request,
+                RecruiterInviteCandidateController.FLASH_CV_ID,
+                "inviteFormCvId");
+        moveFlashAttribute(session, request,
+                RecruiterInviteCandidateController.FLASH_JOB_ID,
+                "inviteFormJobId");
+        moveFlashAttribute(session, request,
+                RecruiterInviteCandidateController.FLASH_SUBJECT,
+                "inviteFormSubject");
+        moveFlashAttribute(session, request,
+                RecruiterInviteCandidateController.FLASH_BODY,
+                "inviteFormMessage");
+    }
+
+    private void moveFlashAttribute(HttpSession session,
+            HttpServletRequest request, String sessionName,
+            String requestName) {
+        Object value = session.getAttribute(sessionName);
+        if (value != null) {
+            request.setAttribute(requestName, value);
+            session.removeAttribute(sessionName);
+        }
     }
 }

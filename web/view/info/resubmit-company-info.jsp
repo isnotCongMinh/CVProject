@@ -76,6 +76,12 @@
                                value="${company.companyName}"
                                required>
 
+                        <c:if test="${not empty companyNameError}">
+                            <div class="text-danger mt-1">
+                                <c:out value="${companyNameError}"/>
+                            </div>
+                        </c:if>
+
                     </div>
 
                     <div class="form-field">
@@ -86,6 +92,12 @@
                                name="taxCode"
                                value="${company.taxCode}"
                                required>
+
+                        <c:if test="${not empty taxCodeError}">
+                            <div class="text-danger mt-1">
+                                <c:out value="${taxCodeError}"/>
+                            </div>
+                        </c:if>
 
                     </div>
 
@@ -98,15 +110,27 @@
                                value="${company.email}"
                                required>
 
+                        <c:if test="${not empty companyEmailError}">
+                            <div class="text-danger mt-1">
+                                <c:out value="${companyEmailError}"/>
+                            </div>
+                        </c:if>
+
                     </div>
 
                     <div class="form-field">
 
-                        <label>Số điện thoại</label>
+                        <label>Số điện thoại*</label>
 
                         <input type="text"
                                name="phoneNumber"
                                value="${company.phoneNumber}">
+
+                        <c:if test="${not empty phoneNumberError}">
+                            <div class="text-danger mt-1">
+                                <c:out value="${phoneNumberError}"/>
+                            </div>
+                        </c:if>
 
                     </div>
 
@@ -138,6 +162,12 @@
                                name="address"
                                value="${company.address}"
                                required>
+
+                        <c:if test="${not empty addressError}">
+                            <div class="text-danger mt-1">
+                                <c:out value="${addressError}"/>
+                            </div>
+                        </c:if>
 
                     </div>
 

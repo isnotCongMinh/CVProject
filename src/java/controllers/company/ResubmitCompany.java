@@ -19,6 +19,7 @@ import model.Company;
 import model.User;
 import service.NotificationService;
 import utils.NotificationRoutes;
+import utils.ValidationUtils;
 
 @WebServlet(name = "ResubmitCompany", urlPatterns = {"/resubmit-company"})
 @MultipartConfig(
@@ -109,6 +110,87 @@ public class ResubmitCompany extends HttpServlet {
                     "/view/info/resubmit-company-info.jsp"
             ).forward(request, response);
 
+            return;
+        }
+
+        Company submittedCompany = new Company();
+
+        submittedCompany.setCompanyId(companyId);
+        submittedCompany.setCompanyName(companyName);
+        submittedCompany.setTaxCode(taxCode);
+        submittedCompany.setEmail(companyEmail);
+        submittedCompany.setPhoneNumber(phoneNumber);
+        submittedCompany.setCompanySize(companySize);
+        submittedCompany.setWebsiteUrl(websiteUrl);
+        submittedCompany.setAddress(address);
+        submittedCompany.setDescription(description);
+        submittedCompany.setRegistrationCertificate(
+                oldCompany.getRegistrationCertificate()
+        );
+        submittedCompany.setRejectReason(oldCompany.getRejectReason());
+
+        String validationError
+                = ValidationUtils.getCompanyNameError(companyName);
+
+        if (validationError != null) {
+            request.setAttribute("companyNameError", validationError);
+            request.setAttribute("company", submittedCompany);
+            request.getRequestDispatcher(
+                    "/view/info/resubmit-company-info.jsp"
+            ).forward(request, response);
+            return;
+        }
+
+        validationError = ValidationUtils.getTaxCodeError(taxCode);
+
+        if (validationError != null) {
+            request.setAttribute("taxCodeError", validationError);
+            request.setAttribute("company", submittedCompany);
+            request.getRequestDispatcher(
+                    "/view/info/resubmit-company-info.jsp"
+            ).forward(request, response);
+            return;
+        }
+
+        validationError = ValidationUtils.getEmailError(
+                companyEmail,
+                "Email công ty"
+        );
+
+        if (validationError != null) {
+            request.setAttribute("companyEmailError", validationError);
+            request.setAttribute("company", submittedCompany);
+            request.getRequestDispatcher(
+                    "/view/info/resubmit-company-info.jsp"
+            ).forward(request, response);
+            return;
+        }
+
+        validationError = ValidationUtils.getPhoneNumberError(
+                phoneNumber,
+                "Số điện thoại công ty"
+        );
+
+        if (validationError != null) {
+            request.setAttribute("phoneNumberError", validationError);
+            request.setAttribute("company", submittedCompany);
+            request.getRequestDispatcher(
+                    "/view/info/resubmit-company-info.jsp"
+            ).forward(request, response);
+            return;
+        }
+
+        validationError = ValidationUtils.getAddressError(
+                address,
+                "Địa chỉ công ty"
+        );
+
+        if (validationError != null) {
+            request.setAttribute("addressError", validationError);
+            request.setAttribute("company", submittedCompany);
+            request.getRequestDispatcher(
+                    "/view/info/resubmit-company-info.jsp"
+            ).forward(request, response);
             return;
         }
 

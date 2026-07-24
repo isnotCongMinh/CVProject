@@ -117,11 +117,11 @@
 
                     <c:forEach items="${aipackages}" var="p">
 
-                        <div class="col-lg-4 col-md-6">
+                        <div class="col-lg-4 col-md-6 d-flex">
 
-                            <div class="card shadow-sm package-card h-100">
+                            <div class="card shadow-sm package-card h-100 w-100">
 
-                                <div class="card-body p-4">
+                                <div class="card-body p-4 d-flex flex-column">
 
                                     <h4 class="fw-bold mb-3">
                                         ${p.name}
@@ -141,7 +141,7 @@
 
                                     <hr>
 
-                                    <div class="d-grid">
+                                    <div class="d-grid mt-auto">
 
                                         <c:choose>
 
@@ -200,7 +200,6 @@
 
         </section>
         <jsp:include page="/view/public/notify.jsp"/>
-        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
         <jsp:include page="/view/public/package-switch-modal.jsp"/>
     </body>
 </html>

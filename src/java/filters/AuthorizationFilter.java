@@ -267,6 +267,7 @@ private boolean isRecruiterCvPath(String path) {
             || path.equals("/recruiter/approve-cv")
             || path.equals("/recruiter/reject-cv")
             || path.equals("/recruiter/find-cv")
+            || path.equals("/recruiter/invite-candidate")
             || path.equals("/recruiter/cv")
             || path.startsWith("/recruiter/cv/");
 }

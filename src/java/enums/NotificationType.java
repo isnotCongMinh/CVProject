@@ -8,6 +8,7 @@ public enum NotificationType {
     BLOG_COMMENT,
     BLOG_COMMENT_ADMIN,
     JOB_APPLIED,
+    JOB_INVITATION,
     JOB_APPROVED,
     JOB_REJECTED,
     NEW_JOB_PENDING,
