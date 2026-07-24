@@ -132,7 +132,7 @@
             }
 
             .match-box {
-                min-width: 150px;
+                min-width: 180px;
                 text-align: center;
                 background: transparent;
                 border: none;
@@ -146,7 +146,7 @@
                 --score-color: #72bf44;
                 --track-color: #dfe3e6;
 
-                width: 118px;
+                width: 168px;
                 height: 118px;
                 position: relative;
 
@@ -224,6 +224,7 @@
                 font-weight: 900;
                 color: #72bf44;
                 line-height: 1;
+                white-space: nowrap;
             }
 
             .score-label {
@@ -241,9 +242,15 @@
             }
 
             .skill-progress-bar {
+                width: calc(var(--progress-score, 0) * 1%);
                 height: 100%;
                 border-radius: 999px;
                 background: linear-gradient(135deg, #2563eb, #7c3aed);
+            }
+
+            .ai-matching-criteria-grid strong {
+                font-size: 18px;
+                white-space: nowrap;
             }
 
             .btn-view-job {
@@ -536,7 +543,7 @@
                                 <div class="score-octagon" style="--score:${item.matchScore};">
                                     <div class="score-content">
                                         <div class="score-percent">
-                                            <fmt:formatNumber value="${item.matchScore}" minFractionDigits="2" maxFractionDigits="2"/>%
+                                            <fmt:formatNumber value="${item.matchScore}" maxFractionDigits="1"/> / 100
                                         </div>
                                         <div class="score-label">
                                             ${item.matchLevel}
@@ -562,7 +569,7 @@
 
                             <div class="skill-progress">
                                 <div class="skill-progress-bar"
-                                     style="width: ${item.matchScore}%;">
+                                     style="--progress-score: ${item.matchScore};">
                                 </div>
                             </div>
                         </div>
@@ -660,7 +667,7 @@
 
                             <div class="modal-body">
 
-                                <div class="row g-3 mb-4">
+                                <div class="row g-3 mb-4 ai-matching-criteria-grid">
                                     <div class="col-md">
                                         <div class="border rounded-3 p-3 h-100">
                                             <div class="text-muted mb-1">Kỹ năng</div>
