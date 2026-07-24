@@ -172,6 +172,10 @@
                                     <h1 class="page-title">Chỉnh sửa thông tin công ty</h1>
                                     <p class="page-subtitle">Cập nhật thông tin doanh nghiệp hiển thị trên hồ sơ công ty.</p>
                                 </div>
+                                <a href="${contextPath}/recruiter/detail-companies" class="cancel-top-btn">
+                                    <i class="bi bi-arrow-left"></i>
+                                    Quay lại
+                                </a>
                             </div>
 
                             <c:if test="${not empty errorMessage}">
@@ -324,7 +328,7 @@
 
                                     <div class="form-grid two-columns">
                                         <div>
-                                            <label for="companyName" class="form-label update-label">Tên công ty</label>
+                                            <label for="companyName" class="form-label update-label">Tên công ty <span class="text-danger">*</span></label>
                                             <input type="text"
                                                    id="companyName"
                                                    name="companyName"
@@ -338,14 +342,13 @@
                                         </div>
 
                                         <div>
-                                            <label for="taxCode" class="form-label update-label">Mã số thuế</label>
+                                            <label for="taxCode" class="form-label update-label">Mã số thuế <span class="text-danger">*</span></label>
                                             <input type="text"
                                                    id="taxCode"
                                                    name="taxCode"
                                                    class="form-control update-input ${not empty fieldErrors.taxCode ? 'is-invalid' : ''}"
                                                    value="<c:out value='${formValues.taxCode}'/>"
-                                                   data-track="true"
-                                                   data-required="${not empty company.taxCode ? 'true' : 'false'}">
+                                                   data-track="true">
                                             <div class="form-hint">Nhập 10 chữ số hoặc 10 chữ số - 3 chữ số.</div>
                                             <div id="taxCodeClientError" class="invalid-feedback"></div>
                                             <c:if test="${not empty fieldErrors.taxCode}">
@@ -360,6 +363,7 @@
                                                    name="companySize"
                                                    class="form-control update-input ${not empty fieldErrors.companySize ? 'is-invalid' : ''}"
                                                    value="<c:out value='${formValues.companySize}'/>"
+                                                   inputmode="numeric"
                                                    data-track="true">
                                             <div id="companySizeClientError" class="invalid-feedback"></div>
                                             <c:if test="${not empty fieldErrors.companySize}">
@@ -368,14 +372,13 @@
                                         </div>
 
                                         <div>
-                                            <label for="companyEmail" class="form-label update-label">Email công ty</label>
+                                            <label for="companyEmail" class="form-label update-label">Email công ty <span class="text-danger">*</span></label>
                                             <input type="email"
                                                    id="companyEmail"
                                                    name="companyEmail"
                                                    class="form-control update-input ${not empty fieldErrors.companyEmail ? 'is-invalid' : ''}"
                                                    value="<c:out value='${formValues.companyEmail}'/>"
-                                                   data-track="true"
-                                                   data-required="${not empty company.email ? 'true' : 'false'}">
+                                                   data-track="true">
                                             <div id="companyEmailClientError" class="invalid-feedback"></div>
                                             <c:if test="${not empty fieldErrors.companyEmail}">
                                                 <div class="invalid-feedback d-block"><c:out value="${fieldErrors.companyEmail}"/></div>
@@ -383,7 +386,7 @@
                                         </div>
 
                                         <div>
-                                            <label for="companyPhoneNumber" class="form-label update-label">Số điện thoại công ty</label>
+                                            <label for="companyPhoneNumber" class="form-label update-label">Số điện thoại công ty <span class="text-danger">*</span></label>
                                             <input type="text"
                                                    id="companyPhoneNumber"
                                                    name="companyPhoneNumber"
@@ -532,7 +535,13 @@
                     const value = field.type === 'file' ? '' : field.value.trim();
 
                     if (field.name === 'companyName') {
-                        return setFieldError(field, value ? '' : 'Tên công ty không được để trống.');
+                        if (!value) {
+                            return setFieldError(field, 'Tên công ty không được để trống.');
+                        }
+
+                        return setFieldError(field, !/^[\p{L}\p{N} ]+$/u.test(value)
+                            ? 'Tên công ty không được chứa ký tự đặc biệt.'
+                            : '');
                     }
 
                     if (field.name === 'taxCode') {
@@ -541,9 +550,7 @@
                         const validHyphen = !value.includes('-') || /^\d{10}-\d{3}$/.test(value);
 
                         if (!value) {
-                            return setFieldError(field, field.dataset.required === 'true'
-                                ? 'Mã số thuế không được để trống.'
-                                : '');
+                            return setFieldError(field, 'Mã số thuế không được để trống.');
                         }
 
                         return setFieldError(field, (!validDigits || !validHyphen)
@@ -552,21 +559,28 @@
                     }
 
                     if (field.name === 'companySize') {
-                        return setFieldError(field, value.length > 100 ? 'Quy mô công ty tối đa 100 ký tự.' : '');
+                        const validCompanySize = !value
+                            || (/^[1-9]\d*$/.test(value) && Number(value) <= 2147483647);
+
+                        return setFieldError(field, !validCompanySize
+                            ? 'Quy mô công ty phải là số nguyên dương lớn hơn 0 và không được chứa kí tự.'
+                            : '');
                     }
 
                     if (field.name === 'companyEmail') {
                         if (!value) {
-                            return setFieldError(field, field.dataset.required === 'true'
-                                ? 'Email công ty không được để trống.'
-                                : '');
+                            return setFieldError(field, 'Email công ty không được để trống.');
                         }
 
                         return setFieldError(field, !isValidEmail(value) ? 'Email công ty không hợp lệ.' : '');
                     }
 
                     if (field.name === 'companyPhoneNumber') {
-                        return setFieldError(field, value && !/^(?:0\d{9}|\+84\d{9})$/.test(value)
+                        if (!value) {
+                            return setFieldError(field, 'Số điện thoại công ty không được để trống.');
+                        }
+
+                        return setFieldError(field, !/^(?:0\d{9}|\+84\d{9})$/.test(value)
                             ? 'Số điện thoại công ty phải có định dạng 0xxxxxxxxx hoặc +84xxxxxxxxx.'
                             : '');
                     }

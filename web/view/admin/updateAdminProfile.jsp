@@ -161,7 +161,7 @@
                                     </div>
 
                                     <div>
-                                        <label for="username" class="form-label admin-update-label">Tên đăng nhập</label>
+                                        <label for="username" class="form-label admin-update-label">Tên đăng nhập <span class="text-danger">*</span></label>
                                         <input type="text"
                                                id="username"
                                                name="username"

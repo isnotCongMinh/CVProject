@@ -243,7 +243,17 @@
                                         <h2>CV đính kèm</h2>
                                         <div class="uploaded-cv-attachment-content">
                                             <span class="uploaded-cv-file-icon" aria-hidden="true">
-                                                <i class="bi bi-file-earmark-text"></i>
+                                                <c:choose>
+                                                    <c:when test="${attachmentFileType == 'pdf'}">
+                                                        <i class="bi bi-file-earmark-pdf-fill"></i>
+                                                    </c:when>
+                                                    <c:when test="${attachmentFileType == 'docx'}">
+                                                        <i class="bi bi-file-earmark-word-fill"></i>
+                                                    </c:when>
+                                                    <c:otherwise>
+                                                        <i class="bi bi-file-earmark-text"></i>
+                                                    </c:otherwise>
+                                                </c:choose>
                                             </span>
                                             <strong>
                                                 CV ứng tuyển của
@@ -970,7 +980,17 @@
                                        class="job-application-attachment"
                                        target="_blank"
                                        rel="noopener noreferrer">
-                                        <i class="bi bi-file-earmark-pdf"></i>
+                                        <c:choose>
+                                            <c:when test="${attachmentFileType == 'pdf'}">
+                                                <i class="bi bi-file-earmark-pdf-fill"></i>
+                                            </c:when>
+                                            <c:when test="${attachmentFileType == 'docx'}">
+                                                <i class="bi bi-file-earmark-word-fill"></i>
+                                            </c:when>
+                                            <c:otherwise>
+                                                <i class="bi bi-file-earmark-text"></i>
+                                            </c:otherwise>
+                                        </c:choose>
                                         <span>Xem CV đính kèm</span>
                                     </a>
                                 </section>

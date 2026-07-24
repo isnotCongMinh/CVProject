@@ -788,12 +788,26 @@ public class AdminJobCategoryManagementServlet extends HttpServlet {
 
     private void forwardDetail(HttpServletRequest request, HttpServletResponse response,
             JobCategory category) throws ServletException, IOException {
+        String keywordParameter = request.getParameter("keyword");
+        if (keywordParameter == null) {
+            keywordParameter = request.getParameter("skillKeyword");
+        }
+        String statusParameter = request.getParameter("status");
+        if (statusParameter == null) {
+            statusParameter = request.getParameter("skillStatus");
+        }
+        String sortParameter = request.getParameter("sort");
+        if (sortParameter == null) {
+            sortParameter = request.getParameter("skillSort");
+        }
+
         String skillKeyword = normalizeOptionalText(
-                request.getParameter("skillKeyword"));
+                keywordParameter);
         String skillStatus = normalizeSkillStatus(
-                request.getParameter("skillStatus"));
+                statusParameter);
         String skillSort = normalizeSkillSort(
-                request.getParameter("skillSort"));
+                sortParameter);
+        int requestedPage = parsePage(request.getParameter("page"));
         boolean hasSkillFilters = skillKeyword != null
                 || !"all".equals(skillStatus)
                 || !"newest".equals(skillSort);
@@ -801,9 +815,20 @@ public class AdminJobCategoryManagementServlet extends HttpServlet {
         SkillDAO skillDAO = new SkillDAO();
         List<Skill> allSkills = skillDAO
                 .getListSkillByJobCategoryId(category.getJobCategoryId());
-        List<Skill> skills = skillDAO.getListSkillByJobCategoryId(
+        List<Skill> filteredSkills = skillDAO.getListSkillByJobCategoryId(
                 category.getJobCategoryId(), skillKeyword,
                 skillStatus, skillSort);
+        int totalFilteredSkills = filteredSkills.size();
+        int totalSkillPages = totalFilteredSkills == 0
+                ? 0 : (int) Math.ceil((double) totalFilteredSkills / PAGE_SIZE);
+        int currentSkillPage = normalizeCurrentPage(
+                requestedPage, totalSkillPages);
+        int skillFromIndex = totalFilteredSkills == 0
+                ? 0 : (currentSkillPage - 1) * PAGE_SIZE;
+        int skillToIndex = Math.min(
+                skillFromIndex + PAGE_SIZE, totalFilteredSkills);
+        List<Skill> skills = filteredSkills.subList(
+                skillFromIndex, skillToIndex);
         List<JobCategory> manageableCategories = new JobCategoryDAO()
                 .getListJobCategory(null, null, "created_desc");
         boolean categoryActive = category.getStatus() == JobCategoryStatus.ACTIVE;
@@ -822,7 +847,7 @@ public class AdminJobCategoryManagementServlet extends HttpServlet {
         request.setAttribute("categoryCreatedAtText", formatDateTime(category.getCreatedAt()));
         request.setAttribute("categoryUpdatedAtText", formatDateTime(category.getUpdatedAt()));
         request.setAttribute("skills", skills);
-        request.setAttribute("skillCount", skills.size());
+        request.setAttribute("skillCount", totalFilteredSkills);
         request.setAttribute("totalSkillCount", allSkills.size());
         request.setAttribute("activeSkillCount", activeSkillCount);
         request.setAttribute("inactiveSkillCount", inactiveSkillCount);
@@ -831,6 +856,14 @@ public class AdminJobCategoryManagementServlet extends HttpServlet {
         request.setAttribute("skillStatus", skillStatus);
         request.setAttribute("skillSort", skillSort);
         request.setAttribute("hasSkillFilters", hasSkillFilters);
+        request.setAttribute("skillCurrentPage", currentSkillPage);
+        request.setAttribute("skillTotalPages", totalSkillPages);
+        request.setAttribute("totalFilteredSkillCount", totalFilteredSkills);
+        request.setAttribute("skillStartItem",
+                totalFilteredSkills == 0 ? 0 : skillFromIndex + 1);
+        request.setAttribute("skillEndItem", skillToIndex);
+        request.setAttribute("skillPaginationItems",
+                buildPaginationItems(currentSkillPage, totalSkillPages));
         request.setAttribute("skillCreatedAtTexts", buildSkillDateMap(skills, true));
         request.setAttribute("skillUpdatedAtTexts", buildSkillDateMap(skills, false));
         request.getRequestDispatcher(DETAIL_VIEW).forward(request, response);
