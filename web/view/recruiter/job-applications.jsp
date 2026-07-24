@@ -43,6 +43,7 @@
                                 Đã phân tích <c:out value="${param.matched}" /> hồ sơ đang chờ duyệt
                                 (<c:out value="${param.systemMatched}" /> CV hệ thống,
                                 <c:out value="${param.attachedMatched}" /> CV đính kèm).
+                                Các CV đã có kết quả được giữ nguyên.
                                 <c:if test="${param.skippedNonPending > 0}">
                                     Đã bỏ qua <c:out value="${param.skippedNonPending}" /> hồ sơ đã được xử lý hoặc không có trạng thái hợp lệ.
                                 </c:if>
@@ -60,6 +61,7 @@
                                 Đã phân tích <c:out value="${param.matched}" /> hồ sơ đang chờ duyệt
                                 (<c:out value="${param.systemMatched}" /> CV hệ thống,
                                 <c:out value="${param.attachedMatched}" /> CV đính kèm).
+                                Các CV đã có kết quả được giữ nguyên.
                                 <c:if test="${param.failed > 0}">
                                     Không thể hoàn tất AI Matching cho
                                     <c:out value="${param.failed}" /> CV tại thời điểm này. Vui lòng thử lại sau.
@@ -84,6 +86,14 @@
                                 <c:if test="${param.skippedNonPending > 0}">
                                     Đã bỏ qua <c:out value="${param.skippedNonPending}" /> hồ sơ đã được xử lý hoặc không có trạng thái hợp lệ.
                                 </c:if>
+                            </span>
+                        </div>
+                    </c:if>
+                    <c:if test="${param.matchingStatus == 'already-matched'}">
+                        <div class="alert alert-info job-applications-alert" role="alert">
+                            <i class="bi bi-check-circle-fill job-applications-alert-icon"></i>
+                            <span>
+                                <strong>Tất cả CV đang chờ duyệt đã được chấm điểm AI Matching.</strong>
                             </span>
                         </div>
                     </c:if>
@@ -325,8 +335,8 @@
                                                                                   maxFractionDigits="1" />
                                                                 <div class="job-applications-score-donut animated-score-donut"
                                                                      data-score="${applicationScoreValue}"
-                                                                     data-score-label="${applicationScoreLabel}%"
-                                                                     aria-label="Điểm phù hợp ${applicationScoreLabel}%">
+                                                                     data-score-label="${applicationScoreLabel}"
+                                                                     aria-label="Điểm phù hợp ${applicationScoreLabel}">
                                                                     <svg class="job-applications-score-ring" viewBox="0 0 64 64" aria-hidden="true">
                                                                         <defs>
                                                                             <linearGradient id="jobApplicationsScoreGradient-${loop.index}" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -346,7 +356,7 @@
                                                                                 stroke="url(#jobApplicationsScoreGradient-${loop.index})"></circle>
                                                                     </svg>
                                                                     <span class="job-applications-score-text">
-                                                                        ${applicationScoreLabel}%
+                                                                        ${applicationScoreLabel}
                                                                     </span>
                                                                 </div>
                                                             </c:when>
@@ -561,7 +571,8 @@
 
                     const rawScore = Number(donut.dataset.score);
                     const score = Math.max(0, Math.min(100, Number.isNaN(rawScore) ? 0 : rawScore));
-                    const finalLabel = donut.dataset.scoreLabel || Math.round(score) + "%";
+                    const finalLabel = donut.dataset.scoreLabel
+                            || Math.round(score);
                     const radius = progressCircle.r.baseVal.value;
                     const circumference = 2 * Math.PI * radius;
                     const targetOffset = circumference - (score / 100) * circumference;
@@ -571,7 +582,7 @@
                     donut.classList.add("score-animate-in");
 
                     if (scoreText) {
-                        scoreText.textContent = "0%";
+                        scoreText.textContent = "0";
                     }
 
                     requestAnimationFrame(function () {
@@ -587,7 +598,7 @@
                         function updateScore(now) {
                             const progress = Math.min((now - start) / duration, 1);
                             const value = Math.round(score * progress);
-                            scoreText.textContent = value + "%";
+                            scoreText.textContent = value;
 
                             if (progress < 1) {
                                 requestAnimationFrame(updateScore);

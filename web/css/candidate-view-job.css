@@ -838,7 +838,7 @@
 .candidate-ai-result-summary {
     display: grid;
     gap: 12px;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 150px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 180px;
     margin-bottom: 18px;
 }
 
@@ -869,12 +869,19 @@
 .candidate-ai-result-total {
     background: #f8fafc !important;
     border-color: #e2e8f0 !important;
+    min-width: 180px;
     text-align: center;
+}
+
+.candidate-ai-result-total > span {
+    font-size: 14px;
 }
 
 .candidate-ai-result-total strong {
     color: #0f172a;
     font-size: 24px;
+    overflow-wrap: normal;
+    white-space: nowrap;
 }
 
 #candidateAiMatchingResultModal .candidate-ai-result-total strong.match-score-low {
@@ -894,6 +901,12 @@
     gap: 12px;
     grid-template-columns: repeat(5, minmax(0, 1fr));
     margin-bottom: 20px;
+}
+
+.candidate-ai-score-grid strong {
+    font-size: 16px;
+    overflow-wrap: normal;
+    white-space: nowrap;
 }
 
 .candidate-ai-result-sections {

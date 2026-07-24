@@ -209,6 +209,8 @@ public class RecruiterJobApplicationDetailController extends HttpServlet {
                     isUploadedCv
                             ? resolveUploadedCvUrl(request, application.getAttachmentUrl())
                             : resolveResourceUrl(request, application.getAttachmentUrl()));
+            request.setAttribute("attachmentFileType",
+                    resolveAttachmentFileType(application.getAttachmentUrl()));
             request.getRequestDispatcher(VIEW).forward(request, response);
         } catch (RuntimeException e) {
             redirectToJobList(request, response);
@@ -275,6 +277,34 @@ public class RecruiterJobApplicationDetailController extends HttpServlet {
         return normalized.endsWith(".pdf")
                 || normalized.endsWith(".doc")
                 || normalized.endsWith(".docx");
+    }
+
+    private String resolveAttachmentFileType(String value) {
+        String normalized = trimToNull(value);
+        if (normalized == null) {
+            return "other";
+        }
+
+        normalized = normalized.toLowerCase(Locale.ROOT);
+        int suffixIndex = normalized.length();
+        int queryIndex = normalized.indexOf('?');
+        int fragmentIndex = normalized.indexOf('#');
+
+        if (queryIndex >= 0) {
+            suffixIndex = Math.min(suffixIndex, queryIndex);
+        }
+        if (fragmentIndex >= 0) {
+            suffixIndex = Math.min(suffixIndex, fragmentIndex);
+        }
+
+        String filePath = normalized.substring(0, suffixIndex);
+        if (filePath.endsWith(".pdf")) {
+            return "pdf";
+        }
+        if (filePath.endsWith(".docx")) {
+            return "docx";
+        }
+        return "other";
     }
 
     private String firstNonBlank(String preferred, String fallback) {

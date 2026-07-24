@@ -178,6 +178,58 @@ public class CvApplyDAO extends DAO {
         return getCvApplicationsByJobId(jobId, "newest");
     }
 
+    /**
+     * Returns pending applications which do not have a completed AI Matching
+     * result. A zero score is completed too; eligibility never depends on
+     * tb_cv_apply.score.
+     */
+    public List<CvApply> getPendingApplicationsWithoutCompletedMatch(
+            String jobId) {
+        List<CvApply> applications = new ArrayList<>();
+        String sql = """
+                SELECT cva.cv_id,
+                       cva.job_id,
+                       cva.candidate_id,
+                       cva.full_name,
+                       cva.expected_job_title,
+                       cva.career_objective,
+                       cva.avatar_url,
+                       cva.score,
+                       cva.is_reading,
+                       cva.apply_type,
+                       cva.status,
+                       cva.attachment_url,
+                       cva.apply_at
+                FROM tb_cv_apply cva
+                WHERE cva.job_id = ?
+                  AND cva.status = ?
+                  AND NOT EXISTS (
+                      SELECT 1
+                      FROM tb_cv_match_results mr
+                      WHERE mr.cv_apply_id = cva.cv_id
+                        AND mr.job_id = cva.job_id
+                        AND UPPER(LTRIM(RTRIM(mr.status))) = ?
+                  )
+                ORDER BY cva.apply_at DESC, cva.cv_id ASC
+                """;
+
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, jobId);
+            ps.setString(2, ApplyStatus.PENDING.getValue());
+            ps.setString(3, "SUCCESS");
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    applications.add(mapListItem(rs));
+                }
+            }
+        } catch (SQLException e) {
+            status = e.getMessage();
+            throw new IllegalArgumentException(
+                    "Không thể tải danh sách CV chưa được AI Matching.", e);
+        }
+        return applications;
+    }
+
     public List<CvApply> getCvApplicationsByJobId(String jobId,
             String scoreSort) {
         return getCvApplicationsByJobId(jobId, scoreSort, null, "all");

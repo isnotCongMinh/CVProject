@@ -41,9 +41,8 @@ public class RecruiterUpdateProfileServlet extends HttpServlet {
     private static final String UPDATE_PROFILE_URL = "/view/recruiter/updateRecruiterProfile.jsp";
     private static final String AVATAR_UPLOAD_PATH = "/uploads/avatars";
     private static final long MAX_IMAGE_SIZE = 10L * 1024L * 1024L;
-    private static final int MAX_AGE = 140;
     private static final DateTimeFormatter DATE_OF_BIRTH_FORMATTER =
-            DateTimeFormatter.ofPattern("dd/MM/uuuu").withResolverStyle(ResolverStyle.STRICT);
+            DateTimeFormatter.ofPattern("uuuu-MM-dd").withResolverStyle(ResolverStyle.STRICT);
     private static final Set<String> ALLOWED_IMAGE_EXTENSIONS = new HashSet<>(
             Set.of("jpg", "jpeg", "png", "webp")
     );
@@ -278,8 +277,8 @@ public class RecruiterUpdateProfileServlet extends HttpServlet {
             return;
         }
 
-        if (!dateOfBirth.matches("\\d{2}/\\d{2}/\\d{4}")) {
-            fieldErrors.put("dateOfBirth", "Ngày sinh phải có định dạng dd/mm/yyyy.");
+        if (!dateOfBirth.matches("\\d{4}-\\d{2}-\\d{2}")) {
+            fieldErrors.put("dateOfBirth", "Ngày sinh phải có định dạng yyyy-mm-dd.");
             return;
         }
 
@@ -287,13 +286,13 @@ public class RecruiterUpdateProfileServlet extends HttpServlet {
             LocalDate parsedDate = parseDateOfBirth(dateOfBirth);
             LocalDate currentDate = LocalDate.now();
 
-            if (parsedDate.isAfter(currentDate)) {
-                fieldErrors.put("dateOfBirth", "Ngày sinh không được lớn hơn ngày hiện tại.");
+            if (parsedDate.getYear() <= 0) {
+                fieldErrors.put("dateOfBirth", "Năm sinh phải lớn hơn 0000.");
                 return;
             }
 
-            if (parsedDate.isBefore(currentDate.minusYears(MAX_AGE))) {
-                fieldErrors.put("dateOfBirth", "Tuổi không được lớn hơn 140 tuổi");
+            if (parsedDate.isAfter(currentDate)) {
+                fieldErrors.put("dateOfBirth", "Ngày sinh không được lớn hơn ngày hiện tại.");
             }
         } catch (DateTimeParseException e) {
             fieldErrors.put("dateOfBirth", "Ngày sinh không hợp lệ.");
@@ -413,7 +412,6 @@ public class RecruiterUpdateProfileServlet extends HttpServlet {
         request.setAttribute("fieldErrors", fieldErrors);
 
         LocalDate currentDate = LocalDate.now();
-        request.setAttribute("dateOfBirthMin", currentDate.minusYears(MAX_AGE).toString());
         request.setAttribute("dateOfBirthMax", currentDate.toString());
 
         if (errorMessage != null) {

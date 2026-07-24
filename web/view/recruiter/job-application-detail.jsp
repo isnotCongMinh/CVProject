@@ -243,7 +243,17 @@
                                         <h2>CV đính kèm</h2>
                                         <div class="uploaded-cv-attachment-content">
                                             <span class="uploaded-cv-file-icon" aria-hidden="true">
-                                                <i class="bi bi-file-earmark-text"></i>
+                                                <c:choose>
+                                                    <c:when test="${attachmentFileType == 'pdf'}">
+                                                        <i class="bi bi-file-earmark-pdf-fill"></i>
+                                                    </c:when>
+                                                    <c:when test="${attachmentFileType == 'docx'}">
+                                                        <i class="bi bi-file-earmark-word-fill"></i>
+                                                    </c:when>
+                                                    <c:otherwise>
+                                                        <i class="bi bi-file-earmark-text"></i>
+                                                    </c:otherwise>
+                                                </c:choose>
                                             </span>
                                             <strong>
                                                 CV ứng tuyển của
@@ -281,7 +291,7 @@
                                             </p>
                                         </div>
                                         <div class="uploaded-cv-ai-score">
-                                            <span class="uploaded-cv-ai-score-label">Điểm phù hợp</span>
+                                            <span class="uploaded-cv-ai-score-label job-application-score-title">Điểm phù hợp</span>
                                             <c:choose>
                                                 <c:when test="${hasMatchingScore}">
                                                     <c:choose>
@@ -296,7 +306,7 @@
                                                         </c:otherwise>
                                                     </c:choose>
                                                     <strong class="job-application-score ${uploadedScoreClass}">
-                                                        <fmt:formatNumber value="${matchResult.totalScore}" maxFractionDigits="1" />%
+                                                        <fmt:formatNumber value="${matchResult.totalScore}" maxFractionDigits="1" /> / 100
                                                     </strong>
                                                 </c:when>
                                                 <c:otherwise>
@@ -939,7 +949,7 @@
                             </section>
 
                             <section class="job-application-side-card">
-                                <h2>Điểm phù hợp</h2>
+                                <h2 class="job-application-score-title">Điểm phù hợp</h2>
                                 <c:choose>
                                     <c:when test="${hasMatchingScore}">
                                         <c:choose>
@@ -954,7 +964,7 @@
                                             </c:otherwise>
                                         </c:choose>
                                         <div class="job-application-score ${detailScoreClass}">
-                                            <fmt:formatNumber value="${matchResult.totalScore}" maxFractionDigits="1" />%
+                                            <fmt:formatNumber value="${matchResult.totalScore}" maxFractionDigits="1" /> / 100
                                         </div>
                                     </c:when>
                                     <c:otherwise>
@@ -970,7 +980,17 @@
                                        class="job-application-attachment"
                                        target="_blank"
                                        rel="noopener noreferrer">
-                                        <i class="bi bi-file-earmark-pdf"></i>
+                                        <c:choose>
+                                            <c:when test="${attachmentFileType == 'pdf'}">
+                                                <i class="bi bi-file-earmark-pdf-fill"></i>
+                                            </c:when>
+                                            <c:when test="${attachmentFileType == 'docx'}">
+                                                <i class="bi bi-file-earmark-word-fill"></i>
+                                            </c:when>
+                                            <c:otherwise>
+                                                <i class="bi bi-file-earmark-text"></i>
+                                            </c:otherwise>
+                                        </c:choose>
                                         <span>Xem CV đính kèm</span>
                                     </a>
                                 </section>

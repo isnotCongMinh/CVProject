@@ -39,6 +39,8 @@ import utils.RecruiterJobAccessUtils;
 })
 public class RunAiMatchingController extends HttpServlet {
 
+    private static final int MATCH_LOCK_COUNT = 64;
+    private static final Object[] MATCH_LOCKS = createMatchLocks();
     private static final Logger LOGGER
             = Logger.getLogger(RunAiMatchingController.class.getName());
     private static final int MIN_EXTRACTED_CV_TEXT_LENGTH = 30;
@@ -86,11 +88,18 @@ public class RunAiMatchingController extends HttpServlet {
                     "AI Matching UI batch started. jobId={0}",
                     safeLogValue(jobId));
             long applicationLoadStartedAt = System.nanoTime();
-            List<CvApply> applications
+            List<CvApply> allApplications
                     = cvApplyDAO.getCvApplicationsByJobId(jobId);
+            List<CvApply> applications
+                    = cvApplyDAO.getPendingApplicationsWithoutCompletedMatch(
+                            jobId);
+            int pendingApplicationCount = (int) allApplications.stream()
+                    .filter(RecruiterAiMatchingBatchExecutor::isPending)
+                    .count();
             LOGGER.log(Level.INFO,
-                    "AI Matching applications loaded. jobId={0}, count={1}, durationMs={2}",
-                    new Object[]{safeLogValue(jobId), applications.size(),
+                    "AI Matching applications loaded. jobId={0}, total={1}, pending={2}, unmatchedPending={3}, durationMs={4}",
+                    new Object[]{safeLogValue(jobId), allApplications.size(),
+                        pendingApplicationCount, applications.size(),
                         elapsedMillis(applicationLoadStartedAt)});
             BatchPlan batchPlan = batchExecutor.prepare(applications);
             summary = BatchSummary.fromPlan(batchPlan);
@@ -103,10 +112,12 @@ public class RunAiMatchingController extends HttpServlet {
 
             if (batchPlan.getPendingEligibleCount() == 0) {
                 LOGGER.log(Level.INFO,
-                        "AI Matching batch skipped because no pending application exists. jobId={0}",
+                        "AI Matching batch skipped because no unmatched pending application exists. jobId={0}",
                         safeLogValue(jobId));
                 redirectToApplications(request, response, jobId,
-                        "no-pending", summary);
+                        pendingApplicationCount > 0
+                                ? "already-matched" : "no-pending",
+                        summary);
                 return;
             }
 
@@ -161,6 +172,22 @@ public class RunAiMatchingController extends HttpServlet {
             CvMatchingService matchingService,
             AiCvExtractionService extractionService,
             String jobId, CvApply application) throws Exception {
+        int lockIndex = Math.floorMod(
+                (jobId + '\u0000' + application.getCvId()).hashCode(),
+                MATCH_LOCKS.length);
+        synchronized (MATCH_LOCKS[lockIndex]) {
+            return processApplicationWithLock(request, cvApplyDAO,
+                    matchResultDAO, matchingService, extractionService,
+                    jobId, application);
+        }
+    }
+
+    private ProcessingOutcome processApplicationWithLock(
+            HttpServletRequest request,
+            CvApplyDAO cvApplyDAO, CvMatchResultDAO matchResultDAO,
+            CvMatchingService matchingService,
+            AiCvExtractionService extractionService,
+            String jobId, CvApply application) throws Exception {
         String cvApplyId = safeLogValue(application.getCvId());
         String applyType = String.valueOf(application.getApplyType());
         long applicationStartedAt = System.nanoTime();
@@ -189,6 +216,14 @@ public class RunAiMatchingController extends HttpServlet {
                                     : String.valueOf(
                                             currentApplication.getStatus())});
                 outcome = ProcessingOutcome.STATUS_CHANGED;
+                return outcome;
+            }
+            if (matchResultDAO.hasCompletedResult(
+                    application.getCvId(), jobId)) {
+                LOGGER.log(Level.INFO,
+                        "AI Matching application skipped because a completed result already exists. cvApplyId={0}",
+                        cvApplyId);
+                outcome = ProcessingOutcome.ALREADY_MATCHED;
                 return outcome;
             }
             if (application.getApplyType() == ApplyType.SYSTEM_CV) {
@@ -437,6 +472,7 @@ public class RunAiMatchingController extends HttpServlet {
                 + summary.getSkippedStatusChangedCount()
                 + "&skippedUnsupported="
                 + summary.getSkippedUnsupportedCount()
+                + "&alreadyMatched=" + summary.getAlreadyMatchedCount()
                 + "&totalApplications=" + summary.getTotalApplications()
                 + "&pendingEligible=" + summary.getPendingEligibleCount()
                 + "&unprocessed=" + unprocessed;
@@ -470,6 +506,14 @@ public class RunAiMatchingController extends HttpServlet {
             return null;
         }
         return value.trim();
+    }
+
+    private static Object[] createMatchLocks() {
+        Object[] locks = new Object[MATCH_LOCK_COUNT];
+        for (int index = 0; index < locks.length; index++) {
+            locks[index] = new Object();
+        }
+        return locks;
     }
 
     private void logCvFileExtractionStart(String cvApplyId, String fileName,

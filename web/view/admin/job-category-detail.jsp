@@ -66,7 +66,8 @@
                                     </h2>
                                 </div>
                                 <div class="skill-card-actions">
-                                    <div class="job-category-skill-stats">
+                                    <div class="job-category-skill-stats"
+                                         id="skillResultSummary">
                                         <span class="job-category-skill-stat is-total">
                                             <c:out value="${totalSkillCount}" /> kỹ năng
                                         </span>
@@ -89,15 +90,20 @@
 
                             <form action="${pageContext.request.contextPath}/admin/job-category-management"
                                   method="get"
-                                  class="skill-filter-row">
+                                  class="skill-filter-row"
+                                  id="skillFilterForm">
                                 <input type="hidden" name="action" value="detail">
                                 <input type="hidden" name="id"
                                        value="${fn:escapeXml(category.jobCategoryId)}">
+                                <input type="hidden" name="page"
+                                       value="${skillCurrentPage}">
+                                <input type="hidden" name="ajax" value="true">
 
                                 <div class="job-category-search-control skill-filter-search">
                                     <i class="bi bi-search job-category-control-icon"></i>
                                     <input type="text"
-                                           name="skillKeyword"
+                                           id="skillKeyword"
+                                           name="keyword"
                                            value="${fn:escapeXml(skillKeyword)}"
                                            placeholder="Tìm kiếm theo tên kỹ năng..."
                                            aria-label="Tìm kiếm theo tên kỹ năng">
@@ -105,8 +111,8 @@
 
                                 <label class="job-category-select-control skill-filter-status">
                                     <i class="bi bi-funnel job-category-control-icon"></i>
-                                    <select name="skillStatus"
-                                            class="job-category-filter-select js-job-category-auto-submit"
+                                    <select name="status"
+                                            class="job-category-filter-select js-skill-filter"
                                             aria-label="Trạng thái kỹ năng">
                                         <option value="all" ${skillStatus == 'all' ? 'selected' : ''}>
                                             Tất cả trạng thái
@@ -123,8 +129,8 @@
 
                                 <label class="job-category-select-control skill-filter-sort">
                                     <i class="bi bi-sort-down job-category-control-icon"></i>
-                                    <select name="skillSort"
-                                            class="job-category-filter-select js-job-category-auto-submit"
+                                    <select name="sort"
+                                            class="job-category-filter-select js-skill-filter"
                                             aria-label="Sắp xếp kỹ năng">
                                         <option value="newest" ${skillSort == 'newest' ? 'selected' : ''}>
                                             Mới tạo gần đây
@@ -150,6 +156,7 @@
                             </form>
                         </div>
 
+                        <div id="skillResults" aria-live="polite">
                         <div class="table-responsive">
                             <table class="table job-category-table job-category-skill-table mb-0">
                                 <thead>
@@ -196,7 +203,7 @@
                                                        value="${fn:toLowerCase(skill.status.value)}" />
                                                 <tr>
                                                     <td class="job-category-index">
-                                                        <c:out value="${loop.index + 1}" />
+                                                        <c:out value="${skillStartItem + loop.index}" />
                                                     </td>
                                                     <td class="job-category-name">
                                                         <c:choose>
@@ -309,6 +316,101 @@
                                     </c:choose>
                                 </tbody>
                             </table>
+                        </div>
+                        <c:if test="${totalFilteredSkillCount > 0}">
+                            <div class="job-category-pagination-section">
+                                <nav class="job-category-pagination"
+                                     aria-label="Phân trang kỹ năng">
+                                    <c:choose>
+                                        <c:when test="${skillCurrentPage <= 1}">
+                                            <span class="job-category-page-link is-disabled"
+                                                  aria-disabled="true">
+                                                <i class="bi bi-chevron-left"></i>
+                                            </span>
+                                        </c:when>
+                                        <c:otherwise>
+                                            <c:url var="previousSkillPageUrl"
+                                                   value="/admin/job-category-management">
+                                                <c:param name="action" value="detail" />
+                                                <c:param name="id" value="${category.jobCategoryId}" />
+                                                <c:param name="keyword" value="${skillKeyword}" />
+                                                <c:param name="status" value="${skillStatus}" />
+                                                <c:param name="sort" value="${skillSort}" />
+                                                <c:param name="page" value="${skillCurrentPage - 1}" />
+                                            </c:url>
+                                            <a href="${previousSkillPageUrl}"
+                                               class="job-category-page-link js-skill-page-link"
+                                               aria-label="Trang trước">
+                                                <i class="bi bi-chevron-left"></i>
+                                            </a>
+                                        </c:otherwise>
+                                    </c:choose>
+
+                                    <c:choose>
+                                        <c:when test="${skillTotalPages == 1}">
+                                            <span class="job-category-page-link is-active"
+                                                  aria-current="page">1</span>
+                                        </c:when>
+                                        <c:otherwise>
+                                            <c:forEach items="${skillPaginationItems}"
+                                                       var="pageNumber">
+                                                <c:choose>
+                                                    <c:when test="${pageNumber == -1}">
+                                                        <span class="job-category-page-ellipsis">...</span>
+                                                    </c:when>
+                                                    <c:when test="${pageNumber == skillCurrentPage}">
+                                                        <span class="job-category-page-link is-active"
+                                                              aria-current="page">
+                                                            <c:out value="${pageNumber}" />
+                                                        </span>
+                                                    </c:when>
+                                                    <c:otherwise>
+                                                        <c:url var="skillPageUrl"
+                                                               value="/admin/job-category-management">
+                                                            <c:param name="action" value="detail" />
+                                                            <c:param name="id" value="${category.jobCategoryId}" />
+                                                            <c:param name="keyword" value="${skillKeyword}" />
+                                                            <c:param name="status" value="${skillStatus}" />
+                                                            <c:param name="sort" value="${skillSort}" />
+                                                            <c:param name="page" value="${pageNumber}" />
+                                                        </c:url>
+                                                        <a href="${skillPageUrl}"
+                                                           class="job-category-page-link js-skill-page-link">
+                                                            <c:out value="${pageNumber}" />
+                                                        </a>
+                                                    </c:otherwise>
+                                                </c:choose>
+                                            </c:forEach>
+                                        </c:otherwise>
+                                    </c:choose>
+
+                                    <c:choose>
+                                        <c:when test="${skillCurrentPage >= skillTotalPages}">
+                                            <span class="job-category-page-link is-disabled"
+                                                  aria-disabled="true">
+                                                <i class="bi bi-chevron-right"></i>
+                                            </span>
+                                        </c:when>
+                                        <c:otherwise>
+                                            <c:url var="nextSkillPageUrl"
+                                                   value="/admin/job-category-management">
+                                                <c:param name="action" value="detail" />
+                                                <c:param name="id" value="${category.jobCategoryId}" />
+                                                <c:param name="keyword" value="${skillKeyword}" />
+                                                <c:param name="status" value="${skillStatus}" />
+                                                <c:param name="sort" value="${skillSort}" />
+                                                <c:param name="page" value="${skillCurrentPage + 1}" />
+                                            </c:url>
+                                            <a href="${nextSkillPageUrl}"
+                                               class="job-category-page-link js-skill-page-link"
+                                               aria-label="Trang sau">
+                                                <i class="bi bi-chevron-right"></i>
+                                            </a>
+                                        </c:otherwise>
+                                    </c:choose>
+                                </nav>
+                            </div>
+                        </c:if>
                         </div>
                     </section>
                 </div>
@@ -712,24 +814,139 @@
         </c:if>
 
         <script>
-            document.querySelectorAll('.js-job-category-auto-submit').forEach(function (select) {
+            const skillFilterForm = document.getElementById('skillFilterForm');
+            const skillKeyword = document.getElementById('skillKeyword');
+            const skillResults = document.getElementById('skillResults');
+            const skillResultSummary = document.getElementById('skillResultSummary');
+            const skillSearchDelay = 350;
+            let skillSearchTimer;
+            let skillRequestController;
+
+            function buildSkillSearchUrl(page) {
+                const url = new URL(
+                        skillFilterForm.getAttribute('action'),
+                        window.location.href);
+                url.searchParams.set('action', 'detail');
+                url.searchParams.set('id',
+                        skillFilterForm.elements.id.value);
+                url.searchParams.set('keyword',
+                        skillFilterForm.elements.keyword.value);
+                url.searchParams.set('status',
+                        skillFilterForm.elements.status.value);
+                url.searchParams.set('sort',
+                        skillFilterForm.elements.sort.value);
+                url.searchParams.set('page', page || '1');
+                url.searchParams.set('ajax', 'true');
+                return url;
+            }
+
+            function setSkillResultsLoading(isLoading) {
+                skillResults.classList.toggle('is-loading', isLoading);
+                skillResults.setAttribute('aria-busy', String(isLoading));
+            }
+
+            async function updateSkillResults(page) {
+                if (skillRequestController) {
+                    skillRequestController.abort();
+                }
+
+                const requestController = new AbortController();
+                skillRequestController = requestController;
+                const url = buildSkillSearchUrl(page);
+                setSkillResultsLoading(true);
+
+                try {
+                    const response = await fetch(url.toString(), {
+                        headers: {'X-Requested-With': 'XMLHttpRequest'},
+                        signal: requestController.signal
+                    });
+                    if (!response.ok) {
+                        throw new Error('Không thể tải danh sách kỹ năng.');
+                    }
+
+                    const responseDocument = new DOMParser().parseFromString(
+                            await response.text(), 'text/html');
+                    const nextResults =
+                            responseDocument.getElementById('skillResults');
+                    const nextSummary =
+                            responseDocument.getElementById('skillResultSummary');
+                    if (!nextResults || !nextSummary) {
+                        throw new Error('Phản hồi tìm kiếm không hợp lệ.');
+                    }
+
+                    skillResults.innerHTML = nextResults.innerHTML;
+                    skillResultSummary.innerHTML = nextSummary.innerHTML;
+                    skillFilterForm.elements.page.value =
+                            url.searchParams.get('page') || '1';
+                    const browserUrl = new URL(url.toString());
+                    browserUrl.searchParams.delete('ajax');
+                    window.history.replaceState(
+                            {}, document.title, browserUrl.toString());
+                } catch (error) {
+                    if (error.name !== 'AbortError') {
+                        console.error(error);
+                    }
+                } finally {
+                    if (skillRequestController === requestController) {
+                        skillRequestController = null;
+                        setSkillResultsLoading(false);
+                    }
+                }
+            }
+
+            function searchSkills(page) {
+                clearTimeout(skillSearchTimer);
+                updateSkillResults(page || '1');
+            }
+
+            skillFilterForm.addEventListener('submit', function (event) {
+                event.preventDefault();
+                searchSkills('1');
+            });
+
+            skillKeyword.addEventListener('input', function () {
+                clearTimeout(skillSearchTimer);
+                skillSearchTimer = setTimeout(function () {
+                    searchSkills('1');
+                }, skillSearchDelay);
+            });
+
+            skillFilterForm.querySelectorAll('.js-skill-filter').forEach(function (select) {
                 select.addEventListener('change', function () {
-                    this.form.submit();
+                    searchSkills('1');
                 });
             });
 
-            document.querySelectorAll('.js-edit-skill').forEach(function (button) {
-                button.addEventListener('click', function () {
-                    document.getElementById('editSkillId').value = button.dataset.skillId || '';
-                    document.getElementById('editSkillName').value = button.dataset.skillName || '';
+            skillResults.addEventListener('click', function (event) {
+                const pageLink = event.target.closest(
+                        'a.js-skill-page-link[href]');
+                if (!pageLink) {
+                    return;
+                }
+
+                event.preventDefault();
+                searchSkills(
+                        new URL(pageLink.href, window.location.href)
+                                .searchParams.get('page') || '1');
+            });
+
+            document.getElementById('editSkillModal')
+                    .addEventListener('show.bs.modal', function (event) {
+                    const button = event.relatedTarget;
+                    if (!button) {
+                        return;
+                    }
+                    document.getElementById('editSkillId').value =
+                            button.dataset.skillId || '';
+                    document.getElementById('editSkillName').value =
+                            button.dataset.skillName || '';
                     document.getElementById('editSkillCategory').value =
                             button.dataset.categoryId || '';
                     document.getElementById('editSkillOriginalCategoryId').value =
                             button.dataset.categoryId || '';
                     document.getElementById('editSkillOriginalCategoryName').value =
                             button.dataset.categoryName || '';
-                });
-            });
+                    });
 
             const editSkillForm = document.getElementById('editSkillForm');
             const editSkillCategory = document.getElementById('editSkillCategory');
@@ -775,32 +992,41 @@
                         }
                     });
 
-            document.querySelectorAll('.js-deactivate-skill').forEach(function (button) {
-                button.addEventListener('click', function () {
+            document.getElementById('deactivateSkillModal')
+                    .addEventListener('show.bs.modal', function (event) {
+                    const button = event.relatedTarget;
+                    if (!button) {
+                        return;
+                    }
                     document.getElementById('deactivateSkillId').value =
                             button.dataset.skillId || '';
                     document.getElementById('deactivateSkillName').textContent =
                             button.dataset.skillName || '';
-                });
-            });
+                    });
 
-            document.querySelectorAll('.js-activate-skill').forEach(function (button) {
-                button.addEventListener('click', function () {
+            document.getElementById('activateSkillModal')
+                    .addEventListener('show.bs.modal', function (event) {
+                    const button = event.relatedTarget;
+                    if (!button) {
+                        return;
+                    }
                     document.getElementById('activateSkillId').value =
                             button.dataset.skillId || '';
                     document.getElementById('activateSkillName').textContent =
                             button.dataset.skillName || '';
-                });
-            });
+                    });
 
-            document.querySelectorAll('.js-delete-skill').forEach(function (button) {
-                button.addEventListener('click', function () {
+            document.getElementById('deleteSkillModal')
+                    .addEventListener('show.bs.modal', function (event) {
+                    const button = event.relatedTarget;
+                    if (!button) {
+                        return;
+                    }
                     document.getElementById('deleteSkillId').value =
                             button.dataset.skillId || '';
                     document.getElementById('deleteSkillName').textContent =
                             button.dataset.skillName || '';
-                });
-            });
+                    });
 
             <c:if test="${skillFormMode == 'create'}">
             bootstrap.Modal.getOrCreateInstance(

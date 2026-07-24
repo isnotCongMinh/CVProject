@@ -391,7 +391,7 @@
     justify-content: center;
     position: relative;
     vertical-align: middle;
-    width: 60px;
+    width: 96px;
 }
 
 .job-applications-score-ring {
@@ -425,6 +425,7 @@
     justify-content: center;
     line-height: 1;
     position: absolute;
+    white-space: nowrap;
     z-index: 1;
 }
 
@@ -1192,6 +1193,7 @@
     font-size: 34px;
     font-weight: 850;
     line-height: 1;
+    white-space: nowrap;
 }
 
 .job-application-score-empty {
@@ -1305,10 +1307,10 @@
     flex-direction: column;
     justify-content: center;
     min-height: 72px;
-    min-width: 128px;
+    min-width: 172px;
     padding: 10px 12px;
     text-align: center;
-    width: 128px;
+    width: 172px;
 }
 
 .uploaded-cv-ai-score > span {
@@ -1321,6 +1323,7 @@
 }
 
 .uploaded-cv-ai-score .uploaded-cv-ai-score-label {
+    font-size: 13px;
     font-weight: 700;
     text-align: center;
 }
@@ -1437,7 +1440,12 @@
 
 .job-application-ai-breakdown strong {
     color: #0f172a;
-    font-size: 14px;
+    font-size: 16px;
+    white-space: nowrap;
+}
+
+.job-application-side-card .job-application-score-title {
+    font-size: 19px;
 }
 
 .job-application-ai-details {

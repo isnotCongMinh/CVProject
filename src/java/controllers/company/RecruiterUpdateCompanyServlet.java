@@ -44,6 +44,8 @@ public class RecruiterUpdateCompanyServlet extends HttpServlet {
     private static final String CERTIFICATE_UPLOAD_PATH = "/uploads/certificates";
     private static final long MAX_IMAGE_SIZE = 10L * 1024L * 1024L;
     private static final long MAX_CERTIFICATE_SIZE = 10L * 1024L * 1024L;
+    private static final String COMPANY_NAME_REGEX = "^[\\p{L}\\p{N} ]+$";
+    private static final String POSITIVE_INTEGER_REGEX = "^[1-9]\\d*$";
     private static final String TAX_CODE_MESSAGE
             = "Mã số thuế phải gồm 10 chữ số hoặc 10 chữ số - 3 chữ số.";
     private static final Set<String> ALLOWED_IMAGE_EXTENSIONS = new HashSet<>(
@@ -124,7 +126,7 @@ public class RecruiterUpdateCompanyServlet extends HttpServlet {
             return;
         }
 
-        validateFormValues(formValues, logoPart, registrationCertificatePart, persistedCompany, fieldErrors);
+        validateFormValues(formValues, logoPart, registrationCertificatePart, fieldErrors);
 
         if (!fieldErrors.isEmpty()) {
             forwardToForm(request, response, persistedCompany, formValues, fieldErrors,
@@ -252,14 +254,11 @@ public class RecruiterUpdateCompanyServlet extends HttpServlet {
 
     private void validateFormValues(Map<String, String> formValues, Part logoPart,
             Part registrationCertificatePart,
-            Company persistedCompany, Map<String, String> fieldErrors) {
+            Map<String, String> fieldErrors) {
 
-        if (normalize(formValues.get("companyName")) == null) {
-            fieldErrors.put("companyName", "Tên công ty không được để trống.");
-        }
-
-        validateTaxCode(formValues.get("taxCode"), persistedCompany, fieldErrors);
-        validateCompanyEmail(formValues.get("companyEmail"), persistedCompany, fieldErrors);
+        validateCompanyName(formValues.get("companyName"), fieldErrors);
+        validateTaxCode(formValues.get("taxCode"), fieldErrors);
+        validateCompanyEmail(formValues.get("companyEmail"), fieldErrors);
         validateCompanySize(formValues.get("companySize"), fieldErrors);
         validatePhone("companyPhoneNumber", formValues.get("companyPhoneNumber"),
                 "^(?:0\\d{9}|\\+84\\d{9})$",
@@ -270,16 +269,12 @@ public class RecruiterUpdateCompanyServlet extends HttpServlet {
         validateCertificate(registrationCertificatePart, fieldErrors);
     }
 
-    private void validateCompanyEmail(String companyEmail, Company persistedCompany,
-            Map<String, String> fieldErrors) {
+    private void validateCompanyEmail(String companyEmail, Map<String, String> fieldErrors) {
 
         String normalizedEmail = normalize(companyEmail);
-        boolean required = normalize(persistedCompany.getEmail()) != null;
 
         if (normalizedEmail == null) {
-            if (required) {
-                fieldErrors.put("companyEmail", "Email công ty không được để trống.");
-            }
+            fieldErrors.put("companyEmail", "Email công ty không được để trống.");
             return;
         }
 
@@ -291,12 +286,27 @@ public class RecruiterUpdateCompanyServlet extends HttpServlet {
     private void validatePhone(String fieldName, String phoneNumber, String regex, String message,
             Map<String, String> fieldErrors) {
 
-        if (normalize(phoneNumber) == null) {
+        String normalizedPhoneNumber = normalize(phoneNumber);
+
+        if (normalizedPhoneNumber == null) {
+            fieldErrors.put(fieldName, "Số điện thoại công ty không được để trống.");
             return;
         }
 
-        if (!phoneNumber.matches(regex)) {
+        if (!normalizedPhoneNumber.matches(regex)) {
             fieldErrors.put(fieldName, message);
+        }
+    }
+
+    private void validateCompanyName(String companyName, Map<String, String> fieldErrors) {
+
+        if (ValidationUtils.isNullOrEmpty(companyName)) {
+            fieldErrors.put("companyName", "Tên công ty không được để trống.");
+            return;
+        }
+
+        if (!companyName.trim().matches(COMPANY_NAME_REGEX)) {
+            fieldErrors.put("companyName", "Tên công ty không được chứa ký tự đặc biệt.");
         }
     }
 
@@ -308,20 +318,24 @@ public class RecruiterUpdateCompanyServlet extends HttpServlet {
             return;
         }
 
-        if (normalizedCompanySize.length() > 100) {
-            fieldErrors.put("companySize", "Quy mô công ty tối đa 100 ký tự.");
+        if (!normalizedCompanySize.matches(POSITIVE_INTEGER_REGEX)) {
+            fieldErrors.put("companySize", "Quy mô công ty phải là số nguyên dương lớn hơn 0.");
+            return;
+        }
+
+        try {
+            Integer.parseInt(normalizedCompanySize);
+        } catch (NumberFormatException e) {
+            fieldErrors.put("companySize", "Quy mô công ty phải là số nguyên dương lớn hơn 0.");
         }
     }
 
-    private void validateTaxCode(String taxCode, Company persistedCompany, Map<String, String> fieldErrors) {
+    private void validateTaxCode(String taxCode, Map<String, String> fieldErrors) {
 
         String normalizedTaxCode = normalize(taxCode);
-        boolean required = normalize(persistedCompany.getTaxCode()) != null;
 
         if (normalizedTaxCode == null) {
-            if (required) {
-                fieldErrors.put("taxCode", "Mã số thuế không được để trống.");
-            }
+            fieldErrors.put("taxCode", "Mã số thuế không được để trống.");
             return;
         }
 
