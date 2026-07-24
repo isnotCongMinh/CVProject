@@ -182,7 +182,7 @@
 
                                     <div class="d-flex gap-3">
 
-                                        <img src="${company.logoUrl}"
+                                        <img src="${pageContext.request.contextPath}/${company.logoUrl}"
                                              class="company-logo">
 
                                         <div>
@@ -282,6 +282,20 @@
                                     <h5 class="fw-bold mb-4">
                                         Thông tin tuyển dụng
                                     </h5>
+                                    
+                                    <div class="d-flex gap-3 mb-4">
+                                        <div class="info-icon">
+                                            <i class="fa-solid fa-graduation-cap"></i>
+                                        </div>
+                                        <div>
+                                            <small class="text-muted">
+                                                Học vấn
+                                            </small>
+                                            <div class="fw-semibold">
+                                                ${job.education.getValue()}
+                                            </div>
+                                        </div>
+                                    </div>
 
                                     <div class="d-flex gap-3 mb-4">
 

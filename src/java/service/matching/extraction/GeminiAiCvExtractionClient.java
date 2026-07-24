@@ -1,11 +1,16 @@
 package service.matching.extraction;
 
 import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.google.gson.JsonSyntaxException;
+import com.google.gson.TypeAdapter;
+import com.google.gson.stream.JsonReader;
+import com.google.gson.stream.JsonToken;
+import com.google.gson.stream.JsonWriter;
 import config.GeminiConfig;
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -16,6 +21,8 @@ import java.net.HttpURLConnection;
 import java.net.SocketTimeoutException;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -47,7 +54,9 @@ public class GeminiAiCvExtractionClient implements AiCvExtractionClient {
     private static final String SEMANTIC_OPERATION
             = "SEMANTIC_SKILL_RELATION";
 
-    private final Gson gson = new Gson();
+    private final Gson gson = new GsonBuilder()
+            .registerTypeAdapter(LocalDate.class, new LocalDateAdapter())
+            .create();
 
     public static boolean isConfigured() {
         String apiKey = trimToNull(GeminiConfig
@@ -249,6 +258,10 @@ public class GeminiAiCvExtractionClient implements AiCvExtractionClient {
         prompt.append("Language ability must go only into languages.\n");
         prompt.append("Soft skills go only into softSkills.\n");
         prompt.append("Certificates go only into certificates.\n");
+        prompt.append("Educations must contain only entries explicitly found in the CV Education section.\n");
+        prompt.append("Do not use About Me, summary, general skills, work experience, job titles, or projects as Education evidence.\n");
+        prompt.append("For each Education entry, preserve rawEvidence and extract degreeName, institution, fieldOfStudy, ISO startDate, ISO endDate, and statusText.\n");
+        prompt.append("If there is no Education section or entry, return an empty educations array.\n");
         prompt.append("Normalize:\n");
         prompt.append("- Java Script -> JavaScript\n");
         prompt.append("- SQL database -> SQL\n");
@@ -268,8 +281,17 @@ public class GeminiAiCvExtractionClient implements AiCvExtractionClient {
         prompt.append("      \"responsibilities\": [\"Implemented APIs\", \"Reviewed code\"]\n");
         prompt.append("    }\n");
         prompt.append("  ],\n");
-        prompt.append("  \"educationLevel\": \"Bachelor\",\n");
-        prompt.append("  \"educationMajor\": \"Software Engineering\",\n");
+        prompt.append("  \"educations\": [\n");
+        prompt.append("    {\n");
+        prompt.append("      \"rawEvidence\": \"Bachelor of Software Engineering, graduated 2024\",\n");
+        prompt.append("      \"degreeName\": \"Bachelor of Software Engineering\",\n");
+        prompt.append("      \"institution\": \"Example University\",\n");
+        prompt.append("      \"fieldOfStudy\": \"Software Engineering\",\n");
+        prompt.append("      \"startDate\": \"2020-09-01\",\n");
+        prompt.append("      \"endDate\": \"2024-06-30\",\n");
+        prompt.append("      \"statusText\": \"graduated\"\n");
+        prompt.append("    }\n");
+        prompt.append("  ],\n");
         prompt.append("  \"projects\": [\n");
         prompt.append("    {\n");
         prompt.append("      \"name\": \"Online Reading Website\",\n");
@@ -647,6 +669,7 @@ public class GeminiAiCvExtractionClient implements AiCvExtractionClient {
         CvExtractedData data = new CvExtractedData();
         data.setGeneralSkills(new ArrayList<>());
         data.setWorkExperiences(new ArrayList<>());
+        data.setEducations(new ArrayList<>());
         data.setProjects(new ArrayList<>());
         data.setLanguages(new ArrayList<>());
         data.setSoftSkills(new ArrayList<>());
@@ -658,6 +681,8 @@ public class GeminiAiCvExtractionClient implements AiCvExtractionClient {
         data.setGeneralSkills(normalizeStringList(data.getGeneralSkills()));
         data.setWorkExperiences(data.getWorkExperiences() == null
                        ? new ArrayList<>() : data.getWorkExperiences());
+        data.setEducations(data.getEducations() == null
+                       ? new ArrayList<>() : data.getEducations());
         data.setProjects(data.getProjects() == null
                        ? new ArrayList<>() : data.getProjects());
         data.setLanguages(data.getLanguages() == null
@@ -719,6 +744,36 @@ public class GeminiAiCvExtractionClient implements AiCvExtractionClient {
         return sanitized.length() <= RESPONSE_PREVIEW_LIMIT
                        ? sanitized
                        : sanitized.substring(0, RESPONSE_PREVIEW_LIMIT) + "...";
+    }
+
+    private static final class LocalDateAdapter extends TypeAdapter<LocalDate> {
+
+        @Override
+        public void write(JsonWriter writer, LocalDate value)
+                throws IOException {
+            if (value == null) {
+                writer.nullValue();
+            } else {
+                writer.value(value.toString());
+            }
+        }
+
+        @Override
+        public LocalDate read(JsonReader reader) throws IOException {
+            if (reader.peek() == JsonToken.NULL) {
+                reader.nextNull();
+                return null;
+            }
+            String value = reader.nextString();
+            if (value == null || value.isBlank()) {
+                return null;
+            }
+            try {
+                return LocalDate.parse(value.trim());
+            } catch (DateTimeParseException exception) {
+                return null;
+            }
+        }
     }
 
 }

@@ -130,6 +130,9 @@ public class Job {
     public void setEducation(JobEducation education) {
         this.education = education == null
                 ? JobEducation.NO_REQUIREMENT : education;
+        if (this.education == JobEducation.NO_REQUIREMENT) {
+            this.educationImportant = false;
+        }
     }
 
     public JobLevel getLevel() {
@@ -281,7 +284,8 @@ public class Job {
     }
 
     public void setEducationImportant(boolean educationImportant) {
-        this.educationImportant = educationImportant;
+        this.educationImportant = education != JobEducation.NO_REQUIREMENT
+                && educationImportant;
     }
 
     public boolean isLanguageImportant() {

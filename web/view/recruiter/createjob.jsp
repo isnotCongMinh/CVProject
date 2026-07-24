@@ -223,6 +223,8 @@
 
                         <div class="card shadow-sm border-0 rounded-4">
                             <div class="card-body p-4 p-lg-5">
+                                
+
                                 <c:if test="${not empty error}">
                                     <div class="alert alert-danger">
                                         ${error}
@@ -630,7 +632,7 @@
                                                                name="education" id="edu2"
                                                                value="GRADUATED"
                                                                ${param.education == 'GRADUATED' ? 'checked' : ''}>
-                                                        <label class="form-check-label" for="edu2">Tốt nghiệp</label>
+                                                        <label class="form-check-label" for="edu2">Tốt nghiệp THPT</label>
                                                     </div>
                                                     <div class="form-check">
                                                         <input class="form-check-input" type="radio"
@@ -742,45 +744,36 @@
             };
         </script>
         <script>
-            const quantity =
-                    document.getElementById("quantity");
+    const quantity = document.getElementById("quantity");
+    const quantityError = document.getElementById("quantityError");
 
-            const quantityError =
-                    document.getElementById("quantityError");
+    function validateQuantity() {
+        const value = quantity.value.trim();
 
-            quantity.addEventListener("input", function () {
+        if (value === "") {
+            quantityError.innerText =
+                    "Vui lòng nhập số lượng tuyển";
+            return false;
+        }
 
-                const value =
-                        this.value.trim();
+        if (!/^\d+$/.test(value)) {
+            quantityError.innerText =
+                    "Chỉ được nhập số nguyên dương";
+            return false;
+        }
 
-                if (value === "") {
+        if (Number(value) <= 0) {
+            quantityError.innerText =
+                    "Số lượng phải lớn hơn 0";
+            return false;
+        }
 
-                    quantityError.innerText =
-                            "Vui lòng nhập số lượng tuyển";
+        quantityError.innerText = "";
+        return true;
+    }
 
-                    return;
-                }
-
-                if (!Number.isInteger(Number(value))) {
-
-                    quantityError.innerText =
-                            "Chỉ được nhập số nguyên";
-
-                    return;
-                }
-
-                if (Number(value) <= 0) {
-
-                    quantityError.innerText =
-                            "Số lượng phải lớn hơn 0";
-
-                    return;
-                }
-
-                quantityError.innerText = "";
-
-            });
-        </script>
+    quantity.addEventListener("input", validateQuantity);
+</script>
         <script>
             const expiredAt = document.getElementById("expiredAt");
             const expiredAtError = document.getElementById("expiredAtError");
@@ -886,25 +879,44 @@
             syncMatchingImportanceCheckboxes();
         </script>
         <script>
-            const createForm = document.getElementById("createForm");
+    const createForm = document.getElementById("createForm");
 
-            createForm.addEventListener("submit", function (event) {
-                const validDate = validateDeadline();
-                const validSkills = validateSkills();
+    createForm.addEventListener("submit", function (event) {
+        const validQuantity = validateQuantity();
+        const validDate = validateDeadline();
+        const validSkills = validateSkills();
 
-                quantity.dispatchEvent(new Event("input"));
+        if (!validQuantity || !validDate || !validSkills) {
+            event.preventDefault();
 
-                const validQuantity =
-                        quantityError.innerText.trim() === "";
+            let firstInvalidElement = null;
 
-                if (!validDate || !validQuantity || !validSkills) {
-                    event.preventDefault();
+            if (!validQuantity) {
+                firstInvalidElement = quantity;
+            } else if (!validDate) {
+                firstInvalidElement = expiredAt;
+            } else if (!validSkills) {
+                firstInvalidElement =
+                        document.querySelector("#skills + .ts-wrapper")
+                        || document.getElementById("skills");
+            }
 
-                    if (!validSkills) {
-                        skillsTomSelect.focus();
-                    }
-                }
-            });
-        </script>
+            if (firstInvalidElement) {
+                firstInvalidElement.scrollIntoView({
+                    behavior: "smooth",
+                    block: "center"
+                });
+            }
+
+            if (!validQuantity) {
+                quantity.focus();
+            } else if (!validDate) {
+                expiredAt.focus();
+            } else if (!validSkills) {
+                skillsTomSelect.focus();
+            }
+        }
+    });
+</script>
     </body>
 </html>

@@ -136,7 +136,7 @@
                 <li class="nav-item">
                     <a class="nav-link
                        ${(not empty requestScope.activeMenu and requestScope.activeMenu == 'company')
-                         or (empty requestScope.activeMenu and pageContext.request.requestURI.contains('companies'))
+                         or (empty requestScope.activeMenu and pageContext.request.requestURI.contains('company'))
                          ? 'active-nav' : ''}"
                        href="${pageContext.request.contextPath}/companies">
                         Công ty

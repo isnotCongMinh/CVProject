@@ -1175,10 +1175,10 @@ public class AdminJobCategoryManagementServlet extends HttpServlet {
     }
 
     private int normalizeCurrentPage(int requestedPage, int totalPages) {
-        if (totalPages == 0) {
+        if (totalPages == 0 || requestedPage > totalPages) {
             return 1;
         }
-        return Math.min(Math.max(requestedPage, 1), totalPages);
+        return Math.max(requestedPage, 1);
     }
 
     private List<Integer> buildPaginationItems(int currentPage, int totalPages) {
@@ -1248,8 +1248,7 @@ public class AdminJobCategoryManagementServlet extends HttpServlet {
             appendQueryParameter(url, "status", statusFilter.getValue());
         }
 
-        String categoryTypeFilter = parseCategoryTypeFilter(
-                request.getParameter("categoryType"));
+        String categoryTypeFilter = resolveListCategoryTypeFilter(request);
         if (categoryTypeFilter != null) {
             appendQueryParameter(url, "categoryType", categoryTypeFilter);
         }

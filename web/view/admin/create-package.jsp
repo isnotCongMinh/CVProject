@@ -76,16 +76,6 @@
                             <form action="${pageContext.request.contextPath}/admin/package/create"
                                   method="post">
 
-                                <c:if test="${not empty error}">
-
-                                    <div class="alert alert-danger">
-
-                                        ${error}
-
-                                    </div>
-
-                                </c:if>
-
                                 <!-- NAME -->
 
                                 <div class="mb-3">
@@ -98,9 +88,16 @@
 
                                     <input type="text"
                                            name="name"
-                                           class="form-control"
+                                           class="form-control ${not empty nameError ? 'is-invalid' : ''}"
                                            placeholder="Nhập mức gói..."
+                                           value="${nameValue}"
                                            required>
+
+                                    <c:if test="${not empty nameError}">
+                                        <div class="invalid-feedback">
+                                            ${nameError}
+                                        </div>
+                                    </c:if>
 
                                 </div>
 
@@ -116,10 +113,18 @@
 
                                     <input type="number"
                                            name="price"
-                                           min="0"
-                                           class="form-control"
+                                           min="10000"
+                                           max="10000000"
+                                           class="form-control ${not empty priceError ? 'is-invalid' : ''}"
                                            placeholder="Ví dụ: 199000"
+                                           value="${priceValue}"
                                            required>
+
+                                    <c:if test="${not empty priceError}">
+                                        <div class="invalid-feedback">
+                                            ${priceError}
+                                        </div>
+                                    </c:if>
 
                                 </div>
 
@@ -136,9 +141,17 @@
                                     <input type="number"
                                            name="durationMonths"
                                            min="1"
-                                           class="form-control"
+                                           step="1"
+                                           class="form-control ${not empty durationError ? 'is-invalid' : ''}"
                                            placeholder="Ví dụ: 1, 3, 6, 12"
+                                           value="${durationValue}"
                                            required>
+
+                                    <c:if test="${not empty durationError}">
+                                        <div class="invalid-feedback">
+                                            ${durationError}
+                                        </div>
+                                    </c:if>
 
                                 </div>
 
@@ -177,7 +190,7 @@
                                         name="description"
                                         rows="5"
                                         class="form-control"
-                                        placeholder="Mô tả quyền lợi của gói..."></textarea>
+                                        placeholder="Mô tả quyền lợi của gói...">${descriptionValue}</textarea>
 
                                 </div>
 
@@ -194,13 +207,15 @@
                                     <select name="status"
                                             class="form-select">
 
-                                        <option value="active">
+                                        <option value="active"
+                                                ${empty statusValue || statusValue == 'active' ? 'selected' : ''}>
 
                                             Active
 
                                         </option>
 
-                                        <option value="inactive">
+                                        <option value="inactive"
+                                                ${statusValue == 'inactive' ? 'selected' : ''}>
 
                                             Inactive
 
