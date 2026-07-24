@@ -25,6 +25,7 @@ public class CandidateAiPackageDAO extends DBContext{
             JOIN tb_ai_packages p
                 ON cp.package_id = p.package_id
             WHERE cp.candidate_id = ?
+              AND cp.status = 'ACTIVE'
               AND cp.expired_at >= GETDATE()
               AND p.features = 'candidate'
               AND p.package_group IN ('JOB_RECOMMENDATION', 'JD_MATCHING')

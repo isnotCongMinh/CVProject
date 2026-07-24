@@ -173,6 +173,8 @@ public class PostControllers extends HttpServlet {
         String back = getPartAsString(req, "back");
         if (isBlank(title) || isBlank(content)) {
             req.setAttribute("error", "Vui lòng nhập đầy đủ thông tin!");
+            req.setAttribute("formTitle", title);
+            req.setAttribute("formContent", content);
             req.getRequestDispatcher("/view/Blogs/post-form.jsp").forward(req, resp);
             return;
         }
@@ -197,6 +199,16 @@ public class PostControllers extends HttpServlet {
 
         if (isBlank(postId) || isBlank(title) || isBlank(content)) {
             req.setAttribute("error", "Vui lòng nhập đầy đủ thông tin!");
+            req.setAttribute("formTitle", title);
+            req.setAttribute("formContent", content);
+            if (!isBlank(postId)) {
+                Post existingPost = postDAO.getPostById(postId);
+                if (isPostOwner(existingPost, getSessionUser(req))) {
+                    req.setAttribute("post", existingPost);
+                    req.setAttribute("existingAttachments",
+                            attachmentDAO.getByPostId(postId));
+                }
+            }
             req.getRequestDispatcher("/view/Blogs/post-form.jsp").forward(req, resp);
             return;
         }

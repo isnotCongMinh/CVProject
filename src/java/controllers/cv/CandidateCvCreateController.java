@@ -136,7 +136,8 @@ public class CandidateCvCreateController extends HttpServlet {
                     return;
                 }
 
-                if (!email.matches("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+$")) {
+                String EMAIL_PATTERN = "^(?=.{1,254}$)(?=.{1,64}@)[A-Za-z0-9](?:[A-Za-z0-9._%+-]{0,62}[A-Za-z0-9])?@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\\.[A-Za-z]{2,})+$";
+                if (!email.matches(EMAIL_PATTERN)) {
                     request.setAttribute("type", "error");
                     request.setAttribute("mess", "Email phải đúng định dạng");
                     return;

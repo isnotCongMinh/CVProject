@@ -28,31 +28,23 @@
                         <p>Duyệt, từ chối và quản lý toàn bộ bài đăng trong hệ thống</p>
                     </div>
 
-                    <%-- Stats — tính từ danh sách hiện tại --%>
-                    <c:set var="cntPending" value="0"/>
-                    <c:set var="cntApprove" value="0"/>
-                    <c:set var="cntReject"  value="0"/>
-                    <c:forEach items="${posts}" var="p">
-                        <c:if test="${p.status.name() eq 'PENDING'}"><c:set var="cntPending" value="${cntPending + 1}"/></c:if>
-                        <c:if test="${p.status.name() eq 'APPROVE'}"><c:set var="cntApprove" value="${cntApprove + 1}"/></c:if>
-                        <c:if test="${p.status.name() eq 'REJECT'}"> <c:set var="cntReject"  value="${cntReject  + 1}"/></c:if>
-                    </c:forEach>
+                    <%-- Stats — tính trên toàn bộ kết quả, không chỉ trang hiện tại --%>
                     <div class="stats-row">
                         <div class="stat-card">
                             <div class="stat-icon stat-icon-all"><i class="bi bi-journals"></i></div>
-                            <div><div class="stat-value">${fn:length(posts)}</div><div class="stat-label">Tổng</div></div>
+                            <div><div class="stat-value">${totalPosts}</div><div class="stat-label">Tổng</div></div>
                         </div>
                         <div class="stat-card">
                             <div class="stat-icon stat-icon-pending"><i class="bi bi-hourglass-split"></i></div>
-                            <div><div class="stat-value">${cntPending}</div><div class="stat-label">Chờ duyệt</div></div>
+                            <div><div class="stat-value">${pendingCount}</div><div class="stat-label">Chờ duyệt</div></div>
                         </div>
                         <div class="stat-card">
                             <div class="stat-icon stat-icon-approve"><i class="bi bi-check-circle"></i></div>
-                            <div><div class="stat-value">${cntApprove}</div><div class="stat-label">Đã duyệt</div></div>
+                            <div><div class="stat-value">${approveCount}</div><div class="stat-label">Đã duyệt</div></div>
                         </div>
                         <div class="stat-card">
                             <div class="stat-icon stat-icon-reject"><i class="bi bi-x-circle"></i></div>
-                            <div><div class="stat-value">${cntReject}</div><div class="stat-label">Từ chối</div></div>
+                            <div><div class="stat-value">${rejectCount}</div><div class="stat-label">Từ chối</div></div>
                         </div>
                     </div>
 
@@ -149,14 +141,14 @@
                                             <th>Tiêu đề</th>
                                             <th style="width:160px">Tác giả</th>
                                             <th style="width:110px">Trạng thái</th>
-                                            <th style="width:110px">Ngày tạo</th>
+                                            <th style="width:110px">Ngày cập nhật</th>
                                             <th style="width:130px" class="text-center">Hành động</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         <c:forEach items="${posts}" var="post" varStatus="st">
                                             <tr>
-                                                <td class="text-muted">${st.index + 1}</td>
+                                                <td class="text-muted">${(currentPage - 1) * pageSize + st.index + 1}</td>
                                                 <td>
                                                     <c:choose>
                                                         <c:when test="${not empty post.attachments}">
@@ -206,8 +198,8 @@
                                                     </c:choose>
                                                 </td>
                                                 <td class="text-muted">
-                                                    <c:if test="${post.createdAt != null}">
-                                                        ${fn:substring(post.createdAt.toString(), 0, 10)}
+                                                    <c:if test="${post.updatedAt != null}">
+                                                        ${fn:substring(post.updatedAt.toString(), 0, 10)}
                                                     </c:if>
                                                 </td>
                                                 <td class="text-center">
@@ -241,6 +233,51 @@
                         </c:choose>
                     </div>
 
+                    <c:if test="${totalPages > 1}">
+                        <nav class="mt-4" aria-label="Phân trang bài đăng">
+                            <ul class="pagination justify-content-center">
+                                <c:url var="previousPageUrl" value="/admin/blog">
+                                    <c:param name="page" value="${currentPage - 1}"/>
+                                    <c:param name="status" value="${param.status}"/>
+                                    <c:param name="keyword" value="${param.keyword}"/>
+                                    <c:param name="sort" value="${param.sort}"/>
+                                    <c:param name="mine" value="${param.mine}"/>
+                                </c:url>
+                                <li class="page-item ${currentPage <= 1 ? 'disabled' : ''}">
+                                    <a class="page-link" href="${previousPageUrl}" aria-label="Trang trước">
+                                        <i class="bi bi-chevron-left"></i>
+                                    </a>
+                                </li>
+
+                                <c:forEach begin="1" end="${totalPages}" var="pageNumber">
+                                    <c:url var="pageUrl" value="/admin/blog">
+                                        <c:param name="page" value="${pageNumber}"/>
+                                        <c:param name="status" value="${param.status}"/>
+                                        <c:param name="keyword" value="${param.keyword}"/>
+                                        <c:param name="sort" value="${param.sort}"/>
+                                        <c:param name="mine" value="${param.mine}"/>
+                                    </c:url>
+                                    <li class="page-item ${pageNumber eq currentPage ? 'active' : ''}">
+                                        <a class="page-link" href="${pageUrl}">${pageNumber}</a>
+                                    </li>
+                                </c:forEach>
+
+                                <c:url var="nextPageUrl" value="/admin/blog">
+                                    <c:param name="page" value="${currentPage + 1}"/>
+                                    <c:param name="status" value="${param.status}"/>
+                                    <c:param name="keyword" value="${param.keyword}"/>
+                                    <c:param name="sort" value="${param.sort}"/>
+                                    <c:param name="mine" value="${param.mine}"/>
+                                </c:url>
+                                <li class="page-item ${currentPage >= totalPages ? 'disabled' : ''}">
+                                    <a class="page-link" href="${nextPageUrl}" aria-label="Trang sau">
+                                        <i class="bi bi-chevron-right"></i>
+                                    </a>
+                                </li>
+                            </ul>
+                        </nav>
+                    </c:if>
+
                 </div><%-- /page-content --%>
             </div><%-- /main-content --%>
         </div><%-- /admin-wrapper --%>
@@ -248,15 +285,15 @@
         <%-- Hidden forms cho actions --%>
         <form id="approveForm" action="${pageContext.request.contextPath}/blog/approve" method="post" style="display:none">
             <input type="hidden" name="postId" id="approvePostId">
-            <input type="hidden" name="back" value="/admin/blog?status=${fn:escapeXml(param.status)}&keyword=${fn:escapeXml(param.keyword)}&sort=${param.sort}&mine=${param.mine}">
+            <input type="hidden" name="back" value="/admin/blog?page=${currentPage}&status=${fn:escapeXml(param.status)}&keyword=${fn:escapeXml(param.keyword)}&sort=${param.sort}&mine=${param.mine}">
         </form>
         <form id="rejectForm" action="${pageContext.request.contextPath}/blog/reject" method="post" style="display:none">
             <input type="hidden" name="postId" id="rejectPostId">
-            <input type="hidden" name="back" value="/admin/blog?status=${fn:escapeXml(param.status)}&keyword=${fn:escapeXml(param.keyword)}&sort=${param.sort}&mine=${param.mine}">
+            <input type="hidden" name="back" value="/admin/blog?page=${currentPage}&status=${fn:escapeXml(param.status)}&keyword=${fn:escapeXml(param.keyword)}&sort=${param.sort}&mine=${param.mine}">
         </form>
         <form id="deleteForm" action="${pageContext.request.contextPath}/admin/blog" method="post" style="display:none">
             <input type="hidden" name="postId" id="deletePostId">
-            <input type="hidden" name="back" value="/admin/blog?status=${fn:escapeXml(param.status)}&keyword=${fn:escapeXml(param.keyword)}&sort=${param.sort}&mine=${param.mine}">
+            <input type="hidden" name="back" value="/admin/blog?page=${currentPage}&status=${fn:escapeXml(param.status)}&keyword=${fn:escapeXml(param.keyword)}&sort=${param.sort}&mine=${param.mine}">
         </form>
 
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>

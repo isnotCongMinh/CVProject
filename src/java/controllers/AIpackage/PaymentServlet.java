@@ -4,9 +4,11 @@ import config.VNPayConfig;
 import dal.PackageDAO;
 import dal.PaymentDAO;
 import dal.company.CompanyDAO;
+import enums.AiPackageFeature;
+import enums.AiPackageStatus;
 import enums.CompanyStatus;
+import enums.Role;
 import java.io.IOException;
-import java.io.PrintWriter;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -17,6 +19,7 @@ import model.AiPackage;
 import model.Company;
 import model.Payment;
 import model.User;
+import java.util.UUID;
 
 @WebServlet(name = "PaymentServlet", urlPatterns = {"/payment/vnpay/create"})
 public class PaymentServlet extends HttpServlet {
@@ -24,16 +27,20 @@ public class PaymentServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+        processPaymentRequest(request, response);
+    }
+
+    @Override
+    protected void doPost(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        processPaymentRequest(request, response);
+    }
+
+    private void processPaymentRequest(
+            HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
         try {
-
-            // =========================
-            // 1. GET PARAM
-            // =========================
             String packageId = request.getParameter("packageId");
-
-            // =========================
-            // 2. CHECK LOGIN
-            // =========================
             HttpSession session = request.getSession(false);
 
             if (session == null || session.getAttribute("user") == null) {
@@ -42,7 +49,21 @@ public class PaymentServlet extends HttpServlet {
             }
 
             User user = (User) session.getAttribute("user");
-            if (user.getRole().name().equalsIgnoreCase("RECRUITER")) {
+
+            if (user.getRole() != Role.CANDIDATE
+                    && user.getRole() != Role.RECRUITER) {
+                response.sendError(HttpServletResponse.SC_FORBIDDEN);
+                return;
+            }
+
+            if (packageId == null || packageId.isBlank()) {
+                response.sendError(
+                        HttpServletResponse.SC_BAD_REQUEST,
+                        "Package is required");
+                return;
+            }
+
+            if (user.getRole() == Role.RECRUITER) {
 
                 CompanyDAO companyDAO = new CompanyDAO();
                 Company company = companyDAO.getCompanyByUserID(user.getUserId());
@@ -68,9 +89,7 @@ public class PaymentServlet extends HttpServlet {
                     return;
                 }
             }
-            // =========================
-            // 3. GET PACKAGE
-            // =========================
+
             PackageDAO packageDAO = new PackageDAO();
             AiPackage pack = packageDAO.getPackageById(packageId);
 
@@ -79,10 +98,25 @@ public class PaymentServlet extends HttpServlet {
                 return;
             }
 
-            String currentLevel = user.getMembershipLevel();
+            AiPackageFeature expectedFeature
+                    = user.getRole() == Role.CANDIDATE
+                    ? AiPackageFeature.CANDIDATE
+                    : AiPackageFeature.RECRUITER;
 
-            if (currentLevel != null
-                    && currentLevel.equalsIgnoreCase(pack.getName())) {
+            if (pack.getStatus() != AiPackageStatus.ACTIVE
+                    || pack.getFeatures() != expectedFeature) {
+                response.sendError(
+                        HttpServletResponse.SC_BAD_REQUEST,
+                        "Package is not available for this user");
+                return;
+            }
+
+            PaymentDAO paymentDAO = new PaymentDAO();
+            AiPackage activePackage = paymentDAO.getActivePackageForUser(
+                    user.getUserId(), user.getRole());
+
+            if (activePackage != null
+                    && activePackage.getPackageId().equals(pack.getPackageId())) {
 
                 request.setAttribute("type", "warning");
                 request.setAttribute("mess", "Bạn đang sử dụng gói này rồi, không thể đăng ký lại.");
@@ -100,55 +134,55 @@ public class PaymentServlet extends HttpServlet {
                 return;
             }
 
-            PaymentDAO paymentDAO = new PaymentDAO();
+            boolean switchConfirmed = "true".equalsIgnoreCase(
+                    request.getParameter("confirmSwitch"));
 
-            Payment payment = paymentDAO.getPendingPayment(user.getUserId(), pack.getPackageId());
+            if (activePackage != null && !switchConfirmed) {
+                request.setAttribute("type", "warning");
+                request.setAttribute(
+                        "mess",
+                        "Bạn cần xác nhận chuyển từ gói "
+                        + activePackage.getName()
+                        + " sang gói "
+                        + pack.getName()
+                        + " trước khi thanh toán.");
 
-            String paymentId;
-
-            if (payment != null) {
-                paymentId = payment.getPaymentId();
-            } else {
-                paymentId = "PAY" + System.currentTimeMillis();
-
-                payment = new Payment();
-                payment.setPaymentId(paymentId);
-                payment.setUserId(user.getUserId());
-                payment.setPackageId(pack.getPackageId());
-                payment.setAmount(pack.getPrice());
-                payment.setPaymentMethod("VNPAY");
-                payment.setStatus("PENDING");
-
-                paymentDAO.insertPayment(payment);
+                if (user.getRole() == Role.RECRUITER) {
+                    request.getRequestDispatcher("/recruiter/packagesRecruiter")
+                            .forward(request, response);
+                } else {
+                    request.getRequestDispatcher("/packages")
+                            .forward(request, response);
+                }
+                return;
             }
 
-            // =========================
-            // 6. CREATE VNPay URL
-            // =========================
-            long amount = Math.round(pack.getPrice());
+            Payment requestedPayment = new Payment();
+            requestedPayment.setPaymentId(
+                    "PAY" + UUID.randomUUID().toString().replace("-", ""));
+            requestedPayment.setUserId(user.getUserId());
+            requestedPayment.setPackageId(pack.getPackageId());
+            requestedPayment.setAmount(pack.getPrice());
+            requestedPayment.setPaymentMethod("VNPAY");
+            requestedPayment.setStatus("PENDING");
+
+            Payment payment = paymentDAO.getOrCreatePendingPayment(
+                    requestedPayment);
+            long amount = Math.round(payment.getAmount());
 
             String paymentUrl = VNPayConfig.buildPaymentUrl(
                     amount,
-                    paymentId, // TxnRef = paymentId
+                    payment.getPaymentId(),
                     "Pay_" + pack.getName(),
                     VNPayConfig.getIpAddress(request)
             );
 
-            // =========================
-            // 7. REDIRECT TO VNPay
-            // =========================
             response.sendRedirect(paymentUrl);
 
         } catch (Exception e) {
             e.printStackTrace();
             response.sendError(500, "Payment error");
         }
-
-    }
-
-    @Override
-    protected void doPost(HttpServletRequest request, HttpServletResponse response)
-            throws ServletException, IOException {
 
     }
 

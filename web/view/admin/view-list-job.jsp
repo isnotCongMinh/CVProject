@@ -434,7 +434,7 @@
                                                     <td>
                                                         <div class="d-flex align-items-center gap-2">
 
-                                                            <img src="${company.logoUrl}"
+                                                            <img src="${pageContext.request.contextPath}/${company.logoUrl}"
                                                                  class="company-logo"
                                                                  alt="Logo công ty">
 

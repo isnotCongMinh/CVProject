@@ -3,6 +3,7 @@ package controllers.AIpackage;
 import config.VNPaySecure;
 import dal.PackageDAO;
 import dal.PaymentDAO;
+import dal.PaymentDAO.PaymentCompletionResult;
 import dal.UserDAO;
 import enums.NotificationType;
 import java.io.IOException;
@@ -113,36 +114,38 @@ public class VNPayReturnServlet extends HttpServlet {
 
             if ("00".equals(responseCode)) {
 
-                paymentDAO.updatePaymentSuccess(
-                        txnRef,
-                        transactionNo
-                );
+                PaymentCompletionResult completionResult
+                        = paymentDAO.completeSuccessfulPayment(
+                                txnRef,
+                                transactionNo
+                        );
 
-                if ("CANDIDATE".equalsIgnoreCase(role)) {
-
-                    paymentDAO.insertCandidatePackage(
-                            txnRef
+                if (completionResult
+                        == PaymentCompletionResult.INVALID_STATE) {
+                    request.setAttribute("type", "error");
+                    request.setAttribute(
+                            "mess",
+                            "Giao dịch không còn ở trạng thái chờ xử lý."
                     );
-
-                } else if ("RECRUITER".equalsIgnoreCase(role)) {
-
-                    paymentDAO.insertRecruiterPackage(
-                            txnRef
-                    );
+                    request.setAttribute("href", packagePage);
+                    request.getRequestDispatcher(packageActionUrl)
+                            .forward(request, response);
+                    return;
                 }
 
-                paymentDAO.updateUserMembership(txnRef);
-
-                notificationService.send(
-                        payment.getUserId(),
-                        null,
-                        NotificationType.PACKAGE_PURCHASED,
-                        "Mua gói thành công",
-                        "Bạn đã kích hoạt gói "
-                        + packageName
-                        + ".",
-                        packageActionUrl
-                );
+                if (completionResult
+                        == PaymentCompletionResult.COMPLETED) {
+                    notificationService.send(
+                            payment.getUserId(),
+                            null,
+                            NotificationType.PACKAGE_PURCHASED,
+                            "Mua gói thành công",
+                            "Bạn đã kích hoạt gói "
+                            + packageName
+                            + ".",
+                            packageActionUrl
+                    );
+                }
 
                 HttpSession session
                         = request.getSession(false);
@@ -173,7 +176,9 @@ public class VNPayReturnServlet extends HttpServlet {
 
                 request.setAttribute(
                         "mess",
-                        "Nâng cấp gói thành công!"
+                        completionResult == PaymentCompletionResult.COMPLETED
+                        ? "Nâng cấp gói thành công!"
+                        : "Giao dịch đã được xử lý thành công trước đó."
                 );
 
                 request.setAttribute(
@@ -183,18 +188,31 @@ public class VNPayReturnServlet extends HttpServlet {
 
             } else {
 
-                paymentDAO.updatePaymentFailed(txnRef);
+                boolean markedFailed
+                        = paymentDAO.updatePaymentFailed(txnRef);
 
-                notificationService.send(
-                        payment.getUserId(),
-                        null,
-                        NotificationType.PAYMENT_FAILED,
-                        "Thanh toán thất bại",
-                        "Thanh toán cho gói "
-                        + packageName
-                        + " thất bại.",
-                        packageActionUrl
-                );
+                if (!markedFailed) {
+                    Payment latestPayment
+                            = paymentDAO.getPaymentById(txnRef);
+
+                    if (latestPayment != null
+                            && "SUCCESS".equalsIgnoreCase(
+                                    latestPayment.getStatus())) {
+                        response.sendRedirect(packagePage);
+                        return;
+                    }
+                } else {
+                    notificationService.send(
+                            payment.getUserId(),
+                            null,
+                            NotificationType.PAYMENT_FAILED,
+                            "Thanh toán thất bại",
+                            "Thanh toán cho gói "
+                            + packageName
+                            + " thất bại.",
+                            packageActionUrl
+                    );
+                }
 
                 request.setAttribute(
                         "type",

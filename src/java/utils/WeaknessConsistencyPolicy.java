@@ -158,8 +158,12 @@ public final class WeaknessConsistencyPolicy {
             return null;
         }
         WeaknessReason reason = classifyReason(sanitized);
+        int priority = criterion == MatchingCriterion.EDUCATION
+                && reason == WeaknessReason.LOW_RATIO
+                        ? MISSING_ASSESSMENT_PRIORITY + 1
+                        : EXISTING_ASSESSMENT_PRIORITY;
         return new Assessment(criterion, reason, sanitized,
-                EXISTING_ASSESSMENT_PRIORITY);
+                priority);
     }
 
     private static String sanitizeExistingAssessment(String text,
@@ -188,6 +192,9 @@ public final class WeaknessConsistencyPolicy {
         if (containsAny(normalized, "ngoại ngữ", "ngôn ngữ")) {
             return MatchingCriterion.LANGUAGE;
         }
+        if (normalized.contains("education")) {
+            return MatchingCriterion.EDUCATION;
+        }
         if (containsAny(normalized, "học vấn", "chuyên ngành")) {
             return MatchingCriterion.EDUCATION;
         }
@@ -203,6 +210,13 @@ public final class WeaknessConsistencyPolicy {
 
     private static WeaknessReason classifyReason(String text) {
         String normalized = text.toLowerCase(Locale.ROOT);
+        if (normalized.contains("ty le dap ung con thap")) {
+            return WeaknessReason.LOW_RATIO;
+        }
+        if (normalized.contains("education")
+                && normalized.contains("t\u1ef7 l\u1ec7 \u0111\u00e1p \u1ee9ng c\u00f2n th\u1ea5p")) {
+            return WeaknessReason.LOW_RATIO;
+        }
         if (containsAny(normalized, "năm kinh nghiệm", "chênh lệch")) {
             return WeaknessReason.REQUIREMENT_GAP;
         }

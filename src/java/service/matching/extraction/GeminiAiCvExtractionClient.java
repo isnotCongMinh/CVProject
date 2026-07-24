@@ -1,11 +1,16 @@
 package service.matching.extraction;
 
 import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.google.gson.JsonSyntaxException;
+import com.google.gson.TypeAdapter;
+import com.google.gson.stream.JsonReader;
+import com.google.gson.stream.JsonToken;
+import com.google.gson.stream.JsonWriter;
 import config.GeminiConfig;
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -16,6 +21,8 @@ import java.net.HttpURLConnection;
 import java.net.SocketTimeoutException;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -47,7 +54,9 @@ public class GeminiAiCvExtractionClient implements AiCvExtractionClient {
     private static final String SEMANTIC_OPERATION
             = "SEMANTIC_SKILL_RELATION";
 
-    private final Gson gson = new Gson();
+    private final Gson gson = new GsonBuilder()
+            .registerTypeAdapter(LocalDate.class, new LocalDateAdapter())
+            .create();
 
     public static boolean isConfigured() {
         String apiKey = trimToNull(GeminiConfig
@@ -243,12 +252,17 @@ public class GeminiAiCvExtractionClient implements AiCvExtractionClient {
         prompt.append("generalSkills must contain only skills explicitly declared in a general Skills or Technical Skills section outside Project and Work Experience sections.\n");
         prompt.append("Never copy a technology found only in a project name, project description, project role, project responsibility, or projects[].technologies into generalSkills.\n");
         prompt.append("If the same skill is explicitly declared in the general Skills section and also appears in a project, keep it in both generalSkills and that project's technologies.\n");
-        prompt.append("For languages, put the exact short CV evidence into the evidence field when available.\n");
+        prompt.append("Collect language ability and language-certificate evidence from the whole CV, including Languages, Certificates/Certifications, Skills, Summary, Education, Work Experience, and Projects when explicitly stated.\n");
+        prompt.append("For each language item preserve language, certificateType, level, numericScore, evidenceText, and sourceSection. Do not infer a certificate or score that is not written.\n");
         prompt.append("The summary must be an evidence digest only, not a suitability recommendation.\n");
         prompt.append("General skills must include only explicitly declared IT technical/job skills.\n");
-        prompt.append("Language ability must go only into languages.\n");
+        prompt.append("Every explicit language/certificate item must be copied into languages even when its original CV section is Certificates, Skills, Summary, Education, Work Experience, or Project.\n");
         prompt.append("Soft skills go only into softSkills.\n");
         prompt.append("Certificates go only into certificates.\n");
+        prompt.append("Educations may contain only explicit education facts. Prefer the Education section, but also preserve an explicit degree/status statement found elsewhere, such as currently studying for a Bachelor's degree or a year-of-study student statement.\n");
+        prompt.append("Do not turn unrelated About Me, skills, job titles, work duties, or projects into Education evidence.\n");
+        prompt.append("For each Education entry, preserve rawEvidence and extract degreeName, institution, fieldOfStudy, ISO startDate, ISO endDate, and statusText.\n");
+        prompt.append("If there is no explicit Education evidence anywhere in the CV, return an empty educations array.\n");
         prompt.append("Normalize:\n");
         prompt.append("- Java Script -> JavaScript\n");
         prompt.append("- SQL database -> SQL\n");
@@ -268,8 +282,17 @@ public class GeminiAiCvExtractionClient implements AiCvExtractionClient {
         prompt.append("      \"responsibilities\": [\"Implemented APIs\", \"Reviewed code\"]\n");
         prompt.append("    }\n");
         prompt.append("  ],\n");
-        prompt.append("  \"educationLevel\": \"Bachelor\",\n");
-        prompt.append("  \"educationMajor\": \"Software Engineering\",\n");
+        prompt.append("  \"educations\": [\n");
+        prompt.append("    {\n");
+        prompt.append("      \"rawEvidence\": \"Bachelor of Software Engineering, graduated 2024\",\n");
+        prompt.append("      \"degreeName\": \"Bachelor of Software Engineering\",\n");
+        prompt.append("      \"institution\": \"Example University\",\n");
+        prompt.append("      \"fieldOfStudy\": \"Software Engineering\",\n");
+        prompt.append("      \"startDate\": \"2020-09-01\",\n");
+        prompt.append("      \"endDate\": \"2024-06-30\",\n");
+        prompt.append("      \"statusText\": \"graduated\"\n");
+        prompt.append("    }\n");
+        prompt.append("  ],\n");
         prompt.append("  \"projects\": [\n");
         prompt.append("    {\n");
         prompt.append("      \"name\": \"Online Reading Website\",\n");
@@ -282,13 +305,23 @@ public class GeminiAiCvExtractionClient implements AiCvExtractionClient {
         prompt.append("  \"languages\": [\n");
         prompt.append("    {\n");
         prompt.append("      \"name\": \"English\",\n");
+        prompt.append("      \"language\": \"English\",\n");
+        prompt.append("      \"certificateType\": null,\n");
         prompt.append("      \"level\": \"Intermediate\",\n");
-        prompt.append("      \"evidence\": \"English Intermediate\"\n");
+        prompt.append("      \"numericScore\": null,\n");
+        prompt.append("      \"evidence\": \"English Intermediate\",\n");
+        prompt.append("      \"evidenceText\": \"English Intermediate\",\n");
+        prompt.append("      \"sourceSection\": \"Languages\"\n");
         prompt.append("    },\n");
         prompt.append("    {\n");
         prompt.append("      \"name\": \"Japanese\",\n");
+        prompt.append("      \"language\": \"Japanese\",\n");
+        prompt.append("      \"certificateType\": \"JLPT\",\n");
         prompt.append("      \"level\": \"N4\",\n");
-        prompt.append("      \"evidence\": \"Japanese N4\"\n");
+        prompt.append("      \"numericScore\": null,\n");
+        prompt.append("      \"evidence\": \"Japanese N4\",\n");
+        prompt.append("      \"evidenceText\": \"Japanese N4\",\n");
+        prompt.append("      \"sourceSection\": \"Languages\"\n");
         prompt.append("    }\n");
         prompt.append("  ],\n");
         prompt.append("  \"softSkills\": [\"Teamwork\"],\n");
@@ -647,6 +680,7 @@ public class GeminiAiCvExtractionClient implements AiCvExtractionClient {
         CvExtractedData data = new CvExtractedData();
         data.setGeneralSkills(new ArrayList<>());
         data.setWorkExperiences(new ArrayList<>());
+        data.setEducations(new ArrayList<>());
         data.setProjects(new ArrayList<>());
         data.setLanguages(new ArrayList<>());
         data.setSoftSkills(new ArrayList<>());
@@ -658,6 +692,8 @@ public class GeminiAiCvExtractionClient implements AiCvExtractionClient {
         data.setGeneralSkills(normalizeStringList(data.getGeneralSkills()));
         data.setWorkExperiences(data.getWorkExperiences() == null
                        ? new ArrayList<>() : data.getWorkExperiences());
+        data.setEducations(data.getEducations() == null
+                       ? new ArrayList<>() : data.getEducations());
         data.setProjects(data.getProjects() == null
                        ? new ArrayList<>() : data.getProjects());
         data.setLanguages(data.getLanguages() == null
@@ -719,6 +755,36 @@ public class GeminiAiCvExtractionClient implements AiCvExtractionClient {
         return sanitized.length() <= RESPONSE_PREVIEW_LIMIT
                        ? sanitized
                        : sanitized.substring(0, RESPONSE_PREVIEW_LIMIT) + "...";
+    }
+
+    private static final class LocalDateAdapter extends TypeAdapter<LocalDate> {
+
+        @Override
+        public void write(JsonWriter writer, LocalDate value)
+                throws IOException {
+            if (value == null) {
+                writer.nullValue();
+            } else {
+                writer.value(value.toString());
+            }
+        }
+
+        @Override
+        public LocalDate read(JsonReader reader) throws IOException {
+            if (reader.peek() == JsonToken.NULL) {
+                reader.nextNull();
+                return null;
+            }
+            String value = reader.nextString();
+            if (value == null || value.isBlank()) {
+                return null;
+            }
+            try {
+                return LocalDate.parse(value.trim());
+            } catch (DateTimeParseException exception) {
+                return null;
+            }
+        }
     }
 
 }

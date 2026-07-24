@@ -90,7 +90,7 @@
                                             <th style="width:64px">Ảnh</th>
                                             <th>Tiêu đề</th>
                                             <th style="width:110px">Trạng thái</th>
-                                            <th style="width:110px">Ngày tạo</th>
+                                            <th style="width:110px">Ngày cập nhật</th>
                                             <th style="width:120px" class="text-center">Hành động</th>
                                         </tr>
                                     </thead>
@@ -129,8 +129,8 @@
                                                     </c:choose>
                                                 </td>
                                                 <td class="text-muted">
-                                                    <c:if test="${post.createdAt != null}">
-                                                        ${fn:substring(post.createdAt.toString(), 0, 10)}
+                                                    <c:if test="${post.updatedAt != null}">
+                                                        ${fn:substring(post.updatedAt.toString(), 0, 10)}
                                                     </c:if>
                                                 </td>
                                                 <td class="text-center">
@@ -218,7 +218,7 @@
                                                         <div class="author-name"><c:out value="${post.userCreated.fullName}"/></div>
                                                         <div class="author-time">
                                                             <i class="bi bi-clock me-1"></i>
-                                                            <c:if test="${post.createdAt != null}">${fn:substring(post.createdAt.toString(),0,10)}</c:if>
+                                                            <c:if test="${post.updatedAt != null}">${fn:substring(post.updatedAt.toString(),0,10)}</c:if>
                                                             </div>
                                                         </div>
                                                     </div>

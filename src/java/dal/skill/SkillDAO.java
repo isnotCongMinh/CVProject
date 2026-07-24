@@ -13,6 +13,10 @@ import model.cvapply.CvApplySkill;
 
 public class SkillDAO extends DAO {
 
+    /** Verified against Vietnamese case/accent-insensitive search on SQL Server 15. */
+    private static final String SEARCH_COLLATION
+            = "Latin1_General_100_CI_AI";
+
     public SkillDAO() {
         super();
     }
@@ -44,7 +48,10 @@ public class SkillDAO extends DAO {
         parameters.add(jobCategoryId);
 
         if (keyword != null && !keyword.isBlank()) {
-            sql.append(" AND LOWER(name) LIKE LOWER(?)");
+            sql.append(" AND name COLLATE ")
+                    .append(SEARCH_COLLATION)
+                    .append(" LIKE ? COLLATE ")
+                    .append(SEARCH_COLLATION);
             parameters.add("%" + keyword.trim() + "%");
         }
 

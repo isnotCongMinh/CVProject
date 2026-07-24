@@ -170,6 +170,7 @@ public class JobDAO extends DAO {
                 job = new Job();
 
                 job.setJobId(rs.getString("job_id"));
+                job.setEducation(JobEducation.valueOf(rs.getString("education")));
                 job.setTitle(rs.getString("title"));
                 job.setSalary(JobSalary.valueOf(rs.getString("salary")));
                 job.setLocation(rs.getString("location"));

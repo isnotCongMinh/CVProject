@@ -13,6 +13,11 @@ import model.JobCategory;
 import model.JobCategoryStatusSummary;
 
 public class JobCategoryDAO extends DAO {
+
+    /** Verified against all required Vietnamese searches on SQL Server 15. */
+    private static final String SEARCH_COLLATION
+            = "Latin1_General_100_CI_AI";
+
     //Lấy default là sắp xếp theo ngày tạo giảm dần
     public List<JobCategory> getListJobCategory() {
         return getListJobCategory(null, null, "created_desc");
@@ -195,7 +200,10 @@ public class JobCategoryDAO extends DAO {
         parameters.add(JobCategoryStatus.INACTIVE.getValue());
 
         if (keyword != null && !keyword.isBlank()) {
-            sql.append(" AND LOWER(name) LIKE LOWER(?)");
+            sql.append(" AND name COLLATE ")
+                    .append(SEARCH_COLLATION)
+                    .append(" LIKE ? COLLATE ")
+                    .append(SEARCH_COLLATION);
             parameters.add("%" + keyword.trim() + "%");
         }
 

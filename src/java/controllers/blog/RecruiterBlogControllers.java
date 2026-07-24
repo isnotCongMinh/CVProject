@@ -178,6 +178,18 @@ public class RecruiterBlogControllers extends HttpServlet {
         String content = getPartAsString(req, "content");
         if (isBlank(title) || isBlank(content)) {
             req.setAttribute("error", "Vui lòng nhập đầy đủ thông tin!");
+            req.setAttribute("formTitle", title);
+            req.setAttribute("formContent", content);
+            if (!isBlank(postId)) {
+                Post existing = postDAO.getPostById(postId);
+                if (isOwner(existing, sessionUser)) {
+                    req.setAttribute("post", existing);
+                    req.setAttribute("existingAttachments",
+                            attachmentDAO.getByPostId(postId));
+                }
+            }
+            setNotificationAttributes(req, sessionUser);
+            setCompanyLockAttributes(req, sessionUser);
             req.getRequestDispatcher("/view/recruiter/blog-form.jsp").forward(req, resp);
             return;
         }

@@ -1,10 +1,11 @@
 package controllers.AIpackage;
 
 import dal.PackageDAO;
+import dal.PaymentDAO;
 import dal.company.CompanyDAO;
 import enums.Role;
 import java.io.IOException;
-import java.io.PrintWriter;
+import java.sql.SQLException;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -13,7 +14,6 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import model.User;
 import enums.AiPackageFeature;
-import enums.AiPackageStatus;
 import enums.CompanyStatus;
 import java.util.List;
 import model.AiPackage;
@@ -71,6 +71,17 @@ public class packagesRecruiter extends HttpServlet {
         request.setAttribute(
                 "aipackages",
                 packages);
+        try {
+            request.setAttribute(
+                    "activePackage",
+                    new PaymentDAO().getActivePackageForUser(
+                            user.getUserId(), user.getRole()));
+        } catch (SQLException e) {
+            throw new ServletException(
+                    "Could not load the active package", e);
+        }
+        request.setAttribute("company", company);
+        request.setAttribute("companyLocked", companyLocked);
         request.setAttribute("activeMenu", ACTIVE_MENU);
 
         request.getRequestDispatcher(
