@@ -46,29 +46,35 @@ public final class EducationAssessment {
         if (!active) {
             return "";
         }
-        StringBuilder value = new StringBuilder();
-        value.append("JD y\u00eau c\u1ea7u: ").append(display(requiredLevel));
-        EducationEvidence selected = matchingEvidence == null
-                ? selectDisplayEvidence() : matchingEvidence;
-        if (selected == null) {
-            value.append("\nKh\u00f4ng t\u00ecm th\u1ea5y b\u1eb1ng ch\u1ee9ng h\u1ecdc v\u1ea5n \u0111\u00e3 ho\u00e0n th\u00e0nh");
-        } else {
-            appendClassification(value, selected,
-                    selected.getNormalizedLevel());
-            if (matchingEvidence == null
-                    && completedLevel == EducationLevel.NO_EVIDENCE) {
-                value.append("\nB\u1eb1ng ch\u1ee9ng n\u00e0y ch\u01b0a x\u00e1c nh\u1eadn \u0111\u00e3 ho\u00e0n th\u00e0nh y\u00eau c\u1ea7u c\u1ee7a JD");
-            }
+        if (matchingEvidence != null) {
+            return matchedExplanation(matchingEvidence);
         }
-        return value.toString();
+        EducationEvidence selected = selectDisplayEvidence();
+        if (selected == null) {
+            return "CV chưa cung cấp thông tin học vấn để đối chiếu với yêu cầu "
+                    + display(requiredLevel) + " của JD.";
+        }
+        if (selected.getNormalizedStatus()
+                == EducationCompletionStatus.IN_PROGRESS) {
+            return "Ứng viên hiện đang học " + studyLevel(selected)
+                    + ", chưa đáp ứng yêu cầu "
+                    + display(requiredLevel) + " của JD.";
+        }
+        return "Thông tin học vấn trong CV chưa xác nhận ứng viên đã đáp ứng "
+                + "yêu cầu " + display(requiredLevel) + " của JD.";
     }
 
-    private void appendClassification(StringBuilder value,
-            EducationEvidence selected, EducationLevel level) {
-        value.append("\nEvidence: ").append(evidenceText(selected));
-        value.append("\nPh\u00e2n lo\u1ea1i: ").append(display(level));
-        value.append("\nTr\u1ea1ng th\u00e1i: ")
-                .append(display(selected.getNormalizedStatus()));
+    private String matchedExplanation(EducationEvidence selected) {
+        EducationLevel level = selected.getNormalizedLevel();
+        if (selected.getNormalizedStatus()
+                == EducationCompletionStatus.IN_PROGRESS) {
+            return "Ứng viên hiện đang học " + studyLevel(selected)
+                    + ", đáp ứng yêu cầu trình độ tối thiểu là "
+                    + lowerFirst(display(requiredLevel)) + ".";
+        }
+        return "Ứng viên đã tốt nghiệp " + studyLevel(selected)
+                + ", đáp ứng yêu cầu " + lowerFirst(display(requiredLevel))
+                + " của JD.";
     }
 
     private EducationEvidence selectDisplayEvidence() {
@@ -92,13 +98,16 @@ public final class EducationAssessment {
         return highestCompleted == null ? first : highestCompleted;
     }
 
-    private String evidenceText(EducationEvidence item) {
-        String text = item == null ? null : item.getRawEvidence();
-        if (text == null || text.isBlank()) {
-            text = item == null ? null : item.combinedEvidenceText();
-        }
-        return text == null || text.isBlank()
-                ? "Kh\u00f4ng c\u00f3" : text.trim();
+    private String studyLevel(EducationEvidence item) {
+        EducationLevel level = item == null
+                ? EducationLevel.NO_EVIDENCE : item.getNormalizedLevel();
+        return switch (level) {
+            case HIGH_SCHOOL -> "THPT";
+            case COLLEGE -> "Cao đẳng";
+            case UNIVERSITY -> "Đại học";
+            case POSTGRADUATE -> "Sau đại học";
+            case NO_EVIDENCE -> "chương trình học hiện tại";
+        };
     }
 
     private String display(EducationLevel level) {
@@ -106,16 +115,11 @@ public final class EducationAssessment {
                 : level.getDisplayName();
     }
 
-    private String display(EducationCompletionStatus status) {
-        if (status == null) {
-            return "Kh\u00f4ng x\u00e1c \u0111\u1ecbnh";
+    private String lowerFirst(String value) {
+        if (value == null || value.isBlank()) {
+            return "";
         }
-        return switch (status) {
-            case COMPLETED -> "\u0110\u00e3 ho\u00e0n th\u00e0nh";
-            case IN_PROGRESS -> "\u0110ang h\u1ecdc";
-            case NOT_COMPLETED -> "Ch\u01b0a ho\u00e0n th\u00e0nh";
-            case UNKNOWN -> "Kh\u00f4ng x\u00e1c \u0111\u1ecbnh";
-        };
+        return Character.toLowerCase(value.charAt(0)) + value.substring(1);
     }
 
 }

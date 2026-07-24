@@ -1348,15 +1348,13 @@ public class CvMatchingService {
 
         if (educationActive && educationScore != null
                 && educationScore.getRawMatchRatio() >= 0.60) {
-            strengths.add("H\u1ecdc v\u1ea5n - Education: "
-                    + educationAssessment.formatExplanation(
-                            educationScore.getAdjustedMatchRatio())
-                            .replace('\n', ';'));
+            strengths.add(educationAssessment.formatExplanation(
+                    educationScore.getAdjustedMatchRatio()));
         }
 
         if (language != null && language.isActive()
                 && !language.getMatchedEvidence().isEmpty()) {
-            strengths.add(buildLanguageStrength(language));
+            strengths.add(language.formatExplanation());
         }
 
         if (experienceActive && !experiences.isEmpty()
@@ -1439,12 +1437,11 @@ public class CvMatchingService {
                 && (educationScore.getRawMatchRatio() < 0.60
                 || educationScore.getAdjustedMatchRatio() < 0.60)) {
             String severity = educationScore.isImportant()
-                    ? " \u0110\u00e2y l\u00e0 \u0111i\u1ec3m y\u1ebfu \u01b0u ti\u00ean cao."
-                    : " \u0110\u00e2y l\u00e0 \u0111i\u1ec3m y\u1ebfu nh\u1eb9 v\u00ec Education kh\u00f4ng Important.";
-            weaknesses.add("H\u1ecdc v\u1ea5n (Education) c\u00f3 t\u1ef7 l\u1ec7 \u0111\u00e1p \u1ee9ng c\u00f2n th\u1ea5p. "
+                    ? " Đây là điểm cần ưu tiên xác minh."
+                    : " Đây là điểm cần lưu ý.";
+            weaknesses.add("Học vấn chưa đáp ứng đầy đủ yêu cầu. "
                     + educationAssessment.formatExplanation(
                             educationScore.getAdjustedMatchRatio())
-                            .replace('\n', ';')
                     + severity);
         }
 
@@ -1486,13 +1483,11 @@ public class CvMatchingService {
                 activeCriteria.get(MatchingCriterion.PROJECT));
         boolean educationActive = Boolean.TRUE.equals(
                 activeCriteria.get(MatchingCriterion.EDUCATION));
-        String educationEvidence = educationActive
+        boolean educationMatched = educationActive
                 && educationAssessment != null
-                && educationAssessment.getMatchingEvidence() != null
-                        ? educationAssessment.getMatchingEvidence()
-                                .getNormalizedLevel().getDisplayName() : null;
+                && educationAssessment.getMatchingEvidence() != null;
         String summary = buildGeneralSummary(totalScore, job, skillMatch,
-                languageMatch, candidateTechnical, educationEvidence);
+                languageMatch, candidateTechnical, educationMatched);
         return projectActive
                 ? appendProjectSkillSummary(summary, projectSkillMatch)
                 : summary;
@@ -1554,9 +1549,9 @@ public class CvMatchingService {
             return null;
         }
 
-        StringBuilder strength = new StringBuilder("Project trong CV ");
+        StringBuilder strength = new StringBuilder("Các dự án trong CV ");
         if (!direct.isEmpty()) {
-            strength.append("chứng minh trực tiếp các kỹ năng ")
+            strength.append("có sử dụng trực tiếp ")
                     .append(formatList(direct, 8))
                     .append(" theo yêu cầu của JD");
         }
@@ -1564,7 +1559,7 @@ public class CvMatchingService {
             if (!direct.isEmpty()) {
                 strength.append(" và ");
             }
-            strength.append("cung cấp bằng chứng liên quan một phần cho ")
+            strength.append("thể hiện mức độ liên quan một phần với ")
                     .append(formatList(related, 8));
         }
         return strength.append('.').toString();
@@ -1627,7 +1622,7 @@ public class CvMatchingService {
     private static String buildGeneralSummary(double totalScore, Job job,
             SkillMatch skillMatch, SkillMatch languageMatch,
             List<String> candidateTechnical,
-            String educationEvidence) {
+            boolean educationMatched) {
         List<String> evidence = new ArrayList<>();
         if (!skillMatch.matched.isEmpty()) {
             evidence.add("nền tảng kỹ thuật phù hợp");
@@ -1637,10 +1632,6 @@ public class CvMatchingService {
         if (!languageMatch.matched.isEmpty()) {
             evidence.add("yêu cầu ngôn ngữ phù hợp");
         }
-        if (educationEvidence != null) {
-            evidence.add("Education " + educationEvidence);
-        }
-
         StringBuilder summary = new StringBuilder();
         summary.append("Ứng viên ")
                 .append(scoreLevelText(totalScore))
@@ -1651,6 +1642,9 @@ public class CvMatchingService {
                     .append(String.join(", ", evidence));
         }
         summary.append(". ");
+        if (educationMatched) {
+            summary.append("Ứng viên đáp ứng yêu cầu học vấn. ");
+        }
         if (!skillMatch.missing.isEmpty()) {
             summary.append("Cần kiểm tra thêm một số yêu cầu kỹ thuật còn thiếu trong phỏng vấn.");
         } else {
@@ -1921,33 +1915,6 @@ public class CvMatchingService {
                 joinValues(certificateTexts)));
         return new LanguageEvidenceNormalizer().normalize(
                 declaredLanguages, sections);
-    }
-
-    private static String buildLanguageStrength(LanguageMatchResult language) {
-        List<String> evidence = new ArrayList<>();
-        for (LanguageData item : language.getMatchedEvidence()) {
-            if (item == null) {
-                continue;
-            }
-            String text = trimToNull(item.getEvidenceText());
-            if (text == null) {
-                text = trimToNull(item.getCertificateType());
-            }
-            if (text == null) {
-                text = trimToNull(item.getLanguage());
-            }
-            String section = trimToNull(item.getSourceSection());
-            if (text != null) {
-                addUniqueDisplay(evidence, section == null
-                        ? text : text + " (" + section + ")");
-            }
-        }
-        return evidence.isEmpty()
-                ? "Ng\u00f4n ng\u1eef: CV \u0111\u00e1p \u1ee9ng y\u00eau c\u1ea7u ngo\u1ea1i ng\u1eef c\u1ee7a JD."
-                : "Ng\u00f4n ng\u1eef: " + formatList(evidence, 4)
-                        + " x\u00e1c nh\u1eadn c\u00e1c y\u00eau c\u1ea7u "
-                        + formatList(language.getMatchedRequirements(), 4)
-                        + ".";
     }
 
     /**

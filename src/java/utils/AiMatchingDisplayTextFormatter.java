@@ -22,6 +22,9 @@ public final class AiMatchingDisplayTextFormatter {
             "(?:Education\\s+)?(?:Raw|Adjusted)\\s+Ratio\\s*:\\s*"
             + "[0-9]+(?:\\.[0-9]+)?\\s*;?",
             Pattern.CASE_INSENSITIVE);
+    private static final Pattern INTERNAL_DETAIL_LABEL = Pattern.compile(
+            "(?im)^\\s*(?:Evidence|Data Source|Raw Ratio|Adjusted Ratio|"
+            + "Phân loại|GPA|Relevant Coursework)\\s*:.*(?:\\R|$)");
     private static final Pattern LANGUAGE_MATCH_COUNT = Pattern.compile(
             "Candidate has\\s+(\\d+)\\s+required language skill match(?:\\(es\\)|es)?\\.",
             Pattern.CASE_INSENSITIVE);
@@ -85,6 +88,7 @@ public final class AiMatchingDisplayTextFormatter {
         text = replaceWithCount(text, TECHNICAL_DIRECT_MATCH_COUNT,
                 "Ứng viên có ", " kỹ năng kỹ thuật phù hợp trực tiếp với yêu cầu công việc.");
         text = normalizeCommon(text);
+        text = sanitizeLegacyStrengths(text, result);
         text = keepQualifiedProjectStrengths(text, result);
         text = text.replace(
                 "Chưa ghi nhận điểm mạnh nổi bật từ dữ liệu CV hiện có.",
@@ -362,6 +366,7 @@ public final class AiMatchingDisplayTextFormatter {
 
         text = BRACKETED_DEBUG_TEXT.matcher(text).replaceAll("");
         text = EDUCATION_RATIO_DEBUG.matcher(text).replaceAll("");
+        text = INTERNAL_DETAIL_LABEL.matcher(text).replaceAll("");
         text = text.replace("Technical matched skills:",
                 "Kỹ năng kỹ thuật phù hợp:");
         text = text.replace("Language matched skills:",
@@ -396,6 +401,31 @@ public final class AiMatchingDisplayTextFormatter {
                 .replaceAll("[ \\t]{2,}", " ")
                 .replaceAll(" +([.,:])", "$1")
                 .trim();
+    }
+
+    private static String sanitizeLegacyStrengths(String value,
+            CvMatchResult result) {
+        List<String> cleaned = new ArrayList<>();
+        for (String item : splitDisplayItems(value)) {
+            String normalized = item.toLowerCase(Locale.ROOT);
+            if (normalized.startsWith("học vấn - education")
+                    || normalized.startsWith("học vấn (education)")
+                    || (normalized.contains("jd yêu cầu")
+                    && normalized.contains("evidence:"))) {
+                if (result != null && result.isEducationActive()
+                        && result.getEducationRawMatchRatio() >= 0.60) {
+                    cleaned.add("Ứng viên đáp ứng yêu cầu học vấn.");
+                }
+                continue;
+            }
+            if (normalized.matches(
+                    "^(evidence|data source|raw ratio|adjusted ratio|"
+                    + "phân loại|gpa|relevant coursework)\\s*:.*")) {
+                continue;
+            }
+            cleaned.add(item);
+        }
+        return String.join("\n", cleaned);
     }
 
     private static String replaceWithCount(String value, Pattern pattern,

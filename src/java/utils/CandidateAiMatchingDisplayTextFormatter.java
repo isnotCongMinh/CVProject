@@ -68,8 +68,9 @@ public final class CandidateAiMatchingDisplayTextFormatter {
             strengths.add("Bạn đã có kinh nghiệm liên quan đến vị trí. Hãy làm nổi bật thêm nhiệm vụ và kết quả cụ thể để tăng sức thuyết phục.");
         }
 
-        String projectEvidence = findEvidenceLine(
-                result == null ? null : result.getStrengths(), "Project ");
+        String displayStrengths = AiMatchingDisplayTextFormatter
+                .formatStrengths(result);
+        String projectEvidence = findProjectEvidence(displayStrengths);
         if (isActive(result, "project")
                 && isQualifiedProjectStrength(projectEvidence, projectRatio,
                 extractTechnicalMissingSkills(result))) {
@@ -80,8 +81,7 @@ public final class CandidateAiMatchingDisplayTextFormatter {
 
         if (isActive(result, "education")
                 && educationRatio >= HIGH_RATIO) {
-            String educationEvidence = findEvidenceLine(
-                    result == null ? null : result.getStrengths(), "Học vấn ");
+            String educationEvidence = findEducationEvidence(displayStrengths);
             strengths.add(educationEvidence == null
                     ? "Nền tảng học vấn của bạn phù hợp tốt với yêu cầu chuyên môn của vị trí."
                     : educationEvidence);
@@ -380,6 +380,7 @@ public final class CandidateAiMatchingDisplayTextFormatter {
         }
         normalized = normalized.toLowerCase(Locale.ROOT);
         return normalized.contains("chứng minh trực tiếp các kỹ năng")
+                || normalized.contains("có sử dụng trực tiếp")
                 || normalized.contains(
                         "cung cấp bằng chứng liên quan một phần");
     }
@@ -723,9 +724,37 @@ public final class CandidateAiMatchingDisplayTextFormatter {
         return null;
     }
 
+    private static String findProjectEvidence(String text) {
+        String value = findEvidenceLine(text, "Các dự án ");
+        if (value == null) {
+            value = findEvidenceLine(text, "Dự án ");
+        }
+        if (value == null) {
+            value = findEvidenceLine(text, "Project ");
+        }
+        return value;
+    }
+
+    private static String findEducationEvidence(String text) {
+        if (text == null || text.isBlank()) {
+            return null;
+        }
+        for (String line : text.split("\\R")) {
+            String value = clean(line);
+            if (value != null
+                    && (value.startsWith("Ứng viên hiện đang học ")
+                    || value.startsWith("Ứng viên đã tốt nghiệp ")
+                    || value.equals("Ứng viên đáp ứng yêu cầu học vấn."))
+                    && !containsForbiddenAudience(value)) {
+                return value;
+            }
+        }
+        return null;
+    }
+
     private static String projectSubject(CvMatchResult result) {
-        String evidence = findEvidenceLine(
-                result == null ? null : result.getStrengths(), "Project ");
+        String evidence = findProjectEvidence(
+                AiMatchingDisplayTextFormatter.formatStrengths(result));
         if (evidence == null) {
             return "Dự án trong CV";
         }
@@ -733,9 +762,14 @@ public final class CandidateAiMatchingDisplayTextFormatter {
     }
 
     private static String projectSubject(String evidence) {
-        String remainder = evidence.startsWith("Project ")
-                ? evidence.substring("Project ".length()).trim()
-                : evidence.substring("Dự án ".length()).trim();
+        String remainder;
+        if (evidence.startsWith("Project ")) {
+            remainder = evidence.substring("Project ".length()).trim();
+        } else if (evidence.startsWith("Các dự án ")) {
+            remainder = evidence.substring("Các dự án ".length()).trim();
+        } else {
+            remainder = evidence.substring("Dự án ".length()).trim();
+        }
         int end = firstPositiveIndex(remainder, ". Nội dung này", " thể hiện",
                 " phù hợp", " có liên quan", " cho thấy", " chứng minh",
                 " sử dụng", " gần với yêu cầu");
