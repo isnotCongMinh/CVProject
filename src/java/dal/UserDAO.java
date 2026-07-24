@@ -574,7 +574,9 @@ public class UserDAO extends DBContext {
             String username,
             String fullName,
             String email,
-            String password) {
+            String password,
+            String phoneNumber,
+            String dob) {
 
         String userId = UUID.randomUUID().toString();
 
@@ -585,14 +587,16 @@ public class UserDAO extends DBContext {
             username,
             full_name,
             email,
-            password,
+            password,           
+            phone_number,
+            date_of_birth,
             role,
             status,
             created_at
         )
         VALUES
         (
-            ?,?,?,?,?,?,?,?
+            ?,?,?,?,?,?,?,?,?,?
         )
         """;
 
@@ -606,12 +610,14 @@ public class UserDAO extends DBContext {
             ps.setString(3, fullName);
             ps.setString(4, email);
             ps.setString(5, PasswordUtil.hashPassword(password));
+            ps.setString(6, phoneNumber);
+            ps.setString(7, dob);
 
-            ps.setString(6, "RECRUITER");
-            ps.setString(7, "PENDING");
+            ps.setString(8, "RECRUITER");
+            ps.setString(9, "PENDING");
 
             ps.setTimestamp(
-                    8,
+                    10,
                     Timestamp.valueOf(LocalDateTime.now())
             );
 
