@@ -269,6 +269,12 @@
             .company-locked-text i {
                 font-size: 12px;
             }
+            .job-action-btn.disabled,
+            .job-action-btn:disabled {
+                opacity: 0.5;
+                cursor: not-allowed;
+                pointer-events: none;
+            }
         </style>
 
     </head>
@@ -480,17 +486,25 @@
                                                             <c:if test="${job.status.value eq 'pending'}">
 
                                                                 <a href="${pageContext.request.contextPath}/admin/approve-job?id=${job.jobId}"
-                                                                   class="btn btn-success btn-sm"
-                                                                   onclick="return confirmApproveJob(${company.status.value eq 'LOCKED'});">
+                                                                   id="approveBtn-${job.jobId}"
+                                                                   class="btn btn-success btn-sm job-action-btn"
+                                                                   onclick="return submitApprove(
+                                                                                   event,
+                                                                                   '${job.jobId}',
+                                                                   ${company.status.value eq 'LOCKED'}
+                                                                           );">
 
                                                                     Phê duyệt
-
                                                                 </a>
+
                                                                 <button type="button"
-                                                                        class="btn btn-danger btn-sm"
+                                                                        id="rejectBtn-${job.jobId}"
+                                                                        class="btn btn-danger btn-sm job-action-btn"
                                                                         onclick="openRejectModal('${job.jobId}')">
+
                                                                     Từ chối
                                                                 </button>
+
                                                             </c:if>
                                                         </div>
                                                     </td>
@@ -626,15 +640,85 @@
     </body>
     <script>
         let selectedJobId = "";
+        let isProcessingJobAction = false;
+
+        function disableJobActionButtons(jobId, selectedAction) {
+            const approveBtn =
+                    document.getElementById("approveBtn-" + jobId);
+
+            const rejectBtn =
+                    document.getElementById("rejectBtn-" + jobId);
+
+            if (approveBtn) {
+                approveBtn.classList.add("disabled");
+                approveBtn.style.pointerEvents = "none";
+            }
+
+            if (rejectBtn) {
+                rejectBtn.disabled = true;
+            }
+
+            if (selectedAction === "approve" && approveBtn) {
+                approveBtn.innerHTML =
+                        '<span class="spinner-border spinner-border-sm me-1"></span>'
+                        + 'Đang phê duyệt...';
+            }
+
+            if (selectedAction === "reject" && rejectBtn) {
+                rejectBtn.innerHTML =
+                        '<span class="spinner-border spinner-border-sm me-1"></span>'
+                        + 'Đang từ chối...';
+            }
+        }
+
+        function submitApprove(event, jobId, isCompanyLocked) {
+            event.preventDefault();
+
+            if (isProcessingJobAction) {
+                return false;
+            }
+
+            let message = "Bạn có xác nhận duyệt job này?";
+
+            if (isCompanyLocked) {
+                message =
+                        "Công ty này đã bị khóa. "
+                        + "Bạn có xác nhận vẫn duyệt job này?";
+            }
+
+            if (!confirm(message)) {
+                return false;
+            }
+
+            isProcessingJobAction = true;
+
+            disableJobActionButtons(jobId, "approve");
+
+            window.location.href = event.currentTarget.href;
+
+            return false;
+        }
 
         function openRejectModal(jobId) {
+            if (isProcessingJobAction) {
+                return;
+            }
 
             selectedJobId = jobId;
 
+            document.getElementById("rejectReasonInput").value = "";
+
             document.getElementById("rejectModal").style.display = "flex";
+
+            document.getElementById("rejectReasonInput").focus();
         }
 
         function closeRejectModal() {
+            if (isProcessingJobAction) {
+                return;
+            }
+
+            selectedJobId = "";
 
             document.getElementById("rejectModal").style.display = "none";
 
@@ -642,16 +726,26 @@
         }
 
         function submitReject() {
+            if (isProcessingJobAction) {
+                return;
+            }
 
-            let reason =
-                    document.getElementById("rejectReasonInput")
-                    .value
-                    .trim();
+            const reasonInput =
+                    document.getElementById("rejectReasonInput");
+
+            const reason = reasonInput.value.trim();
 
             if (reason === "") {
                 alert("Vui lòng nhập lý do từ chối!");
+                reasonInput.focus();
                 return;
             }
+
+            
+
+            isProcessingJobAction = true;
+
+            disableJobActionButtons(selectedJobId, "reject");
 
             document.getElementById("rejectJobId").value =
                     selectedJobId;
@@ -659,16 +753,23 @@
             document.getElementById("rejectReason").value =
                     reason;
 
+            const modalButtons =
+                    document.querySelectorAll("#rejectModal button");
+
+            modalButtons.forEach(function (button) {
+                button.disabled = true;
+            });
+
+            const confirmButton =
+                    document.querySelector("#rejectModal .btn-confirm");
+
+            if (confirmButton) {
+                confirmButton.innerHTML =
+                        '<span class="spinner-border spinner-border-sm me-1"></span>'
+                        + 'Đang xử lý...';
+            }
+
             document.getElementById("rejectForm").submit();
         }
-        function confirmApproveJob(isCompanyLocked) {
-    if (isCompanyLocked) {
-        return confirm(
-            "Công ty này đã bị khóa. Bạn có chắc vẫn muốn phê duyệt tin tuyển dụng này?"
-        );
-    }
-
-    return confirm("Bạn có chắc muốn phê duyệt tin tuyển dụng này?");
-}
     </script>
 </html>

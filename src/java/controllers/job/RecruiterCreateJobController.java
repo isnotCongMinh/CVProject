@@ -32,6 +32,9 @@ import model.User;
 import service.NotificationService;
 import utils.NotificationRoutes;
 import service.matching.JobMatchingCriteria;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.time.format.ResolverStyle;
 
 /**
  *
@@ -40,6 +43,8 @@ import service.matching.JobMatchingCriteria;
 @WebServlet(name = "RecruiterCreateJobController", urlPatterns = {"/recruiter/createjob"})
 public class RecruiterCreateJobController extends HttpServlet {
 
+    private static final DateTimeFormatter STRICT_DATE_FORMATTER
+            = DateTimeFormatter.ofPattern("uuuu-MM-dd").withResolverStyle(ResolverStyle.STRICT);
     private final NotificationDAO notificationDAO = new NotificationDAO();
     private final NotificationService notificationService = new NotificationService();
 
@@ -126,10 +131,42 @@ public class RecruiterCreateJobController extends HttpServlet {
             job.setCompanyId(company.getCompanyId());
 
             job.setUserCreated(user.getUserId());
+            String[] skillIds = request.getParameterValues("skills");
+            String titleParam = request.getParameter("job_title");
 
-            String title = request.getParameter("job_title")
-                    .trim()
-                    .replaceAll("\\s+", " ");
+            String title = titleParam == null
+                    ? ""
+                    : titleParam.trim().replaceAll("\\s+", " ");
+
+            if (title.isEmpty()) {
+                loadFormData(request);
+                request.setAttribute("selectedSkills", skillIds);
+                request.setAttribute("job", job);
+                request.setAttribute(
+                        "error",
+                        "Vui lòng nhập tiêu đề công việc"
+                );
+
+                request.getRequestDispatcher(
+                        "/view/recruiter/createjob.jsp"
+                ).forward(request, response);
+
+                return;
+            }
+            if (title.length() > 255) {
+                loadFormData(request);
+                request.setAttribute("selectedSkills", skillIds);
+                request.setAttribute(
+                        "error",
+                        "Tiêu đề công việc không được vượt quá 255 ký tự"
+                );
+
+                request.getRequestDispatcher(
+                        "/view/recruiter/create-job.jsp"
+                ).forward(request, response);
+
+                return;
+            }
 
             job.setTitle(title);
 
@@ -153,11 +190,10 @@ public class RecruiterCreateJobController extends HttpServlet {
             job.setRequirements(request.getParameter("requirements"));
 
             job.setBenefits(request.getParameter("benefits"));
-            String[] skillIds = request.getParameterValues("skills");
-            
+
             applyRequestedImportance(request, job);
             String expiredDateStr = request.getParameter("expired_at");
-            
+
             int quantity;
             try {
                 quantity = Integer.parseInt(quantityStr);
@@ -183,49 +219,85 @@ public class RecruiterCreateJobController extends HttpServlet {
             }
 
             LocalDate expiredDate;
-            try {
-                expiredDate = LocalDate.parse(expiredDateStr);
-            } catch (Exception e) {
 
+            if (expiredDateStr == null || expiredDateStr.isBlank()) {
                 loadFormData(request);
 
+                request.setAttribute("selectedSkills", skillIds);
                 request.setAttribute("job", job);
+                request.setAttribute(
+                        "error",
+                        "Vui lòng chọn hạn nộp hồ sơ"
+                );
+
+                request.getRequestDispatcher(
+                        "/view/recruiter/createjob.jsp"
+                ).forward(request, response);
+
+                return;
+            }
+
+// Năm bắt buộc đúng 4 chữ số, định dạng yyyy-MM-dd
+            if (!expiredDateStr.matches("\\d{4}-\\d{2}-\\d{2}")) {
+                loadFormData(request);
 
                 request.setAttribute("selectedSkills", skillIds);
-
+                request.setAttribute("job", job);
                 request.setAttribute("invalidDate", expiredDateStr);
+                request.setAttribute(
+                        "error",
+                        "Ngày không hợp lệ hoặc năm phải có đúng 4 chữ số"
+                );
 
-                request.setAttribute("error", "Năm không hợp lệ");
+                request.getRequestDispatcher(
+                        "/view/recruiter/createjob.jsp"
+                ).forward(request, response);
 
-                request.getRequestDispatcher("/view/recruiter/createjob.jsp").forward(request, response);
+                return;
+            }
+
+            try {
+                expiredDate = LocalDate.parse(
+                        expiredDateStr,
+                        STRICT_DATE_FORMATTER
+                );
+            } catch (DateTimeParseException e) {
+                loadFormData(request);
+
+                request.setAttribute("selectedSkills", skillIds);
+                request.setAttribute("job", job);
+                request.setAttribute("invalidDate", expiredDateStr);
+                request.setAttribute(
+                        "error",
+                        "Hạn nộp hồ sơ không phải là ngày hợp lệ"
+                );
+
+                request.getRequestDispatcher(
+                        "/view/recruiter/createjob.jsp"
+                ).forward(request, response);
+
+                return;
+            }
+
+            if (expiredDate.isBefore(LocalDate.now())) {
+                loadFormData(request);
+
+                request.setAttribute("selectedSkills", skillIds);
+                request.setAttribute("job", job);
+                request.setAttribute("invalidDate", expiredDateStr);
+                request.setAttribute(
+                        "error",
+                        "Hạn nộp hồ sơ phải lớn hơn hoặc bằng ngày hiện tại"
+                );
+
+                request.getRequestDispatcher(
+                        "/view/recruiter/createjob.jsp"
+                ).forward(request, response);
+
                 return;
             }
 
             job.setExpiredAt(expiredDate.atStartOfDay());
-            if (expiredDate.getYear() > 2040) {
-                loadFormData(request);
-                request.setAttribute("job", job);
-                request.setAttribute("invalidDate", expiredDateStr);
-                request.setAttribute("selectedSkills", skillIds);
-                request.setAttribute("error", "Năm không được vượt quá 2040");
- 
-                request.getRequestDispatcher("/view/recruiter/createjob.jsp").forward(request, response);
-
-                return;
-            }
-            if (expiredDate.isBefore(LocalDate.now())) {
-
-                loadFormData(request);
-
-                request.setAttribute("job", job);
-                request.setAttribute("selectedSkills", skillIds);
-                request.setAttribute("invalidDate", expiredDateStr);
-                request.setAttribute("error", "Hạn nộp hồ sơ phải lớn hơn hoặc bằng ngày hiện tại");
-
-                request.getRequestDispatcher("/view/recruiter/createjob.jsp").forward(request, response);
-
-                return;
-            }
             if (skillIds == null || skillIds.length == 0) {
                 loadFormData(request);
 
@@ -242,26 +314,8 @@ public class RecruiterCreateJobController extends HttpServlet {
             }
             JobDAO dao = new JobDAO();
 
-            if (dao.isDuplicateJobTitle(company.getCompanyId(), job.getTitle())) {
-
-                loadFormData(request);
-
-                request.setAttribute("job", job);
-
-                request.setAttribute("selectedSkills", skillIds);
-
-                request.setAttribute(
-                        "error",
-                        "Bạn đã có một tin tuyển dụng với tiêu đề này."
-                );
-
-                request.getRequestDispatcher("/view/recruiter/createjob.jsp")
-                        .forward(request, response);
-
-                return;
-            }
             job.setStatus(JobStatus.PENDING);
-            
+
             SkillDAO skillDAO = new SkillDAO();
             List<Skill> selectedSkills = skillDAO.getSkillsByIds(skillIds);
             JobMatchingCriteria.normalizeImportance(job, selectedSkills);
