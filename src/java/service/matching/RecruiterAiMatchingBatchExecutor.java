@@ -70,6 +70,7 @@ public final class RecruiterAiMatchingBatchExecutor {
         ATTACHED_MATCHED,
         STATUS_CHANGED,
         SKIPPED_UNSUPPORTED,
+        ALREADY_MATCHED,
         FAILED
     }
 
@@ -114,6 +115,7 @@ public final class RecruiterAiMatchingBatchExecutor {
         private int skippedNonPendingCount;
         private int skippedStatusChangedCount;
         private int skippedUnsupportedCount;
+        private int alreadyMatchedCount;
 
         private BatchSummary() {
         }
@@ -143,6 +145,9 @@ public final class RecruiterAiMatchingBatchExecutor {
                     break;
                 case SKIPPED_UNSUPPORTED:
                     skippedUnsupportedCount++;
+                    break;
+                case ALREADY_MATCHED:
+                    alreadyMatchedCount++;
                     break;
                 case FAILED:
                 default:
@@ -187,9 +192,13 @@ public final class RecruiterAiMatchingBatchExecutor {
             return skippedUnsupportedCount;
         }
 
+        public int getAlreadyMatchedCount() {
+            return alreadyMatchedCount;
+        }
+
         public int getSkippedCount() {
             return skippedNonPendingCount + skippedStatusChangedCount
-                    + skippedUnsupportedCount;
+                    + skippedUnsupportedCount + alreadyMatchedCount;
         }
     }
 }
