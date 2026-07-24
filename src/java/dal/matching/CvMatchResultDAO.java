@@ -21,6 +21,7 @@ import model.RelatedSkillMatch;
 
 public class CvMatchResultDAO extends DAO {
 
+    public static final String COMPLETED_STATUS = "SUCCESS";
     private static final Gson GSON = new Gson();
     private static final Type RELATED_SKILL_LIST_TYPE
             = new TypeToken<List<RelatedSkillMatch>>() { }.getType();
@@ -84,6 +85,62 @@ public class CvMatchResultDAO extends DAO {
     public CvMatchResult getByCvApplyIdAndJobId(String cvApplyId,
             String jobId) {
         return getByCvApplyIdAndJobId(connection, cvApplyId, jobId);
+    }
+
+    public boolean hasCompletedResult(String cvApplyId, String jobId) {
+        String sql = """
+                SELECT CASE WHEN EXISTS (
+                    SELECT 1
+                    FROM tb_cv_match_results
+                    WHERE cv_apply_id = ?
+                      AND job_id = ?
+                      AND UPPER(LTRIM(RTRIM(status))) = ?
+                ) THEN 1 ELSE 0 END
+                """;
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, cvApplyId);
+            ps.setString(2, jobId);
+            ps.setString(3, COMPLETED_STATUS);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() && rs.getBoolean(1);
+            }
+        } catch (SQLException e) {
+            status = e.getMessage();
+            throw new IllegalArgumentException(
+                    "Không thể kiểm tra kết quả AI CV Matching.", e);
+        }
+    }
+
+    public static boolean isCompletedStatus(String resultStatus) {
+        return resultStatus != null
+                && COMPLETED_STATUS.equalsIgnoreCase(resultStatus.trim());
+    }
+
+    private boolean hasCompletedResultForUpdate(Connection targetConnection,
+            String cvApplyId, String jobId) {
+        String sql = """
+                SELECT status
+                FROM tb_cv_match_results WITH (UPDLOCK, HOLDLOCK)
+                WHERE cv_apply_id = ?
+                  AND job_id = ?
+                """;
+        try (PreparedStatement ps = targetConnection.prepareStatement(sql)) {
+            ps.setString(1, cvApplyId);
+            ps.setString(2, jobId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    String resultStatus = rs.getString("status");
+                    if (isCompletedStatus(resultStatus)) {
+                        return true;
+                    }
+                }
+                return false;
+            }
+        } catch (SQLException e) {
+            status = e.getMessage();
+            throw new IllegalArgumentException(
+                    "Không thể khóa kết quả AI CV Matching để lưu.", e);
+        }
     }
 
     private CvMatchResult getByCvApplyIdAndJobId(Connection targetConnection,
@@ -257,6 +314,11 @@ public class CvMatchResultDAO extends DAO {
         RuntimeException failure = null;
         try {
             connection.setAutoCommit(false);
+            if (hasCompletedResultForUpdate(connection,
+                    result.getCvApplyId(), result.getJobId())) {
+                connection.rollback();
+                return false;
+            }
             if (!saveOrUpdate(connection, result)) {
                 throw new IllegalStateException(
                         "Không thể lưu kết quả AI CV Matching.");

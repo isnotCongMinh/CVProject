@@ -43,6 +43,7 @@
                                 Đã phân tích <c:out value="${param.matched}" /> hồ sơ đang chờ duyệt
                                 (<c:out value="${param.systemMatched}" /> CV hệ thống,
                                 <c:out value="${param.attachedMatched}" /> CV đính kèm).
+                                Các CV đã có kết quả được giữ nguyên.
                                 <c:if test="${param.skippedNonPending > 0}">
                                     Đã bỏ qua <c:out value="${param.skippedNonPending}" /> hồ sơ đã được xử lý hoặc không có trạng thái hợp lệ.
                                 </c:if>
@@ -60,6 +61,7 @@
                                 Đã phân tích <c:out value="${param.matched}" /> hồ sơ đang chờ duyệt
                                 (<c:out value="${param.systemMatched}" /> CV hệ thống,
                                 <c:out value="${param.attachedMatched}" /> CV đính kèm).
+                                Các CV đã có kết quả được giữ nguyên.
                                 <c:if test="${param.failed > 0}">
                                     Không thể hoàn tất AI Matching cho
                                     <c:out value="${param.failed}" /> CV tại thời điểm này. Vui lòng thử lại sau.
@@ -84,6 +86,14 @@
                                 <c:if test="${param.skippedNonPending > 0}">
                                     Đã bỏ qua <c:out value="${param.skippedNonPending}" /> hồ sơ đã được xử lý hoặc không có trạng thái hợp lệ.
                                 </c:if>
+                            </span>
+                        </div>
+                    </c:if>
+                    <c:if test="${param.matchingStatus == 'already-matched'}">
+                        <div class="alert alert-info job-applications-alert" role="alert">
+                            <i class="bi bi-check-circle-fill job-applications-alert-icon"></i>
+                            <span>
+                                <strong>Tất cả CV đang chờ duyệt đã được chấm điểm AI Matching.</strong>
                             </span>
                         </div>
                     </c:if>
