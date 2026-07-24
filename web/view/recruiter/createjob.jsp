@@ -632,7 +632,7 @@
                                                                name="education" id="edu2"
                                                                value="GRADUATED"
                                                                ${param.education == 'GRADUATED' ? 'checked' : ''}>
-                                                        <label class="form-check-label" for="edu2">Tốt nghiệp</label>
+                                                        <label class="form-check-label" for="edu2">Tốt nghiệp THPT</label>
                                                     </div>
                                                     <div class="form-check">
                                                         <input class="form-check-input" type="radio"

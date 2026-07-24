@@ -10,6 +10,8 @@ public class CvExtractedData {
     private List<WorkExperienceData> workExperiences;
     private String educationLevel;
     private String educationMajor;
+    /** Structured Education-section entries; legacy fields remain readable. */
+    private List<EducationEvidence> educations;
     private List<ProjectExperienceData> projects;
     private List<LanguageData> languages;
     private List<String> softSkills;
@@ -59,6 +61,14 @@ public class CvExtractedData {
 
     public void setEducationMajor(String educationMajor) {
         this.educationMajor = educationMajor;
+    }
+
+    public List<EducationEvidence> getEducations() {
+        return educations;
+    }
+
+    public void setEducations(List<EducationEvidence> educations) {
+        this.educations = educations;
     }
 
     public List<ProjectExperienceData> getProjects() {

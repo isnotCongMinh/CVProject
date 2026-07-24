@@ -440,7 +440,7 @@
                                                     </div>
                                                     <div class="form-check">
                                                         <input class="form-check-input" type="radio" name="education" id="edu2" value="GRADUATED" ${job.education.name() eq 'GRADUATED' ? 'checked' : ''}>
-                                                        <label class="form-check-label" for="edu2">Tốt nghiệp</label>
+                                                        <label class="form-check-label" for="edu2">Tốt nghiệp THPT</label>
                                                     </div>
                                                     <div class="form-check">
                                                         <input class="form-check-input" type="radio" name="education" id="edu3" value="COLLEGE" ${job.education.name() eq 'COLLEGE' ? 'checked' : ''}>

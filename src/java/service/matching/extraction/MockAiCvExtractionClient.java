@@ -8,6 +8,7 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import model.CvExtractedData;
+import model.EducationEvidence;
 import model.LanguageData;
 import model.ProjectExperienceData;
 
@@ -18,6 +19,11 @@ public class MockAiCvExtractionClient implements AiCvExtractionClient {
             + "\\s*:?[ \\t]*(.*?)"
             + "(?=\\R\\s*(?:projects?|project\\s+experience|work\\s+experience|"
             + "professional\\s+experience|experience|education|languages?|"
+            + "soft\\s+skills?|certificates?)\\s*:?[ \\t]*(?:\\R|$)|\\z)");
+    private static final Pattern EDUCATION_SECTION = Pattern.compile(
+            "(?is)(?:^|\\R)\\s*education\\s*:?[ \\t]*(.*?)"
+            + "(?=\\R\\s*(?:projects?|project\\s+experience|work\\s+experience|"
+            + "professional\\s+experience|experience|languages?|skills?|"
             + "soft\\s+skills?|certificates?)\\s*:?[ \\t]*(?:\\R|$)|\\z)");
 
     /**
@@ -44,7 +50,7 @@ public class MockAiCvExtractionClient implements AiCvExtractionClient {
         data.setLanguages(languages);
         data.setProjects(projects);
         data.setYearsOfExperience(extractYearsOfExperience(normalizedText));
-        applyEducation(normalizedText, data);
+        applyEducation(rawCvText, data);
         data.setSoftSkills(extractSoftSkills(normalizedText));
         data.setCertificates(extractCertificates(normalizedText));
         data.setSummary(buildSummary(data));
@@ -56,6 +62,7 @@ public class MockAiCvExtractionClient implements AiCvExtractionClient {
         data.setGeneralSkills(new ArrayList<>());
         data.setYearsOfExperience(0.0);
         data.setWorkExperiences(new ArrayList<>());
+        data.setEducations(new ArrayList<>());
         data.setProjects(new ArrayList<>());
         data.setLanguages(new ArrayList<>());
         data.setSoftSkills(new ArrayList<>());
@@ -119,12 +126,34 @@ public class MockAiCvExtractionClient implements AiCvExtractionClient {
         return languages;
     }
 
-    private void applyEducation(String text, CvExtractedData data) {
-        if (containsPhrase(text, "fpt university")
-                || containsPhrase(text, "bachelor of software engineering")) {
+    private void applyEducation(String rawText, CvExtractedData data) {
+        Matcher section = EDUCATION_SECTION.matcher(
+                rawText == null ? "" : rawText);
+        if (!section.find()) {
+            return;
+        }
+        String rawEvidence = section.group(1).trim();
+        String text = normalizeText(rawEvidence);
+        if (rawEvidence.isBlank()) {
+            return;
+        }
+        EducationEvidence education = new EducationEvidence();
+        education.setRawEvidence(rawEvidence);
+        if (containsPhrase(text, "fpt university")) {
+            education.setInstitution("FPT University");
+        }
+        if (containsPhrase(text, "bachelor of software engineering")) {
+            education.setDegreeName("Bachelor of Software Engineering");
+            education.setFieldOfStudy("Software Engineering");
             data.setEducationLevel("Bachelor");
             data.setEducationMajor("Software Engineering");
         }
+        if (containsPhrase(text, "graduated")) {
+            education.setStatusText("graduated");
+        } else if (containsPhrase(text, "present")) {
+            education.setStatusText("present");
+        }
+        data.getEducations().add(education);
     }
 
     private Double extractYearsOfExperience(String text) {
@@ -241,7 +270,7 @@ public class MockAiCvExtractionClient implements AiCvExtractionClient {
         if (!data.getProjects().isEmpty()) {
             details.add("academic projects");
         }
-        if (data.getEducationMajor() != null) {
+        if (!data.getEducations().isEmpty()) {
             details.add("Software Engineering education");
         }
         String languageSummary = buildLanguageSummary(data.getLanguages());
