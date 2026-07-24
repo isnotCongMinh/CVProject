@@ -91,6 +91,11 @@
                 font-weight: 700;
             }
 
+            .submitted-cv-card p.submitted-cv-indented-text {
+                text-align: left !important;
+                text-indent: 2em !important;
+            }
+
             .submitted-cv-timeline-item {
                 position: relative;
                 padding-left: 22px;
@@ -244,9 +249,7 @@
                                     </h6>
                                     <c:choose>
                                         <c:when test="${hasHobby}">
-                                            <p class="mb-0 text-secondary small user-content">
-                                                <c:out value="${cvApply.hobby}"/>
-                                            </p>
+                                            <p class="mb-0 text-secondary small user-content submitted-cv-indented-text"><c:out value="${cvApply.hobby}"/></p>
                                         </c:when>
                                         <c:otherwise>
                                             <p class="mb-0 text-secondary small">Chưa có sở thích.</p>
@@ -263,9 +266,7 @@
                                 </div>
                                 <c:choose>
                                     <c:when test="${hasCareerObjective}">
-                                        <p class="mb-0 lh-lg user-content">
-                                            <c:out value="${cvApply.careerObjective}"/>
-                                        </p>
+                                        <p class="mb-0 lh-lg user-content submitted-cv-indented-text"><c:out value="${cvApply.careerObjective}"/></p>
                                     </c:when>
                                     <c:otherwise>
                                         <p class="mb-0 lh-lg text-secondary">Chưa có mục tiêu nghề nghiệp.</p>
