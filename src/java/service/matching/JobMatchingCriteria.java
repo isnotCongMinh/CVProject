@@ -17,6 +17,19 @@ public final class JobMatchingCriteria {
     private JobMatchingCriteria() {
     }
 
+    public static JobEducation parseEducationRequirement(String value) {
+        if (value == null || value.isBlank()) {
+            throw new IllegalArgumentException(
+                    "Yeu cau hoc van khong hop le.");
+        }
+        try {
+            return JobEducation.valueOf(value.trim().toUpperCase());
+        } catch (IllegalArgumentException exception) {
+            throw new IllegalArgumentException(
+                    "Yeu cau hoc van khong hop le.", exception);
+        }
+    }
+
     public static Map<MatchingCriterion, Boolean> resolveActive(
             Job job, List<Skill> jobSkills) {
         EnumMap<MatchingCriterion, Boolean> active

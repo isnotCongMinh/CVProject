@@ -73,8 +73,8 @@
                                     Recruiter
                                 </option>
 
-                                <option value="System_Admin"
-                                        ${param.role == 'system_admin' ? 'selected' : ''}>
+                                <option value="SYSTEM_ADMIN"
+                                        ${param.role == 'SYSTEM_ADMIN' ? 'selected' : ''}>
                                     Admin
                                 </option>
 

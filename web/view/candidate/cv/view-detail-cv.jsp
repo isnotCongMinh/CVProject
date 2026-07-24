@@ -301,6 +301,14 @@
                                     </c:forEach>
                                 </div>
                             </div>
+
+                            <div class="d-flex justify-content-end mt-3">
+                                <a href="cv?id=${cv.cvId}&type=delete"
+                                   class="btn btn-outline-danger btn-lg px-4 rounded-3"
+                                   onclick="return confirm('Bạn có chắc muốn xoá CV này?')">
+                                    Xóa CV
+                                </a>
+                            </div>
                         </div>
                     </div>
                 </c:otherwise>

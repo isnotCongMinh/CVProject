@@ -21,7 +21,7 @@ public class PostDAO extends DAO {
             LEFT JOIN tb_users u ON p.user_created = u.user_id
             WHERE p.status = 'approve'
             AND (? IS NULL OR p.title LIKE ? OR p.content LIKE ?)
-            ORDER BY p.created_at
+            ORDER BY p.updated_at
             """ + order + " OFFSET ? ROWS FETCH NEXT ? ROWS ONLY";
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
             String kw = toKw(keyword);
@@ -61,7 +61,7 @@ public class PostDAO extends DAO {
             LEFT JOIN tb_users u ON p.user_created = u.user_id
             WHERE p.user_created = ?
             AND (? IS NULL OR p.title LIKE ? OR p.content LIKE ?)
-            ORDER BY p.created_at
+            ORDER BY p.updated_at
             """ + order;
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
             String kw = toKw(keyword);
@@ -83,7 +83,7 @@ public class PostDAO extends DAO {
             LEFT JOIN tb_users u ON p.user_created = u.user_id
             WHERE p.user_created = ?
             AND (? IS NULL OR p.title LIKE ? OR p.content LIKE ?)
-            ORDER BY p.created_at
+            ORDER BY p.updated_at
             """ + order + " OFFSET ? ROWS FETCH NEXT ? ROWS ONLY";
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
             String kw = toKw(keyword);
@@ -135,7 +135,7 @@ public class PostDAO extends DAO {
             + (hasStatus  ? " AND p.status = ?"                         : "")
             + (hasKeyword ? " AND (p.title LIKE ? OR p.content LIKE ?)" : "")
             + (hasUser    ? " AND p.user_created = ?"                    : "")
-            + " ORDER BY p.created_at " + order;
+            + " ORDER BY p.updated_at " + order;
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
             int idx = 1;
             if (hasStatus)  ps.setString(idx++, statusFilter);
@@ -149,6 +149,87 @@ public class PostDAO extends DAO {
             }
         } catch (SQLException e) { e.printStackTrace(); }
         return list;
+    }
+
+    // ── ADMIN PAGINATION ─────────────────────────────────────────────────────
+    public List<Post> getAllPostsWithFilterAndPage(String statusFilter, String keyword,
+            String sort, String userId, int pageNo, int pageSize) {
+        List<Post> list = new ArrayList<>();
+        String order = "oldest".equals(sort) ? "ASC" : "DESC";
+        boolean hasStatus = statusFilter != null && !statusFilter.isBlank();
+        boolean hasKeyword = keyword != null && !keyword.isBlank();
+        boolean hasUser = userId != null && !userId.isBlank();
+        String sql = """
+            SELECT p.*, u.user_id, u.full_name, u.avatar_url
+            FROM tb_posts p
+            LEFT JOIN tb_users u ON p.user_created = u.user_id
+            WHERE 1=1
+            """
+            + (hasStatus ? " AND p.status = ?" : "")
+            + (hasKeyword ? " AND (p.title LIKE ? OR p.content LIKE ?)" : "")
+            + (hasUser ? " AND p.user_created = ?" : "")
+            + " ORDER BY p.updated_at " + order + ", p.post_id " + order
+            + " OFFSET ? ROWS FETCH NEXT ? ROWS ONLY";
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            int idx = 1;
+            if (hasStatus) {
+                ps.setString(idx++, statusFilter);
+            }
+            if (hasKeyword) {
+                String kw = "%" + keyword.trim() + "%";
+                ps.setString(idx++, kw);
+                ps.setString(idx++, kw);
+            }
+            if (hasUser) {
+                ps.setString(idx++, userId);
+            }
+            ps.setInt(idx++, Math.max(0, (pageNo - 1) * pageSize));
+            ps.setInt(idx, pageSize);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    list.add(mapRow(rs));
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return list;
+    }
+
+    public int countAllPostsWithFilter(String statusFilter, String keyword, String userId) {
+        boolean hasStatus = statusFilter != null && !statusFilter.isBlank();
+        boolean hasKeyword = keyword != null && !keyword.isBlank();
+        boolean hasUser = userId != null && !userId.isBlank();
+        String sql = """
+            SELECT COUNT(*)
+            FROM tb_posts p
+            WHERE 1=1
+            """
+            + (hasStatus ? " AND p.status = ?" : "")
+            + (hasKeyword ? " AND (p.title LIKE ? OR p.content LIKE ?)" : "")
+            + (hasUser ? " AND p.user_created = ?" : "");
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            int idx = 1;
+            if (hasStatus) {
+                ps.setString(idx++, statusFilter);
+            }
+            if (hasKeyword) {
+                String kw = "%" + keyword.trim() + "%";
+                ps.setString(idx++, kw);
+                ps.setString(idx++, kw);
+            }
+            if (hasUser) {
+                ps.setString(idx, userId);
+            }
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getInt(1);
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return 0;
     }
 
     // ── CRUD ─────────────────────────────────────────────────────────────────
@@ -224,7 +305,8 @@ public class PostDAO extends DAO {
 
     public boolean approvePost(String postId) {
         String sql = """
-            UPDATE tb_posts SET status = 'approve', approve_at = GETDATE()
+            UPDATE tb_posts SET status = 'approve', approve_at = GETDATE(),
+            updated_at = GETDATE()
             WHERE post_id = ? AND status = 'pending'
             """;
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
@@ -235,7 +317,7 @@ public class PostDAO extends DAO {
 
     public boolean rejectPost(String postId) {
         String sql = """
-            UPDATE tb_posts SET status = 'reject'
+            UPDATE tb_posts SET status = 'reject', updated_at = GETDATE()
             WHERE post_id = ? AND status = 'pending'
             """;
         try (PreparedStatement ps = connection.prepareStatement(sql)) {

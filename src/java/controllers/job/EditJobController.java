@@ -9,7 +9,6 @@ import dal.NotificationDAO;
 import dal.job.JobDAO;
 import dal.skill.SkillDAO;
 import enums.CompanyStatus;
-import enums.JobEducation;
 import enums.JobExperience;
 import enums.JobLevel;
 import enums.JobSalary;
@@ -209,7 +208,8 @@ public class EditJobController extends HttpServlet {
 
             job.setExperience(JobExperience.valueOf(request.getParameter("experience")));
 
-            job.setEducation(JobEducation.valueOf(request.getParameter("education")));
+            job.setEducation(JobMatchingCriteria.parseEducationRequirement(
+                    request.getParameter("education")));
 
             job.setLevel(JobLevel.valueOf(request.getParameter("level")));
 

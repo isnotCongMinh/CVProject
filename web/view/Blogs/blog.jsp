@@ -137,8 +137,8 @@
 
                                                 <div class="author-time">
                                                     <i class="bi bi-clock me-1"></i>
-                                                    <c:if test="${post.createdAt != null}">
-                                                        ${fn:substring(post.createdAt.toString(), 0, 10)}
+                                                    <c:if test="${post.updatedAt != null}">
+                                                        ${fn:substring(post.updatedAt.toString(), 0, 10)}
                                                     </c:if>
                                                 </div>
                                             </div>

@@ -37,6 +37,6 @@ public enum MatchingCriterion {
      * Criteria using the raw ratio directly never consume this value.
      */
     public double getNonImportantAdjustedFloor() {
-        return this == EXPERIENCE ? 0.25 : 0.50;
+        return this == EXPERIENCE || this == EDUCATION ? 0.25 : 0.50;
     }
 }

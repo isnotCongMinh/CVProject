@@ -315,7 +315,7 @@
                                         <div class="col-auto">
                                             <c:choose>
                                                 <c:when test="${not empty company.logoUrl}">
-                                                    <img src="${company.logoUrl}"
+                                                    <img src="${pageContext.request.contextPath}/${company.logoUrl}"
                                                          alt="${company.companyName}"
                                                          class="company-logo"
                                                          style="width: 80px; height: 80px; border-radius: 16px;"

@@ -30,6 +30,7 @@ import model.CvExtractedData;
 import model.CvMatchResult;
 import model.CriterionScore;
 import model.CriterionWeight;
+import model.EducationEvidence;
 import model.Job;
 import model.LanguageData;
 import model.ProjectExperienceData;
@@ -42,6 +43,8 @@ import model.cvapply.CvApply;
 import model.cvapply.EducationApply;
 import model.cvapply.ProjectApply;
 import model.cvapply.WorkExperienceApply;
+import service.matching.education.EducationAssessment;
+import service.matching.education.EducationScoringService;
 import service.matching.semantic.GeminiSkillRelationClient;
 import service.matching.semantic.SemanticSkillRelationClient;
 import service.matching.semantic.SkillProjectEvidence;
@@ -58,7 +61,6 @@ public class CvMatchingService {
     // Effective component weights always come from DynamicScoringWeightResolver.
     private static final double TECHNICAL_RAW_SCORE_SCALE = 45.0;
     private static final double EXPERIENCE_RAW_SCORE_SCALE = 15.0;
-    private static final double EDUCATION_RAW_SCORE_SCALE = 10.0;
     private static final double LANGUAGE_RAW_SCORE_SCALE = 15.0;
 
     private static final Pattern DIACRITICS = Pattern.compile("\\p{M}+");
@@ -191,7 +193,8 @@ public class CvMatchingService {
                 scoringInput.experiences,
                 scoringInput.projects,
                 scoringInput.educations,
-                new ArrayList<>(), semanticSkillRelationClient);
+                new ArrayList<>(), semanticSkillRelationClient,
+                scoringInput.educationEvidence);
         result.setAiSummary(prefixExtractionSource(
                 result.getAiSummary(), extractedData));
         result.setErrorMessage(buildExtractionErrorMessage(extractedData));
@@ -292,6 +295,38 @@ public class CvMatchingService {
         return converted;
     }
 
+    private static List<EducationEvidence> convertEducationEvidence(
+            List<EducationApply> educations) {
+        List<EducationEvidence> evidence = new ArrayList<>();
+        for (EducationApply education : safeList(educations)) {
+            if (education == null) {
+                continue;
+            }
+            EducationEvidence item = new EducationEvidence();
+            item.setRawEvidence(joinText(education.getMajor(),
+                    education.getSchoolName(), education.getDescription()));
+            item.setInstitution(education.getSchoolName());
+            item.setFieldOfStudy(education.getMajor());
+            item.setStartDate(education.getDateStart() == null ? null
+                    : education.getDateStart().toLocalDate());
+            item.setEndDate(education.getDateEnd() == null ? null
+                    : education.getDateEnd().toLocalDate());
+            evidence.add(item);
+        }
+        return evidence;
+    }
+
+    private static List<EducationEvidence> copyEducationEvidence(
+            List<EducationEvidence> evidence) {
+        List<EducationEvidence> copied = new ArrayList<>();
+        for (EducationEvidence item : safeList(evidence)) {
+            if (item != null) {
+                copied.add(new EducationEvidence(item));
+            }
+        }
+        return copied;
+    }
+
     private static List<CertificateApply> convertSystemCertificates(
             List<model.cv.Certificate> certificates) {
         List<CertificateApply> converted = new ArrayList<>();
@@ -339,11 +374,28 @@ public class CvMatchingService {
             List<EducationApply> educations,
             List<CertificateApply> certificates,
             SemanticSkillRelationClient semanticSkillRelationClient) {
+        return calculateRuleBased(job, cvApply, jobSkills, cvSkills,
+                experiences, projects, educations, certificates,
+                semanticSkillRelationClient, null);
+    }
+
+    private static CvMatchResult calculateRuleBased(Job job, CvApply cvApply,
+            List<Skill> jobSkills, List<Skill> cvSkills,
+            List<WorkExperienceApply> experiences,
+            List<ProjectApply> projects,
+            List<EducationApply> educations,
+            List<CertificateApply> certificates,
+            SemanticSkillRelationClient semanticSkillRelationClient,
+            List<EducationEvidence> extractedEducationEvidence) {
         List<Skill> safeJobSkills = safeList(jobSkills);
         List<Skill> safeCvSkills = safeList(cvSkills);
         List<WorkExperienceApply> safeExperiences = safeList(experiences);
         List<ProjectApply> safeProjects = safeList(projects);
         List<EducationApply> safeEducations = safeList(educations);
+        List<EducationEvidence> educationEvidence
+                = extractedEducationEvidence == null
+                        ? convertEducationEvidence(safeEducations)
+                        : copyEducationEvidence(extractedEducationEvidence);
         SkillCategoryGroups requiredSkillGroups
                 = splitSkillsByCategoryType(safeJobSkills);
         SkillCategoryGroups candidateSkillGroups
@@ -418,7 +470,10 @@ public class CvMatchingService {
                 safeExperiences);
         double experienceBaseScore = yearScore * experienceRelevance;
 
-        double educationBaseScore = calculateEducationScore(safeEducations);
+        EducationAssessment educationAssessment
+                = new EducationScoringService().evaluate(
+                        job == null ? null : job.getEducation(),
+                        educationEvidence);
 
         EnumMap<MatchingCriterion, CriterionScore> criterionScores
                 = new EnumMap<>(MatchingCriterion.class);
@@ -443,7 +498,7 @@ public class CvMatchingService {
                 buildCriterionScore(MatchingCriterion.EDUCATION,
                         ratioForActive(activeCriteria,
                                 MatchingCriterion.EDUCATION,
-                                educationBaseScore, EDUCATION_RAW_SCORE_SCALE),
+                                educationAssessment.getRawRatio(), 1.0),
                         criterionWeights.get(MatchingCriterion.EDUCATION)));
         criterionScores.put(MatchingCriterion.LANGUAGE,
                 buildCriterionScore(MatchingCriterion.LANGUAGE,
@@ -512,14 +567,17 @@ public class CvMatchingService {
                 candidateSkillGroups.technicalSkills,
                 skillMatch, language.skillMatch,
                 experienceRelevance, safeExperiences, projectSkillMatch,
-                safeEducations, educationBaseScore,
+                educationAssessment,
+                criterionScores.get(MatchingCriterion.EDUCATION),
                 activeCriteria));
         String generatedWeaknesses = buildWeaknesses(job,
                 requiredSkillGroups.technicalSkills,
                  requiredSkillGroups.languageSkills,
                  skillMatch, requiredYears, cvYears, experienceRelevance,
                  safeExperiences, projectSkillMatch,
-                 safeEducations, educationBaseScore, language, jobText,
+                 educationAssessment,
+                 criterionScores.get(MatchingCriterion.EDUCATION),
+                 language, jobText,
                  activeCriteria);
         result.setWeaknesses(WeaknessConsistencyPolicy.enforce(
                 result, generatedWeaknesses));
@@ -527,7 +585,7 @@ public class CvMatchingService {
                 requiredSkillGroups.technicalSkills,
                  candidateSkillGroups.technicalSkills,
                  skillMatch, language.skillMatch, safeExperiences,
-                 safeEducations, experienceRelevance, projectSkillMatch,
+                 educationAssessment, experienceRelevance, projectSkillMatch,
                  language, activeCriteria));
         result.setRecommendation(buildRecommendation(totalScore, language));
         result.setStatus("SUCCESS");
@@ -588,9 +646,9 @@ public class CvMatchingService {
                 cvApplyId, safeData.getYearsOfExperience(),
                 safeData.getWorkExperiences(), safeData.getGeneralSkills(),
                 safeData.getSummary()));
+        input.educationEvidence.addAll(convertExtractedEducation(safeData));
         input.educations.addAll(convertEducation(
-                cvApplyId, safeData.getEducationLevel(),
-                safeData.getEducationMajor()));
+                cvApplyId, input.educationEvidence));
         input.projects.addAll(convertProjects(
                 cvApplyId, safeData.getProjects()));
         return input;
@@ -780,21 +838,49 @@ public class CvMatchingService {
         experience.setDateStart(end.minusDays(days));
     }
 
-    private static List<EducationApply> convertEducation(String cvApplyId,
-            String educationLevel, String educationMajor) {
-        List<EducationApply> educations = new ArrayList<>();
-        String level = trimToNull(educationLevel);
-        String major = trimToNull(educationMajor);
-        if (level == null && major == null) {
-            return educations;
+    private static List<EducationEvidence> convertExtractedEducation(
+            CvExtractedData extractedData) {
+        List<EducationEvidence> evidence = copyEducationEvidence(
+                extractedData == null ? null : extractedData.getEducations());
+        if (!evidence.isEmpty()) {
+            return evidence;
         }
+        String level = trimToNull(extractedData == null
+                ? null : extractedData.getEducationLevel());
+        String major = trimToNull(extractedData == null
+                ? null : extractedData.getEducationMajor());
+        if (level == null && major == null) {
+            return evidence;
+        }
+        EducationEvidence legacy = new EducationEvidence();
+        legacy.setRawEvidence(joinText(level, major));
+        legacy.setDegreeName(level);
+        legacy.setFieldOfStudy(major);
+        evidence.add(legacy);
+        return evidence;
+    }
 
-        EducationApply education = new EducationApply();
-        education.setCvId(cvApplyId);
-        education.setMajor(major);
-        education.setSchoolName("");
-        education.setDescription(joinText(level, major));
-        educations.add(education);
+    private static List<EducationApply> convertEducation(String cvApplyId,
+            List<EducationEvidence> evidence) {
+        List<EducationApply> educations = new ArrayList<>();
+        for (EducationEvidence item : safeList(evidence)) {
+            if (item == null) {
+                continue;
+            }
+            EducationApply education = new EducationApply();
+            education.setCvId(cvApplyId);
+            education.setMajor(item.getFieldOfStudy());
+            education.setSchoolName(item.getInstitution());
+            education.setDescription(trimToNull(item.getRawEvidence()) == null
+                    ? item.combinedEvidenceText() : item.getRawEvidence());
+            if (item.getStartDate() != null) {
+                education.setDateStart(item.getStartDate().atStartOfDay());
+            }
+            if (item.getEndDate() != null) {
+                education.setDateEnd(item.getEndDate().atStartOfDay());
+            }
+            educations.add(education);
+        }
         return educations;
     }
 
@@ -1222,33 +1308,6 @@ public class CvMatchingService {
      * @param educations danh sách học vấn trong CV.
      * @return điểm học vấn theo mức độ liên quan ngành học.
      */
-    private static double calculateEducationScore(
-            List<EducationApply> educations) {
-        if (educations.isEmpty()) {
-            return 0.0;
-        }
-
-        String[] itKeywords = {
-            "software engineering",
-            "computer science",
-            "information technology",
-            "ky thuat phan mem",
-            "cong nghe thong tin",
-            "he thong thong tin"
-        };
-
-        for (EducationApply education : educations) {
-            String content = normalizeText(joinText(
-                    education.getMajor(),
-                    education.getSchoolName(),
-                    education.getDescription()));
-            if (containsAny(content, itKeywords)) {
-                return EDUCATION_RAW_SCORE_SCALE;
-            }
-        }
-        return EDUCATION_RAW_SCORE_SCALE / 2.0;
-    }
-
     /**
      * Đánh giá tiêu chí ngoại ngữ theo yêu cầu của JD và bằng chứng trong CV.
      * Hàm kiểm tra yêu cầu tiếng Nhật, tiếng Anh, chấm từng ngôn ngữ cần thiết
@@ -1376,8 +1435,8 @@ public class CvMatchingService {
             double experienceRelevance,
             List<WorkExperienceApply> experiences,
             ProjectSkillMatchingEngine.Evaluation projectSkillMatch,
-            List<EducationApply> educations,
-            double educationScore,
+            EducationAssessment educationAssessment,
+            CriterionScore educationScore,
             Map<MatchingCriterion, Boolean> activeCriteria) {
         List<String> strengths = new ArrayList<>();
 
@@ -1393,12 +1452,12 @@ public class CvMatchingService {
             strengths.add(projectStrength);
         }
 
-        EducationEvidence educationEvidence = firstEducationEvidence(
-                educations);
-        if (educationActive && educationEvidence != null
-                && educationScore == EDUCATION_RAW_SCORE_SCALE) {
-            strengths.add("Học vấn " + educationEvidence.describe()
-                    + " phù hợp với nền tảng Công nghệ thông tin/Kỹ thuật phần mềm.");
+        if (educationActive && educationScore != null
+                && educationScore.getRawMatchRatio() >= 0.60) {
+            strengths.add("H\u1ecdc v\u1ea5n - Education: "
+                    + educationAssessment.formatExplanation(
+                            educationScore.getAdjustedMatchRatio())
+                            .replace('\n', ';'));
         }
 
         if (experienceActive && !experiences.isEmpty()
@@ -1436,7 +1495,8 @@ public class CvMatchingService {
             double experienceRelevance,
             List<WorkExperienceApply> experiences,
             ProjectSkillMatchingEngine.Evaluation projectSkillMatch,
-            List<EducationApply> educations, double educationScore,
+            EducationAssessment educationAssessment,
+            CriterionScore educationScore,
             LanguageAssessment language, String jobText,
             Map<MatchingCriterion, Boolean> activeCriteria) {
         List<String> weaknesses = new ArrayList<>();
@@ -1477,12 +1537,17 @@ public class CvMatchingService {
             weaknesses.add(projectWeakness);
         }
 
-        if (educationActive && educations.isEmpty()) {
-            weaknesses.add("CV chưa có dữ liệu học vấn để chứng minh nền tảng chuyên môn.");
-        } else if (educationActive
-                && educationScore < EDUCATION_RAW_SCORE_SCALE) {
-            weaknesses.add("Thông tin học vấn chưa thể hiện rõ chuyên ngành liên quan "
-                    + "Công nghệ thông tin/Kỹ thuật phần mềm.");
+        if (educationActive && educationScore != null
+                && (educationScore.getRawMatchRatio() < 0.60
+                || educationScore.getAdjustedMatchRatio() < 0.60)) {
+            String severity = educationScore.isImportant()
+                    ? " \u0110\u00e2y l\u00e0 \u0111i\u1ec3m y\u1ebfu \u01b0u ti\u00ean cao."
+                    : " \u0110\u00e2y l\u00e0 \u0111i\u1ec3m y\u1ebfu nh\u1eb9 v\u00ec Education kh\u00f4ng Important.";
+            weaknesses.add("H\u1ecdc v\u1ea5n (Education) c\u00f3 t\u1ef7 l\u1ec7 \u0111\u00e1p \u1ee9ng c\u00f2n th\u1ea5p. "
+                    + educationAssessment.formatExplanation(
+                            educationScore.getAdjustedMatchRatio())
+                            .replace('\n', ';')
+                    + severity);
         }
 
         if (weaknesses.isEmpty() && !skillMatch.missing.isEmpty()) {
@@ -1513,7 +1578,7 @@ public class CvMatchingService {
             SkillMatch skillMatch,
             SkillMatch languageMatch,
             List<WorkExperienceApply> experiences,
-            List<EducationApply> educations,
+            EducationAssessment educationAssessment,
             double experienceRelevance,
             ProjectSkillMatchingEngine.Evaluation projectSkillMatch,
             LanguageAssessment language,
@@ -1523,8 +1588,11 @@ public class CvMatchingService {
                 activeCriteria.get(MatchingCriterion.PROJECT));
         boolean educationActive = Boolean.TRUE.equals(
                 activeCriteria.get(MatchingCriterion.EDUCATION));
-        EducationEvidence educationEvidence = educationActive
-                ? firstEducationEvidence(educations) : null;
+        String educationEvidence = educationActive
+                && educationAssessment != null
+                && educationAssessment.getCompletedLevel().getRank() > 0
+                        ? educationAssessment.getCompletedLevel()
+                                .getDisplayName() : null;
         String summary = buildGeneralSummary(totalScore, job, skillMatch,
                 languageMatch, candidateTechnical, educationEvidence);
         return projectActive
@@ -1661,7 +1729,7 @@ public class CvMatchingService {
     private static String buildGeneralSummary(double totalScore, Job job,
             SkillMatch skillMatch, SkillMatch languageMatch,
             List<String> candidateTechnical,
-            EducationEvidence educationEvidence) {
+            String educationEvidence) {
         List<String> evidence = new ArrayList<>();
         if (!skillMatch.matched.isEmpty()) {
             evidence.add("nền tảng kỹ thuật phù hợp");
@@ -1672,7 +1740,7 @@ public class CvMatchingService {
             evidence.add("yêu cầu ngôn ngữ phù hợp");
         }
         if (educationEvidence != null) {
-            evidence.add("học vấn " + educationEvidence.describe());
+            evidence.add("Education " + educationEvidence);
         }
 
         StringBuilder summary = new StringBuilder();
@@ -1710,22 +1778,6 @@ public class CvMatchingService {
         return roles.isEmpty()
                 ? "vai trò điều phối được nêu trong JD"
                 : String.join(", ", roles);
-    }
-
-    private static EducationEvidence firstEducationEvidence(
-            List<EducationApply> educations) {
-        for (EducationApply education : safeList(educations)) {
-            if (education == null) {
-                continue;
-            }
-            String major = trimToNull(education.getMajor());
-            String school = trimToNull(education.getSchoolName());
-            String description = trimToNull(education.getDescription());
-            if (major != null || school != null || description != null) {
-                return new EducationEvidence(major, school, description);
-            }
-        }
-        return null;
     }
 
     private static String describeFirstExperience(
@@ -2339,34 +2391,6 @@ public class CvMatchingService {
         return values == null ? new ArrayList<>() : values;
     }
 
-    private static final class EducationEvidence {
-
-        private final String major;
-        private final String school;
-        private final String description;
-
-        private EducationEvidence(String major, String school,
-                String description) {
-            this.major = major;
-            this.school = school;
-            this.description = description;
-        }
-
-        private String describe() {
-            List<String> parts = new ArrayList<>();
-            if (description != null) {
-                parts.add(description);
-            }
-            if (major != null && !containsKeyword(
-                    description == null ? "" : description, major)) {
-                parts.add(major);
-            }
-            String detail = parts.isEmpty()
-                    ? "liên quan" : String.join(" - ", parts);
-            return school == null ? detail : detail + " tại " + school;
-        }
-    }
-
     private static final class SkillMatch {
 
         private final double score;
@@ -2463,6 +2487,8 @@ public class CvMatchingService {
                 = new ArrayList<>();
         private final List<ProjectApply> projects = new ArrayList<>();
         private final List<EducationApply> educations = new ArrayList<>();
+        private final List<EducationEvidence> educationEvidence
+                = new ArrayList<>();
     }
 
     private static final class DateRange {
