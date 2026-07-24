@@ -133,6 +133,33 @@
                                 </div>
 
                                 <div class="form-field">
+                                    <label>Số điện thoại *</label>
+                                    <input type="text"
+                                           name="phoneNumberRe"
+                                           value="<c:out value='${param.phoneNumberRe}'/>"
+                                           placeholder="0901234567">
+
+                                    <c:if test="${not empty phoneNumberReError}">
+                                        <div class="text-danger mt-1">
+                                            <c:out value="${phoneNumberReError}"/>
+                                        </div>
+                                    </c:if>
+                                </div>
+                                           
+                                <div class="form-field">
+                                    <label>Ngày sinh *</label>
+                                    <input type="date"
+                                           name="dateOfBirth"
+                                           value="<c:out value='${param.dateOfBirth}'/>">
+
+                                    <c:if test="${not empty dateOfBirthError}">
+                                        <div class="text-danger mt-1">
+                                            <c:out value="${dateOfBirthError}"/>
+                                        </div>
+                                    </c:if>
+                                </div>
+
+                                <div class="form-field">
                                     <label>Mật khẩu *</label>
 
                                     <div class="input-shell">
