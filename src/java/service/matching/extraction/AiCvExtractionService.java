@@ -7,6 +7,8 @@ import java.util.logging.Logger;
 import model.CvExtractedData;
 import model.ProjectExperienceData;
 import model.WorkExperienceData;
+import service.matching.education.EducationDocumentEvidenceExtractor;
+import service.matching.language.LanguageEvidenceNormalizer;
 
 public class AiCvExtractionService {
 
@@ -18,6 +20,10 @@ public class AiCvExtractionService {
     private static final int LOG_PREVIEW_LIMIT = 500;
 
     private final AiCvExtractionClient client;
+    private final LanguageEvidenceNormalizer languageEvidenceNormalizer
+            = new LanguageEvidenceNormalizer();
+    private final EducationDocumentEvidenceExtractor educationEvidenceExtractor
+            = new EducationDocumentEvidenceExtractor();
 
     public AiCvExtractionService() {
         this(createDefaultClient());
@@ -68,6 +74,10 @@ public class AiCvExtractionService {
         data.setExtractionSource(extractionSource);
         data.setExtractionErrorMessage(null);
         normalizeLists(data);
+        data.setLanguages(languageEvidenceNormalizer.normalizeDocument(
+                rawCvText, data.getLanguages()));
+        data.setEducations(educationEvidenceExtractor.merge(
+                rawCvText, data.getEducations()));
         logExtractionSource(cvApplyId, extractionSource);
         return data;
     }

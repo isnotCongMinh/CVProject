@@ -1,11 +1,9 @@
 package service.matching.education;
 
-import enums.EducationClassificationSource;
 import enums.EducationCompletionStatus;
 import enums.EducationLevel;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import model.EducationEvidence;
 
 /** Immutable result of shared Education classification and raw scoring. */
@@ -14,16 +12,20 @@ public final class EducationAssessment {
     private final EducationLevel requiredLevel;
     private final EducationLevel completedLevel;
     private final List<EducationEvidence> evidence;
+    private final EducationEvidence matchingEvidence;
     private final double rawRatio;
     private final boolean active;
 
     EducationAssessment(EducationLevel requiredLevel,
             EducationLevel completedLevel, List<EducationEvidence> evidence,
-            double rawRatio, boolean active) {
+            EducationEvidence matchingEvidence, double rawRatio,
+            boolean active) {
         this.requiredLevel = requiredLevel;
         this.completedLevel = completedLevel;
         this.evidence = evidence == null
                 ? new ArrayList<>() : new ArrayList<>(evidence);
+        this.matchingEvidence = matchingEvidence == null
+                ? null : new EducationEvidence(matchingEvidence);
         this.rawRatio = rawRatio;
         this.active = active;
     }
@@ -32,6 +34,10 @@ public final class EducationAssessment {
     public EducationLevel getCompletedLevel() { return completedLevel; }
     public List<EducationEvidence> getEvidence() {
         return new ArrayList<>(evidence);
+    }
+    public EducationEvidence getMatchingEvidence() {
+        return matchingEvidence == null
+                ? null : new EducationEvidence(matchingEvidence);
     }
     public double getRawRatio() { return rawRatio; }
     public boolean isActive() { return active; }
@@ -42,20 +48,18 @@ public final class EducationAssessment {
         }
         StringBuilder value = new StringBuilder();
         value.append("JD y\u00eau c\u1ea7u: ").append(display(requiredLevel));
-        EducationEvidence selected = selectDisplayEvidence();
-        if (selected == null || completedLevel == EducationLevel.NO_EVIDENCE) {
+        EducationEvidence selected = matchingEvidence == null
+                ? selectDisplayEvidence() : matchingEvidence;
+        if (selected == null) {
             value.append("\nKh\u00f4ng t\u00ecm th\u1ea5y b\u1eb1ng ch\u1ee9ng h\u1ecdc v\u1ea5n \u0111\u00e3 ho\u00e0n th\u00e0nh");
-            if (selected != null) {
-                appendClassification(value, selected,
-                        selected.getNormalizedLevel());
-            }
         } else {
-            appendClassification(value, selected, completedLevel);
+            appendClassification(value, selected,
+                    selected.getNormalizedLevel());
+            if (matchingEvidence == null
+                    && completedLevel == EducationLevel.NO_EVIDENCE) {
+                value.append("\nB\u1eb1ng ch\u1ee9ng n\u00e0y ch\u01b0a x\u00e1c nh\u1eadn \u0111\u00e3 ho\u00e0n th\u00e0nh y\u00eau c\u1ea7u c\u1ee7a JD");
+            }
         }
-        value.append("\nEducation Raw Ratio: ")
-                .append(formatRatio(rawRatio));
-        value.append("\nEducation Adjusted Ratio: ")
-                .append(formatRatio(adjustedRatio));
         return value.toString();
     }
 
@@ -65,8 +69,6 @@ public final class EducationAssessment {
         value.append("\nPh\u00e2n lo\u1ea1i: ").append(display(level));
         value.append("\nTr\u1ea1ng th\u00e1i: ")
                 .append(display(selected.getNormalizedStatus()));
-        value.append("\nNgu\u1ed3n ph\u00e2n lo\u1ea1i: ")
-                .append(display(selected.getClassificationSource()));
     }
 
     private EducationEvidence selectDisplayEvidence() {
@@ -116,18 +118,4 @@ public final class EducationAssessment {
         };
     }
 
-    private String display(EducationClassificationSource source) {
-        if (source == null) {
-            return "Unknown";
-        }
-        return switch (source) {
-            case RULE -> "Rule";
-            case GEMINI -> "Gemini";
-            case UNKNOWN -> "Unknown";
-        };
-    }
-
-    private String formatRatio(double ratio) {
-        return String.format(Locale.ROOT, "%.2f", ratio);
-    }
 }

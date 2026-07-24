@@ -18,6 +18,10 @@ public final class AiMatchingDisplayTextFormatter {
     private static final Pattern DEBUG_TOKEN = Pattern.compile(
             "\\b(?:EXTRACTION_SOURCE|GEMINI_API|RULE_BASED|DEBUG|RAW_RESPONSE|JSON)\\b",
             Pattern.CASE_INSENSITIVE);
+    private static final Pattern EDUCATION_RATIO_DEBUG = Pattern.compile(
+            "(?:Education\\s+)?(?:Raw|Adjusted)\\s+Ratio\\s*:\\s*"
+            + "[0-9]+(?:\\.[0-9]+)?\\s*;?",
+            Pattern.CASE_INSENSITIVE);
     private static final Pattern LANGUAGE_MATCH_COUNT = Pattern.compile(
             "Candidate has\\s+(\\d+)\\s+required language skill match(?:\\(es\\)|es)?\\.",
             Pattern.CASE_INSENSITIVE);
@@ -357,6 +361,7 @@ public final class AiMatchingDisplayTextFormatter {
         }
 
         text = BRACKETED_DEBUG_TEXT.matcher(text).replaceAll("");
+        text = EDUCATION_RATIO_DEBUG.matcher(text).replaceAll("");
         text = text.replace("Technical matched skills:",
                 "Kỹ năng kỹ thuật phù hợp:");
         text = text.replace("Language matched skills:",

@@ -28,12 +28,16 @@ public class EducationScoringService {
         boolean active = requiredLevel != EducationLevel.NO_EVIDENCE;
         if (!active) {
             return new EducationAssessment(requiredLevel,
-                    EducationLevel.NO_EVIDENCE, new ArrayList<>(), 0.0, false);
+                    EducationLevel.NO_EVIDENCE, new ArrayList<>(), null,
+                    0.0, false);
         }
         List<EducationEvidence> classified = classifier.classify(evidence);
         EducationLevel completed = highestCompletedLevel(classified);
+        EducationEvidence matchingEvidence = findMatchingEvidence(
+                requiredLevel, classified);
         return new EducationAssessment(requiredLevel, completed, classified,
-                calculateRawRatio(requiredLevel, completed), true);
+                matchingEvidence,
+                calculateRawRatio(requiredLevel, completed, classified), true);
     }
 
     public EducationLevel highestCompletedLevel(
@@ -64,5 +68,54 @@ public class EducationScoringService {
             return 1.0;
         }
         return gap == 1 ? 0.50 : 0.0;
+    }
+
+    public double calculateRawRatio(EducationLevel required,
+            EducationLevel completed, List<EducationEvidence> classified) {
+        if (findMatchingEvidence(required, classified) != null) {
+            return 1.0;
+        }
+        return calculateRawRatio(required, completed);
+    }
+
+    private EducationEvidence findMatchingEvidence(EducationLevel required,
+            List<EducationEvidence> classified) {
+        if (required == null || required == EducationLevel.NO_EVIDENCE
+                || classified == null) {
+            return null;
+        }
+        EducationEvidence selected = null;
+        for (EducationEvidence item : classified) {
+            if (!satisfies(required, item)) {
+                continue;
+            }
+            if (selected == null
+                    || item.getNormalizedLevel().getRank()
+                    > selected.getNormalizedLevel().getRank()) {
+                selected = item;
+            }
+        }
+        return selected;
+    }
+
+    private boolean satisfies(EducationLevel required,
+            EducationEvidence evidence) {
+        if (evidence == null
+                || evidence.getNormalizedLevel() == EducationLevel.NO_EVIDENCE) {
+            return false;
+        }
+        if (evidence.getNormalizedStatus()
+                == EducationCompletionStatus.COMPLETED) {
+            return evidence.getNormalizedLevel().getRank()
+                    >= required.getRank();
+        }
+        // Current study at a higher-education institution proves that the
+        // candidate has already passed the completed-high-school prerequisite,
+        // but it never proves completion of the current degree.
+        return required == EducationLevel.HIGH_SCHOOL
+                && evidence.getNormalizedStatus()
+                == EducationCompletionStatus.IN_PROGRESS
+                && evidence.getNormalizedLevel().getRank()
+                >= EducationLevel.COLLEGE.getRank();
     }
 }

@@ -37,12 +37,14 @@ public class EducationEvidenceClassifier {
             "graduation", "completed", "degree awarded", "received degree");
     private static final List<String> IN_PROGRESS_ALIASES = List.of(
             "dang hoc", "dang theo hoc", "hien tai", "present", "current",
-            "currently studying", "expected graduation",
+            "currently studying", "currently studying for",
+            "expected graduation",
             "expected to graduate", "sinh vien", "final year student");
     private static final List<String> UNSTRUCTURED_IN_PROGRESS_ALIASES = List.of(
             "dang hoc", "dang theo hoc", "present", "currently studying",
-            "expected graduation", "expected to graduate", "sinh vien",
-            "final year student");
+            "currently studying for", "expected graduation",
+            "expected to graduate", "sinh vien", "final year student",
+            "second year student", "third year student");
     private static final List<String> NOT_COMPLETED_ALIASES = List.of(
             "chua hoan thanh", "bo hoc", "dropped out", "discontinued",
             "incomplete", "not completed");
@@ -103,6 +105,10 @@ public class EducationEvidenceClassifier {
 
         String normalized = normalizeText(result.combinedEvidenceText());
         LevelMatch levelMatch = matchLevel(normalized);
+        if (levelMatch == null && isHigherEducationYearStudent(normalized)) {
+            levelMatch = new LevelMatch(EducationLevel.UNIVERSITY,
+                    "higher-education year student");
+        }
         if (levelMatch != null) {
             result.setNormalizedLevel(levelMatch.level);
             result.setLevelSource(EducationClassificationSource.RULE);
@@ -266,6 +272,16 @@ public class EducationEvidenceClassifier {
         if (keyword != null) {
             return keyword;
         }
+        if (normalizedAll.matches(
+                ".*\\b(?:high school diploma|upper secondary diploma)\\b.*")) {
+            return new StatusMatch(EducationCompletionStatus.COMPLETED,
+                    "education credential implies completed high school");
+        }
+        if (isHigherEducationYearStudent(normalizedAll)
+                || normalizedAll.matches(".*\\bgrade\\s+(?:9|10|11|12)\\s+student\\b.*")) {
+            return new StatusMatch(EducationCompletionStatus.IN_PROGRESS,
+                    "education evidence describes a current year student");
+        }
         LocalDate endDate = evidence.getEndDate();
         if (endDate != null) {
             return endDate.isAfter(LocalDate.now(clock))
@@ -311,6 +327,12 @@ public class EducationEvidenceClassifier {
     private boolean containsAlias(String text, String alias) {
         return alias != null && !alias.isBlank()
                 && (" " + text + " ").contains(" " + alias + " ");
+    }
+
+    private boolean isHigherEducationYearStudent(String text) {
+        return text != null && text.matches(
+                ".*\\b(?:first|second|third|fourth|final|1st|2nd|3rd|4th)"
+                + "\\s+year(?:\\s+[a-z0-9+]+){0,6}\\s+student\\b.*");
     }
 
     private boolean matchesInputEvidence(EducationEvidence evidence,
@@ -426,16 +448,16 @@ public class EducationEvidenceClassifier {
                 "tot nghiep lop 12", "high school", "high school diploma",
                 "upper secondary school", "secondary education", "grade 12"));
         aliases.put(EducationLevel.COLLEGE, List.of(
-                "cao dang", "associate degree", "associate of science",
+                "cao dang", "college", "associate degree", "associate of science",
                 "associate of arts", "college diploma", "higher diploma",
                 "advanced diploma"));
         aliases.put(EducationLevel.UNIVERSITY, List.of(
-                "dai hoc", "cu nhan", "bachelor", "bachelor degree",
+                "dai hoc", "university", "cu nhan", "bachelor", "bachelor degree",
                 "bachelor of science", "bachelor of arts",
                 "bachelor of engineering", "bsc", "b s c", "ba", "beng",
                 "btech", "bang ky su", "engineer degree"));
         aliases.put(EducationLevel.POSTGRADUATE, List.of(
-                "sau dai hoc", "thac si", "master", "master degree",
+                "sau dai hoc", "postgraduate", "thac si", "master", "master degree",
                 "master of science", "master of arts", "mba", "msc",
                 "tien si", "doctorate", "doctoral", "phd", "ph d"));
         return aliases;
