@@ -102,11 +102,16 @@
                                 <h5 class="fw-bold mb-2">
                                     Gói hiện tại:
                                     <span class="badge bg-primary fs-6">
-                                        ${sessionScope.user.membershipLevel}
+                                        <c:choose>
+                                            <c:when test="${not empty activePackage}">
+                                                <c:out value="${activePackage.name}"/>
+                                            </c:when>
+                                            <c:otherwise>FREE</c:otherwise>
+                                        </c:choose>
                                     </span>
                                 </h5>
 
-                                <c:if test="${sessionScope.user.membershipLevel ne 'FREE'}">
+                                <c:if test="${not empty activePackage}">
                                     <div class="text-muted">
                                         <i class="bi bi-calendar-check"></i>
                                         Ngày đăng ký:
@@ -186,7 +191,8 @@
 
                                                     <c:choose>
 
-                                                        <c:when test="${sessionScope.user.membershipLevel == p.name}">
+                                                        <c:when test="${not empty activePackage
+                                                                        and activePackage.packageId eq p.packageId}">
                                                             <button class="btn btn-secondary btn-lg rounded-3" disabled>
                                                                 <i class="bi bi-check-circle-fill me-2"></i>
                                                                 Đang sử dụng
@@ -201,13 +207,20 @@
 
     </c:when>
                                                         <c:otherwise>
-                                                            <a href="${pageContext.request.contextPath}/payment/vnpay/create?packageId=${p.packageId}"
-                                                               class="btn btn-primary btn-lg rounded-3">
+                                                            <c:url var="paymentUrl"
+                                                                   value="/payment/vnpay/create">
+                                                                <c:param name="packageId"
+                                                                         value="${p.packageId}"/>
+                                                            </c:url>
+                                                            <button type="button"
+                                                                    class="btn btn-primary btn-lg rounded-3 js-package-purchase"
+                                                                    data-package-name="<c:out value='${p.name}'/>"
+                                                                    data-payment-url="<c:out value='${paymentUrl}'/>">
 
                                                                 <i class="bi bi-credit-card-fill me-2"></i>
                                                                 Thanh toán ngay
 
-                                                            </a>
+                                                            </button>
                                                         </c:otherwise>
 
                                                     </c:choose>
@@ -235,6 +248,7 @@
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"></script>
 
         <%@ include file="./../public/notify.jsp" %>
+        <jsp:include page="/view/public/package-switch-modal.jsp"/>
 
     </body>
 </html>
