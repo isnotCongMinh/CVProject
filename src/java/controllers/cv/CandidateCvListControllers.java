@@ -48,7 +48,8 @@ public class CandidateCvListControllers extends HttpServlet {
             CandidateAiUsageDAO aiUsage = new CandidateAiUsageDAO();
 
             User user = (User) request.getSession().getAttribute("user");
-            if (user == null || !user.getRole().getValue().equalsIgnoreCase("candidate")) {
+            if (user == null || user.getRole() == null
+                    || !user.getRole().getValue().equalsIgnoreCase("candidate")) {
                 request.setAttribute("type", "error");
                 request.setAttribute("mess", "Bạn không có quyền truy cập vào trang này");
                 request.setAttribute("href", request.getContextPath() + "/logout");
@@ -58,6 +59,20 @@ public class CandidateCvListControllers extends HttpServlet {
                 String id = request.getParameter("id");
                 String type = request.getParameter("type");
                 if (id != null && type != null && type.equals("delete")) {
+                    CandidateDAO candidateDAO = new CandidateDAO();
+                    Candidate candidate = candidateDAO.getCandidateDetailByUserId(userId);
+                    Cv cv = cvDAO.getDetailCv(id);
+
+                    if (candidate == null || candidate.getCandidateId() == null
+                            || cv == null
+                            || !candidate.getCandidateId().equals(cv.getCandidateId())) {
+                        request.setAttribute("type", "error");
+                        request.setAttribute("mess",
+                                "CV không tồn tại hoặc bạn không có quyền xóa CV này.");
+                        request.setAttribute("href", request.getContextPath() + "/cv");
+                        return;
+                    }
+
                     activityDAO.deleteByCvId(id);
                     awardDAO.deleteByCvId(id);
                     certificateDAO.deleteByCvId(id);

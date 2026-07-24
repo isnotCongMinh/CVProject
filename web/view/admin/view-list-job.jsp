@@ -483,27 +483,28 @@
                                                             </a>
 
                                                             <!-- Phê duyệt -->
-                                                            <c:if test="${job.status.value eq 'pending'}">
+                                                            <c:if test="${job.status.value eq 'pending'
+                                                                          and company.status.value ne 'LOCKED'}">
 
-                                                                <a href="${pageContext.request.contextPath}/admin/approve-job?id=${job.jobId}"
-                                                                   id="approveBtn-${job.jobId}"
-                                                                   class="btn btn-success btn-sm job-action-btn"
-                                                                   onclick="return submitApprove(
-                                                                                   event,
-                                                                                   '${job.jobId}',
-                                                                   ${company.status.value eq 'LOCKED'}
-                                                                           );">
+                                                                  <a href="${pageContext.request.contextPath}/admin/approve-job?id=${job.jobId}"
+                                                                     id="approveBtn-${job.jobId}"
+                                                                     class="btn btn-success btn-sm job-action-btn"
+                                                                     onclick="return submitApprove(
+                                                                                     event,
+                                                                                     '${job.jobId}',
+                                                                                     false
+                                                                                     );">
 
-                                                                    Phê duyệt
-                                                                </a>
+                                                                      Phê duyệt
+                                                                  </a>
 
-                                                                <button type="button"
-                                                                        id="rejectBtn-${job.jobId}"
-                                                                        class="btn btn-danger btn-sm job-action-btn"
-                                                                        onclick="openRejectModal('${job.jobId}')">
+                                                                  <button type="button"
+                                                                          id="rejectBtn-${job.jobId}"
+                                                                          class="btn btn-danger btn-sm job-action-btn"
+                                                                          onclick="openRejectModal('${job.jobId}')">
 
-                                                                    Từ chối
-                                                                </button>
+                                                                      Từ chối
+                                                                  </button>
 
                                                             </c:if>
                                                         </div>
@@ -741,7 +742,7 @@
                 return;
             }
 
-            
+
 
             isProcessingJobAction = true;
 

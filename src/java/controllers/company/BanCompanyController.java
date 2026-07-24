@@ -67,40 +67,32 @@ public class BanCompanyController extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
     throws ServletException, IOException {
-        //processRequest(request, response);
-            String companyId =
-                request.getParameter(
-                        "companyId");
+        String companyId = request.getParameter("companyId");
+        String reason = request.getParameter("reason");
+        CompanyDAO dao = new CompanyDAO();
+        Company company = dao.getCompanyById(companyId);
 
-        String reason =
-                request.getParameter(
-                        "reason");
+        if (company == null) {
+            response.sendRedirect(request.getContextPath()
+                    + "/admin/company-management");
+            return;
+        }
 
-        CompanyDAO dao =
-                new CompanyDAO();
-        
-        Company company
-                    = dao.getCompanyById(companyId);
+        User user = new UserDAO().getUserById(
+                company.getUserCreated());
+        boolean updated = dao.banCompany(companyId, reason);
 
-        UserDAO userDAO
-                    = new UserDAO();
-        
-        User user = userDAO.getUserById(
-                    company.getUserCreated()
-            );
-
-        dao.banCompany(
-                companyId,
-                reason);
-        
-        MailUtil.sendEmail(
+        if (updated && user != null
+                && user.getEmail() != null
+                && !user.getEmail().isBlank()) {
+            MailUtil.sendEmail(
                     user.getEmail(),
                     "Công ty của bạn đã bị cấm!",
-                    EmailTemplateUtil.companyBanned(reason)
-            );
+                    EmailTemplateUtil.companyBanned(reason));
+        }
 
-        response.sendRedirect(
-                "company-management");
+        response.sendRedirect(request.getContextPath()
+                + "/admin/company-management");
     }
 
     @Override

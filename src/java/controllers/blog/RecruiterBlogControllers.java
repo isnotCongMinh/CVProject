@@ -130,7 +130,7 @@ public class RecruiterBlogControllers extends HttpServlet {
 
         Post post = postDAO.getPostById(postId);
         if (!canViewPost(post, sessionUser)) {
-            AccessDeniedUtils.accessDenied(req, resp);
+            denyPostAccess(req, resp);
             return;
         }
 
@@ -158,7 +158,7 @@ public class RecruiterBlogControllers extends HttpServlet {
         if (postId != null) {
             Post post = postDAO.getPostById(postId);
             if (!isOwner(post, sessionUser)) {
-                AccessDeniedUtils.accessDenied(req, resp);
+                denyPostAccess(req, resp);
                 return;
             }
             List<PostAttachment> attachments = attachmentDAO.getByPostId(postId);
@@ -203,7 +203,7 @@ public class RecruiterBlogControllers extends HttpServlet {
         if (!isBlank(postId)) {
             Post existing = postDAO.getPostById(postId);
             if (!isOwner(existing, sessionUser)) {
-                AccessDeniedUtils.accessDenied(req, resp);
+                denyPostAccess(req, resp);
                 return;
             }
 
@@ -255,7 +255,7 @@ public class RecruiterBlogControllers extends HttpServlet {
         String postId = req.getParameter("postId");
         Post post = postDAO.getPostById(postId);
         if (!isOwner(post, sessionUser)) {
-            AccessDeniedUtils.accessDenied(req, resp);
+            denyPostAccess(req, resp);
             return;
         }
         boolean deleted = postDAO.deletePost(postId);
@@ -273,6 +273,17 @@ public class RecruiterBlogControllers extends HttpServlet {
         }
         Object user = session.getAttribute("user");
         return (user instanceof User) ? (User) user : null;
+    }
+
+    private void denyPostAccess(
+            HttpServletRequest req,
+            HttpServletResponse resp)
+            throws ServletException, IOException {
+        AccessDeniedUtils.accessDenied(
+                req,
+                resp,
+                "Bạn không có quyền truy cập bài viết này.",
+                req.getContextPath() + "/recruiter/blog?mine=1");
     }
 
     private boolean canViewPost(Post post, User user) {

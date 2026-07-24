@@ -98,7 +98,13 @@ public class RecruiterApproveCVController extends HttpServlet {
         return;
     }
 
-    dao.updateStatus(cvId,ApplyStatus.APPROVE,null);
+    boolean updated = dao.updateStatus(
+            cvId, ApplyStatus.APPROVE, null);
+    if (!updated) {
+        response.sendRedirect(request.getContextPath()
+                + "/recruiter/job-applications?jobId=" + jobId);
+        return;
+    }
 
     if (apply.getEmail() != null && !apply.getEmail().isBlank()) {
         MailUtil.sendEmail(apply.getEmail(),"Hồ sơ ứng tuyển đã được phê duyệt",

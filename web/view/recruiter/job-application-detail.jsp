@@ -982,9 +982,6 @@
                 </div>
             </main>
         </div>
-        <form action="${pageContext.request.contextPath}/recruiter/reject-application"
-      method="post">
-
    <div class="modal fade"
      id="rejectModal"
      tabindex="-1"
@@ -994,7 +991,8 @@
     <div class="modal-dialog">
 
         <form action="${pageContext.request.contextPath}/recruiter/reject-application"
-              method="post">
+              method="post"
+              id="rejectCvForm">
 
             <div class="modal-content">
 
@@ -1005,7 +1003,7 @@
                     </h5>
 
                     <button type="button"
-                            class="btn-close"
+                            class="btn-close reject-modal-control"
                             data-bs-dismiss="modal"
                             aria-label="Close">
                     </button>
@@ -1036,13 +1034,13 @@
 
                 <div class="modal-footer">
                     <button type="button"
-                            class="btn btn-light"
+                            class="btn btn-light reject-modal-control"
                             data-bs-dismiss="modal">
                         Hủy
                     </button>
 
                     <button type="submit"
-                            class="btn btn-danger">
+                            class="btn btn-danger reject-submit-btn">
                         <i class="bi bi-send-fill"></i>
                         Gửi từ chối
                     </button>
@@ -1055,8 +1053,6 @@
     </div>
 
 </div>
-
-</form>
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"></script>
         <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
         
@@ -1064,10 +1060,61 @@
     document.addEventListener("DOMContentLoaded", function () {
 
         const approveForm = document.querySelector(".approve-cv-form");
+        const approveButton = document.querySelector(".cv-approve-btn");
+        const rejectButton = document.querySelector(".reject-cv-btn");
+        const rejectForm = document.getElementById("rejectCvForm");
+        const rejectSubmitButton = document.querySelector(".reject-submit-btn");
+        const actionGroup = document.querySelector(".cv-action-group");
+        let isCvActionProcessing = false;
+
+        function lockCvActions(action) {
+            if (isCvActionProcessing) {
+                return false;
+            }
+
+            isCvActionProcessing = true;
+
+            if (actionGroup) {
+                actionGroup.classList.add("is-processing");
+                actionGroup.setAttribute("aria-busy", "true");
+            }
+            if (approveButton) {
+                approveButton.disabled = true;
+            }
+            if (rejectButton) {
+                rejectButton.disabled = true;
+            }
+
+            document.querySelectorAll(".reject-modal-control")
+                    .forEach(function (button) {
+                        button.disabled = true;
+                    });
+
+            if (action === "approve" && approveButton) {
+                approveButton.innerHTML =
+                        '<span class="spinner-border spinner-border-sm" '
+                        + 'aria-hidden="true"></span>'
+                        + '<span>Đang duyệt...</span>';
+            }
+
+            if (action === "reject" && rejectSubmitButton) {
+                rejectSubmitButton.disabled = true;
+                rejectSubmitButton.innerHTML =
+                        '<span class="spinner-border spinner-border-sm me-1" '
+                        + 'aria-hidden="true"></span>'
+                        + 'Đang gửi...';
+            }
+
+            return true;
+        }
 
         if (approveForm) {
             approveForm.addEventListener("submit", function (event) {
                 event.preventDefault();
+
+                if (isCvActionProcessing) {
+                    return;
+                }
 
                 Swal.fire({
                     title: "Duyệt CV này?",
@@ -1080,17 +1127,19 @@
                     cancelButtonColor: "#6b7280",
                     reverseButtons: true
                 }).then((result) => {
-                    if (result.isConfirmed) {
+                    if (result.isConfirmed
+                            && lockCvActions("approve")) {
                         approveForm.submit();
                     }
                 });
             });
         }
 
-        const rejectButton = document.querySelector(".reject-cv-btn");
-
         if (rejectButton) {
             rejectButton.addEventListener("click", function () {
+                if (isCvActionProcessing) {
+                    return;
+                }
 
                 Swal.fire({
                     title: "Từ chối CV này?",
@@ -1112,6 +1161,14 @@
                         }
                     }
                 });
+            });
+        }
+
+        if (rejectForm) {
+            rejectForm.addEventListener("submit", function (event) {
+                if (!lockCvActions("reject")) {
+                    event.preventDefault();
+                }
             });
         }
 

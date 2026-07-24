@@ -45,68 +45,68 @@
 
                     <!-- FILTER -->
 
-                    <form action="account" method="post">
+                    <div class="card shadow-sm border-0 mb-4">
+                        <div class="card-body">
+                            <form action="${pageContext.request.contextPath}/admin/account"
+                                  method="post">
+                                <div class="row g-2">
+                                    <div class="col-md-4">
+                                        <input type="text"
+                                               name="search"
+                                               class="form-control"
+                                               placeholder="Tìm kiếm bằng tên"
+                                               value="${param.search}">
+                                    </div>
 
-                        <div class="filter">
+                                    <div class="col-md-3">
+                                        <select name="role"
+                                                class="form-select"
+                                                onchange="this.form.submit()">
+                                            <option value="">Tất cả vai trò</option>
+                                            <option value="Candidate"
+                                                    ${param.role == 'Candidate' ? 'selected' : ''}>
+                                                Candidate
+                                            </option>
+                                            <option value="Recruiter"
+                                                    ${param.role == 'Recruiter' ? 'selected' : ''}>
+                                                Recruiter
+                                            </option>
+                                            <option value="SYSTEM_ADMIN"
+                                                    ${param.role == 'SYSTEM_ADMIN' ? 'selected' : ''}>
+                                                Admin
+                                            </option>
+                                        </select>
+                                    </div>
 
-                            <!-- SEARCH -->
-                            <input type="text"
-                                   name="search"
-                                   placeholder="Tìm kiếm bằng tên"
-                                   value="${param.search}">
+                                    <div class="col-md-3">
+                                        <select name="sort"
+                                                class="form-select"
+                                                onchange="this.form.submit()">
+                                            <option value=""
+                                                    ${empty param.sort ? 'selected' : ''}>
+                                                Mặc định
+                                            </option>
+                                            <option value="newest"
+                                                    ${param.sort == 'newest' ? 'selected' : ''}>
+                                                Mới nhất
+                                            </option>
+                                            <option value="oldest"
+                                                    ${param.sort == 'oldest' ? 'selected' : ''}>
+                                                Cũ nhất
+                                            </option>
+                                        </select>
+                                    </div>
 
-
-
-                            <!-- ROLE -->
-
-                            <select name="role" onchange="this.form.submit()">
-
-                                <option value="">Tất cả vai trò</option>
-
-                                <option value="Candidate"
-                                        ${param.role == 'Candidate' ? 'selected' : ''}>
-                                    Candidate
-                                </option>
-
-                                <option value="Recruiter"
-                                        ${param.role == 'Recruiter' ? 'selected' : ''}>
-                                    Recruiter
-                                </option>
-
-                                <option value="SYSTEM_ADMIN"
-                                        ${param.role == 'SYSTEM_ADMIN' ? 'selected' : ''}>
-                                    Admin
-                                </option>
-
-                            </select>
-
-                            <!-- SORT -->
-
-                            <select name="sort" onchange="this.form.submit()">
-
-                                <option value=""
-                                        ${empty param.sort ? 'selected' : ''}>
-                                    Mặc định
-                                </option>
-
-                                <option value="newest"
-                                        ${param.sort == 'newest' ? 'selected' : ''}>
-                                    Mới nhất
-                                </option>
-
-                                <option value="oldest"
-                                        ${param.sort == 'oldest' ? 'selected' : ''}>
-                                    Cũ nhất
-                                </option>
-
-                            </select>
-                            <!-- BUTTON SEARCH -->
-                            <button type="submit" class="search-btn">
-                                <i class="fa-solid fa-magnifying-glass"></i>
-                            </button>
+                                    <div class="col-md-2">
+                                        <button type="submit"
+                                                class="btn btn-primary w-100">
+                                            Search
+                                        </button>
+                                    </div>
+                                </div>
+                            </form>
                         </div>
-
-                    </form>
+                    </div>
 
                     <!-- TABLE -->
 

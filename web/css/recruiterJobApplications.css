@@ -1735,6 +1735,15 @@
     transform: scale(0.94);
 }
 
+.cv-action-btn:disabled,
+.cv-action-group.is-processing .cv-action-btn {
+    opacity: 0.48;
+    cursor: not-allowed;
+    pointer-events: none;
+    transform: none;
+    box-shadow: none;
+}
+
 @keyframes cvShake {
     0% {
         transform: translateX(0) rotate(0deg);

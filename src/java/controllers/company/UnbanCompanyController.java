@@ -65,35 +65,31 @@ public class UnbanCompanyController extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
     throws ServletException, IOException {
-        //processRequest(request, response);
-         String companyId =
-                request.getParameter(
-                        "companyId");
+        String companyId = request.getParameter("companyId");
+        CompanyDAO dao = new CompanyDAO();
+        Company company = dao.getCompanyById(companyId);
 
-        CompanyDAO dao =
-                new CompanyDAO();
-        
-        Company company
-                    = dao.getCompanyById(companyId);
+        if (company == null) {
+            response.sendRedirect(request.getContextPath()
+                    + "/admin/company-management");
+            return;
+        }
 
-        UserDAO userDAO
-                    = new UserDAO();
-        
-        User user = userDAO.getUserById(
-                    company.getUserCreated()
-            );
+        User user = new UserDAO().getUserById(
+                company.getUserCreated());
+        boolean updated = dao.unbanCompany(companyId);
 
-        dao.unbanCompany(
-                companyId);
-        
-        MailUtil.sendEmail(
+        if (updated && user != null
+                && user.getEmail() != null
+                && !user.getEmail().isBlank()) {
+            MailUtil.sendEmail(
                     user.getEmail(),
-                    "Công ty của bạn đã bị cấm!",
-                    EmailTemplateUtil.companyUnbanned()
-            );
+                    "Công ty của bạn đã được bỏ cấm!",
+                    EmailTemplateUtil.companyUnbanned());
+        }
 
-        response.sendRedirect(
-                "company-management");
+        response.sendRedirect(request.getContextPath()
+                + "/admin/company-management");
     }
 
     /** 

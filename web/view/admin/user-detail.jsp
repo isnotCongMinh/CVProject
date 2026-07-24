@@ -254,7 +254,7 @@
                 </h3>
 
                 <p>
-                    Xem thông tin tài khoản, trạng thái và lịch sử đăng nhập của người dùng
+                    Xem thông tin tài khoản và trạng thái của người dùng
                 </p>
             </div>
 

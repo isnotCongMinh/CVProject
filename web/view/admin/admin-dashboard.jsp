@@ -89,87 +89,6 @@
                                     Làm mới
                                 </a>
 
-                                <div class="notification-wrapper">
-
-                                    <button type="button"
-                                            class="login-history-btn"
-                                            onclick="toggleLoginHistoryPanel(event)">
-                                        <i class="bi bi-clock-history"></i>
-                                        <span>Lịch sử đăng nhập</span>
-
-                                        <c:if test="${not empty latestLoginHistories}">
-                                            <span class="login-history-dot"></span>
-                                        </c:if>
-                                    </button>
-
-                                    <div id="loginHistoryPanel" class="login-history-panel">
-
-                                        <div class="login-history-header">
-                                            <div>
-                                                <div class="login-history-title">Lịch sử đăng nhập</div>
-                                                <div class="login-history-subtitle">Các lần đăng nhập gần nhất</div>
-                                            </div>
-
-                                            <button type="button"
-                                                    class="login-history-close"
-                                                    onclick="toggleLoginHistoryPanel(event)">
-                                                <i class="bi bi-x-lg"></i>
-                                            </button>
-                                        </div>
-
-                                        <div class="login-history-list">
-
-                                            <c:choose>
-                                                <c:when test="${not empty latestLoginHistories}">
-                                                    <c:forEach var="h" items="${latestLoginHistories}">
-
-                                                        <div class="login-history-item">
-
-                                                            <div class="login-history-avatar">
-                                                                <i class="bi bi-person"></i>
-                                                            </div>
-
-                                                            <div class="login-history-content">
-                                                                <div class="login-history-email">
-                                                                    <c:out value="${h.email}" />
-                                                                </div>
-
-                                                                <div class="login-history-meta">
-                                                                    <c:out value="${h.role}" />
-                                                                    ·
-                                                                    <c:out value="${h.ipAddress}" />
-                                                                </div>
-
-                                                                <div class="login-history-time">
-                                                                    <c:out value="${h.loginTime}" />
-                                                                </div>
-                                                            </div>
-
-                                                            <c:choose>
-                                                                <c:when test="${h.status == 'SUCCESS'}">
-                                                                    <span class="login-badge success">Success</span>
-                                                                </c:when>
-
-                                                                <c:otherwise>
-                                                                    <span class="login-badge failed">Failed</span>
-                                                                </c:otherwise>
-                                                            </c:choose>
-
-                                                        </div>
-
-                                                    </c:forEach>
-                                                </c:when>
-
-                                                <c:otherwise>
-                                                    <div class="login-history-empty">
-                                                        Chưa có lịch sử đăng nhập
-                                                    </div>
-                                                </c:otherwise>
-                                            </c:choose>
-
-                                        </div>
-                                    </div>
-                                </div>
                             </div>
                         </div>
 
@@ -843,33 +762,6 @@
                         ")";
             });
 
-            function toggleLoginHistoryPanel(event) {
-                if (event) {
-                    event.stopPropagation();
-                }
-
-                const panel = document.getElementById("loginHistoryPanel");
-
-                if (panel) {
-                    panel.classList.toggle("show");
-                }
-            }
-
-            document.addEventListener("click", function (event) {
-                const wrapper = document.querySelector(".notification-wrapper");
-
-                if (!wrapper) {
-                    return;
-                }
-
-                if (!wrapper.contains(event.target)) {
-                    const panel = document.getElementById("loginHistoryPanel");
-
-                    if (panel) {
-                        panel.classList.remove("show");
-                    }
-                }
-            });
         </script>
 
     </body>
