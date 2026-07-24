@@ -28,6 +28,7 @@ import utils.NotificationRoutes;
  */
 @WebServlet(name = "ApproveJobController", urlPatterns = {"/admin/approve-job"})
 public class ApproveJobController extends HttpServlet {
+
     private final NotificationService notificationService = new NotificationService();
 
     /**
@@ -73,6 +74,21 @@ public class ApproveJobController extends HttpServlet {
         JobDAO dao = new JobDAO();
 
         Job job = dao.getJobById(jobId);
+        if (job == null) {
+            response.sendRedirect(
+                    request.getContextPath()
+                    + "/admin/list-job?type=error&mess=Job not found"
+            );
+            return;
+        }
+
+        if (!job.getStatus().getValue().equalsIgnoreCase("PENDING")) {
+            response.sendRedirect(
+                    request.getContextPath()
+                    + "/admin/list-job?type=error&mess=This job has already been processed"
+            );
+            return;
+        }
         if (job.getExpiredAt() != null
                 && job.getExpiredAt().toLocalDate().isBefore(LocalDate.now())) {
 

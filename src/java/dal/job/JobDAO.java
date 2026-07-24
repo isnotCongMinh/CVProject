@@ -812,26 +812,21 @@ public class JobDAO extends DAO {
     }
 
     public boolean approveJob(String jobId) {
-
         String sql = """
-             UPDATE tb_jobs
-             SET status = ?,
-                 approve_at = GETDATE(),
-                 updated_at = GETDATE()
-             WHERE job_id = ?
-             """;
+        UPDATE tb_jobs
+        SET status = 'APPROVE',
+            updated_at = GETDATE()
+        WHERE job_id = ?
+          AND status = 'PENDING'
+        """;
 
-        try {
+        try (PreparedStatement st = connection.prepareStatement(sql)) {
 
-            PreparedStatement st
-                    = connection.prepareStatement(sql);
-
-            st.setString(1, "APPROVE");
-            st.setString(2, jobId);
+            st.setString(1, jobId);
 
             return st.executeUpdate() > 0;
 
-        } catch (Exception e) {
+        } catch (SQLException e) {
             e.printStackTrace();
         }
 
@@ -839,27 +834,23 @@ public class JobDAO extends DAO {
     }
 
     public boolean rejectJob(String jobId, String reason) {
-
         String sql = """
-                 UPDATE tb_jobs
-                 SET status = 'reject',
-                     reject_reason = ?,
-                     updated_at = GETDATE()
-                 WHERE job_id = ?
-                 """;
+        UPDATE tb_jobs
+        SET status = 'REJECT',
+            reject_reason = ?,
+            updated_at = GETDATE()
+        WHERE job_id = ?
+          AND status = 'PENDING'
+        """;
 
-        try {
-
-            PreparedStatement st
-                    = connection.prepareStatement(sql);
+        try (PreparedStatement st = connection.prepareStatement(sql)) {
 
             st.setString(1, reason);
             st.setString(2, jobId);
 
             return st.executeUpdate() > 0;
 
-        } catch (Exception e) {
-
+        } catch (SQLException e) {
             e.printStackTrace();
         }
 
@@ -1035,7 +1026,7 @@ public class JobDAO extends DAO {
 
             st.setString(
                     1,
-                    JobStatus.PENDING.name()
+                    JobStatus.APPROVE.name()
             );
 
             st.setString(
@@ -1053,62 +1044,4 @@ public class JobDAO extends DAO {
         return false;
     }
 
-    public boolean isDuplicateJobTitle(String companyId, String title) {
-
-        String sql = """
-        SELECT 1
-        FROM tb_jobs
-        WHERE company_id = ?
-          AND LOWER(LTRIM(RTRIM(title))) = LOWER(LTRIM(RTRIM(?)))
-          AND status <> 'DELETED'
-        """;
-
-        try {
-
-            PreparedStatement st = connection.prepareStatement(sql);
-
-            st.setString(1, companyId);
-            st.setString(2, title);
-
-            ResultSet rs = st.executeQuery();
-
-            return rs.next();
-
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-
-        return false;
-    }
-
-    public boolean isDuplicateJobTitleExceptCurrent(String companyId,
-            String title,
-            String jobId) {
-
-        String sql = """
-        SELECT 1
-        FROM tb_jobs
-        WHERE company_id = ?
-          AND LOWER(LTRIM(RTRIM(title))) = LOWER(LTRIM(RTRIM(?)))
-          AND job_id <> ?
-          AND status <> 'DELETED'
-        """;
-
-        try {
-            PreparedStatement st = connection.prepareStatement(sql);
-
-            st.setString(1, companyId);
-            st.setString(2, title);
-            st.setString(3, jobId);
-
-            ResultSet rs = st.executeQuery();
-
-            return rs.next();
-
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-
-        return false;
-    }
 }

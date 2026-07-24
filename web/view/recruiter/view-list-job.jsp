@@ -387,29 +387,48 @@
                                                     <td>
                                                         <div class="d-flex align-items-center gap-2">
 
-                                                            <!-- View luôn được phép -->
-                                                            <a href="detail-job?id=${job.jobId}"
+                                                            <!-- Luôn cho phép xem chi tiết -->
+                                                            <a href="${pageContext.request.contextPath}/recruiter/detail-job?id=${job.jobId}"
                                                                class="btn btn-outline-primary action-square-btn"
                                                                title="Xem chi tiết">
                                                                 <i class="fa-solid fa-eye"></i>
                                                             </a>
-                                                            <c:if test="${!locked && !job.status.getValue().equalsIgnoreCase('deleted')}">
-                                                                <c:if test="${!job.status.getValue().equalsIgnoreCase('approve')}">
-                                                                    <a href="${pageContext.request.contextPath}/recruiter/edit-job?id=${job.jobId}"
-                                                                       class="btn btn-outline-warning action-square-btn"
-                                                                       title="Sửa tin tuyển dụng">
-                                                                        <i class="fa-solid fa-pen-to-square"></i>
-                                                                    </a>
-                                                                </c:if>
-                                                            </c:if>
-                                                               <c:if test="${job.status == 'EXPIRED'}">
-    
-    <a href="${pageContext.request.contextPath}/recruiter/renew-job?id=${job.jobId}"
-   class="btn btn-outline-success"
-   onclick="return confirm('Bạn có muốn gửi lại tin tuyển dụng để duyệt lại không?')">
-    <i class="fa-solid fa-rotate-right"></i>
-</a>
-</c:if>
+
+                                                            <!-- Nếu job hết hạn thì chỉ hiện thêm nút gia hạn -->
+                                                            <c:choose>
+
+                                                                <c:when test="${job.status.getValue().equalsIgnoreCase('expired')}">
+
+                                                                    <c:if test="${!locked}">
+                                                                        <a href="${pageContext.request.contextPath}/recruiter/renew-job?id=${job.jobId}"
+                                                                           class="btn btn-outline-success action-square-btn"
+                                                                           title="Gia hạn tin tuyển dụng"
+                                                                           onclick="return confirm('Bạn có muốn gia hạn tin tuyển dụng này không?')">
+                                                                            <i class="fa-solid fa-rotate-right"></i>
+                                                                        </a>
+                                                                    </c:if>
+
+                                                                </c:when>
+
+                                                                <c:otherwise>
+
+                                                                    <!-- Không cho sửa job đã duyệt hoặc đã xóa -->
+                                                                    <c:if test="${!locked
+                                                                                  && !job.status.getValue().equalsIgnoreCase('approve')
+                                                                                  && !job.status.getValue().equalsIgnoreCase('deleted')}">
+
+                                                                          <a href="${pageContext.request.contextPath}/recruiter/edit-job?id=${job.jobId}"
+                                                                             class="btn btn-outline-warning action-square-btn"
+                                                                             title="Sửa tin tuyển dụng">
+                                                                              <i class="fa-solid fa-pen-to-square"></i>
+                                                                          </a>
+
+                                                                    </c:if>
+
+                                                                </c:otherwise>
+
+                                                            </c:choose>
+
                                                         </div>
                                                     </td>
                                                 </tr>
