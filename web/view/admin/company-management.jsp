@@ -328,7 +328,7 @@
                                                             <c:if test="${c.status == 'APPROVED'}">
 
                                                                 <button type="button"
-                                                                        class="btn btn-warning btn-sm"
+                                                                        class="btn btn-warning btn-sm action-${c.companyId} company-ban-btn"
                                                                         onclick="banCompany('${c.companyId}')">
 
                                                                     Cấm công ty
@@ -339,14 +339,16 @@
                                                             <c:if test="${c.status == 'LOCKED'}">
 
                                                                 <form action="${pageContext.request.contextPath}/admin/unban-company"
-                                                                      method="post">
+                                                                      method="post"
+                                                                      class="unban-company-form"
+                                                                      data-company-id="${c.companyId}">
 
                                                                     <input type="hidden"
                                                                            name="companyId"
                                                                            value="${c.companyId}">
 
                                                                     <button type="submit"
-                                                                            class="btn btn-success btn-sm">
+                                                                            class="btn btn-success btn-sm action-${c.companyId} company-unban-btn">
 
                                                                         Bỏ cấm công ty
 
@@ -497,6 +499,8 @@
 
                                                                             }
 
+                                                                            const processingCompanyIds = new Set();
+
                                                                             function disableActionButtons(companyId) {
                                                                                 const buttons = document.querySelectorAll(
                                                                                         ".action-" + companyId
@@ -504,10 +508,39 @@
 
                                                                                 buttons.forEach(function (button) {
                                                                                     button.disabled = true;
+                                                                                    button.style.opacity = "0.5";
+                                                                                    button.style.pointerEvents = "none";
                                                                                 });
                                                                             }
 
+                                                                            function beginCompanyAction(companyId, action) {
+                                                                                if (processingCompanyIds.has(companyId)) {
+                                                                                    return false;
+                                                                                }
+
+                                                                                processingCompanyIds.add(companyId);
+                                                                                disableActionButtons(companyId);
+
+                                                                                const button = document.querySelector(
+                                                                                        ".company-" + action + "-btn.action-" + companyId
+                                                                                        );
+                                                                                if (button) {
+                                                                                    const label = action === "ban"
+                                                                                            ? "Đang cấm..."
+                                                                                            : "Đang bỏ cấm...";
+                                                                                    button.innerHTML =
+                                                                                            '<span class="spinner-border spinner-border-sm me-1" '
+                                                                                            + 'aria-hidden="true"></span>'
+                                                                                            + label;
+                                                                                }
+                                                                                return true;
+                                                                            }
+
                                                                             function banCompany(companyId) {
+
+                                                                                if (processingCompanyIds.has(companyId)) {
+                                                                                    return;
+                                                                                }
 
                                                                                 Swal.fire({
 
@@ -536,7 +569,8 @@
 
                                                                                 }).then((result) => {
 
-                                                                                    if (result.isConfirmed) {
+                                                                                    if (result.isConfirmed
+                                                                                            && beginCompanyAction(companyId, "ban")) {
 
                                                                                         document.getElementById(
                                                                                                 'banCompanyId'
@@ -554,6 +588,16 @@
                                                                                 });
 
                                                                             }
+
+                                                                            document.querySelectorAll(".unban-company-form")
+                                                                                    .forEach(function (form) {
+                                                                                        form.addEventListener("submit", function (event) {
+                                                                                            const companyId = form.dataset.companyId;
+                                                                                            if (!beginCompanyAction(companyId, "unban")) {
+                                                                                                event.preventDefault();
+                                                                                            }
+                                                                                        });
+                                                                                    });
         </script>
 
         <%@ include file="./../public/notify.jsp" %>

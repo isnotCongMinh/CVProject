@@ -609,6 +609,7 @@ public class CvApplyDAO extends DAO {
         SET status = ?,
             reject_reason = ?
         WHERE cv_id = ?
+          AND status = ?
         """;
 
     try {
@@ -627,6 +628,10 @@ public class CvApplyDAO extends DAO {
         st.setString(
                 3,
                 cvId);
+
+        st.setString(
+                4,
+                ApplyStatus.PENDING.getValue());
 
         return st.executeUpdate() > 0;
 

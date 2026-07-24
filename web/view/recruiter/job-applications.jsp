@@ -335,8 +335,8 @@
                                                                                   maxFractionDigits="1" />
                                                                 <div class="job-applications-score-donut animated-score-donut"
                                                                      data-score="${applicationScoreValue}"
-                                                                     data-score-label="${applicationScoreLabel}%"
-                                                                     aria-label="Điểm phù hợp ${applicationScoreLabel}%">
+                                                                     data-score-label="${applicationScoreLabel}"
+                                                                     aria-label="Điểm phù hợp ${applicationScoreLabel}">
                                                                     <svg class="job-applications-score-ring" viewBox="0 0 64 64" aria-hidden="true">
                                                                         <defs>
                                                                             <linearGradient id="jobApplicationsScoreGradient-${loop.index}" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -356,7 +356,7 @@
                                                                                 stroke="url(#jobApplicationsScoreGradient-${loop.index})"></circle>
                                                                     </svg>
                                                                     <span class="job-applications-score-text">
-                                                                        ${applicationScoreLabel}%
+                                                                        ${applicationScoreLabel}
                                                                     </span>
                                                                 </div>
                                                             </c:when>
@@ -571,7 +571,8 @@
 
                     const rawScore = Number(donut.dataset.score);
                     const score = Math.max(0, Math.min(100, Number.isNaN(rawScore) ? 0 : rawScore));
-                    const finalLabel = donut.dataset.scoreLabel || Math.round(score) + "%";
+                    const finalLabel = donut.dataset.scoreLabel
+                            || Math.round(score);
                     const radius = progressCircle.r.baseVal.value;
                     const circumference = 2 * Math.PI * radius;
                     const targetOffset = circumference - (score / 100) * circumference;
@@ -581,7 +582,7 @@
                     donut.classList.add("score-animate-in");
 
                     if (scoreText) {
-                        scoreText.textContent = "0%";
+                        scoreText.textContent = "0";
                     }
 
                     requestAnimationFrame(function () {
@@ -597,7 +598,7 @@
                         function updateScore(now) {
                             const progress = Math.min((now - start) / duration, 1);
                             const value = Math.round(score * progress);
-                            scoreText.textContent = value + "%";
+                            scoreText.textContent = value;
 
                             if (progress < 1) {
                                 requestAnimationFrame(updateScore);

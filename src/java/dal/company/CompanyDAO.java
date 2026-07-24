@@ -646,6 +646,7 @@ public class CompanyDAO extends DAO {
         SET status = ?,
             ban_reason = ?
         WHERE company_id = ?
+          AND status = ?
         """;
 
         try {
@@ -665,6 +666,10 @@ public class CompanyDAO extends DAO {
                     3,
                     companyId);
 
+            st.setString(
+                    4,
+                    CompanyStatus.APPROVED.name());
+
             return st.executeUpdate() > 0;
 
         } catch (Exception e) {
@@ -683,6 +688,7 @@ public class CompanyDAO extends DAO {
         SET status = ?,
             ban_reason = NULL
         WHERE company_id = ?
+          AND status = ?
         """;
 
         try {
@@ -697,6 +703,10 @@ public class CompanyDAO extends DAO {
             st.setString(
                     2,
                     companyId);
+
+            st.setString(
+                    3,
+                    CompanyStatus.LOCKED.name());
 
             return st.executeUpdate() > 0;
 

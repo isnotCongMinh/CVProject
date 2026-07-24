@@ -541,7 +541,7 @@
                                                             <div class="row-subtitle mt-2">
                                                                 <c:choose>
                                                                     <c:when test="${not empty application.score}">
-                                                                        Match ${application.score}%
+                                                                        Match <fmt:formatNumber value="${application.score}" maxFractionDigits="1"/> / 100
                                                                     </c:when>
                                                                     <c:otherwise>Chưa matching</c:otherwise>
                                                                 </c:choose>

@@ -62,52 +62,20 @@ public class AuthorizationFilter implements Filter {
                     notificationDAO.countUnreadByUserId(user.getUserId()));
         }
 
-        boolean authorized = true;
-        if (isCandidateGuestPage(path)) {
-
-            if (isAdmin(user) || isRecruiter(user)) {
-
-                authorized = false;
-            }
-        }
-        if (uri.contains("/admin/")) {
-
-            authorized = isAdmin(user);
-
-        } else if (uri.contains("/recruiter/")) {
-
-            authorized = isRecruiter(user);
-
-        } else if (uri.contains("/candidate/")) {
-
-            authorized = isCandidate(user);
-
-        } else if (uri.contains("/resubmit-company")) {
-
-            authorized = isRecruiter(user);
-        }
+        boolean authorized = AuthorizationPolicy.isAuthorized(
+                path,
+                user == null ? null : user.getRole(),
+                company == null ? null : company.getStatus());
         /*
  * Công ty bị khóa chỉ được xem,
  * không được thực hiện thao tác job và không được truy cập CV.
          */
-        if (authorized
+        boolean deniedBecauseCompanyLocked = authorized
                 && companyLocked
-                && isLockedCompanyRestrictedPath(path)) {
+                && isLockedCompanyRestrictedPath(path);
 
+        if (deniedBecauseCompanyLocked) {
             authorized = false;
-        }
-        if (isRecruiter(user)
-                && company != null
-                && company.getStatus()
-                == CompanyStatus.REJECTED) {
-
-            boolean allowed
-                    = uri.contains("/resubmit-company")
-                    || path.equals("/logout");
-
-            if (!allowed) {
-                authorized = false;
-            }
         }
         if (authorized
                 && isRecruiter(user)
@@ -124,36 +92,55 @@ public class AuthorizationFilter implements Filter {
         }
         // Nếu không có quyền
         if (!authorized) {
-            request.setAttribute("backUrl", session.getAttribute("lastValidPage"));
-            request.getRequestDispatcher("/view/public/access-denied.jsp").forward(request, response);
+            if (deniedBecauseCompanyLocked) {
+                session.setAttribute("lastValidPage",
+                        req.getContextPath() + "/recruiter/dashboard");
+                AccessDeniedUtils.accessDenied(
+                        req,
+                        resp,
+                        "Công ty của bạn đang bị cấm. "
+                        + "Bạn không được phép xem hoặc thao tác tại mục này.");
+                return;
+            }
+            if (isRecruiter(user)
+                    && company != null
+                    && company.getStatus() == CompanyStatus.REJECTED) {
+                session.setAttribute("lastValidPage",
+                        req.getContextPath() + "/resubmit-company");
+            }
+            AccessDeniedUtils.accessDenied(req, resp);
             return;
         }
 
         /*
  * Chỉ lưu trang hợp lệ để quay lại
          */
-        if ("GET".equalsIgnoreCase(req.getMethod())) {
-
-            String currentUrl = req.getRequestURI();
-
-            if (req.getQueryString() != null) {
-                currentUrl += "?" + req.getQueryString();
-            }
-
-            if (!path.equals("/recruiter/edit-job")
-                    && !path.equals("/recruiter/delete-job")) {
-
-                session.setAttribute("lastValidPage", currentUrl);
-            }
-        }
-
         chain.doFilter(request, response);
 
+        /*
+         * Chỉ lưu URL sau khi controller đã xử lý thành công. Một route có thể
+         * đúng role nhưng sai ownership; lưu trước chain sẽ khiến URL bị từ
+         * chối trở thành backUrl và gây vòng lặp Access Denied.
+         */
+        if ("GET".equalsIgnoreCase(req.getMethod())
+                && !Boolean.TRUE.equals(
+                        request.getAttribute("accessDenied"))
+                && resp.getStatus() < HttpServletResponse.SC_BAD_REQUEST) {
+            HttpSession currentSession = req.getSession(false);
+            if (currentSession != null) {
+                String currentUrl = req.getRequestURI();
+                if (req.getQueryString() != null) {
+                    currentUrl += "?" + req.getQueryString();
+                }
+                currentSession.setAttribute("lastValidPage", currentUrl);
+            }
+        }
     }
 
     private boolean isAdmin(User user) {
 
         return user != null
+                && user.getRole() != null
                 && user.getRole()
                         .getValue()
                         .equalsIgnoreCase("system_admin");
@@ -162,6 +149,7 @@ public class AuthorizationFilter implements Filter {
     private boolean isRecruiter(User user) {
 
         return user != null
+                && user.getRole() != null
                 && user.getRole()
                         .getValue()
                         .equalsIgnoreCase("recruiter");
@@ -170,6 +158,7 @@ public class AuthorizationFilter implements Filter {
     private boolean isCandidate(User user) {
 
         return user != null
+                && user.getRole() != null
                 && user.getRole()
                         .getValue()
                         .equalsIgnoreCase("candidate");
@@ -216,16 +205,6 @@ public class AuthorizationFilter implements Filter {
         return NotificationRoutes.packagePage(role);
     }
 
-    private boolean isCandidateGuestPage(String path) {
-
-        return path.equals("/home")
-                || path.equals("/jobs")
-                || path.equals("/companies")
-                || path.equals("/blog")
-                || path.equals("/packages")
-                || path.equals("/cv");
-    }
-
     private boolean canManageRecruiterJob(HttpServletRequest req,
             User user,
             Company company) {
@@ -247,28 +226,33 @@ public class AuthorizationFilter implements Filter {
                 user.getUserId(),
                 company.getCompanyId());
     }
+
     private boolean isLockedCompanyRestrictedPath(String path) {
 
-    return isRecruiterJobActionPath(path)
-            || isRecruiterCvPath(path);
-}
+        return isRecruiterJobActionPath(path)
+                || isRecruiterCvPath(path);
+    }
 
-private boolean isRecruiterJobActionPath(String path) {
+    private boolean isRecruiterJobActionPath(String path) {
 
-    return path.equals("/recruiter/createjob")
-            || path.equals("/recruiter/edit-job")
-            || path.equals("/recruiter/delete-job");
-}
+        return path.equals("/recruiter/createjob")
+                || path.equals("/recruiter/edit-job")
+                || path.equals("/recruiter/delete-job");
+    }
 
-private boolean isRecruiterCvPath(String path) {
+    private boolean isRecruiterCvPath(String path) {
 
-    return path.equals("/recruiter/job-applications")
-            || path.equals("/recruiter/job-application-detail")
-            || path.equals("/recruiter/approve-cv")
-            || path.equals("/recruiter/reject-cv")
-            || path.equals("/recruiter/find-cv")
-            || path.equals("/recruiter/invite-candidate")
-            || path.equals("/recruiter/cv")
-            || path.startsWith("/recruiter/cv/");
-}
+        return path.equals("/recruiter/job-applications")
+                || path.equals("/recruiter/job-application-detail")
+                || path.equals("/find-cv-detail")
+                || path.equals("/recruiter/approve-application")
+                || path.equals("/recruiter/reject-application")
+                || path.equals("/recruiter/approve-cv")
+                || path.equals("/recruiter/reject-cv")
+                || path.equals("/recruiter/find-cv")
+                || path.equals("/recruiter/invite-candidate")
+                || path.equals("/recruiter/cv")
+                || path.startsWith("/recruiter/cv/");
+    }
+
 }

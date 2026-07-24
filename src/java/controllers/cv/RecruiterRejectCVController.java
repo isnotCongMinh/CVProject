@@ -92,7 +92,13 @@ protected void doPost(HttpServletRequest request, HttpServletResponse response)
     if (apply == null) {response.sendRedirect(request.getContextPath()+ "/recruiter/job-applications?jobId="+ jobId);
         return;
     }
-    dao.updateStatus(cvId,ApplyStatus.REJECT, reason);
+    boolean updated = dao.updateStatus(
+            cvId, ApplyStatus.REJECT, reason);
+    if (!updated) {
+        response.sendRedirect(request.getContextPath()
+                + "/recruiter/job-applications?jobId=" + jobId);
+        return;
+    }
 
     if (apply.getEmail() != null && !apply.getEmail().isBlank()) {
             MailUtil.sendEmail(apply.getEmail(),"Hồ sơ ứng tuyển chưa phù hợp",

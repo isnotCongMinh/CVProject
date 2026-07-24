@@ -19,7 +19,7 @@ window.onload = function() {
     Swal.fire({
         icon: 'error',
         title: 'Error',
-        text: 'Bạn không có quyền truy cập vào trang này',
+        text: '${accessDeniedMessage}',
         confirmButtonText: 'OK',
         allowOutsideClick: false
     }).then(() => {

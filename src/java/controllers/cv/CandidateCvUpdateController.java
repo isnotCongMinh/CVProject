@@ -132,7 +132,8 @@ public class CandidateCvUpdateController extends HttpServlet {
         try {
 
             User user = (User) request.getSession().getAttribute("user");
-            if (user == null || !user.getRole().getValue().equalsIgnoreCase("candidate")) {
+            if (user == null || user.getRole() == null
+                    || !user.getRole().getValue().equalsIgnoreCase("candidate")) {
                 request.setAttribute("type", "error");
                 request.setAttribute("mess", "Bạn không có quyền truy cập vào trang này");
                 request.setAttribute("href", request.getContextPath() + "/logout");
@@ -144,6 +145,17 @@ public class CandidateCvUpdateController extends HttpServlet {
                 String id = request.getParameter("cvId");
                 if (id == null || id.isBlank()) {
                     id = request.getParameter("id");
+                }
+
+                Cv existingCv = id == null || id.isBlank()
+                        ? null : new CvDAO().getDetailCv(id);
+                if (candidate == null || candidate.getCandidateId() == null
+                        || existingCv == null
+                        || !candidate.getCandidateId().equals(existingCv.getCandidateId())) {
+                    request.setAttribute("type", "error");
+                    request.setAttribute("mess",
+                            "CV không tồn tại hoặc bạn không có quyền cập nhật CV này.");
+                    return;
                 }
 
                 String fullName = request.getParameter("fullName");

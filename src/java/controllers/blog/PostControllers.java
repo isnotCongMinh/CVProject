@@ -6,6 +6,7 @@ import dal.blog.PostDAO;
 import dal.NotificationDAO;
 import enums.NotificationType;
 import enums.PostStatus;
+import filters.AccessDeniedUtils;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.MultipartConfig;
 import jakarta.servlet.annotation.WebServlet;
@@ -26,6 +27,7 @@ import model.User;
 import service.NotificationService;
 import utils.NotificationRoutes;
 import utils.PostAttachmentValidation;
+import filters.PostAuthorizationPolicy;
 
 @MultipartConfig(
         maxFileSize = 5 * 1024 * 1024,
@@ -133,8 +135,12 @@ public class PostControllers extends HttpServlet {
         }
 
         Post post = postDAO.getPostById(postId);
-        if (!canViewPost(post, getSessionUser(req))) {
+        if (post == null) {
             resp.sendRedirect(req.getContextPath() + "/blog");
+            return;
+        }
+        if (!canViewPost(post, getSessionUser(req))) {
+            denyPostAccess(req, resp);
             return;
         }
 
@@ -156,7 +162,7 @@ public class PostControllers extends HttpServlet {
 
         Post post = postDAO.getPostById(postId);
         if (!isPostOwner(post, getSessionUser(req))) {
-            resp.sendRedirect(req.getContextPath() + "/blog");
+            denyPostAccess(req, resp);
             return;
         }
 
@@ -217,7 +223,7 @@ public class PostControllers extends HttpServlet {
         User sessionUser = getSessionUser(req);
         Post existing = postDAO.getPostById(postId);
         if (!isPostOwner(existing, sessionUser)) {
-            resp.sendRedirect(req.getContextPath() + redirectUrl + "?error=unauthorized");
+            denyPostAccess(req, resp);
             return;
         }
 
@@ -231,7 +237,9 @@ public class PostControllers extends HttpServlet {
                     try (var is = part.getInputStream()) {
                         String id = new String(is.readAllBytes(),
                                 java.nio.charset.StandardCharsets.UTF_8).trim();
-                        if (!id.isEmpty()) keepIds.add(id);
+                        if (!id.isEmpty()) {
+                            keepIds.add(id);
+                        }
                     }
                 }
             }
@@ -245,7 +253,7 @@ public class PostControllers extends HttpServlet {
     }
 
     private void handleDeletePost(HttpServletRequest req, HttpServletResponse resp)
-            throws IOException {
+            throws IOException, ServletException {
         String postId = req.getParameter("postId");
         String back = req.getParameter("back");
         String redirectUrl = !isBlank(back) ? back : "/blog";
@@ -256,7 +264,11 @@ public class PostControllers extends HttpServlet {
 
         Post post = postDAO.getPostById(postId);
         User sessionUser = getSessionUser(req);
-        boolean ok = canManagePost(post, sessionUser) && postDAO.deletePost(postId);
+        if (!canManagePost(post, sessionUser)) {
+            denyPostAccess(req, resp);
+            return;
+        }
+        boolean ok = postDAO.deletePost(postId);
         if (ok) {
             deleteSubmittedNotifications(postId);
         }
@@ -264,7 +276,7 @@ public class PostControllers extends HttpServlet {
             notifyPostOwner(post, sessionUser, NotificationType.BLOG_DELETED, "Bài viết đã bị xóa",
                     "Admin đã xóa bài viết của bạn.", getBlogListUrlForUser(
                             post.getUserCreated() != null
-                                    ? post.getUserCreated().getUserId() : null));
+                            ? post.getUserCreated().getUserId() : null));
         }
         resp.sendRedirect(req.getContextPath() + redirectUrl + (ok ? "" : "?error=unauthorized"));
     }
@@ -352,35 +364,46 @@ public class PostControllers extends HttpServlet {
 
     private User getSessionUser(HttpServletRequest req) {
         HttpSession session = req.getSession(false);
-        if (session == null) return null;
+        if (session == null) {
+            return null;
+        }
         Object user = session.getAttribute("user");
         return (user instanceof User) ? (User) user : null;
     }
 
+    private void denyPostAccess(
+            HttpServletRequest req,
+            HttpServletResponse resp)
+            throws ServletException, IOException {
+        AccessDeniedUtils.accessDenied(
+                req,
+                resp,
+                "Bạn không có quyền truy cập bài viết này.",
+                req.getContextPath() + "/blog?mine=1");
+    }
+
     private boolean canViewPost(Post post, User user) {
-        if (post == null) return false;
-        if (post.getStatus() == PostStatus.APPROVE) return true;
-        return canManagePost(post, user);
+        return PostAuthorizationPolicy.canView(post, user);
     }
 
     private boolean canManagePost(Post post, User user) {
-        if (post == null || user == null) return false;
-        if (isAdmin(user)) return true;
-        return isPostOwner(post, user);
+        return PostAuthorizationPolicy.canManage(post, user);
     }
 
     private boolean isPostOwner(Post post, User user) {
-        return post != null
-                && post.getUserCreated() != null
-                && user != null
-                && user.getUserId() != null
-                && user.getUserId().equals(post.getUserCreated().getUserId());
+        return PostAuthorizationPolicy.isOwner(post, user);
     }
 
     private boolean canDeleteComment(Comment comment, Post post, User user) {
-        if (comment == null || post == null || user == null) return false;
-        if (isAdmin(user)) return true;
-        if (user.getUserId() != null && user.getUserId().equals(comment.getUserCreated())) return true;
+        if (comment == null || post == null || user == null) {
+            return false;
+        }
+        if (isAdmin(user)) {
+            return true;
+        }
+        if (user.getUserId() != null && user.getUserId().equals(comment.getUserCreated())) {
+            return true;
+        }
         return post.getUserCreated() != null
                 && user.getUserId() != null
                 && user.getUserId().equals(post.getUserCreated().getUserId());
@@ -412,11 +435,17 @@ public class PostControllers extends HttpServlet {
     }
 
     private void notifyAdminsOfComment(Post post, String commenterId) {
-        if (post == null || commenterId == null) return;
+        if (post == null || commenterId == null) {
+            return;
+        }
         String ownerId = post.getUserCreated() != null ? post.getUserCreated().getUserId() : null;
         for (String adminId : notificationDAO.getSystemAdminUserIds()) {
-            if (adminId == null || adminId.equals(commenterId)) continue;
-            if (adminId.equals(ownerId)) continue;
+            if (adminId == null || adminId.equals(commenterId)) {
+                continue;
+            }
+            if (adminId.equals(ownerId)) {
+                continue;
+            }
             notificationService.send(
                     adminId,
                     commenterId,
@@ -430,7 +459,9 @@ public class PostControllers extends HttpServlet {
 
     private void notifyAdminsPostSubmitted(User author, String postId, String postTitle,
             boolean resubmitted) {
-        if (author == null || author.getUserId() == null || postId == null) return;
+        if (author == null || author.getUserId() == null || postId == null) {
+            return;
+        }
         String authorName = isBlank(author.getFullName()) ? "Một người dùng" : author.getFullName();
         String message = resubmitted
                 ? authorName + " đã cập nhật và gửi duyệt lại bài viết: " + postTitle
@@ -465,7 +496,9 @@ public class PostControllers extends HttpServlet {
     }
 
     private void setNotificationAttributes(HttpServletRequest req, User user) {
-        if (user == null || user.getUserId() == null) return;
+        if (user == null || user.getUserId() == null) {
+            return;
+        }
         req.setAttribute("headerNotifications",
                 notificationDAO.getLatestByUserId(user.getUserId(), 5));
         req.setAttribute("headerUnreadNotifications",
@@ -476,28 +509,40 @@ public class PostControllers extends HttpServlet {
             throws IOException, ServletException {
         int remaining = PostAttachmentValidation.MAX_ATTACHMENTS
                 - attachmentDAO.countByPostId(postId);
-        if (remaining <= 0) return;
+        if (remaining <= 0) {
+            return;
+        }
 
         String uploadPath = getServletContext().getRealPath(UPLOAD_DIR);
         File uploadDir = new File(uploadPath);
-        if (!uploadDir.exists()) uploadDir.mkdirs();
-
-        for (Part part : req.getParts()) {
-            if (!part.getName().equals("attachments") || remaining <= 0
-                    || !PostAttachmentValidation.isValidImage(part)) continue;
-            String ext = PostAttachmentValidation.getAllowedExtension(part.getSubmittedFileName());
-            String uniqueName = UUID.randomUUID().toString() + ext;
-            part.write(uploadPath + File.separator + uniqueName);
-            if (attachmentDAO.save(postId, "/" + UPLOAD_DIR + "/" + uniqueName)) remaining--;
+        if (!uploadDir.exists()) {
+            uploadDir.mkdirs();
         }
 
         for (Part part : req.getParts()) {
-            if (!part.getName().equals("attachmentUrls") || remaining <= 0) continue;
+            if (!part.getName().equals("attachments") || remaining <= 0
+                    || !PostAttachmentValidation.isValidImage(part)) {
+                continue;
+            }
+            String ext = PostAttachmentValidation.getAllowedExtension(part.getSubmittedFileName());
+            String uniqueName = UUID.randomUUID().toString() + ext;
+            part.write(uploadPath + File.separator + uniqueName);
+            if (attachmentDAO.save(postId, "/" + UPLOAD_DIR + "/" + uniqueName)) {
+                remaining--;
+            }
+        }
+
+        for (Part part : req.getParts()) {
+            if (!part.getName().equals("attachmentUrls") || remaining <= 0) {
+                continue;
+            }
             try (var is = part.getInputStream()) {
                 String rawUrl = new String(is.readAllBytes(),
                         java.nio.charset.StandardCharsets.UTF_8);
                 String url = PostAttachmentValidation.normalizeRemoteImageUrl(rawUrl);
-                if (url != null && attachmentDAO.save(postId, url)) remaining--;
+                if (url != null && attachmentDAO.save(postId, url)) {
+                    remaining--;
+                }
             }
         }
     }
@@ -505,7 +550,9 @@ public class PostControllers extends HttpServlet {
     private String getPartAsString(HttpServletRequest req, String fieldName)
             throws IOException, ServletException {
         Part part = req.getPart(fieldName);
-        if (part == null) return null;
+        if (part == null) {
+            return null;
+        }
         try (var is = part.getInputStream()) {
             return new String(is.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         }

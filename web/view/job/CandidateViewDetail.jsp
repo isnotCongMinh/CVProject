@@ -1071,14 +1071,28 @@
 
             function formatCandidateResultScore(value, maximum) {
                 const formatScoreNumber = number => {
+                    if (number === null || number === undefined
+                            || (typeof number === 'string'
+                            && number.trim() === '')) {
+                        return '—';
+                    }
                     const parsed = Number(number);
                     return Number.isFinite(parsed)
                             ? parsed.toFixed(2).replace(/0$/, '') : '—';
                 };
-                return value !== null && value !== undefined
-                        ? formatScoreNumber(value) + ' / '
-                        + formatScoreNumber(maximum)
-                        : '— / ' + formatScoreNumber(maximum);
+                return formatScoreNumber(value) + ' / '
+                        + formatScoreNumber(maximum);
+            }
+
+            function formatCandidateTotalScore(value) {
+                if (value === null || value === undefined
+                        || (typeof value === 'string' && value.trim() === '')) {
+                    return null;
+                }
+                const parsed = Number(value);
+                return Number.isFinite(parsed)
+                        ? parsed.toFixed(1).replace(/\.0$/, '') + ' / 100'
+                        : null;
             }
 
             function setCandidateCriterionScore(elementId, value, weight,
@@ -1256,8 +1270,7 @@
                 setCandidateResultText('candidateAiResultJobName',
                         data.jobTitle || (form ? form.dataset.jobName : null), '—');
                 setCandidateResultText('candidateAiResultTotalScore',
-                        data.totalScore !== null && data.totalScore !== undefined
-                        ? data.totalScore + '%' : null, '—');
+                        formatCandidateTotalScore(data.totalScore), '—');
                 applyCandidateMatchScoreClass(data.totalScore);
                 setCandidateCriterionScore('candidateAiTechnicalScore',
                         data.skillScore, data.technicalWeight,

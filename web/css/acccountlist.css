@@ -20,6 +20,10 @@ body{
     padding:30px;
 }
 
+.page-content{
+    padding:30px;
+}
+
 .title{
     font-size:32px;
     font-weight:bold;
@@ -70,7 +74,7 @@ th{
 }
 
 /* BUTTON */
-.btn{
+.table-box .btn{
     border:none;
     border-radius:8px;
     padding:10px 18px;

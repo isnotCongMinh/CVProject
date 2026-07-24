@@ -4,9 +4,11 @@
  */
 package controllers.job;
 
+import dal.company.CompanyDAO;
 import enums.NotificationType;
 import dal.job.JobDAO;
 import dal.user.UserDAO;
+import enums.CompanyStatus;
 import java.io.IOException;
 import java.io.PrintWriter;
 import jakarta.servlet.ServletException;
@@ -14,6 +16,7 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import model.Company;
 import model.Job;
 import model.User;
 import utils.EmailTemplateUtil;
@@ -98,7 +101,25 @@ public class RejectJobController extends HttpServlet {
             );
             return;
         }
+        CompanyDAO companyDAO = new CompanyDAO();
+        Company company = companyDAO.getDetailCompany(job.getCompanyId());
 
+        if (company == null) {
+            response.sendRedirect(
+                    request.getContextPath()
+                    + "/admin/list-job?type=error&mess=Company not found"
+            );
+            return;
+        }
+
+        if (company.getStatus() == CompanyStatus.LOCKED) {
+            response.sendRedirect(
+                    request.getContextPath()
+                    + "/admin/list-job?type=error"
+                    + "&mess=Company is locked. Please unlock the company before approving this job"
+            );
+            return;
+        }
         if (!job.getStatus().getValue().equalsIgnoreCase("PENDING")) {
             response.sendRedirect(
                     request.getContextPath()

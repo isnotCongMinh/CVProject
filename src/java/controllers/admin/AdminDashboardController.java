@@ -1,7 +1,6 @@
 package controllers.admin;
 
 import dal.DashboardDAO;
-import dal.LoginHistoryDAO;
 import java.io.IOException;
 import java.text.NumberFormat;
 import java.time.LocalDate;
@@ -29,7 +28,6 @@ public class AdminDashboardController extends HttpServlet {
             request.setAttribute("activeMenu", "dashboard");
 
             DashboardDAO dashboardDAO = new DashboardDAO();
-            LoginHistoryDAO loginHistoryDAO = new LoginHistoryDAO();
 
             NumberFormat nf = NumberFormat.getInstance(Locale.US);
 
@@ -187,12 +185,6 @@ public class AdminDashboardController extends HttpServlet {
             // Bảng nhỏ
             request.setAttribute("latestCompanies", latestCompanies);
             request.setAttribute("latestPosts", latestPosts);
-
-            // Chuông lịch sử đăng nhập
-            request.setAttribute(
-                    "latestLoginHistories",
-                    loginHistoryDAO.getLatestLoginHistories(5)
-            );
 
             request.getRequestDispatcher(URL_FE).forward(request, response);
 
