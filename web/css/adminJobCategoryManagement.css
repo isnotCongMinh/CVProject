@@ -130,6 +130,17 @@
     overflow: hidden;
 }
 
+#jobCategoryResults,
+#skillResults {
+    transition: opacity 0.18s ease;
+}
+
+#jobCategoryResults.is-loading,
+#skillResults.is-loading {
+    opacity: 0.55;
+    pointer-events: none;
+}
+
 .job-category-table-head {
     border-bottom: 1px solid #e2e8f0;
     padding: 20px 22px 18px;

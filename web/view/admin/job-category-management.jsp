@@ -60,7 +60,8 @@
                                     <h2>Danh sách danh mục</h2>
                                     <p>Dữ liệu hiện có trong hệ thống</p>
                                 </div>
-                                <div class="job-category-table-actions">
+                                <div class="job-category-table-actions"
+                                     id="jobCategoryResultSummary">
                                     <span class="job-category-count">
                                         <c:out value="${totalCategoryCount}" /> danh mục
                                     </span>
@@ -84,14 +85,12 @@
                                            value="${fn:escapeXml(keywordParam)}"
                                            placeholder="Tìm kiếm theo tên danh mục..."
                                            aria-label="Tìm kiếm theo tên danh mục">
-                                    <c:if test="${not empty keywordParam}">
-                                        <button type="button"
-                                                class="job-category-search-clear"
-                                                id="jobCategoryClearKeyword"
-                                                aria-label="Xóa nội dung tìm kiếm">
-                                            <i class="bi bi-x"></i>
-                                        </button>
-                                    </c:if>
+                                    <button type="button"
+                                            class="job-category-search-clear ${empty keywordParam ? 'd-none' : ''}"
+                                            id="jobCategoryClearKeyword"
+                                            aria-label="Xóa nội dung tìm kiếm">
+                                        <i class="bi bi-x"></i>
+                                    </button>
                                 </div>
 
                                 <label class="job-category-select-control">
@@ -158,6 +157,7 @@
                             </form>
                         </div>
 
+                        <div id="jobCategoryResults" aria-live="polite">
                         <div class="table-responsive">
                             <table class="table job-category-table job-category-list-table mb-0">
                                 <colgroup>
@@ -430,6 +430,7 @@
                                 </nav>
                             </div>
                         </c:if>
+                        </div>
                     </section>
                 </div>
             </main>
@@ -836,19 +837,129 @@
                 document.getElementById('deleteCategoryName').textContent = trigger.dataset.categoryName || '';
             });
 
+            const jobCategoryFilterForm =
+                    document.getElementById('jobCategoryFilterForm');
+            const jobCategoryKeyword =
+                    document.getElementById('jobCategoryKeyword');
+            const clearKeywordButton = document.getElementById('jobCategoryClearKeyword');
+            const jobCategoryResults =
+                    document.getElementById('jobCategoryResults');
+            const jobCategoryResultSummary =
+                    document.getElementById('jobCategoryResultSummary');
+            const jobCategorySearchDelay = 350;
+            let jobCategorySearchTimer;
+            let jobCategoryRequestController;
+
+            function buildJobCategorySearchUrl(page) {
+                const url = new URL(jobCategoryFilterForm.action, window.location.href);
+                const formData = new FormData(jobCategoryFilterForm);
+                formData.set('page', page || '1');
+
+                formData.forEach(function (value, name) {
+                    if (String(value).length > 0) {
+                        url.searchParams.set(name, value);
+                    } else {
+                        url.searchParams.delete(name);
+                    }
+                });
+                return url;
+            }
+
+            function setJobCategoryLoading(isLoading) {
+                jobCategoryResults.classList.toggle('is-loading', isLoading);
+                jobCategoryResults.setAttribute('aria-busy', String(isLoading));
+            }
+
+            async function updateJobCategoryResults(url) {
+                if (jobCategoryRequestController) {
+                    jobCategoryRequestController.abort();
+                }
+
+                const requestController = new AbortController();
+                jobCategoryRequestController = requestController;
+                setJobCategoryLoading(true);
+
+                try {
+                    const response = await fetch(url.toString(), {
+                        headers: {'X-Requested-With': 'XMLHttpRequest'},
+                        signal: requestController.signal
+                    });
+                    if (!response.ok) {
+                        throw new Error('Không thể tải danh sách danh mục.');
+                    }
+
+                    const responseDocument = new DOMParser().parseFromString(
+                            await response.text(), 'text/html');
+                    const nextResults =
+                            responseDocument.getElementById('jobCategoryResults');
+                    const nextSummary =
+                            responseDocument.getElementById('jobCategoryResultSummary');
+                    if (!nextResults || !nextSummary) {
+                        throw new Error('Phản hồi tìm kiếm không hợp lệ.');
+                    }
+
+                    jobCategoryResults.innerHTML = nextResults.innerHTML;
+                    jobCategoryResultSummary.innerHTML = nextSummary.innerHTML;
+                    jobCategoryFilterForm.elements.page.value =
+                            url.searchParams.get('page') || '1';
+                    window.history.replaceState(
+                            {}, document.title, url.toString());
+                } catch (error) {
+                    if (error.name !== 'AbortError') {
+                        console.error(error);
+                    }
+                } finally {
+                    if (jobCategoryRequestController === requestController) {
+                        jobCategoryRequestController = null;
+                        setJobCategoryLoading(false);
+                    }
+                }
+            }
+
+            function searchJobCategories(page) {
+                clearTimeout(jobCategorySearchTimer);
+                updateJobCategoryResults(buildJobCategorySearchUrl(page));
+            }
+
+            jobCategoryFilterForm.addEventListener('submit', function (event) {
+                event.preventDefault();
+                searchJobCategories('1');
+            });
+
+            jobCategoryKeyword.addEventListener('input', function () {
+                clearKeywordButton.classList.toggle(
+                        'd-none', jobCategoryKeyword.value.length === 0);
+                clearTimeout(jobCategorySearchTimer);
+                jobCategorySearchTimer = setTimeout(function () {
+                    searchJobCategories('1');
+                }, jobCategorySearchDelay);
+            });
+
+            clearKeywordButton.addEventListener('click', function () {
+                jobCategoryKeyword.value = '';
+                clearKeywordButton.classList.add('d-none');
+                jobCategoryKeyword.focus();
+                searchJobCategories('1');
+            });
+
             document.querySelectorAll('.js-job-category-auto-submit').forEach(function (select) {
                 select.addEventListener('change', function () {
-                    this.form.submit();
+                    searchJobCategories('1');
                 });
             });
 
-            const clearKeywordButton = document.getElementById('jobCategoryClearKeyword');
-            if (clearKeywordButton) {
-                clearKeywordButton.addEventListener('click', function () {
-                    document.getElementById('jobCategoryKeyword').value = '';
-                    document.getElementById('jobCategoryFilterForm').submit();
-                });
-            }
+            jobCategoryResults.addEventListener('click', function (event) {
+                const pageLink = event.target.closest(
+                        'a.job-category-page-link[href]');
+                if (!pageLink) {
+                    return;
+                }
+
+                event.preventDefault();
+                searchJobCategories(
+                        new URL(pageLink.href, window.location.href)
+                                .searchParams.get('page') || '1');
+            });
 
             <c:if test="${showCreateCategoryModal}">
                 bootstrap.Modal.getOrCreateInstance(createCategoryModalElement).show();
