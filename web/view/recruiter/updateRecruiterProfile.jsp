@@ -128,7 +128,7 @@
 
                         <div class="form-grid two-columns">
                             <div>
-                                <label for="fullName" class="form-label update-label">Họ và tên</label>
+                                <label for="fullName" class="form-label update-label">Họ và tên <span class="text-danger">*</span></label>
                                 <input type="text"
                                        id="fullName"
                                        name="fullName"
@@ -159,16 +159,14 @@
 
                             <div>
                                 <label for="dateOfBirth" class="form-label update-label">Ngày sinh</label>
-                                <input type="text"
+                                <input type="date"
                                        id="dateOfBirth"
                                        name="dateOfBirth"
                                        class="form-control update-input ${not empty fieldErrors.dateOfBirth ? 'is-invalid' : ''}"
                                        value="<c:out value='${formValues.dateOfBirth}'/>"
-                                       placeholder="dd/mm/yyyy"
-                                       min="<c:out value='${dateOfBirthMin}'/>"
+                                       min="0001-01-01"
                                        max="<c:out value='${dateOfBirthMax}'/>"
-                                       inputmode="numeric"
-                                       autocomplete="off"
+                                       autocomplete="bday"
                                        data-track="true">
                                 <div id="dateOfBirthClientError" class="invalid-feedback"></div>
                                 <c:if test="${not empty fieldErrors.dateOfBirth}">
@@ -263,11 +261,18 @@
                 };
 
                 const parseDateOfBirth = (value) => {
-                    const match = value.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
-                    const day = Number(match[1]);
+                    const match = value.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+
+                    if (!match) {
+                        return null;
+                    }
+
+                    const year = Number(match[1]);
                     const month = Number(match[2]);
-                    const year = Number(match[3]);
-                    const parsedDate = new Date(year, month - 1, day);
+                    const day = Number(match[3]);
+                    const parsedDate = new Date(0);
+                    parsedDate.setHours(0, 0, 0, 0);
+                    parsedDate.setFullYear(year, month - 1, day);
 
                     if (parsedDate.getFullYear() !== year
                             || parsedDate.getMonth() !== month - 1
@@ -305,12 +310,17 @@
                     }
 
                     if (field.name === 'dateOfBirth') {
-                        const minimumDate = parseIsoDate(field.getAttribute('min'));
                         const maximumDate = parseIsoDate(field.getAttribute('max'));
 
                         if (value) {
-                            if (!/^\d{2}\/\d{2}\/\d{4}$/.test(value)) {
-                                return setFieldError(field, 'Ngày sinh phải có định dạng dd/mm/yyyy.');
+                            if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+                                return setFieldError(field, 'Ngày sinh phải có định dạng yyyy-mm-dd.');
+                            }
+
+                            const year = Number(value.substring(0, 4));
+
+                            if (year <= 0) {
+                                return setFieldError(field, 'Năm sinh phải lớn hơn 0000.');
                             }
 
                             const selectedDate = parseDateOfBirth(value);
@@ -321,10 +331,6 @@
 
                             if (maximumDate && selectedDate > maximumDate) {
                                 return setFieldError(field, 'Ngày sinh không được lớn hơn ngày hiện tại.');
-                            }
-
-                            if (minimumDate && selectedDate < minimumDate) {
-                                return setFieldError(field, 'Tuổi không được lớn hơn 140 tuổi');
                             }
                         }
 
