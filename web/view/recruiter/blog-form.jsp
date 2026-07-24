@@ -58,9 +58,10 @@
                                 <label class="form-label-custom">
                                     <i class="bi bi-card-heading"></i> Tiêu đề <span class="required">*</span>
                                 </label>
-                                <input type="text" name="title" class="form-control"
+                                <input type="text" id="titleInput" name="title" class="form-control"
                                        maxlength="255" placeholder="Nhập tiêu đề bài đăng..."
-                                       value="${fn:escapeXml(post.title)}" required>
+                                       value="${fn:escapeXml(requestScope.formTitle ne null ? formTitle : post.title)}" required>
+                                <div class="char-count" id="titleCharCount">0 / 255 ký tự</div>
                             </div>
 
                             <%-- Nội dung --%>
@@ -70,7 +71,7 @@
                                 </label>
                                 <textarea id="contentArea" name="content" class="content-area"
                                           maxlength="5000" placeholder="Chia sẻ kiến thức, kinh nghiệm..."
-                                          oninput="updateCount()" required><c:if test="${not empty post}">${fn:escapeXml(post.content)}</c:if></textarea>
+                                          oninput="updateCount()" required><c:choose><c:when test="${requestScope.formContent ne null}">${fn:escapeXml(formContent)}</c:when><c:when test="${not empty post}">${fn:escapeXml(post.content)}</c:when></c:choose></textarea>
                                 <div class="char-count" id="charCount">0 / 5000 ký tự</div>
                             </div>
 
@@ -166,6 +167,10 @@
                                 <a href="${pageContext.request.contextPath}/recruiter/blog" class="btn-cancel">
                                     <i class="bi bi-x-lg"></i> Huỷ
                                 </a>
+                                <span id="validationMsg" style="font-size:13px;color:#ef4444;display:none">
+                                    <i class="bi bi-exclamation-circle me-1"></i>
+                                    Vui lòng nhập tiêu đề và nội dung bài đăng!
+                                </span>
                             </div>
 
                         </form>

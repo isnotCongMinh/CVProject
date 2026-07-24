@@ -1,8 +1,18 @@
 // ── Char count ──
-const textarea  = document.getElementById('contentArea');
-const charCount = document.getElementById('charCount');
-const submitBtn = document.getElementById('submitBtn');
-const validMsg  = document.getElementById('validationMsg');
+const titleInput     = document.getElementById('titleInput');
+const titleCharCount = document.getElementById('titleCharCount');
+const textarea       = document.getElementById('contentArea');
+const charCount      = document.getElementById('charCount');
+const submitBtn      = document.getElementById('submitBtn');
+const validMsg       = document.getElementById('validationMsg');
+
+function updateTitleCount() {
+    const len = titleInput.value.length;
+    titleCharCount.textContent = len + ' / 255 ký tự';
+    titleCharCount.className = 'char-count';
+    if (len > 230) titleCharCount.classList.add('warn');
+    if (len >= 255) titleCharCount.classList.add('limit');
+}
 
 function updateCount() {
     const len = textarea.value.length;
@@ -13,12 +23,18 @@ function updateCount() {
 }
 
 document.getElementById('postForm').addEventListener('submit', function(e) {
-    const val = textarea.value.trim();
-    if (!val) {
+    const titleValue = titleInput.value.trim();
+    const contentValue = textarea.value.trim();
+    if (!titleValue || !contentValue) {
         e.preventDefault();
         validMsg.style.display = 'inline-flex';
-        textarea.focus();
-        textarea.style.borderColor = '#ef4444';
+        titleInput.style.borderColor = titleValue ? '' : '#ef4444';
+        textarea.style.borderColor = contentValue ? '' : '#ef4444';
+        if (!titleValue) {
+            titleInput.focus();
+        } else {
+            textarea.focus();
+        }
         return;
     }
     validMsg.style.display = 'none';
@@ -31,6 +47,13 @@ textarea.addEventListener('input', function() {
     validMsg.style.display = 'none';
 });
 
+titleInput.addEventListener('input', function() {
+    updateTitleCount();
+    titleInput.style.borderColor = '';
+    validMsg.style.display = 'none';
+});
+
+updateTitleCount();
 updateCount();
 
 // ── Tab switch ──

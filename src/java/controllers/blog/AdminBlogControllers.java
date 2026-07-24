@@ -43,6 +43,7 @@ public class AdminBlogControllers extends HttpServlet {
     private final NotificationDAO notificationDAO = new NotificationDAO();
     private final NotificationService notificationService = new NotificationService();
     private static final String UPLOAD_DIR = "uploads/posts";
+    private static final int PAGE_SIZE = 10;
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
@@ -60,9 +61,27 @@ public class AdminBlogControllers extends HttpServlet {
                 statusFilter = null;
             }
             String ownerId      = "1".equals(mine) && admin != null ? admin.getUserId() : null;
-            List<Post> posts = postDAO.getAllPostsWithFilter(statusFilter, keyword, sort, ownerId);
+            int filteredPostCount = postDAO.countAllPostsWithFilter(
+                    statusFilter, keyword, ownerId);
+            int totalPages = Math.max(1,
+                    (int) Math.ceil((double) filteredPostCount / PAGE_SIZE));
+            int currentPage = Math.min(
+                    parsePositiveInt(req.getParameter("page"), 1), totalPages);
+            List<Post> posts = postDAO.getAllPostsWithFilterAndPage(
+                    statusFilter, keyword, sort, ownerId, currentPage, PAGE_SIZE);
             setNotificationAttributes(req, admin);
             req.setAttribute("posts", posts);
+            req.setAttribute("currentPage", currentPage);
+            req.setAttribute("totalPages", totalPages);
+            req.setAttribute("pageSize", PAGE_SIZE);
+            req.setAttribute("totalPosts",
+                    postDAO.countAllPostsWithFilter(null, keyword, ownerId));
+            req.setAttribute("pendingCount",
+                    postDAO.countAllPostsWithFilter("pending", keyword, ownerId));
+            req.setAttribute("approveCount",
+                    postDAO.countAllPostsWithFilter("approve", keyword, ownerId));
+            req.setAttribute("rejectCount",
+                    postDAO.countAllPostsWithFilter("reject", keyword, ownerId));
             req.getRequestDispatcher("/view/admin/blog-management.jsp").forward(req, resp);
 
         } else if (uri.endsWith("/admin/blog/detail")) {
@@ -124,7 +143,7 @@ public class AdminBlogControllers extends HttpServlet {
                     && postDAO.rejectPost(postId)) {
                 notifyPostOwner(post, admin, NotificationType.BLOG_REJECTED, "Bài viết bị từ chối",
                         "Admin đã từ chối bài viết của bạn.",
-                        getBlogListUrlForOwner(post));
+                        getBlogDetailUrlForOwner(post, postId));
             }
         } else if (uri.endsWith("/admin/blog")) {
             if (post != null
@@ -158,6 +177,14 @@ public class AdminBlogControllers extends HttpServlet {
         if (title == null || title.trim().isEmpty()
                 || content == null || content.trim().isEmpty()) {
             req.setAttribute("error", "Vui lòng nhập đầy đủ thông tin!");
+            req.setAttribute("formTitle", title);
+            req.setAttribute("formContent", content);
+            if (originalPost != null) {
+                req.setAttribute("post", originalPost);
+                req.setAttribute("existingAttachments",
+                        attachmentDAO.getByPostId(originalPost.getPostId()));
+            }
+            setNotificationAttributes(req, admin);
             req.getRequestDispatcher("/view/admin/blog-form.jsp").forward(req, resp);
             return;
         }
@@ -270,6 +297,14 @@ public class AdminBlogControllers extends HttpServlet {
         if (part == null) return null;
         try (var is = part.getInputStream()) {
             return new String(is.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        }
+    }
+
+    private int parsePositiveInt(String value, int defaultValue) {
+        try {
+            return Math.max(1, Integer.parseInt(value));
+        } catch (NumberFormatException e) {
+            return defaultValue;
         }
     }
 
