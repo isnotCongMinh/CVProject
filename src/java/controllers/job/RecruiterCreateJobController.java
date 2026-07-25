@@ -162,13 +162,34 @@ public class RecruiterCreateJobController extends HttpServlet {
                 );
 
                 request.getRequestDispatcher(
-                        "/view/recruiter/create-job.jsp"
+                        "/view/recruiter/createjob.jsp"
                 ).forward(request, response);
 
                 return;
             }
 
             job.setTitle(title);
+
+            String locationParam = request.getParameter("location");
+            String location = locationParam == null
+                    ? ""
+                    : locationParam.trim();
+
+            if (location.isEmpty()) {
+                loadFormData(request);
+                request.setAttribute("selectedSkills", skillIds);
+                request.setAttribute("job", job);
+                request.setAttribute(
+                        "error",
+                        "Vui lòng chọn tỉnh/thành phố"
+                );
+
+                request.getRequestDispatcher(
+                        "/view/recruiter/createjob.jsp"
+                ).forward(request, response);
+
+                return;
+            }
 
             job.setSalary(JobSalary.valueOf(
                     request.getParameter("salary")));
@@ -182,7 +203,7 @@ public class RecruiterCreateJobController extends HttpServlet {
             job.setLevel(JobLevel.valueOf(
                     request.getParameter("level")));
 
-            job.setLocation(request.getParameter("location"));
+            job.setLocation(location);
 
             String quantityStr = request.getParameter("quantity");
             job.setDescription(request.getParameter("description"));

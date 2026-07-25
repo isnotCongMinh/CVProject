@@ -239,9 +239,31 @@ public class EditJobController extends HttpServlet {
 
             job.setTitle(title);
 
+            String locationParam = request.getParameter("location");
+            String location = locationParam == null
+                    ? ""
+                    : locationParam.trim();
+
+            if (location.isEmpty()) {
+                loadFormData(request, jobId);
+                oldJob.setTitle(title);
+                oldJob.setLocation(location);
+                request.setAttribute("job", oldJob);
+                request.setAttribute(
+                        "error",
+                        "Vui lòng chọn tỉnh/thành phố"
+                );
+
+                request.getRequestDispatcher(
+                        "/view/recruiter/edit-job.jsp"
+                ).forward(request, response);
+
+                return;
+            }
+
             job.setSalary(JobSalary.valueOf(request.getParameter("salary")));
 
-            job.setLocation(request.getParameter("location"));
+            job.setLocation(location);
 
             job.setExperience(JobExperience.valueOf(request.getParameter("experience")));
 

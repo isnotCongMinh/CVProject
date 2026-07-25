@@ -1,5 +1,6 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 
 <!DOCTYPE html>
 <html>
@@ -631,6 +632,8 @@
                                             <c:choose>
                                                 <c:when test="${not empty latestPosts}">
                                                     <c:forEach var="post" items="${latestPosts}">
+                                                        <c:set var="postStatus"
+                                                               value="${fn:toUpperCase(post.status)}" />
                                                         <tr>
                                                             <td class="job-title">
                                                                 <a href="${pageContext.request.contextPath}/admin/blog-detail?id=${post.postId}"
@@ -644,20 +647,20 @@
 
                                                             <td>
                                                                 <c:choose>
-                                                                    <c:when test="${post.status == 'APPROVE' || post.status == 'APPROVED'}">
+                                                                    <c:when test="${postStatus == 'APPROVE' || postStatus == 'APPROVED'}">
                                                                         <span class="badge-soft badge-active">Đã duyệt</span>
                                                                     </c:when>
 
-                                                                    <c:when test="${post.status == 'PENDING'}">
+                                                                    <c:when test="${postStatus == 'PENDING'}">
                                                                         <span class="badge-soft badge-pending">Chờ duyệt</span>
                                                                     </c:when>
 
-                                                                    <c:when test="${post.status == 'REJECT' || post.status == 'REJECTED'}">
+                                                                    <c:when test="${postStatus == 'REJECT' || postStatus == 'REJECTED'}">
                                                                         <span class="badge-soft badge-rejected">Từ chối</span>
                                                                     </c:when>
 
                                                                     <c:otherwise>
-                                                                        <span class="badge-soft badge-expired">${post.status}</span>
+                                                                        <span class="badge-soft badge-expired">Không xác định</span>
                                                                     </c:otherwise>
                                                                 </c:choose>
                                                             </td>
