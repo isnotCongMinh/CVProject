@@ -146,6 +146,7 @@
                                     <input type="number"
                                            name="durationMonths"
                                            min="1"
+                                           max="120"
                                            step="1"
                                            class="form-control ${not empty durationError ? 'is-invalid' : ''}"
                                            placeholder="Ví dụ: 1, 3, 6, 12"
@@ -172,6 +173,7 @@
 
                                     <input type="text"
                                            name="name"
+                                           maxlength="255"
                                            class="form-control ${not empty nameError ? 'is-invalid' : ''}"
                                            placeholder="Nhập mức gói..."
                                            value="${formSubmitted ? nameValue : AIPackage.name}"
@@ -198,8 +200,15 @@
                                     <textarea
                                         name="description"
                                         rows="5"
-                                        class="form-control"
+                                        maxlength="5000"
+                                        class="form-control ${not empty descriptionError ? 'is-invalid' : ''}"
                                         placeholder="Mô tả quyền lợi của gói...">${formSubmitted ? descriptionValue : AIPackage.description}</textarea>
+
+                                    <c:if test="${not empty descriptionError}">
+                                        <div class="invalid-feedback">
+                                            ${descriptionError}
+                                        </div>
+                                    </c:if>
 
                                 </div>
 

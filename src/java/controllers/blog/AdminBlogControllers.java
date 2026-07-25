@@ -21,6 +21,7 @@ import model.Post;
 import model.PostAttachment;
 import model.User;
 import service.NotificationService;
+import utils.BlogPackageValidation;
 import utils.NotificationRoutes;
 import utils.PostAttachmentValidation;
 
@@ -175,9 +176,9 @@ public class AdminBlogControllers extends HttpServlet {
             }
         }
 
-        if (title == null || title.trim().isEmpty()
-                || content == null || content.trim().isEmpty()) {
-            req.setAttribute("error", "Vui lòng nhập đầy đủ thông tin!");
+        String validationError = BlogPackageValidation.getPostError(title, content);
+        if (validationError != null) {
+            req.setAttribute("error", validationError);
             req.setAttribute("formTitle", title);
             req.setAttribute("formContent", content);
             if (originalPost != null) {
@@ -190,11 +191,14 @@ public class AdminBlogControllers extends HttpServlet {
             return;
         }
 
+        String normalizedTitle = BlogPackageValidation.normalize(title);
+        String normalizedContent = BlogPackageValidation.normalize(content);
         boolean ok;
         String savedPostId;
         if (postId != null && !postId.isBlank()) {
             savedPostId = postId;
-            ok = postDAO.updatePostAdmin(savedPostId, title.trim(), content.trim(), admin.getUserId());
+            ok = postDAO.updatePostAdmin(savedPostId, normalizedTitle,
+                    normalizedContent, admin.getUserId());
             if (ok) {
                 List<String> keepIds = new ArrayList<>();
                 for (Part part : req.getParts()) {
@@ -210,7 +214,8 @@ public class AdminBlogControllers extends HttpServlet {
             }
         } else {
             savedPostId = UUID.randomUUID().toString();
-            ok = postDAO.createPost(savedPostId, admin.getUserId(), title.trim(), content.trim());
+            ok = postDAO.createPost(savedPostId, admin.getUserId(),
+                    normalizedTitle, normalizedContent);
         }
 
         if (ok) {

@@ -133,6 +133,12 @@
                                 <strong>${commentCount}</strong>&nbsp;Bình luận
                             </div>
 
+                            <c:if test="${param.error eq 'comment_too_long'}">
+                                <div class="alert alert-danger mx-4 mt-3 mb-0" role="alert">
+                                    Bình luận không được vượt quá 1000 ký tự.
+                                </div>
+                            </c:if>
+
                             <c:if test="${post.status.name() eq 'APPROVE'}">
                             <div class="cmt-form-wrap">
                                 <div class="post-avatar" style="flex-shrink:0">

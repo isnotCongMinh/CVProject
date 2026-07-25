@@ -46,6 +46,13 @@
                     </div>
 
                     <div class="form-card-body">
+                        <c:if test="${not empty error}">
+                            <div class="alert alert-danger d-flex align-items-center gap-2" role="alert">
+                                <i class="bi bi-exclamation-triangle-fill"></i>
+                                <span>${fn:escapeXml(error)}</span>
+                            </div>
+                        </c:if>
+
                         <form action="${pageContext.request.contextPath}/recruiter/blog/form"
                               method="post" enctype="multipart/form-data" id="postForm">
 

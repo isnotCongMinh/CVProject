@@ -27,6 +27,7 @@ import model.Post;
 import model.PostAttachment;
 import model.User;
 import service.NotificationService;
+import utils.BlogPackageValidation;
 import utils.NotificationRoutes;
 import utils.PostAttachmentValidation;
 
@@ -180,8 +181,9 @@ public class RecruiterBlogControllers extends HttpServlet {
         String postId = getPartAsString(req, "postId");
         String title = getPartAsString(req, "title");
         String content = getPartAsString(req, "content");
-        if (isBlank(title) || isBlank(content)) {
-            req.setAttribute("error", "Vui lòng nhập đầy đủ thông tin!");
+        String validationError = BlogPackageValidation.getPostError(title, content);
+        if (validationError != null) {
+            req.setAttribute("error", validationError);
             req.setAttribute("formTitle", title);
             req.setAttribute("formContent", content);
             if (!isBlank(postId)) {
@@ -198,6 +200,8 @@ public class RecruiterBlogControllers extends HttpServlet {
             return;
         }
 
+        String normalizedTitle = BlogPackageValidation.normalize(title);
+        String normalizedContent = BlogPackageValidation.normalize(content);
         boolean ok;
         String redirectPostId;
         if (!isBlank(postId)) {
@@ -208,7 +212,8 @@ public class RecruiterBlogControllers extends HttpServlet {
             }
 
             redirectPostId = postId;
-            ok = postDAO.updatePost(postId, title.trim(), content.trim(), sessionUser.getUserId());
+            ok = postDAO.updatePost(postId, normalizedTitle,
+                    normalizedContent, sessionUser.getUserId());
             if (ok) {
                 List<String> keepIds = new ArrayList<>();
                 for (Part part : req.getParts()) {
@@ -224,15 +229,15 @@ public class RecruiterBlogControllers extends HttpServlet {
                 }
                 attachmentDAO.deleteExcept(postId, keepIds);
                 saveAttachments(req, postId);
-                notifyAdminsPostSubmitted(sessionUser, postId, title.trim(), true);
+                notifyAdminsPostSubmitted(sessionUser, postId, normalizedTitle, true);
             }
         } else {
             redirectPostId = UUID.randomUUID().toString();
             ok = postDAO.createPost(redirectPostId, sessionUser.getUserId(),
-                    title.trim(), content.trim());
+                    normalizedTitle, normalizedContent);
             if (ok) {
                 saveAttachments(req, redirectPostId);
-                notifyAdminsPostSubmitted(sessionUser, redirectPostId, title.trim(), false);
+                notifyAdminsPostSubmitted(sessionUser, redirectPostId, normalizedTitle, false);
             }
         }
 

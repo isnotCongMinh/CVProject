@@ -25,6 +25,7 @@ import model.Post;
 import model.PostAttachment;
 import model.User;
 import service.NotificationService;
+import utils.BlogPackageValidation;
 import utils.NotificationRoutes;
 import utils.PostAttachmentValidation;
 import filters.PostAuthorizationPolicy;
@@ -177,19 +178,22 @@ public class PostControllers extends HttpServlet {
         String title = getPartAsString(req, "title");
         String content = getPartAsString(req, "content");
         String back = getPartAsString(req, "back");
-        if (isBlank(title) || isBlank(content)) {
-            req.setAttribute("error", "Vui lòng nhập đầy đủ thông tin!");
+        String validationError = BlogPackageValidation.getPostError(title, content);
+        if (validationError != null) {
+            req.setAttribute("error", validationError);
             req.setAttribute("formTitle", title);
             req.setAttribute("formContent", content);
             req.getRequestDispatcher("/view/Blogs/post-form.jsp").forward(req, resp);
             return;
         }
 
+        String normalizedTitle = BlogPackageValidation.normalize(title);
+        String normalizedContent = BlogPackageValidation.normalize(content);
         String postId = UUID.randomUUID().toString();
-        boolean ok = postDAO.createPost(postId, userId, title.trim(), content.trim());
+        boolean ok = postDAO.createPost(postId, userId, normalizedTitle, normalizedContent);
         if (ok) {
             saveAttachments(req, postId);
-            notifyAdminsPostSubmitted(getSessionUser(req), postId, title.trim(), false);
+            notifyAdminsPostSubmitted(getSessionUser(req), postId, normalizedTitle, false);
         }
 
         String redirectUrl = !isBlank(back) ? back : "/blog";
@@ -204,8 +208,11 @@ public class PostControllers extends HttpServlet {
         String back = getPartAsString(req, "back");
         String redirectUrl = !isBlank(back) ? back : "/blog";
 
-        if (isBlank(postId) || isBlank(title) || isBlank(content)) {
-            req.setAttribute("error", "Vui lòng nhập đầy đủ thông tin!");
+        String validationError = BlogPackageValidation.getPostError(title, content);
+        if (isBlank(postId) || validationError != null) {
+            req.setAttribute("error", isBlank(postId)
+                    ? "Dữ liệu bài viết không hợp lệ."
+                    : validationError);
             req.setAttribute("formTitle", title);
             req.setAttribute("formContent", content);
             if (!isBlank(postId)) {
@@ -220,6 +227,8 @@ public class PostControllers extends HttpServlet {
             return;
         }
 
+        String normalizedTitle = BlogPackageValidation.normalize(title);
+        String normalizedContent = BlogPackageValidation.normalize(content);
         User sessionUser = getSessionUser(req);
         Post existing = postDAO.getPostById(postId);
         if (!isPostOwner(existing, sessionUser)) {
@@ -228,8 +237,8 @@ public class PostControllers extends HttpServlet {
         }
 
         boolean ok = isAdmin(sessionUser)
-                ? postDAO.updatePostAdmin(postId, title.trim(), content.trim(), userId)
-                : postDAO.updatePost(postId, title.trim(), content.trim(), userId);
+                ? postDAO.updatePostAdmin(postId, normalizedTitle, normalizedContent, userId)
+                : postDAO.updatePost(postId, normalizedTitle, normalizedContent, userId);
         if (ok) {
             List<String> keepIds = new ArrayList<>();
             for (Part part : req.getParts()) {
@@ -246,7 +255,7 @@ public class PostControllers extends HttpServlet {
             attachmentDAO.deleteExcept(postId, keepIds);
             saveAttachments(req, postId);
             if (!isAdmin(sessionUser)) {
-                notifyAdminsPostSubmitted(sessionUser, postId, title.trim(), true);
+                notifyAdminsPostSubmitted(sessionUser, postId, normalizedTitle, true);
             }
         }
         resp.sendRedirect(req.getContextPath() + redirectUrl + (ok ? "" : "?error=update_failed"));
@@ -287,8 +296,16 @@ public class PostControllers extends HttpServlet {
         String content = req.getParameter("content");
         String back = req.getParameter("back");
         String redirectUrl = !isBlank(back) ? back : "/blog/detail?postId=" + postId;
-        if (isBlank(postId) || isBlank(content)) {
+        if (isBlank(postId)) {
             resp.sendRedirect(req.getContextPath() + "/blog?error=invalid");
+            return;
+        }
+        String validationError = BlogPackageValidation.getCommentError(content);
+        if (validationError != null) {
+            String errorCode = BlogPackageValidation.normalize(content) == null
+                    ? "invalid" : "comment_too_long";
+            resp.sendRedirect(req.getContextPath() + redirectUrl
+                    + appendError(redirectUrl, errorCode));
             return;
         }
 
@@ -304,7 +321,8 @@ public class PostControllers extends HttpServlet {
         }
 
         String commentId = UUID.randomUUID().toString();
-        boolean ok = commentDAO.createComment(commentId, postId, userId, content.trim());
+        boolean ok = commentDAO.createComment(commentId, postId, userId,
+                BlogPackageValidation.normalize(content));
         if (ok && post.getUserCreated() != null
                 && post.getUserCreated().getUserId() != null
                 && !post.getUserCreated().getUserId().equals(userId)) {
