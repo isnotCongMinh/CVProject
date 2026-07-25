@@ -38,6 +38,9 @@
             <!-- MAIN CONTENT -->
             <div class="main-content">
                 <div class="page-content">
+                    <c:if test="${not empty param.error}">
+                        <div class="alert alert-danger"><c:out value="${param.error}"/></div>
+                    </c:if>
 
                     <div class="title">
                         Danh sách tài khoản - Trung tâm quản lí người dùng
@@ -148,19 +151,25 @@
 
                                                     <c:when test="${u.status == 'BANNED'}">
 
-                                                        <a href="unbanUser?id=${u.userId}"
-                                                           class="btn btn-success">
+                                                        <form action="${pageContext.request.contextPath}/admin/unbanUser"
+                                                              method="post" class="d-inline">
+                                                            <input type="hidden" name="id" value="${u.userId}">
+                                                            <button type="submit" class="btn btn-success">
                                                             Hủy cấm
-                                                        </a>
+                                                            </button>
+                                                        </form>
 
                                                     </c:when>
 
                                                     <c:otherwise>
 
-                                                        <a href="banUser?id=${u.userId}"
-                                                           class="btn ban">
+                                                        <form action="${pageContext.request.contextPath}/admin/banUser"
+                                                              method="post" class="d-inline">
+                                                            <input type="hidden" name="id" value="${u.userId}">
+                                                            <button type="submit" class="btn ban">
                                                             Cấm
-                                                        </a>
+                                                            </button>
+                                                        </form>
 
                                                     </c:otherwise>
 

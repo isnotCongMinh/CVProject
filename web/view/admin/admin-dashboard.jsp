@@ -518,8 +518,8 @@
                                                 <c:when test="${not empty latestCompanies}">
                                                     <c:forEach var="company" items="${latestCompanies}">
                                                         <tr>
-                                                            <td class="job-title">${company.companyName}</td>
-                                                            <td class="muted">${company.email}</td>
+                                                            <td class="job-title">${fn:escapeXml(company.companyName)}</td>
+                                                            <td class="muted">${fn:escapeXml(company.email)}</td>
                                                             <td class="muted">${company.createdAtFormatted}</td>
 
                                                             <td class="text-center">
@@ -638,11 +638,11 @@
                                                             <td class="job-title">
                                                                 <a href="${pageContext.request.contextPath}/admin/blog-detail?id=${post.postId}"
                                                                    class="text-decoration-none text-dark">
-                                                                    ${post.title}
+                                                                    ${fn:escapeXml(post.title)}
                                                                 </a>
                                                             </td>
 
-                                                            <td class="muted">${post.authorName}</td>
+                                                            <td class="muted">${fn:escapeXml(post.authorName)}</td>
                                                             <td class="muted">${post.createdAtFormatted}</td>
 
                                                             <td>

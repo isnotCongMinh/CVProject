@@ -112,7 +112,7 @@
 
 
                             <!-- BUTTON -->
-                            <c:if test="${job.status.getValue().equalsIgnoreCase('pending')}">
+                            <c:if test="${job.status.getValue().equalsIgnoreCase('pending') and company.status.value ne 'LOCKED'}">
 
                                 <div class="d-flex gap-2">
 

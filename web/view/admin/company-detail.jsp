@@ -406,7 +406,7 @@
                                                     <div class="text-secondary">
                                                         ${empty company.banReason
                                                           ? 'Chưa có lý do cụ thể'
-                                                          : company.banReason}
+                                                          : fn:escapeXml(company.banReason)}
                                                     </div>
                                                 </div>
                                             </div>

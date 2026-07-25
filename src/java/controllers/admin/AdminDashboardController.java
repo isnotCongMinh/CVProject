@@ -73,11 +73,14 @@ public class AdminDashboardController extends HttpServlet {
                     + rejectedJobs
                     + deletedJobs;
 
-            int approvedJobPercent = calculatePercent(approvedJobs, chartTotal);
-            int pendingJobPercent = calculatePercent(pendingJobs, chartTotal);
-            int expiredJobPercent = calculatePercent(expiredJobs, chartTotal);
-            int rejectedJobPercent = calculatePercent(rejectedJobs, chartTotal);
-            int deletedJobPercent = calculatePercent(deletedJobs, chartTotal);
+            int[] jobPercents = calculatePercentDistribution(
+                    approvedJobs, pendingJobs, expiredJobs,
+                    rejectedJobs, deletedJobs);
+            int approvedJobPercent = jobPercents[0];
+            int pendingJobPercent = jobPercents[1];
+            int expiredJobPercent = jobPercents[2];
+            int rejectedJobPercent = jobPercents[3];
+            int deletedJobPercent = jobPercents[4];
 
             int approvedEnd = approvedJobPercent;
             int pendingEnd = approvedEnd + pendingJobPercent;
@@ -211,6 +214,39 @@ public class AdminDashboardController extends HttpServlet {
         }
 
         return Math.round((value * 100.0f) / total);
+    }
+
+    private int[] calculatePercentDistribution(int... values) {
+        int[] result = new int[values.length];
+        int total = 0;
+        for (int value : values) {
+            total += Math.max(value, 0);
+        }
+        if (total == 0) {
+            return result;
+        }
+
+        double[] remainders = new double[values.length];
+        int assigned = 0;
+        for (int i = 0; i < values.length; i++) {
+            double exact = Math.max(values[i], 0) * 100.0 / total;
+            result[i] = (int) Math.floor(exact);
+            remainders[i] = exact - result[i];
+            assigned += result[i];
+        }
+
+        while (assigned < 100) {
+            int bestIndex = 0;
+            for (int i = 1; i < remainders.length; i++) {
+                if (remainders[i] > remainders[bestIndex]) {
+                    bestIndex = i;
+                }
+            }
+            result[bestIndex]++;
+            remainders[bestIndex] = -1;
+            assigned++;
+        }
+        return result;
     }
 
     private String buildWaitingText(int days) {

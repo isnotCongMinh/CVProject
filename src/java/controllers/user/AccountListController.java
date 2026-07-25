@@ -60,8 +60,7 @@ public class AccountListController extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        //processRequest(request, response);
-        doPost(request, response);
+        showAccountList(request, response);
 
     }
 
@@ -76,7 +75,11 @@ public class AccountListController extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        //processRequest(request, response);
+        showAccountList(request, response);
+    }
+
+    private void showAccountList(HttpServletRequest request,
+            HttpServletResponse response) throws ServletException, IOException {
           UserDAO dao = new UserDAO();
 
         String search = request.getParameter("search");
@@ -91,6 +94,9 @@ public class AccountListController extends HttpServlet {
 
         } catch (Exception e) {
 
+        }
+        if (page < 1) {
+            page = 1;
         }
         System.out.println("Current page = " + page);
         int pageSize = 5;  

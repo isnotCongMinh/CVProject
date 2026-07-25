@@ -26,7 +26,7 @@ public class DashboardDAO extends DBContext {
             }
 
         } catch (Exception e) {
-            e.printStackTrace();
+            throw dashboardDataError("count users", e);
         }
 
         return 0;
@@ -45,7 +45,7 @@ public class DashboardDAO extends DBContext {
             }
 
         } catch (Exception e) {
-            e.printStackTrace();
+            throw dashboardDataError("count companies", e);
         }
 
         return 0;
@@ -69,7 +69,7 @@ public class DashboardDAO extends DBContext {
             }
 
         } catch (Exception e) {
-            e.printStackTrace();
+            throw dashboardDataError("count companies by status", e);
         }
 
         return 0;
@@ -88,7 +88,7 @@ public class DashboardDAO extends DBContext {
             }
 
         } catch (Exception e) {
-            e.printStackTrace();
+            throw dashboardDataError("count jobs", e);
         }
 
         return 0;
@@ -112,7 +112,7 @@ public class DashboardDAO extends DBContext {
             }
 
         } catch (Exception e) {
-            e.printStackTrace();
+            throw dashboardDataError("count jobs by status", e);
         }
 
         return 0;
@@ -131,7 +131,7 @@ public class DashboardDAO extends DBContext {
             }
 
         } catch (Exception e) {
-            e.printStackTrace();
+            throw dashboardDataError("count posts", e);
         }
 
         return 0;
@@ -155,7 +155,7 @@ public class DashboardDAO extends DBContext {
             }
 
         } catch (Exception e) {
-            e.printStackTrace();
+            throw dashboardDataError("count posts by status", e);
         }
 
         return 0;
@@ -209,7 +209,7 @@ public class DashboardDAO extends DBContext {
             }
 
         } catch (Exception e) {
-            e.printStackTrace();
+            throw dashboardDataError("load latest companies", e);
         }
 
         return list;
@@ -267,7 +267,7 @@ public class DashboardDAO extends DBContext {
             }
 
         } catch (Exception e) {
-            e.printStackTrace();
+            throw dashboardDataError("load latest posts", e);
         }
 
         return list;
@@ -286,7 +286,7 @@ public class DashboardDAO extends DBContext {
             }
 
         } catch (Exception e) {
-            e.printStackTrace();
+            throw dashboardDataError("count packages", e);
         }
 
         return 0;
@@ -306,7 +306,7 @@ public class DashboardDAO extends DBContext {
             }
 
         } catch (Exception e) {
-            e.printStackTrace();
+            throw dashboardDataError("count successful payments", e);
         }
 
         return 0;
@@ -326,7 +326,7 @@ public class DashboardDAO extends DBContext {
             }
 
         } catch (Exception e) {
-            e.printStackTrace();
+            throw dashboardDataError("calculate total revenue", e);
         }
 
         return 0;
@@ -361,7 +361,7 @@ public class DashboardDAO extends DBContext {
             }
 
         } catch (Exception e) {
-            e.printStackTrace();
+            throw dashboardDataError("load package group revenue", e);
         }
 
         return list;
@@ -418,7 +418,7 @@ public class DashboardDAO extends DBContext {
         }
 
     } catch (Exception e) {
-        e.printStackTrace();
+        throw dashboardDataError("load top package purchases", e);
     }
 
     return list;
@@ -440,7 +440,7 @@ public class DashboardDAO extends DBContext {
         }
 
     } catch (Exception e) {
-        e.printStackTrace();
+        throw dashboardDataError("count users by role", e);
     }
 
     return 0;
@@ -478,7 +478,7 @@ public int countCompaniesByStatuses(String... statuses) {
         }
 
     } catch (Exception e) {
-        e.printStackTrace();
+        throw dashboardDataError("count companies by statuses", e);
     }
 
     return 0;
@@ -516,7 +516,7 @@ public int countJobsByStatuses(String... statuses) {
         }
 
     } catch (Exception e) {
-        e.printStackTrace();
+        throw dashboardDataError("count jobs by statuses", e);
     }
 
     return 0;
@@ -554,7 +554,7 @@ public int countPostsByStatuses(String... statuses) {
         }
 
     } catch (Exception e) {
-        e.printStackTrace();
+        throw dashboardDataError("count posts by statuses", e);
     }
 
     return 0;
@@ -575,7 +575,7 @@ public int getOldestPendingCompanyDays() {
         }
 
     } catch (Exception e) {
-        e.printStackTrace();
+        throw dashboardDataError("load oldest pending company", e);
     }
 
     return 0;
@@ -596,7 +596,7 @@ public int getOldestPendingJobDays() {
         }
 
     } catch (Exception e) {
-        e.printStackTrace();
+        throw dashboardDataError("load oldest pending job", e);
     }
 
     return 0;
@@ -617,7 +617,7 @@ public int getOldestPendingPostDays() {
         }
 
     } catch (Exception e) {
-        e.printStackTrace();
+        throw dashboardDataError("load oldest pending post", e);
     }
 
     return 0;
@@ -637,7 +637,7 @@ public int countAllPayments() {
         }
 
     } catch (Exception e) {
-        e.printStackTrace();
+        throw dashboardDataError("count payments", e);
     }
 
     return 0;
@@ -660,7 +660,7 @@ public int countPaymentsByStatus(String status) {
         }
 
     } catch (Exception e) {
-        e.printStackTrace();
+        throw dashboardDataError("count payments by status", e);
     }
 
     return 0;
@@ -683,7 +683,7 @@ public double getCurrentMonthRevenue() {
         }
 
     } catch (Exception e) {
-        e.printStackTrace();
+        throw dashboardDataError("calculate current month revenue", e);
     }
 
     return 0;
@@ -706,9 +706,15 @@ public int countCurrentMonthSuccessfulPayments() {
         }
 
     } catch (Exception e) {
-        e.printStackTrace();
+        throw dashboardDataError("count current month purchases", e);
     }
 
     return 0;
+}
+
+private IllegalStateException dashboardDataError(String operation,
+        Exception cause) {
+    return new IllegalStateException(
+            "Unable to " + operation + " for Admin Dashboard", cause);
 }
 }

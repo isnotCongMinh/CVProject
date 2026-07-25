@@ -18,6 +18,7 @@ import model.Company;
 import model.User;
 import utils.EmailTemplateUtil;
 import utils.MailUtil;
+import utils.HtmlUtil;
 
 /**
  *
@@ -69,6 +70,12 @@ public class BanCompanyController extends HttpServlet {
     throws ServletException, IOException {
         String companyId = request.getParameter("companyId");
         String reason = request.getParameter("reason");
+        if (reason == null || reason.trim().isEmpty()) {
+            response.sendError(HttpServletResponse.SC_BAD_REQUEST,
+                    "Ban reason is required");
+            return;
+        }
+        reason = reason.trim();
         CompanyDAO dao = new CompanyDAO();
         Company company = dao.getCompanyById(companyId);
 
@@ -88,7 +95,7 @@ public class BanCompanyController extends HttpServlet {
             MailUtil.sendEmail(
                     user.getEmail(),
                     "Công ty của bạn đã bị cấm!",
-                    EmailTemplateUtil.companyBanned(reason));
+                    EmailTemplateUtil.companyBanned(HtmlUtil.escape(reason)));
         }
 
         response.sendRedirect(request.getContextPath()

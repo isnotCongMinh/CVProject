@@ -1,95 +1,50 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/JSP_Servlet/Servlet.java to edit this template
- */
-
 package controllers.user;
 
 import dal.user.UserDAO;
+import enums.Role;
 import enums.UserStatus;
-import java.io.IOException;
-import java.io.PrintWriter;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
+import java.io.IOException;
+import model.User;
 
-/**
- *
- * @author THIS PC
- */
-@WebServlet(name="BanUserController", urlPatterns={"/admin/banUser"})
+@WebServlet(name = "BanUserController", urlPatterns = {"/admin/banUser"})
 public class BanUserController extends HttpServlet {
-   
-    /** 
-     * Processes requests for both HTTP <code>GET</code> and <code>POST</code> methods.
-     * @param request servlet request
-     * @param response servlet response
-     * @throws ServletException if a servlet-specific error occurs
-     * @throws IOException if an I/O error occurs
-     */
-    protected void processRequest(HttpServletRequest request, HttpServletResponse response)
-    throws ServletException, IOException {
-        response.setContentType("text/html;charset=UTF-8");
-        try (PrintWriter out = response.getWriter()) {
-            /* TODO output your page here. You may use following sample code. */
-            out.println("<!DOCTYPE html>");
-            out.println("<html>");
-            out.println("<head>");
-            out.println("<title>Servlet BanUserController</title>");  
-            out.println("</head>");
-            out.println("<body>");
-            out.println("<h1>Servlet BanUserController at " + request.getContextPath () + "</h1>");
-            out.println("</body>");
-            out.println("</html>");
-        }
-    } 
 
-    // <editor-fold defaultstate="collapsed" desc="HttpServlet methods. Click on the + sign on the left to edit the code.">
-    /** 
-     * Handles the HTTP <code>GET</code> method.
-     * @param request servlet request
-     * @param response servlet response
-     * @throws ServletException if a servlet-specific error occurs
-     * @throws IOException if an I/O error occurs
-     */
     @Override
-    protected void doGet(HttpServletRequest request, HttpServletResponse response)
-    throws ServletException, IOException {
-        //processRequest(request, response);
-          String id = request.getParameter("id");
-
-        UserDAO dao = new UserDAO();
-
-        dao.updateUserStatus(
-                id,
-                UserStatus.BANNED
-        );
-
-        response.sendRedirect("account");
-    } 
-
-    /** 
-     * Handles the HTTP <code>POST</code> method.
-     * @param request servlet request
-     * @param response servlet response
-     * @throws ServletException if a servlet-specific error occurs
-     * @throws IOException if an I/O error occurs
-     */
-    @Override
-    protected void doPost(HttpServletRequest request, HttpServletResponse response)
-    throws ServletException, IOException {
-        //processRequest(request, response);
+    protected void doGet(HttpServletRequest request,
+            HttpServletResponse response) throws IOException {
+        response.sendError(HttpServletResponse.SC_METHOD_NOT_ALLOWED);
     }
 
-    /** 
-     * Returns a short description of the servlet.
-     * @return a String containing servlet description
-     */
     @Override
-    public String getServletInfo() {
-        return "Short description";
-    }// </editor-fold>
+    protected void doPost(HttpServletRequest request,
+            HttpServletResponse response) throws ServletException, IOException {
+        HttpSession session = request.getSession(false);
+        User currentUser = session != null
+                && session.getAttribute("user") instanceof User
+                ? (User) session.getAttribute("user") : null;
+        String id = request.getParameter("id");
+        UserDAO dao = new UserDAO();
+        User target = id == null || id.isBlank() ? null : dao.getUserById(id);
 
+        if (currentUser == null || target == null
+                || id.equals(currentUser.getUserId())
+                || target.getRole() == Role.SYSTEM_ADMIN) {
+            response.sendError(HttpServletResponse.SC_BAD_REQUEST,
+                    "Account cannot be banned");
+            return;
+        }
+
+        if (!dao.updateUserStatus(id, UserStatus.BANNED)) {
+            response.sendError(HttpServletResponse.SC_CONFLICT,
+                    "Account status was not updated");
+            return;
+        }
+        response.sendRedirect(request.getContextPath() + "/admin/account");
+    }
 }

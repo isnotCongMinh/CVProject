@@ -59,10 +59,20 @@ public class UserDetailController extends HttpServlet {
     throws ServletException, IOException {
         //processRequest(request, response);
          String userId = request.getParameter("id");
+        if (userId == null || userId.isBlank()) {
+            response.sendRedirect(request.getContextPath()
+                    + "/admin/account?error=Account+not+found");
+            return;
+        }
 
         UserDAO dao = new UserDAO();
 
         User detailUser = dao.getUserById(userId);
+        if (detailUser == null) {
+            response.sendRedirect(request.getContextPath()
+                    + "/admin/account?error=Account+not+found");
+            return;
+        }
 
         request.setAttribute("detailUser", detailUser);
 

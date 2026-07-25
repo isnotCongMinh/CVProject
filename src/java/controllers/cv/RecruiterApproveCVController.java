@@ -23,6 +23,8 @@ import utils.NotificationRoutes;
 import model.cvapply.CvApply;
 import utils.EmailTemplateUtil;
 import utils.MailUtil;
+import dal.job.JobDAO;
+import utils.RecruiterJobAccessUtils;
 
 /**
  *
@@ -87,7 +89,6 @@ public class RecruiterApproveCVController extends HttpServlet {
             throws ServletException, IOException {
         //processRequest(request, response);
     request.setCharacterEncoding("UTF-8");
-
     String cvId = request.getParameter("cvId");
     String jobId = request.getParameter("jobId");
     CvApplyDAO dao = new CvApplyDAO();
@@ -103,6 +104,12 @@ public class RecruiterApproveCVController extends HttpServlet {
     if (!updated) {
         response.sendRedirect(request.getContextPath()
                 + "/recruiter/job-applications?jobId=" + jobId);
+        return;
+    }
+    User recruiter = RecruiterJobAccessUtils.getAuthenticatedRecruiter(request);
+    if (recruiter == null || !RecruiterJobAccessUtils.canManageJob(
+            request, new JobDAO(), apply.getJobId(), recruiter)) {
+        response.sendError(HttpServletResponse.SC_FORBIDDEN);
         return;
     }
 
