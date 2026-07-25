@@ -1,6 +1,5 @@
 package model;
 
-import java.time.LocalDate;
 import java.util.List;
 
 /** Work-experience evidence extracted from an attached CV. */
@@ -10,8 +9,6 @@ public class WorkExperienceData {
     private String position;
     private String description;
     private List<String> responsibilities;
-    private LocalDate startDate;
-    private LocalDate endDate;
 
     public WorkExperienceData() {
     }
@@ -46,21 +43,5 @@ public class WorkExperienceData {
 
     public void setResponsibilities(List<String> responsibilities) {
         this.responsibilities = responsibilities;
-    }
-
-    public LocalDate getStartDate() {
-        return startDate;
-    }
-
-    public void setStartDate(LocalDate startDate) {
-        this.startDate = startDate;
-    }
-
-    public LocalDate getEndDate() {
-        return endDate;
-    }
-
-    public void setEndDate(LocalDate endDate) {
-        this.endDate = endDate;
     }
 }

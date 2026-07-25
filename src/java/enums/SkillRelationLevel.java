@@ -5,8 +5,6 @@ package enums;
  * Scoring ratios remain owned by Java and are never read from AI output.
  */
 public enum SkillRelationLevel {
-    EQUIVALENT(1.00),
-    /** Retained so historical related_skills JSON remains readable. */
     EXACT(1.00),
     STRONG(0.75),
     MODERATE(0.50),

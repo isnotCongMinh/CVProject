@@ -380,16 +380,6 @@
                                                         </c:forEach>
                                                     </ul>
                                                 </div>
-                                                <c:if test="${not empty displayEvidenceItems}">
-                                                    <div class="job-application-ai-detail-wide">
-                                                        <h3>Bằng chứng chấm điểm</h3>
-                                                        <ul class="job-application-ai-list">
-                                                            <c:forEach items="${displayEvidenceItems}" var="evidenceItem">
-                                                                <li><c:out value="${evidenceItem}" /></li>
-                                                            </c:forEach>
-                                                        </ul>
-                                                    </div>
-                                                </c:if>
                                                 <div>
                                                     <h3>Điểm mạnh</h3>
                                                     <ul class="job-application-ai-list">
@@ -514,16 +504,6 @@
                                                     </c:forEach>
                                                 </ul>
                                             </div>
-                                            <c:if test="${not empty displayEvidenceItems}">
-                                                <div class="job-application-ai-detail-wide">
-                                                    <h3>Bằng chứng chấm điểm</h3>
-                                                    <ul class="job-application-ai-list">
-                                                        <c:forEach items="${displayEvidenceItems}" var="evidenceItem">
-                                                            <li><c:out value="${evidenceItem}" /></li>
-                                                        </c:forEach>
-                                                    </ul>
-                                                </div>
-                                            </c:if>
                                             <div>
                                                 <h3>Điểm mạnh</h3>
                                                 <ul class="job-application-ai-list">

@@ -845,9 +845,7 @@
                                 <section data-candidate-result-row="skills"><h6>Kỹ năng phù hợp</h6><ul id="candidateAiMatchedSkills" class="candidate-ai-result-list"></ul></section>
                                 <section data-candidate-result-row="skills"><h6>Kỹ năng liên quan</h6><ul id="candidateAiRelatedSkills" class="candidate-ai-result-list"></ul></section>
                                 <section data-candidate-result-row="skills"><h6>Kỹ năng còn thiếu</h6><ul id="candidateAiMissingSkills" class="candidate-ai-result-list"></ul></section>
-                                <section class="candidate-ai-result-card-full" data-candidate-result-row="scoring-evidence"><h6>Bằng chứng chấm điểm</h6><ul id="candidateAiScoringEvidence" class="candidate-ai-result-list"></ul></section>
                                 <section data-candidate-result-row="evidence"><h6>Điểm mạnh</h6><ul id="candidateAiStrengths" class="candidate-ai-result-list"></ul></section>
-                                <section data-candidate-result-row="evidence"><h6>Điểm cần cải thiện</h6><ul id="candidateAiWeaknesses" class="candidate-ai-result-list"></ul></section>
                                 <section class="candidate-ai-result-comment" data-candidate-result-row="comment"><h6>Nhận xét</h6><p id="candidateAiComment"></p></section>
                             </div>
                         </div>
@@ -1296,8 +1294,6 @@
                         'Chưa phát hiện kỹ năng phù hợp.');
                 renderCandidateResultList('candidateAiRelatedSkills',
                         data.relatedSkillItems);
-                renderCandidateResultList('candidateAiScoringEvidence',
-                        data.evidenceItems);
                 renderCandidateResultList('candidateAiOptimizationSteps',
                         data.optimizationSteps);
                 if (Array.isArray(data.missingSkillItems)) {
@@ -1311,8 +1307,6 @@
                             'Ngôn ngữ còn thiếu');
                 }
                 renderCandidateResultList('candidateAiStrengths', data.strengths);
-                renderCandidateResultList('candidateAiWeaknesses',
-                        data.weaknesses);
                 renderCandidateResultTextBlock('candidateAiComment', data.comment);
                 updateCandidateResultGridLayout();
 

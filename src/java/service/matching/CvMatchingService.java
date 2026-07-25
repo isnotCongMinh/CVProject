@@ -5,14 +5,10 @@ import dal.cvapply.EducationApplyDAO;
 import dal.cvapply.ProjectApplyDAO;
 import dal.cvapply.WorkExperienceApplyDAO;
 import dal.job.JobDAO;
-import dal.matching.JobEducationAnalysisDAO;
 import dal.skill.SkillDAO;
 import enums.MatchingCriterion;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.text.Normalizer;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -50,22 +46,11 @@ import model.cvapply.WorkExperienceApply;
 import service.matching.education.EducationAssessment;
 import service.matching.education.EducationDocumentEvidenceExtractor;
 import service.matching.education.EducationScoringService;
-import service.matching.education.JobEducationAnalysisStore;
 import service.matching.language.LanguageEvidenceNormalizer;
 import service.matching.language.LanguageEvidenceNormalizer.SectionText;
 import service.matching.language.LanguageMatchResult;
 import service.matching.language.LanguageScoringService;
 import service.matching.semantic.GeminiSkillRelationClient;
-import service.matching.semantic.GeminiSemanticMatchingBatchClient;
-import service.matching.semantic.SemanticMatchingBatchClient;
-import service.matching.semantic.SemanticMatchingBatchRequest;
-import service.matching.semantic.SemanticMatchingBatchRequest.EducationSection;
-import service.matching.semantic.SemanticMatchingBatchRequest.ExperienceSection;
-import service.matching.semantic.SemanticMatchingBatchRequest.JobContext;
-import service.matching.semantic.SemanticMatchingBatchRequest.PairSection;
-import service.matching.semantic.SemanticMatchingBatchResponse;
-import service.matching.semantic.SemanticMatchingBatchResponse.MajorRequirement;
-import service.matching.semantic.SemanticSkillMatchingException;
 import service.matching.semantic.SemanticSkillRelationClient;
 import service.matching.semantic.SkillProjectEvidence;
 import utils.WeaknessConsistencyPolicy;
@@ -82,7 +67,6 @@ public class CvMatchingService {
     private static final double TECHNICAL_RAW_SCORE_SCALE = 45.0;
     private static final double EXPERIENCE_RAW_SCORE_SCALE = 15.0;
     private static final double LANGUAGE_RAW_SCORE_SCALE = 15.0;
-    static final String JD_EDUCATION_EXTRACTION_VERSION = "2026-07-25-v1";
 
     private static final Pattern DIACRITICS = Pattern.compile("\\p{M}+");
 
@@ -112,12 +96,8 @@ public class CvMatchingService {
     private final EducationApplyDAO educationDAO;
     private final CertificateApplyDAO certificateDAO;
     private final SemanticSkillRelationClient semanticSkillRelationClient;
-    private final SemanticMatchingBatchClient semanticBatchClient;
-    private final JobEducationAnalysisStore educationAnalysisStore;
     private final Map<String, Job> jobCache = new HashMap<>();
     private final Map<String, List<Skill>> jobSkillCache = new HashMap<>();
-    private final Map<String, MajorRequirement> majorRequirementCache
-            = new HashMap<>();
 
     /**
      * Khởi tạo dịch vụ so khớp CV với tin tuyển dụng.
@@ -125,7 +105,7 @@ public class CvMatchingService {
      * kinh nghiệm, dự án, học vấn và chứng chỉ phục vụ matching.
      */
     public CvMatchingService() {
-        this(new GeminiSemanticMatchingBatchClient(), true);
+        this(new GeminiSkillRelationClient());
     }
 
     public CvMatchingService(
@@ -137,21 +117,6 @@ public class CvMatchingService {
         educationDAO = new EducationApplyDAO();
         certificateDAO = new CertificateApplyDAO();
         this.semanticSkillRelationClient = semanticSkillRelationClient;
-        this.semanticBatchClient = null;
-        this.educationAnalysisStore = new JobEducationAnalysisDAO();
-    }
-
-    private CvMatchingService(SemanticMatchingBatchClient semanticBatchClient,
-            boolean ignoredProductionMarker) {
-        jobDAO = new JobDAO();
-        skillDAO = new SkillDAO();
-        workExperienceDAO = new WorkExperienceApplyDAO();
-        projectDAO = new ProjectApplyDAO();
-        educationDAO = new EducationApplyDAO();
-        certificateDAO = new CertificateApplyDAO();
-        this.semanticSkillRelationClient = null;
-        this.semanticBatchClient = semanticBatchClient;
-        this.educationAnalysisStore = new JobEducationAnalysisDAO();
     }
 
     /**
@@ -183,15 +148,9 @@ public class CvMatchingService {
         List<CertificateApply> certificates
                 = certificateDAO.getByCvApplyId(cvApply.getCvId());
 
-        if (semanticBatchClient == null) {
-            return calculateRuleBased(job, cvApply, jobSkills, cvSkills,
-                    experiences, projects, educations, certificates,
-                    semanticSkillRelationClient);
-        }
-        return calculateFiveCriteria(job, cvApply, jobSkills, cvSkills,
+        return calculateRuleBased(job, cvApply, jobSkills, cvSkills,
                 experiences, projects, educations, certificates,
-                null, null, semanticBatchClient, majorRequirementCache,
-                educationAnalysisStore);
+                semanticSkillRelationClient);
     }
 
     /**
@@ -208,21 +167,8 @@ public class CvMatchingService {
 
         Job job = getJob(jobId);
         List<Skill> jobSkills = getJobSkills(jobId);
-        if (semanticBatchClient == null) {
-            return matchExtractedCv(job, cvApply, jobSkills, extractedData,
-                    semanticSkillRelationClient);
-        }
-        ScoringInput input = convertExtractedDataToScoringInput(
-                cvApply.getCvId(), extractedData);
-        CvMatchResult result = calculateFiveCriteria(job, cvApply, jobSkills,
-                input.cvSkills, input.experiences, input.projects,
-                input.educations, input.certificates, input.educationEvidence,
-                input.languageEvidence, semanticBatchClient,
-                majorRequirementCache, educationAnalysisStore);
-        result.setAiSummary(prefixExtractionSource(
-                result.getAiSummary(), extractedData));
-        result.setErrorMessage(buildExtractionErrorMessage(extractedData));
-        return result;
+        return matchExtractedCv(job, cvApply, jobSkills, extractedData,
+                semanticSkillRelationClient);
     }
 
     /**
@@ -231,24 +177,8 @@ public class CvMatchingService {
      */
     public static CvMatchResult matchExtractedCv(Job job, CvApply cvApply,
             List<Skill> jobSkills, CvExtractedData extractedData) {
-        if (job == null || job.getJobId() == null
-                || job.getJobId().isBlank() || cvApply == null
-                || cvApply.getCvId() == null || cvApply.getCvId().isBlank()) {
-            throw new IllegalArgumentException(
-                    "Dữ liệu CV hoặc tin tuyển dụng không hợp lệ.");
-        }
-        ScoringInput input = convertExtractedDataToScoringInput(
-                cvApply.getCvId(), extractedData);
-        CvMatchResult result = calculateFiveCriteria(job, cvApply, jobSkills,
-                input.cvSkills, input.experiences, input.projects,
-                input.educations, input.certificates, input.educationEvidence,
-                input.languageEvidence,
-                new GeminiSemanticMatchingBatchClient(), new HashMap<>(),
-                new JobEducationAnalysisDAO());
-        result.setAiSummary(prefixExtractionSource(
-                result.getAiSummary(), extractedData));
-        result.setErrorMessage(buildExtractionErrorMessage(extractedData));
-        return result;
+        return matchExtractedCv(job, cvApply, jobSkills, extractedData,
+                new GeminiSkillRelationClient());
     }
 
     static CvMatchResult matchExtractedCv(Job job, CvApply cvApply,
@@ -288,20 +218,9 @@ public class CvMatchingService {
             List<model.cv.Project> projects,
             List<model.cv.Education> educations,
             List<model.cv.Certificate> certificates) {
-        if (job == null || job.getJobId() == null
-                || job.getJobId().isBlank() || cv == null
-                || cv.getCvId() == null || cv.getCvId().isBlank()) {
-            throw new IllegalArgumentException(
-                    "Dữ liệu CV hoặc tin tuyển dụng không hợp lệ.");
-        }
-        CvApply cvApply = toCvApply(job, cv);
-        return calculateFiveCriteria(job, cvApply, jobSkills, cvSkills,
-                convertSystemExperiences(experiences),
-                convertSystemProjects(projects),
-                convertSystemEducations(educations),
-                convertSystemCertificates(certificates), null, null,
-                new GeminiSemanticMatchingBatchClient(), new HashMap<>(),
-                new JobEducationAnalysisDAO());
+        return matchSystemCv(job, cv, jobSkills, cvSkills, experiences,
+                projects, educations, certificates,
+                new GeminiSkillRelationClient());
     }
 
     static CvMatchResult matchSystemCv(Job job, Cv cv,
@@ -318,17 +237,6 @@ public class CvMatchingService {
                     "Dữ liệu CV hoặc tin tuyển dụng không hợp lệ.");
         }
 
-        CvApply cvApply = toCvApply(job, cv);
-
-        return calculateRuleBased(job, cvApply, jobSkills, cvSkills,
-                convertSystemExperiences(experiences),
-                convertSystemProjects(projects),
-                convertSystemEducations(educations),
-                convertSystemCertificates(certificates),
-                semanticSkillRelationClient);
-    }
-
-    private static CvApply toCvApply(Job job, Cv cv) {
         CvApply cvApply = new CvApply();
         cvApply.setCvId(cv.getCvId());
         cvApply.setJobId(job.getJobId());
@@ -336,7 +244,13 @@ public class CvMatchingService {
         cvApply.setFullName(cv.getFullName());
         cvApply.setExpectedJobTitle(cv.getExpectedJobTitle());
         cvApply.setCareerObjective(cv.getCareerObjective());
-        return cvApply;
+
+        return calculateRuleBased(job, cvApply, jobSkills, cvSkills,
+                convertSystemExperiences(experiences),
+                convertSystemProjects(projects),
+                convertSystemEducations(educations),
+                convertSystemCertificates(certificates),
+                semanticSkillRelationClient);
     }
 
     private static List<WorkExperienceApply> convertSystemExperiences(
@@ -691,286 +605,6 @@ public class CvMatchingService {
         return result;
     }
 
-    /** Shared production path for recruiter matching and candidate preview. */
-    private static CvMatchResult calculateFiveCriteria(Job job,
-            CvApply cvApply, List<Skill> jobSkills, List<Skill> cvSkills,
-            List<WorkExperienceApply> experiences,
-            List<ProjectApply> projects, List<EducationApply> educations,
-            List<CertificateApply> certificates,
-            List<EducationEvidence> extractedEducationEvidence,
-            List<LanguageData> extractedLanguageEvidence,
-            SemanticMatchingBatchClient semanticClient,
-            Map<String, MajorRequirement> majorCache,
-            JobEducationAnalysisStore analysisStore) {
-        List<Skill> safeJobSkills = safeList(jobSkills);
-        List<Skill> safeCvSkills = safeList(cvSkills);
-        List<WorkExperienceApply> safeExperiences = safeList(experiences);
-        List<ProjectApply> safeProjects = safeList(projects);
-        List<EducationApply> safeEducations = safeList(educations);
-        List<EducationEvidence> educationEvidence
-                = extractedEducationEvidence == null
-                        ? convertEducationEvidence(safeEducations)
-                        : copyEducationEvidence(extractedEducationEvidence);
-
-        Map<MatchingCriterion, Boolean> active
-                = JobMatchingCriteria.resolveActive(job, safeJobSkills);
-        if (active.values().stream().noneMatch(Boolean.TRUE::equals)) {
-            throw new IllegalArgumentException(
-                    JobMatchingCriteria.NO_ACTIVE_CRITERIA_MESSAGE);
-        }
-        Map<MatchingCriterion, Boolean> important
-                = JobMatchingCriteria.resolveImportant(job, active);
-        Map<MatchingCriterion, CriterionWeight> weights
-                = DynamicScoringWeightResolver.resolve(active, important);
-        String jobId = job == null ? null : job.getJobId();
-        MajorRequirement cachedMajor = resolveJobMajorRequirement(job,
-                Boolean.TRUE.equals(active.get(MatchingCriterion.EDUCATION)),
-                semanticClient, majorCache, analysisStore);
-
-        FiveCriteriaMatchingEngine.Evaluation evaluation
-                = FiveCriteriaMatchingEngine.evaluate(
-                        cvApply == null ? null : cvApply.getCvId(), job,
-                        safeJobSkills, safeCvSkills, safeExperiences,
-                        safeProjects, safeEducations, educationEvidence,
-                        safeList(certificates), extractedLanguageEvidence,
-                        active, cachedMajor, semanticClient);
-
-        EnumMap<MatchingCriterion, CriterionScore> criterionScores
-                = new EnumMap<>(MatchingCriterion.class);
-        for (MatchingCriterion criterion : MatchingCriterion.values()) {
-            criterionScores.put(criterion, buildCriterionScore(criterion,
-                    evaluation.getRawRatio(criterion),
-                    weights.get(criterion)));
-        }
-        double totalScore = roundScore(Math.min(100.0,
-                criterionScores.values().stream()
-                        .mapToDouble(CriterionScore::getComponentScore)
-                        .sum()));
-
-        CvMatchResult result = new CvMatchResult();
-        result.setMatchResultId(UUID.randomUUID().toString());
-        result.setCvApplyId(cvApply == null ? null : cvApply.getCvId());
-        result.setJobId(jobId);
-        result.setTotalScore(totalScore);
-        for (CriterionScore score : criterionScores.values()) {
-            result.setCriterionScore(score);
-            SemanticMatchingDiagnostics.log(LOGGER,
-                    "cvApplyId={0}, criterion={1}, rawRatio={2}, "
-                    + "adjustedRatio={3}, effectiveWeight={4}, "
-                    + "componentScore={5}",
-                    cvApply == null ? "UNKNOWN" : cvApply.getCvId(),
-                    score.getCriterion(), score.getRawMatchRatio(),
-                    score.getAdjustedMatchRatio(),
-                    score.getEffectiveWeight(), score.getComponentScore());
-        }
-        result.setSkillScore(componentScore(criterionScores,
-                MatchingCriterion.TECHNICAL));
-        result.setExperienceScore(componentScore(criterionScores,
-                MatchingCriterion.EXPERIENCE));
-        result.setProjectScore(componentScore(criterionScores,
-                MatchingCriterion.PROJECT));
-        result.setEducationScore(componentScore(criterionScores,
-                MatchingCriterion.EDUCATION));
-        result.setLanguageScore(componentScore(criterionScores,
-                MatchingCriterion.LANGUAGE));
-        result.setMatchedSkills(buildEvidenceSkillText(
-                "Technical matched skills: ",
-                evaluation.getMatchedTechnical(),
-                "Language matched skills: ",
-                evaluation.getMatchedLanguage()));
-        result.setMissingSkills(buildEvidenceSkillText(
-                "Technical missing skills: ",
-                evaluation.getMissingTechnical(),
-                "Language missing skills: ",
-                evaluation.getMissingLanguage()));
-        result.setRelatedSkills(evaluation.getEvidence());
-        for (RelatedSkillMatch evidence : evaluation.getEvidence()) {
-            if (evidence != null && evidence.getConfidence() != null) {
-                SemanticMatchingDiagnostics.log(LOGGER,
-                        "cvApplyId={0}, criterion={1}, jdRequirement={2}, "
-                        + "semanticRelation={3}, confidence={4}, factor={5}",
-                        result.getCvApplyId(), evidence.getCriterion(),
-                        evidence.getJdRequirement(),
-                        evidence.getSemanticRelation(),
-                        evidence.getConfidence(), evidence.getFactor());
-            }
-        }
-        result.setStrengths(buildFiveCriteriaStrengths(criterionScores));
-        result.setWeaknesses(WeaknessConsistencyPolicy.enforce(result, ""));
-        result.setAiSummary(buildFiveCriteriaSummary(totalScore,
-                criterionScores, evaluation));
-        result.setRecommendation(buildRecommendation(totalScore, null));
-        result.setStatus("SUCCESS");
-        result.setErrorMessage(null);
-        return result;
-    }
-
-    static MajorRequirement resolveJobMajorRequirement(Job job,
-            boolean educationActive, SemanticMatchingBatchClient client,
-            Map<String, MajorRequirement> memoryCache,
-            JobEducationAnalysisStore store) {
-        if (!educationActive) {
-            return new MajorRequirement(false, List.of(), false);
-        }
-        if (job == null || job.getJobId() == null
-                || job.getJobId().isBlank()) {
-            throw new IllegalArgumentException(
-                    "Tin tuyển dụng không hợp lệ để phân tích chuyên ngành.");
-        }
-        String educationRequirement = job.getEducation() == null
-                ? "NO_REQUIREMENT" : job.getEducation().name();
-        String requirementsHash = sha256(job.getRequirements());
-        String cacheKey = job.getJobId() + '|' + requirementsHash + '|'
-                + educationRequirement + '|'
-                + JD_EDUCATION_EXTRACTION_VERSION;
-        if (memoryCache != null) {
-            MajorRequirement cached = memoryCache.get(cacheKey);
-            if (isValidMajorRequirement(cached)) {
-                return cached;
-            }
-        }
-        if (store == null) {
-            throw new IllegalStateException(
-                    "Không có nơi lưu phân tích chuyên ngành của JD.");
-        }
-        MajorRequirement persisted = store.findValid(job.getJobId(),
-                requirementsHash, educationRequirement,
-                JD_EDUCATION_EXTRACTION_VERSION);
-        if (isValidMajorRequirement(persisted)) {
-            if (memoryCache != null) {
-                memoryCache.put(cacheKey, persisted);
-            }
-            return persisted;
-        }
-        if (client == null) {
-            throw new SemanticSkillMatchingException(
-                    "JD education analysis requires semantic AI.");
-        }
-
-        SemanticMatchingBatchRequest request
-                = new SemanticMatchingBatchRequest(
-                        "job-education:" + job.getJobId(),
-                        new JobContext(job.getTitle(), job.getDescription(),
-                                job.getRequirements(), List.of()),
-                        new PairSection(List.of(), List.of()),
-                        new ExperienceSection(false, 0.0, List.of()),
-                        new PairSection(List.of(), List.of()),
-                        new EducationSection(true, true,
-                                job.getEducation() == null ? null
-                                        : job.getEducation().getValue(),
-                                List.of(), false, List.of()),
-                        new PairSection(List.of(), List.of()));
-        final MajorRequirement resolved;
-        try {
-            SemanticMatchingBatchResponse response = client.evaluate(request);
-            GeminiSemanticMatchingBatchClient.validate(request, response);
-            resolved = response.getMajorRequirement();
-        } catch (Exception exception) {
-            throw new SemanticSkillMatchingException(
-                    "Không thể phân tích yêu cầu chuyên ngành của JD.",
-                    exception);
-        }
-        store.save(job.getJobId(), requirementsHash, educationRequirement,
-                JD_EDUCATION_EXTRACTION_VERSION, resolved);
-        if (memoryCache != null) {
-            memoryCache.put(cacheKey, resolved);
-        }
-        return resolved;
-    }
-
-    private static boolean isValidMajorRequirement(MajorRequirement value) {
-        if (value == null || value.getRequiredMajors() == null
-                || value.isMajorRequirementFound()
-                != !value.getRequiredMajors().isEmpty()
-                || (!value.isMajorRequirementFound()
-                && value.isAllowsRelatedMajors())) {
-            return false;
-        }
-        for (String major : value.getRequiredMajors()) {
-            if (major == null || major.isBlank()) {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    static String sha256(String value) {
-        try {
-            byte[] digest = MessageDigest.getInstance("SHA-256").digest(
-                    (value == null ? "" : value)
-                            .getBytes(StandardCharsets.UTF_8));
-            StringBuilder hash = new StringBuilder(digest.length * 2);
-            for (byte item : digest) {
-                hash.append(String.format(Locale.ROOT, "%02x", item));
-            }
-            return hash.toString();
-        } catch (NoSuchAlgorithmException exception) {
-            throw new IllegalStateException("SHA-256 is unavailable.",
-                    exception);
-        }
-    }
-
-    private static String buildEvidenceSkillText(String firstPrefix,
-            List<String> first, String secondPrefix, List<String> second) {
-        List<String> lines = new ArrayList<>();
-        if (first != null && !first.isEmpty()) {
-            lines.add(firstPrefix + String.join(", ", first));
-        }
-        if (second != null && !second.isEmpty()) {
-            lines.add(secondPrefix + String.join(", ", second));
-        }
-        return lines.isEmpty() ? null : String.join("\n", lines);
-    }
-
-    private static String buildFiveCriteriaStrengths(
-            Map<MatchingCriterion, CriterionScore> scores) {
-        List<String> strengths = new ArrayList<>();
-        for (MatchingCriterion criterion : MatchingCriterion.values()) {
-            CriterionScore score = scores.get(criterion);
-            if (score != null && score.isActive()
-                    && score.getRawMatchRatio() >= 0.75) {
-                strengths.add(criterionDisplayName(criterion)
-                        + " có bằng chứng phù hợp rõ ràng ("
-                        + Math.round(score.getRawMatchRatio() * 100.0)
-                        + "%).");
-            }
-        }
-        return strengths.isEmpty()
-                ? "Chưa có tiêu chí nào đạt mức phù hợp cao."
-                : String.join("\n", strengths);
-    }
-
-    private static String buildFiveCriteriaSummary(double totalScore,
-            Map<MatchingCriterion, CriterionScore> scores,
-            FiveCriteriaMatchingEngine.Evaluation evaluation) {
-        List<String> ratios = new ArrayList<>();
-        for (MatchingCriterion criterion : MatchingCriterion.values()) {
-            CriterionScore score = scores.get(criterion);
-            if (score != null && score.isActive()) {
-                ratios.add(criterionDisplayName(criterion) + " "
-                        + Math.round(score.getRawMatchRatio() * 100.0)
-                        + "%");
-            }
-        }
-        String experience = evaluation.getRelevantMonths() <= 0.0 ? ""
-                : "; kinh nghiệm liên quan khoảng "
-                        + roundScore(evaluation.getRelevantMonths())
-                        + " tháng";
-        return "Tổng điểm " + roundScore(totalScore)
-                + "/100. Tỷ lệ bằng chứng theo tiêu chí: "
-                + String.join(", ", ratios) + experience + ".";
-    }
-
-    private static String criterionDisplayName(MatchingCriterion criterion) {
-        return switch (criterion) {
-            case TECHNICAL -> "Kỹ năng kỹ thuật";
-            case EXPERIENCE -> "Kinh nghiệm làm việc";
-            case PROJECT -> "Kinh nghiệm dự án";
-            case EDUCATION -> "Học vấn";
-            case LANGUAGE -> "Ngôn ngữ";
-        };
-    }
-
     /**
      * Lấy thông tin chi tiết của tin tuyển dụng theo ID.
      * Hàm ưu tiên dùng cache nội bộ, nếu chưa có thì đọc từ database.
@@ -1208,11 +842,7 @@ public class CvMatchingService {
             }
             WorkExperienceApply experience = new WorkExperienceApply();
             experience.setCvId(cvApplyId);
-            if (item.getStartDate() != null) {
-                experience.setDateStart(item.getStartDate().atStartOfDay());
-                experience.setDateEnd(item.getEndDate() == null ? null
-                        : item.getEndDate().atStartOfDay());
-            } else if (hasYears && !durationAssigned) {
+            if (hasYears && !durationAssigned) {
                 applyExtractedExperienceDuration(experience,
                         yearsOfExperience);
                 durationAssigned = true;

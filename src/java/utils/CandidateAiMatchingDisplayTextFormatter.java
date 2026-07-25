@@ -1,6 +1,5 @@
 package utils;
 
-import enums.MatchingCriterion;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -34,13 +33,7 @@ public final class CandidateAiMatchingDisplayTextFormatter {
         }
         for (RelatedSkillMatch relation : result.getRelatedSkills()) {
             if (relation == null || clean(relation.getRequiredSkill()) == null
-                    || relation.getRelationLevel() == null
-                    || relation.getCriterion() != MatchingCriterion.TECHNICAL
-                    || (relation.getMatchMethod() != null
-                        && !relation.getMatchMethod().name()
-                                .startsWith("GEMINI_"))
-                    || relation.getFactor() <= 0.0
-                    || relation.getFactor() >= 1.0) {
+                    || relation.getRelationLevel() == null) {
                 continue;
             }
             items.add(buildCandidateRelatedSkillText(relation));

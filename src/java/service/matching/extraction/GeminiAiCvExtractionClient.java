@@ -249,7 +249,6 @@ public class GeminiAiCvExtractionClient implements AiCvExtractionClient {
         prompt.append("Extract only evidence explicitly present in the CV text; do not invent missing skills, projects, years, companies, or education.\n");
         prompt.append("For each project, keep a short evidence-based description and technologies actually mentioned in that project.\n");
         prompt.append("Keep workExperiences separate from projects; workExperiences may contain only evidence from employment or internship sections.\n");
-        prompt.append("For each work experience, return startDate/endDate as ISO yyyy-MM-dd when stated; use null for an ongoing or unknown end date and never invent dates.\n");
         prompt.append("generalSkills must contain only skills explicitly declared in a general Skills or Technical Skills section outside Project and Work Experience sections.\n");
         prompt.append("Never copy a technology found only in a project name, project description, project role, project responsibility, or projects[].technologies into generalSkills.\n");
         prompt.append("If the same skill is explicitly declared in the general Skills section and also appears in a project, keep it in both generalSkills and that project's technologies.\n");
@@ -279,8 +278,6 @@ public class GeminiAiCvExtractionClient implements AiCvExtractionClient {
         prompt.append("    {\n");
         prompt.append("      \"companyName\": \"Example Company\",\n");
         prompt.append("      \"position\": \"Software Developer\",\n");
-        prompt.append("      \"startDate\": \"2023-01-01\",\n");
-        prompt.append("      \"endDate\": null,\n");
         prompt.append("      \"description\": \"Built and maintained web features.\",\n");
         prompt.append("      \"responsibilities\": [\"Implemented APIs\", \"Reviewed code\"]\n");
         prompt.append("    }\n");
