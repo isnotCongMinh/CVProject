@@ -381,6 +381,7 @@ public class CandidateAiMatchingPreviewService {
         private final List<String> missingLanguageSkills;
         private final List<String> missingSkillItems;
         private final List<String> relatedSkillItems;
+        private final List<String> evidenceItems;
         private final List<String> optimizationSteps;
         private final List<String> strengths;
         private final List<String> weaknesses;
@@ -423,6 +424,8 @@ public class CandidateAiMatchingPreviewService {
                             missingLanguageSkills);
             relatedSkillItems = CandidateAiMatchingDisplayTextFormatter
                     .formatRelatedSkillItems(result);
+            evidenceItems = AiMatchingDisplayTextFormatter
+                    .formatEvidenceItems(result);
             optimizationSteps = CandidateAiMatchingDisplayTextFormatter
                     .formatOptimizationSteps(result, missingTechnicalSkills,
                             missingLanguageSkills);

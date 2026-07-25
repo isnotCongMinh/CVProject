@@ -32,6 +32,8 @@ public final class TechnicalSkillMatchingEngine {
         SKILL_ALIASES.put("react js", "react");
         SKILL_ALIASES.put("nodejs", "node js");
         SKILL_ALIASES.put("sql server", "sql");
+        SKILL_ALIASES.put("mysql", "sql");
+        SKILL_ALIASES.put("brse", "bridge engineer");
     }
 
     private TechnicalSkillMatchingEngine() {

@@ -1,5 +1,7 @@
 package utils;
 
+import enums.MatchMethod;
+import enums.MatchingCriterion;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -73,12 +75,67 @@ public final class AiMatchingDisplayTextFormatter {
         for (RelatedSkillMatch relation : result.getRelatedSkills()) {
             if (relation == null
                     || trimToNull(relation.getRequiredSkill()) == null
-                    || relation.getRelationLevel() == null) {
+                    || relation.getRelationLevel() == null
+                    || relation.getCriterion() != MatchingCriterion.TECHNICAL
+                    || !isPartialSemanticRelation(relation)) {
                 continue;
             }
             items.add(buildRecruiterRelatedSkillText(relation));
         }
         return items;
+    }
+
+    public static List<String> formatEvidenceItems(CvMatchResult result) {
+        List<String> items = new ArrayList<>();
+        if (result == null || result.getRelatedSkills() == null) {
+            return items;
+        }
+        for (RelatedSkillMatch evidence : result.getRelatedSkills()) {
+            if (evidence == null
+                    || trimToNull(evidence.getJdRequirement()) == null) {
+                continue;
+            }
+            String cvEvidence = trimToNull(evidence.getCvEvidence()) == null
+                    ? "Không có bằng chứng phù hợp"
+                    : evidence.getCvEvidence().trim();
+            String method = evidence.getMatchMethod() == null
+                    ? "UNKNOWN" : evidence.getMatchMethod().name();
+            String relation = evidence.getSemanticRelation() == null
+                    ? "NONE" : evidence.getSemanticRelation().name();
+            String source = evidence.getEvidenceSource() == null
+                    ? "UNKNOWN" : evidence.getEvidenceSource().name();
+            StringBuilder item = new StringBuilder()
+                    .append('[').append(evidence.getCriterion().name())
+                    .append("] JD: ").append(evidence.getJdRequirement())
+                    .append(" | CV: ").append(cvEvidence)
+                    .append(" | nguồn: ").append(source)
+                    .append(" | phương thức: ").append(method)
+                    .append(" | relation: ").append(relation)
+                    .append(" | hệ số: ")
+                    .append(String.format(Locale.ROOT, "%.2f",
+                            evidence.getFactor()));
+            if (trimToNull(evidence.getReason()) != null) {
+                item.append(" | ").append(evidence.getReason().trim());
+            }
+            if (evidence.getConfidence() != null) {
+                item.append(" | confidence: ")
+                        .append(String.format(Locale.ROOT, "%.2f",
+                                evidence.getConfidence()));
+            }
+            items.add(item.toString());
+        }
+        return items;
+    }
+
+    private static boolean isPartialSemanticRelation(
+            RelatedSkillMatch relation) {
+        MatchMethod method = relation.getMatchMethod();
+        boolean semantic = method == null
+                ? relation.getRelationLevel() != null
+                        && relation.getRelationLevel().getRatio() < 1.0
+                : method.name().startsWith("GEMINI_");
+        return semantic && relation.getFactor() > 0.0
+                && relation.getFactor() < 1.0;
     }
 
     public static String formatStrengths(CvMatchResult result) {
