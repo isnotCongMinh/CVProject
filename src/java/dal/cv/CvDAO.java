@@ -207,7 +207,7 @@ public class CvDAO extends DAO {
                     FROM tb_cv cv
                 """;
             
-            if (keyword != null && !keyword.isBlank()) {
+            if (categoryId != null && !categoryId.isBlank()) {
                 sql += """
                         inner join tb_cv_skill tcs on cv.cv_id = tcs.cv_id
                         inner join tb_skills s on tcs.skill_id = s.skill_id
@@ -268,7 +268,7 @@ public class CvDAO extends DAO {
                 from tb_cv cv  
                 """;
 
-            if (keyword != null && !keyword.isBlank()) {
+            if (categoryId != null && !categoryId.isBlank()) {
                 sql += """
                         inner join tb_cv_skill tcs on cv.cv_id = tcs.cv_id
                         inner join tb_skills s on tcs.skill_id = s.skill_id

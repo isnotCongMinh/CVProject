@@ -25,7 +25,7 @@ public class JobDAO extends DAO {
                 sql += " and j.user_created = ? ";
             }
             if (keyword != null && !keyword.isBlank()) {
-                sql += " and (j.title like ? or j.job_id = ?)";
+                sql += " and (j.title like ? )";
             }
             if (statusFilter != null && !statusFilter.isBlank()) {
                 sql += " and j.status = ?";
@@ -38,7 +38,6 @@ public class JobDAO extends DAO {
             }
             if (keyword != null && !keyword.isBlank()) {
                 ps.setString(index++, "%" + keyword + "%");
-                ps.setString(index++, keyword);
             }
             if (statusFilter != null && !statusFilter.isBlank()) {
                 ps.setString(index++, statusFilter);
@@ -74,7 +73,7 @@ public class JobDAO extends DAO {
                 sql += " and j.user_created = ? ";
             }
             if (keyword != null && !keyword.isBlank()) {
-                sql += " and j.title like ?";
+                sql += " and j.title like ? ";
             }
             if (statusFilter != null && !statusFilter.isBlank()) {
                 sql += " and j.status = ? ";
@@ -90,7 +89,6 @@ public class JobDAO extends DAO {
             }
             if (keyword != null && !keyword.isBlank()) {
                 ps.setString(index++, "%" + keyword + "%");
-                ps.setString(index++, keyword);
             }
             if (statusFilter != null && !statusFilter.isBlank()) {
                 ps.setString(index++, statusFilter);
@@ -235,7 +233,7 @@ public class JobDAO extends DAO {
                 sql += " and j.user_created = ? ";
             }
             if (keyword != null && !keyword.isBlank()) {
-                sql += " and (j.title like ? or j.job_id = ?)";
+                sql += " and (j.title like ?)";
             }
             if (categoryId != null && !categoryId.isBlank()) {
                 sql += " and tjc.job_category_id = ?";
@@ -263,7 +261,6 @@ public class JobDAO extends DAO {
             }
             if (keyword != null && !keyword.isBlank()) {
                 ps.setString(index++, "%" + keyword + "%");
-                ps.setString(index++, keyword);
             }
             if (categoryId != null && !categoryId.isBlank()) {
                 ps.setString(index++, categoryId);
@@ -349,7 +346,6 @@ public class JobDAO extends DAO {
             }
             if (keyword != null && !keyword.isBlank()) {
                 ps.setString(index++, "%" + keyword + "%");
-                ps.setString(index++, keyword);
             }
             if (categoryId != null && !categoryId.isBlank()) {
                 ps.setString(index++, categoryId);

@@ -182,8 +182,19 @@
 
                                     <div class="d-flex gap-3">
 
-                                        <img src="${pageContext.request.contextPath}/${company.logoUrl}"
-                                             class="company-logo">
+                                        <c:choose>
+                                            <c:when test="${not empty company.logoUrl}">
+                                                <img src="${pageContext.request.contextPath}/${company.logoUrl}"
+                                                     class="company-logo"
+                                                     alt="Logo công ty">
+                                            </c:when>
+
+                                            <c:otherwise>
+                                                <div class="company-logo d-flex align-items-center justify-content-center">
+                                                    <i class="bi bi-building fs-1 text-secondary"></i>
+                                                </div>
+                                            </c:otherwise>
+                                        </c:choose>
 
                                         <div>
 
@@ -282,7 +293,7 @@
                                     <h5 class="fw-bold mb-4">
                                         Thông tin tuyển dụng
                                     </h5>
-                                    
+
                                     <div class="d-flex gap-3 mb-4">
                                         <div class="info-icon">
                                             <i class="fa-solid fa-graduation-cap"></i>

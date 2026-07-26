@@ -442,11 +442,33 @@
                                             </div>
                                         </div>
 
-                                        
+
+                                    </div>
+
+                                    <div class="row g-3">
+                                        <div class="col-md">
+                                            <div class="info-item">
+                                                <i class="bi bi-telephone"></i>
+                                                <div>
+                                                    <div class="info-label">Số điện thoại</div>
+                                                    <div class="info-value">${user.phoneNumber}</div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md">
+                                            <div class="info-item">
+                                                <i class="bi bi-calendar-date"></i>
+                                                <div>
+                                                    <div class="info-label">Ngày sinh</div>
+                                                    <div class="info-value">${user.dateOfBirth}</div>
+                                                </div>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
-                                                
+
 
                             <div class="card shadow-sm mb-4 border-0">
                                 <div class="card-body p-4">
@@ -454,7 +476,7 @@
                                         Thông tin công ty
                                     </h5>
                                     <div class="row g-3">
-                                        
+
                                         <div class="col-md-6">
                                             <div class="info-item">
                                                 <i class="bi bi-building"></i>

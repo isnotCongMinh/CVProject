@@ -68,7 +68,7 @@ public class CandidateJobListController extends HttpServlet {
             // total pages
             int totalPages = (int) Math.ceil((double) totalJobs / pageSize);
             
-            // query có phân trang
+            // Get job list
             List<Job> jobs = jobDao.getAllJobs( keyword, category, location, experience, level, salary, JobStatus.APPROVE.getValue(), "created_at", page, pageSize, "" );
             trackImpressions(request, jobs);
             

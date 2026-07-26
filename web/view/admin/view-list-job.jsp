@@ -434,9 +434,19 @@
                                                     <td>
                                                         <div class="d-flex align-items-center gap-2">
 
-                                                            <img src="${pageContext.request.contextPath}/${company.logoUrl}"
-                                                                 class="company-logo"
-                                                                 alt="Logo công ty">
+                                                            <c:choose>
+                                                                <c:when test="${not empty company.logoUrl}">
+                                                                    <img src="${pageContext.request.contextPath}/${company.logoUrl}"
+                                                                         class="company-logo"
+                                                                         alt="Logo công ty">
+                                                                </c:when>
+
+                                                                <c:otherwise>
+                                                                    <div class="company-logo d-flex align-items-center justify-content-center">
+                                                                        <i class="bi bi-building fs-1 text-secondary"></i>
+                                                                    </div>
+                                                                </c:otherwise>
+                                                            </c:choose>
 
                                                             <div>
 
